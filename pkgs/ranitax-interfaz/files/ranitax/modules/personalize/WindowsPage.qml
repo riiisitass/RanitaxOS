@@ -119,14 +119,14 @@ ColumnLayout {
             }
         }
         OptionRow {
-            title: "Al minimizar"
-            help: "Cómo se va la ventana a la barra de tareas."
+            title: "Al cambiar de escritorio"
+            help: "Cómo pasas de un escritorio a otro (Super + número o tres dedos en el touchpad)."
             visible: Settings.windows.animations !== "none"
             Segmented {
-                options: [{ v: "zoom", t: "Encoger", i: "close_fullscreen" }, { v: "squeezimize", t: "Aspirar", i: "south" },
-                          { v: "none", t: "Sin efecto", i: "block" }]
-                value: Settings.windows.minimizeAnimation
-                onPicked: v => Settings.set("windows", "minimizeAnimation", v)
+                options: [{ v: "slide", t: "Deslizar", i: "swap_horiz" }, { v: "slidevert", t: "Vertical", i: "swap_vert" },
+                          { v: "fade", t: "Fundido", i: "gradient" }]
+                value: Settings.windows.workspaceAnimation
+                onPicked: v => Settings.set("windows", "workspaceAnimation", v)
             }
         }
         OptionRow {
@@ -144,11 +144,62 @@ ColumnLayout {
             help: "Una estela de luz sigue al mouse. Se apaga sola en el Modo juego."
             Toggle { checked: Settings.appearance.cursorTrail; onToggled: c => Settings.set("appearance", "cursorTrail", c) }
         }
+    }
+
+    Group {
+        title: "Decoración"
+        help: "Sombras, bordes y espacio entre ventanas. Se ve al instante."
+        icon: "auto_awesome"
         OptionRow {
-            title: "Ventanas gelatina"
-            help: "Las ventanas se estiran como gelatina al moverlas. Divertido, pero consume más."
-            advanced: true
-            Toggle { checked: Settings.windows.wobbly; onToggled: c => Settings.set("windows", "wobbly", c) }
+            title: "Sombra"
+            help: "Da profundidad: las ventanas parecen flotar sobre el fondo."
+            Segmented {
+                options: [{ v: "none", t: "Sin sombra" }, { v: "soft", t: "Suave" }, { v: "strong", t: "Marcada" }]
+                value: Settings.windows.shadows
+                onPicked: v => Settings.set("windows", "shadows", v)
+            }
+        }
+        OptionRow {
+            title: "Borde de la ventana activa"
+            help: "El color que marca en qué ventana estás."
+            Segmented {
+                options: [{ v: "gradient", t: "Degradado", i: "gradient" }, { v: "accent", t: "Color de acento", i: "palette" },
+                          { v: "animated", t: "Animado", i: "motion_photos_on" }]
+                value: Settings.windows.border
+                onPicked: v => Settings.set("windows", "border", v)
+            }
+        }
+        OptionRow {
+            title: "Grosor del borde"
+            Slider {
+                implicitWidth: 240
+                from: 0; to: 4; step: 1
+                value: Settings.windows.borderSize
+                text: Math.round(_shown) === 0 ? "Sin borde" : Math.round(_shown) + " px"
+                onMoved: v => Settings.set("windows", "borderSize", Math.round(v))
+            }
+        }
+        OptionRow {
+            title: "Separación entre ventanas"
+            help: "El espacio entre ventanas y con los bordes de la pantalla."
+            Slider {
+                implicitWidth: 240
+                from: 0; to: 30; step: 1
+                value: Settings.windows.gaps
+                text: Math.round(_shown) === 0 ? "Pegadas" : Math.round(_shown) + " px"
+                onMoved: v => Settings.set("windows", "gaps", Math.round(v))
+            }
+        }
+        OptionRow {
+            title: "Oscurecer las ventanas de fondo"
+            help: "Las ventanas que no usas se ven un poco más oscuras, para concentrarte en la activa."
+            Slider {
+                implicitWidth: 240
+                from: 0; to: 0.5; step: 0.05
+                value: Settings.windows.dimInactive
+                text: _shown < 0.025 ? "No" : Math.round(_shown * 100) + " % más oscuras"
+                onMoved: v => Settings.set("windows", "dimInactive", v < 0.025 ? 0 : Math.round(v * 100) / 100)
+            }
         }
     }
 
@@ -162,32 +213,5 @@ ColumnLayout {
         }
     }
 
-    Group {
-        title: "Barra de título"
-        help: "Se aplica a las ventanas que abras desde ahora."
-        icon: "toolbar"
-        advanced: true
-        OptionRow {
-            title: "Alto de la barra de título"
-            Slider {
-                implicitWidth: 240
-                from: 26; to: 44; step: 1
-                value: Settings.windows.titleHeight
-                text: Math.round(_shown) + " px"
-                onMoved: v => Settings.set("windows", "titleHeight", Math.round(v))
-            }
-        }
-        OptionRow {
-            title: "Grosor del borde"
-            Slider {
-                implicitWidth: 240
-                from: 0; to: 4; step: 1
-                value: Settings.windows.borderSize
-                text: Math.round(_shown) + " px"
-                onMoved: v => Settings.set("windows", "borderSize", Math.round(v))
-            }
-        }
-    }
-
-    MoreOptions { hint: "barra de título y bordes" }
+    MoreOptions { hint: "animación al abrir ventanas" }
 }

@@ -91,10 +91,12 @@ def save_settings(s):
 def parse_value(v):
     if v in ("true", "false"):
         return v == "true"
-    try:
-        return int(v)
-    except ValueError:
-        return v
+    for conv in (int, float):
+        try:
+            return conv(v)
+        except ValueError:
+            pass
+    return v
 
 
 def set_key(s, dotted, value):
@@ -252,6 +254,10 @@ ANIM_SPEED = {"fast": 0.6, "normal": 1.0, "smooth": 1.6}
 # Animación al abrir: Hyprland tiene popin, slide y gnomed (las de Wayfire se aproximan)
 OPEN_STYLE = {"zoom": "popin 80%", "fade": "popin 95%", "fire": "gnomed", "spin": "popin 60%",
               "zap": "slide", "squeezimize": "gnomed", "none": "popin 100%"}
+# Sombra de las ventanas (Personalizar → Ventanas → Decoración)
+SHADOWS = {"none": None, "soft": (14, 3, "66"), "strong": (28, 2, "aa")}   # alcance, caída, opacidad
+# Animación al cambiar de escritorio
+WORKSPACE_STYLE = {"slide": "slide", "slidevert": "slidevert", "fade": "fade"}
 
 
 def in_vm():
@@ -287,6 +293,20 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     win_op = op if glass.get("windows") and op < 0.995 else 1.0
     clickfinger = t.get("clickMethod", "clickfinger") == "clickfinger"
     b = lambda v: "true" if v else "false"
+    gaps = int(num(w.get("gaps"), 0, 30, 10))
+    shadow = SHADOWS.get(w.get("shadows"), SHADOWS["soft"]) if "shadows" in w and w.get("shadows") in SHADOWS \
+        else SHADOWS["soft"]
+    dim = num(w.get("dimInactive"), 0, 0.5, 0)
+    border_style = w.get("border", "gradient")
+    ws_style = WORKSPACE_STYLE.get(w.get("workspaceAnimation"), "slide")
+    if border_style == "accent":
+        active_border = lua_str(hypr_color(c["primary"]))
+    else:
+        active_border = (f"{{ colors = {{ {lua_str(hypr_color(c['primary']))}, {lua_str(hypr_color(c['tertiary']))} }}, "
+                         "angle = 45 }")
+    shadow_lua = ("{ enabled = false }" if shadow is None else
+                  f"{{ enabled = true, range = {shadow[0]}, render_power = {shadow[1]}, "
+                  f"color = {lua_str(hypr_color('#000000', shadow[2]))} }}")
     out = [
         f"-- {MARKER}: no editar. Tus cambios van en ~/.config/hypr/hyprland.lua (después de cargar este).",
         "hl.config({",
@@ -309,8 +329,10 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         "    },",
         "    general = {",
         f"        border_size = {border},",
+        f"        gaps_in = {gaps // 2},",
+        f"        gaps_out = {gaps},",
         "        col = {",
-        f"            active_border = {{ colors = {{ {lua_str(hypr_color(c['primary']))}, {lua_str(hypr_color(c['tertiary']))} }}, angle = 45 }},",
+        f"            active_border = {active_border},",
         f"            inactive_border = {lua_str(hypr_color(c['outline_variant'], 'cc'))},",
         "        },",
         "    },",
@@ -319,6 +341,9 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         f"        active_opacity = {win_op:.2f},",
         f"        inactive_opacity = {win_op:.2f},",
         f"        blur = {{ enabled = {b(blur)}, size = 6, passes = 2 }},",
+        f"        shadow = {shadow_lua},",
+        f"        dim_inactive = {b(dim > 0)},",
+        f"        dim_strength = {dim if dim > 0 else 0.1:.2f},",
         "    },",
         f"    animations = {{ enabled = {b(anims)} }},",
         "})",
@@ -329,8 +354,11 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
             f'hl.animation({{ leaf = "windows",    enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(open_style)} }})',
             f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "default", style = "popin 80%" }})',
             f'hl.animation({{ leaf = "fade",       enabled = true, speed = {sp(2.5)}, bezier = "default" }})',
-            f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {sp(3)}, bezier = "tema", style = "slide" }})',
+            f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(ws_style)} }})',
         ]
+        if border_style == "animated":
+            # el degradado del borde gira despacio alrededor de la ventana activa
+            out.append('hl.animation({ leaf = "borderangle", enabled = true, speed = 60, bezier = "linear", style = "loop" })')
     names = [n for part, ns in GLASS_SURFACES.items() if glass.get(part) for n in ns]
     if blur and names:
         out.append(f'hl.layer_rule({{ name = "tema-vidrio", match = {{ namespace = {lua_str("^(" + "|".join(names) + ")$")} }}, '

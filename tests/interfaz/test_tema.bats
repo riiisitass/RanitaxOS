@@ -66,3 +66,50 @@ setup() {
     run $TEMA apply
     [ "$(cat "$XDG_CONFIG_HOME/gtk-3.0/gtk.css")" = "mi css" ]
 }
+
+@test "decoración de fábrica: sombra suave, separación 10, borde degradado quieto, escritorios deslizando, sin atenuar" {
+    run $TEMA apply
+    [ "$status" -eq 0 ]
+    f="$S/hyprland-tema.lua"
+    grep -qF '        gaps_in = 5,' "$f"
+    grep -qF '        gaps_out = 10,' "$f"
+    grep -qF '        shadow = { enabled = true, range = 14, render_power = 3, color = "rgba(00000066)" },' "$f"
+    grep -qF '        dim_inactive = false,' "$f"
+    grep -qF 'leaf = "workspaces"' "$f"
+    grep -q 'leaf = "workspaces".*style = "slide"' "$f"
+    ! grep -q 'borderangle' "$f"
+}
+
+@test "decoración elegida: sin sombra, pegadas, borde animado, escritorios con fundido y atenuar inactivas" {
+    $TEMA set windows.shadows none
+    $TEMA set windows.gaps 0
+    $TEMA set windows.border animated
+    $TEMA set windows.workspaceAnimation fade
+    run $TEMA set windows.dimInactive 0.2
+    [ "$status" -eq 0 ]
+    f="$S/hyprland-tema.lua"
+    grep -qF '        gaps_in = 0,' "$f"
+    grep -qF '        gaps_out = 0,' "$f"
+    grep -qF '        shadow = { enabled = false },' "$f"
+    grep -qF '        dim_inactive = true,' "$f"
+    grep -qF '        dim_strength = 0.20,' "$f"
+    grep -q 'leaf = "workspaces".*style = "fade"' "$f"
+    grep -q 'leaf = "borderangle".*style = "loop"' "$f"
+}
+
+@test "decoración: valores raros se corrigen (separación negativa o enorme, estilo desconocido)" {
+    $TEMA set windows.gaps 999
+    $TEMA set windows.shadows enorme
+    run $TEMA set windows.dimInactive 7
+    [ "$status" -eq 0 ]
+    f="$S/hyprland-tema.lua"
+    grep -qF '        gaps_out = 30,' "$f"
+    grep -qF 'range = 14' "$f"
+    grep -qF '        dim_strength = 0.50,' "$f"
+}
+
+@test "borde de color sólido: solo el acento, sin degradado" {
+    run $TEMA set windows.border accent
+    f="$S/hyprland-tema.lua"
+    grep -q '^            active_border = "rgba(' "$f"
+}

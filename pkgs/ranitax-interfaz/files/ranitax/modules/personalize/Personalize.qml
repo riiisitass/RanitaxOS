@@ -59,7 +59,7 @@ Scope {
                 ["vidrio desenfoque blur opacidad cristal tinte", "colors", "Efecto vidrio"], ["texto tamaño letra fuente", "colors", "Tamaño del texto"],
                 ["escritorio íconos iconos papelera anclar", "desktop", "Íconos en el escritorio"],
                 ["esquinas redondas ventanas", "windows", "Esquinas de las ventanas"], ["botones cerrar minimizar izquierda", "windows", "Botones de las ventanas"],
-                ["animaciones abrir minimizar gelatina estela", "windows", "Animaciones"], ["mosaico tiling organizar", "windows", "Mosaico automático"],
+                ["animaciones abrir escritorio cambiar estela", "windows", "Animaciones"], ["sombra sombras borde separación espacio gaps oscurecer atenuar decoración", "windows", "Decoración de ventanas"], ["mosaico tiling organizar", "windows", "Mosaico automático"],
                 ["bloqueo tarjetas privacidad clima ciudad", "lock", "Pantalla de bloqueo"], ["sonidos volumen inicio", "sounds", "Sonidos"],
                 ["luz nocturna brillo contraste gamma saturación", "display", "Pantalla y luz nocturna"],
                 ["mouse ratón touchpad velocidad rueda zurdo puntero cursor", "input", "Mouse y touchpad"],
