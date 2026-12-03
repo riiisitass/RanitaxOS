@@ -297,13 +297,19 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     shadow = SHADOWS.get(w.get("shadows"), SHADOWS["soft"]) if "shadows" in w and w.get("shadows") in SHADOWS \
         else SHADOWS["soft"]
     dim = num(w.get("dimInactive"), 0, 0.5, 0)
-    border_style = w.get("border", "gradient")
+    # Borde: «glass» (de fábrica) es un brillo blanco casi invisible, como el canto de un vidrio; la sombra separa
+    # la ventana del fondo. «accent» y «animated» usan el color del estilo.
+    border_style = w.get("border", "glass")
     ws_style = WORKSPACE_STYLE.get(w.get("workspaceAnimation"), "slide")
+    inactive_border = lua_str(hypr_color(c["outline_variant"], "cc"))
     if border_style == "accent":
         active_border = lua_str(hypr_color(c["primary"]))
-    else:
+    elif border_style == "animated":
         active_border = (f"{{ colors = {{ {lua_str(hypr_color(c['primary']))}, {lua_str(hypr_color(c['tertiary']))} }}, "
                          "angle = 45 }")
+    else:
+        active_border = lua_str("rgba(ffffff1a)")
+        inactive_border = lua_str("rgba(ffffff0d)")
     shadow_lua = ("{ enabled = false }" if shadow is None else
                   f"{{ enabled = true, range = {shadow[0]}, render_power = {shadow[1]}, "
                   f"color = {lua_str(hypr_color('#000000', shadow[2]))} }}")
@@ -333,14 +339,14 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         f"        gaps_out = {gaps},",
         "        col = {",
         f"            active_border = {active_border},",
-        f"            inactive_border = {lua_str(hypr_color(c['outline_variant'], 'cc'))},",
+        f"            inactive_border = {inactive_border},",
         "        },",
         "    },",
         "    decoration = {",
         f"        rounding = {CORNERS.get(w.get('corners', 'soft'), 8)},",
         f"        active_opacity = {win_op:.2f},",
         f"        inactive_opacity = {win_op:.2f},",
-        f"        blur = {{ enabled = {b(blur)}, size = 6, passes = 2 }},",
+        f"        blur = {{ enabled = {b(blur)}, size = 8, passes = 3, vibrancy = 0.20, noise = 0.01 }},",
         f"        shadow = {shadow_lua},",
         f"        dim_inactive = {b(dim > 0)},",
         f"        dim_strength = {dim if dim > 0 else 0.1:.2f},",

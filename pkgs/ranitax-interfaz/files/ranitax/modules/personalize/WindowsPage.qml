@@ -163,7 +163,7 @@ ColumnLayout {
             title: "Borde de la ventana activa"
             help: "El color que marca en qué ventana estás."
             Segmented {
-                options: [{ v: "gradient", t: "Degradado", i: "gradient" }, { v: "accent", t: "Color de acento", i: "palette" },
+                options: [{ v: "glass", t: "Vidrio", i: "blur_on" }, { v: "accent", t: "Color de acento", i: "palette" },
                           { v: "animated", t: "Animado", i: "motion_photos_on" }]
                 value: Settings.windows.border
                 onPicked: v => Settings.set("windows", "border", v)
