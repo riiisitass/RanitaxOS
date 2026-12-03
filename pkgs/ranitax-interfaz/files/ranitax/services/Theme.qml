@@ -15,6 +15,9 @@ Singleton {
 
     // Marca: la rana solo en el estilo Ranitax; en los demás, una marca neutra.
     readonly property string mark: Quickshell.shellDir + (Settings.ui.style === "ranitax" ? "/assets/marca-ranitax.svg" : "/assets/marca.svg")
+    // Botón de inicio: silueta plana y monocroma (como el logo de Windows); se tiñe con el color del texto.
+    readonly property bool startMono: Settings.ui.style === "ranitax"
+    readonly property string startMark: startMono ? Quickshell.shellDir + "/assets/inicio.svg" : mark
     readonly property bool dark: (c.mode ?? (Settings.appearance?.mode ?? "dark")) !== "light"
 
     function col(name: string, fallback: string): color {
