@@ -79,3 +79,13 @@ Build del 2026-12-03 (`out/namcap.log`). Ningún aviso pide cambios; los errores
   librerías que pone el runtime de Steam.
 - **papirus-folders**, **paru**: solo dependencias implícitas.
 - **bibata-cursor-theme-bin**, **supergfxctl**, **tokyonight-gtk-theme-git**: sin avisos relevantes.
+
+## quickshell
+- **No es de AUR**: PKGBUILD oficial de Arch (`[extra]`), commit `341378af3c7a59abd642842b61a2831f89220ae9`
+  (2026-10-08), versión 0.3.2-1. Uso: R (la interfaz Charca). El repositorio de Arch no trae otros archivos que usar.
+- **Por qué se recompila** (`pkgrel=1.1`): el de `[extra]` se compiló con Qt 6.12.0 y el sistema ya trae
+  Qt 6.12.1; Quickshell usa APIs privadas de Qt y avisa "This is likely to cause crashes" (visto en la VM,
+  Task 11). Recompilado en el chroot limpio queda enlazado a las Qt actuales.
+- Único cambio además del `pkgrel`: `DISTRIBUTOR` (sale en `qs --version` y en los informes de fallos).
+- Cuando Arch publique `0.3.2-2` o una versión nueva, la suya gana (2 > 1.1) y esta carpeta se puede borrar.
+  Si las Qt vuelven a avanzar sin que Arch recompile, subir `pkgrel` (1.2…) y volver a construir.

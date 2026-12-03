@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # RanitaxOS: selector de fondo con Rofi (Super+W). Reescribe ~/.config/hypr/hyprpaper.conf y vuelve a poner el fondo.
 set -euo pipefail
+# Con la interfaz Charca abierta se usa su panel; si no (interfaz clásica), el menú de Rofi de abajo.
+qs -c ranitax ipc call fondos alternar >/dev/null 2>&1 && exit 0
 dir=/usr/share/backgrounds/ranitax
 elegido=$(find "$dir" ~/Imágenes ~/Pictures -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \) 2>/dev/null |
           sort | rofi -dmenu -i -p "🐸 Fondo") || exit 0

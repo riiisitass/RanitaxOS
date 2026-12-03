@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # RanitaxOS: chuleta de atajos de teclado (Super+F1), como la de Pop!_OS.
+# Con la interfaz Charca abierta se usa su panel; si no (interfaz clásica), el menú de Rofi de abajo.
+qs -c ranitax ipc call atajos alternar >/dev/null 2>&1 && exit 0
 rofi -dmenu -i -p "Atajos" -no-custom -theme-str 'window { width: 640px; }' >/dev/null <<'LISTA' || true
 Super                     Aplicaciones
 Super + Enter             Terminal

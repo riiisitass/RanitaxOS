@@ -62,7 +62,7 @@ function Get-SshKey {
 
 function Invoke-Ssh([string]$Cmd) {
     $key = Get-SshKey
-    & ssh -i $key -p $Port -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ConnectTimeout=10 `
+    & ssh -i $key -p $Port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 `
         -o LogLevel=ERROR "$User@127.0.0.1" $Cmd
     exit $LASTEXITCODE
 }
@@ -118,7 +118,7 @@ switch ($Action) {
     'push' {
         if (-not $Arg) { throw "Uso: vm.ps1 push <archivo>" }
         $key = Get-SshKey
-        & scp -i $key -P $Port -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR `
+        & scp -i $key -P $Port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR `
             $Arg "$User@127.0.0.1:"
         exit $LASTEXITCODE
     }

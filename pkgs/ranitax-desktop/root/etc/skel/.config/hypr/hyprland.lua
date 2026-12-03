@@ -10,7 +10,6 @@ local c = {
 local mod      = "SUPER"
 local terminal = "kitty"
 local files    = "thunar"
-local menu     = "rofi -show drun"
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
@@ -20,11 +19,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- Programas de /etc/xdg/autostart (applet de red, ribbit steam dgpu…)
     hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
-    hl.exec_cmd("ranitax-wallpaper-start")
     -- En el USB en vivo no se bloquea la pantalla (liveuser no tiene contraseña).
     hl.exec_cmd("[ -d /run/archiso ] || exec hypridle")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
+    -- Interfaz Charca (Quickshell): barra, dock, fondo, paneles y notificaciones. Si falla, pasa a Waybar.
+    hl.exec_cmd("ranitax-shell")
     -- Indicador en pantalla de volumen, brillo y Bloq Mayús (como GNOME o Windows).
     hl.exec_cmd("swayosd-server")
     -- Historial del portapapeles (Super+V).
@@ -86,6 +84,11 @@ hl.animation({ leaf = "border",     enabled = true, speed = 2.5, bezier = "defau
 hl.animation({ leaf = "fade",       enabled = true, speed = 2,   bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "rana", style = "slide" })
 
+-- Interfaz Charca (Quickshell): desenfoque detrás de la barra, el dock y los paneles; sin animación de Hyprland
+-- en los paneles (los anima la propia interfaz) ni en el fondo.
+hl.layer_rule({ name = "blur-charca", match = { namespace = "^ranitax-(barra|dock|avisos)$" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "blur-paneles", match = { namespace = "^ranitax-(lanzador|centro|energia|atajos|fondos|bienvenida)$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
+hl.layer_rule({ name = "fondo-sin-anim", match = { namespace = "^ranitax-fondo$" }, no_anim = true })
 hl.layer_rule({ name = "blur-waybar", match = { namespace = "^waybar$" }, blur = true })
 hl.layer_rule({ name = "blur-rofi",   match = { namespace = "^rofi$" },   blur = true })
 hl.layer_rule({ name = "blur-osd",    match = { namespace = "^swayosd$" }, blur = true })
@@ -114,7 +117,9 @@ hl.window_rule({ name = "pip", match = { title = "^(Picture-in-Picture|Imagen en
 
 ---- Atajos ----
 -- Super solo (al soltarlo): lanzador
-hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd("pkill rofi || " .. menu), { release = true })
+-- Paneles de la interfaz Charca: atajos globales (respuesta inmediata). Los scripts ranitax-* hacen lo mismo
+-- por IPC y, con la interfaz clásica, abren Rofi.
+hl.bind(mod .. " + SUPER_L", hl.dsp.global("ranitax:lanzador"), { release = true })
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(files))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("librewolf"))
@@ -123,13 +128,13 @@ hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + V", hl.dsp.exec_cmd("ranitax-clipboard"))
-hl.bind(mod .. " + I", hl.dsp.exec_cmd("ranitax-control"))
-hl.bind(mod .. " + F1", hl.dsp.exec_cmd("ranitax-keys"))
+hl.bind(mod .. " + I", hl.dsp.global("ranitax:centro"))
+hl.bind(mod .. " + F1", hl.dsp.global("ranitax:atajos"))
 hl.bind(mod .. " + period", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"))
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
-hl.bind(mod .. " + X", hl.dsp.exec_cmd("ranitax-power-menu"))
-hl.bind(mod .. " + W", hl.dsp.exec_cmd("ranitax-wallpaper"))
-hl.bind(mod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
+hl.bind(mod .. " + X", hl.dsp.global("ranitax:energia"))
+hl.bind(mod .. " + W", hl.dsp.global("ranitax:fondos"))
+hl.bind(mod .. " + N", hl.dsp.global("ranitax:centro"))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
 -- Fn+F5 en ASUS: siguiente perfil de ventilador
 hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next && notify-send -a ribbit '🐸 Ventilador' \"$(/usr/lib/ranitax/waybar-asus)\""))

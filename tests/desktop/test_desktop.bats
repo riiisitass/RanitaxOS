@@ -75,7 +75,7 @@ setup() {
 
 @test "atajos fijos del plan" {
     f=$SK/hypr/hyprland.lua
-    grep -Fq 'hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd("pkill rofi || " .. menu), { release = true })' "$f"
+    grep -Fq 'hl.bind(mod .. " + SUPER_L", hl.dsp.global("ranitax:lanzador"), { release = true })' "$f"
     grep -Fq 'hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))' "$f"
     grep -Fq 'hl.bind(mod .. " + E", hl.dsp.exec_cmd(files))' "$f"
     grep -Fq 'hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))' "$f"

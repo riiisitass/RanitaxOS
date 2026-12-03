@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# RanitaxOS: arranca la interfaz Charca (Quickshell: barra, dock, fondo, paneles y notificaciones).
+# Si se cae, la vuelve a abrir. Si se cae 3 veces en menos de un minuto (p. ej. Quickshell roto tras una
+# actualización de Qt), pasa a la interfaz clásica (Waybar + swaync + fondo) para no dejar el escritorio vacío.
+# RANITAX_QS y RANITAX_ESPERA solo los usan los tests.
+qs_cmd=${RANITAX_QS:-qs}
+espera=${RANITAX_ESPERA:-2}
+fallos=()
+
+clasica() {
+    notify-send -a RanitaxOS -u critical "🐸 La interfaz se cerró varias veces" \
+        "Se abrió la barra clásica. Revisa ~/.cache/quickshell/crashes y ejecuta: ribbit doctor" 2>/dev/null &
+    ranitax-wallpaper-start &
+    swaync &
+    exec waybar
+}
+
+while true; do
+    "$qs_cmd" -c ranitax && exit 0   # salida limpia (cerrar sesión)
+    ahora=$(date +%s)
+    recientes=()
+    for t in "${fallos[@]}"; do
+        ((ahora - t < 60)) && recientes+=("$t")
+    done
+    fallos=("${recientes[@]}" "$ahora")
+    ((${#fallos[@]} >= 3)) && clasica
+    sleep "$espera"
+done

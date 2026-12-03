@@ -25,7 +25,8 @@ stub() {  # <nombre> <cuerpo>
 
 @test "todo ranitax-* que usan Hyprland, Waybar y los menús existe en el paquete" {
     # Sin las líneas de comentario (nombran paquetes como ranitax-settings, que no son programas).
-    for n in $(cat "$H" "$W" $R/usr/bin/ranitax-* | grep -vE '^[[:space:]]*(#|--)' | grep -oE 'ranitax-[a-z-]+' | sort -u); do
+    # Sin las reglas de capa: nombran las capas de la interfaz (ranitax-barra, ranitax-fondo…), no programas.
+    for n in $(cat "$H" "$W" $R/usr/bin/ranitax-* | grep -vE '^[[:space:]]*(#|--)' | grep -v 'layer_rule' | grep -oE 'ranitax-[a-z-]+' | sort -u); do
         # ranitax-install es del live; ranitax-igpu/dgpu son enlaces de /dev/dri y ranitax-gpu una regla udev: no son programas.
         case $n in ranitax-install|ranitax-igpu|ranitax-dgpu|ranitax-gpu) continue ;; esac
         [ -f "$R/usr/bin/$n" ] || { echo "falta usr/bin/$n"; return 1; }
@@ -42,9 +43,9 @@ stub() {  # <nombre> <cuerpo>
 }
 
 @test "atajos: Super+I centro de control, Super+V portapapeles, Super+F1 atajos, Alt+Tab y capturas" {
-    grep -Fq 'hl.bind(mod .. " + I", hl.dsp.exec_cmd("ranitax-control"))' "$H"
+    grep -Fq 'hl.bind(mod .. " + I", hl.dsp.global("ranitax:centro"))' "$H"
     grep -Fq 'hl.bind(mod .. " + V", hl.dsp.exec_cmd("ranitax-clipboard"))' "$H"
-    grep -Fq 'hl.bind(mod .. " + F1", hl.dsp.exec_cmd("ranitax-keys"))' "$H"
+    grep -Fq 'hl.bind(mod .. " + F1", hl.dsp.global("ranitax:atajos"))' "$H"
     grep -Fq 'hl.bind("ALT + Tab"' "$H"
     grep -Fq 'hl.bind("Print", hl.dsp.exec_cmd("ranitax-screenshot zona"))' "$H"
     grep -Fq 'hl.bind("SHIFT + Print", hl.dsp.exec_cmd("ranitax-screenshot completa"))' "$H"
@@ -124,7 +125,8 @@ stub() {  # <nombre> <cuerpo>
     run bash $R/usr/bin/ranitax-wallpaper-start
     [ "$status" -eq 0 ]
     [ ! -e "$BATS_TEST_TMPDIR/swaybg" ]
-    grep -Fq 'hl.exec_cmd("ranitax-wallpaper-start")' "$H"
+    # Lo usa la interfaz clásica (ranitax-shell cuando Quickshell no arranca).
+    grep -q '^    ranitax-wallpaper-start &$' $R/usr/bin/ranitax-shell
 }
 
 @test "módulo de GPU: sin NVIDIA no muestra nada; con NVIDIA dormida dice Radeon" {
