@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-desktop
 pkgver=2026.12.03
-pkgrel=1
+pkgrel=2
 pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos 🐸'
 arch=('any')
 url='https://ranitaxos.invalid'

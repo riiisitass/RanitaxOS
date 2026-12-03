@@ -18,7 +18,10 @@ done
 
 # 2. Paleta (Global Constraints) en los archivos de tema: tests/config/palette-check.py --css
 for f in pkgs/ranitax-{desktop,branding,sddm-theme}/root/**/*.{css,rasi,conf,jsonc,qml,toml,ini,kvconfig,svg,lua}; do
-    if out=$(python3 tests/config/palette-check.py --css "$f" 2>&1); then ok "paleta $f"; else falla "paleta $f: $(grep FUERA <<<"$out" | tr -s ' ' | tr '\n' ' ')"; fi
+    extra=()
+    # Excepción de terminal (revisor, Task 7): solo Kitty y el prompt de Starship.
+    [[ $f == */kitty/kitty.conf || $f == */starship.toml ]] && extra=(--terminal)
+    if out=$(python3 tests/config/palette-check.py --css "${extra[@]}" "$f" 2>&1); then ok "paleta $f"; else falla "paleta $f: $(grep FUERA <<<"$out" | tr -s ' ' | tr '\n' ' ')"; fi
 done
 
 # 3. Hyprland (flag verificado en docs/hechos-verificados.md). Se valida la copia de /etc/skel en un HOME

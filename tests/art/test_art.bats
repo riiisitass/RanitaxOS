@@ -104,3 +104,13 @@ tam() { identify -format '%wx%h' "$1"; }
     # /etc/issue de Arch toma el nombre de os-release (agetty expande \S{PRETTY_NAME}).
     [[ $issue == *'\S{PRETTY_NAME}'* && $issue2 == *'\S{PRETTY_NAME}'* ]]
 }
+
+@test "palette-check --terminal: #bb9af7 y #7dcfff solo valen en la terminal" {
+    printf 'color5 #bb9af7
+color6 #7dcfff
+' > "$BATS_TEST_TMPDIR/kitty.conf"
+    run python3 $PALCHECK --css "$BATS_TEST_TMPDIR/kitty.conf"
+    [ "$status" -ne 0 ]
+    run python3 $PALCHECK --css --terminal "$BATS_TEST_TMPDIR/kitty.conf"
+    [ "$status" -eq 0 ]
+}
