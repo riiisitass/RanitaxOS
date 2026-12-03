@@ -1,0 +1,14 @@
+# RanitaxOS: servicios activados y desactivados por defecto (los aplica el instalador con systemctl preset).
+enable NetworkManager.service
+enable sddm.service
+enable scx_loader.service
+enable ananicy-cpp.service
+enable grub-btrfsd.service
+enable ufw.service
+enable systemd-timesyncd.service
+enable fstrim.timer
+# Dynamic Boost de NVIDIA; sin NVIDIA no hace nada.
+enable nvidia-powerd.service
+disable cups.service
+disable avahi-daemon.service
+disable bluetooth.service

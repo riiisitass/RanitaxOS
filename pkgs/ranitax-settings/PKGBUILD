@@ -1,0 +1,39 @@
+# Mantenedor: RanitaxOS
+pkgname=ranitax-settings
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='Configuración base de RanitaxOS: zram, scx, ntsync, ufw, snapper, GPU y región'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+depends=(
+  zram-generator scx-scheds scx-tools ananicy-cpp cachyos-ananicy-rules cachyos-settings
+  snapper snap-pac grub-btrfs ufw sudo
+  networkmanager pipewire wireplumber pipewire-pulse
+  gnome-keyring libsecret xdg-user-dirs flatpak
+  linux-firmware amd-ucode sof-firmware fwupd
+)
+backup=(
+  etc/locale.conf
+  etc/vconsole.conf
+  etc/X11/xorg.conf.d/00-keyboard.conf
+  etc/systemd/zram-generator.conf
+  etc/scx_loader/config.toml
+  etc/modprobe.d/ranitax-nvidia.conf
+  etc/mkinitcpio.conf.d/ranitax.conf
+  etc/sudoers.d/10-ranitax-pwfeedback
+  etc/ufw/applications.d/ranitax
+)
+install=ranitax-settings.install
+
+# Los archivos viven en root/ con la misma estructura que en el sistema.
+package() {
+  cd "$startdir/root"
+  find . -type f -printf '%P
+' | while read -r f; do
+    install -Dm644 "$f" "$pkgdir/$f"
+  done
+  chmod 0750 "$pkgdir/etc/sudoers.d"
+  chmod 0440 "$pkgdir/etc/sudoers.d/10-ranitax-pwfeedback"
+  chmod 0755 "$pkgdir/usr/lib/ranitax/ufw-defaults"
+}

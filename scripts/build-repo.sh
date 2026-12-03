@@ -85,7 +85,13 @@ build_dir() {  # <carpeta> <dir-repo> <nombre-repo>
         export GNUPGHOME="$RDIR/upstream-gnupg"
         install -d -m 700 "$GNUPGHOME"
         for k in keys/pgp/*.asc; do gpg --batch -q --import "$k"; done
-        makechrootpkg -c -r "$CHROOT" -D "$REPO"
+        # Paquetes que solo copian archivos (sin build() ni makedepends): no hace falta instalar sus
+        # dependencias de ejecución en el chroot (p. ej. linux-firmware para ranitax-settings).
+        local extra=()
+        if ! grep -q $'^\tmakedepends = ' <<<"$info" && ! grep -Eq '^build\(\)' PKGBUILD; then
+            extra=(-- --nodeps)
+        fi
+        makechrootpkg -c -r "$CHROOT" -D "$REPO" "${extra[@]}"
     )
 
     for pkg in "$work"/*.pkg.tar.zst; do

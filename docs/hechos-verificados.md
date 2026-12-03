@@ -90,3 +90,16 @@ con ese nombre; se usa el `-bin` de AUR).
 2. **Heroic, paru y Bibata** desde AUR (se mantiene el diseño). `paru` no se recompila en cada build: `build-repo.sh`
    reutiliza el paquete ya construido si no cambió su PKGBUILD (`.built-state`).
 3. **`proton-cachyos-slr`** queda como Proton de CachyOS por defecto.
+
+## Task 3 (2026-12-03)
+- **snapper** lee las plantillas de `/usr/share/snapper/config-templates/` (el paquete trae `default` ahí): la de RanitaxOS
+  va en `/usr/share/snapper/config-templates/ranitax` (el plan decía `/etc/snapper/config-templates/`).
+  Se usa con `snapper -c root create-config -t ranitax /` (Task 10).
+- **cachyos-settings** ya trae `/usr/lib/systemd/zram-generator.conf` (`zram-size = ram`), `/usr/lib/modules-load.d/ntsync.conf`,
+  reglas udev de RTD3 para NVIDIA y `options nvidia NVreg_InitializeSystemMemoryAllocations=0`. `ranitax-settings`
+  reemplaza el de zram desde `/etc` (mitad de la RAM) y vuelve a poner `NVreg_InitializeSystemMemoryAllocations=1`
+  (el 0 no borra la memoria entregada a la GPU; pendiente de confirmar con el revisor).
+- **ufw** dentro de un chroot: `ufw default …` y `ufw allow <perfil>` funcionan (iptables avisa, pero sale 0);
+  `ufw enable` no, por eso `ufw-defaults` deja `ENABLED=yes` en `/etc/ufw/ufw.conf` y lo aplica `ufw.service`.
+- El preset (`80-ranitax.preset`) solo actúa con `systemctl preset-all` o en el primer arranque: lo ejecutan la ISO (Task 9)
+  y el instalador (Task 10).
