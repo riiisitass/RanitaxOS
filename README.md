@@ -1,4 +1,4 @@
-# RanitaxOS 🐸
+# RanitaxOS
 
 Distro Linux basada en Arch para el uso diario y el gaming, con identidad de rana.
 

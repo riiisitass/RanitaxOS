@@ -48,7 +48,7 @@ cmd_rollback() {
         ribbit_say info "Instantáneas disponibles:"
         snapper -c root --csvout list --columns number,date,description |
             tail -n +2 | awk -F, '{printf "  %5s  %s  %s\n", $1, $2, $3}'
-        printf '🐸 Escribe el número de la instantánea a la que quieres volver: '
+        printf 'Escribe el número de la instantánea a la que quieres volver: '
         read -r id || true
         echo
         [[ -n $id ]] || ribbit_die "No elegiste ninguna instantánea. No se hizo nada."

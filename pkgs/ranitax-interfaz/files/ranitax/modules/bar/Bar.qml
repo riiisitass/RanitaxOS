@@ -60,11 +60,12 @@ Variants {
             Item {
                 implicitWidth: 26
                 implicitHeight: 26
-                Image {
-                    anchors.fill: parent
+                Icon {
+                    anchors.centerIn: parent
                     visible: !activeApp.win
-                    source: Theme.mark
-                    sourceSize: Qt.size(52, 52)
+                    text: "desktop_windows"
+                    size: 20
+                    color: Theme.fgMuted
                 }
                 AppIcon {
                     anchors.fill: parent
@@ -77,7 +78,7 @@ Variants {
                 Layout.leftMargin: 4
                 Layout.rightMargin: 6
                 Layout.maximumWidth: bar.width * 0.3 - 40
-                text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : "RanitaxOS"
+                text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : "Escritorio"
                 font.weight: Font.Bold
                 elide: Text.ElideRight
             }

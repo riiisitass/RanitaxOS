@@ -83,7 +83,7 @@ def main():
         datos = cargar(lc)
         # Claves duplicadas: un dict normal las perdería al guardar. Si las hay, no se toca el archivo.
         if contar(cargar(lc, mapper=vdf.VDFDict)) != contar(datos):
-            print(f"🐸 {lc} tiene claves repetidas: no se modifica.", file=sys.stderr)
+            print(f"{lc} tiene claves repetidas: no se modifica.", file=sys.stderr)
             continue
         apps = datos.setdefault("UserLocalConfigStore", {})
         for clave in ("Software", "Valve", "Steam", "apps"):
@@ -108,13 +108,13 @@ def main():
         # Validación: el resultado se vuelve a leer igual.
         if vdf.dumps(cargar(tmp), pretty=True) != texto:
             os.unlink(tmp)
-            print(f"🐸 La validación de {lc} falló: no se modificó.", file=sys.stderr)
+            print(f"La validación de {lc} falló: no se modificó.", file=sys.stderr)
             return 1
         copia = lc + ".ribbit-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         shutil.copy2(lc, copia)
         os.replace(tmp, lc)
         if not quiet:
-            print(f"🐸 {cambios} juego(s) ahora usan la NVIDIA. Copia de seguridad: {copia}")
+            print(f"{cambios} juego(s) ahora usan la NVIDIA. Copia de seguridad: {copia}")
     if check:
         print(faltan)
     return 0

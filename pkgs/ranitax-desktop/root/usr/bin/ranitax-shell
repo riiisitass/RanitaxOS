@@ -20,7 +20,7 @@ if [[ ${1:-} == --reiniciar ]]; then
 fi
 
 clasica() {
-    notify-send -a RanitaxOS -u critical "🐸 La interfaz se cerró varias veces" \
+    notify-send -a RanitaxOS -u critical "La interfaz se cerró varias veces" \
         "Se abrió la barra clásica. Revisa ~/.cache/quickshell/crashes y ejecuta: ribbit doctor" 2>/dev/null &
     ranitax-wallpaper-start &
     swaync &

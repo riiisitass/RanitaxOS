@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ribbit: mantenimiento de RanitaxOS. 🐸
+# ribbit: mantenimiento de RanitaxOS.
 # Códigos de salida: 0 = éxito, 1 = error del usuario o del entorno, 2 = uso incorrecto.
 # shellcheck source-path=SCRIPTDIR
 set -uo pipefail
@@ -11,7 +11,7 @@ source "$RIBBIT_LIB/common.sh" || { echo "ribbit: falta $RIBBIT_LIB/common.sh (r
 
 ribbit_help() {
     cat <<'AYUDA'
-🐸 ribbit: mantenimiento de RanitaxOS
+ribbit: mantenimiento de RanitaxOS
 
 Uso: ribbit <subcomando> [opciones]
 

@@ -24,13 +24,13 @@ juegos = json.load(open(sys.argv[1], encoding="utf-8"))
 q = sys.argv[2].lower()
 hallados = [j for j in juegos if q in j.get("name", "").lower()]
 if not hallados:
-    print(f"🐸 No encontré «{sys.argv[2]}» en la lista de juegos con anticheat.", file=sys.stderr)
+    print(f"No encontré «{sys.argv[2]}» en la lista de juegos con anticheat.", file=sys.stderr)
     sys.exit(1)
 for j in sorted(hallados, key=lambda j: j["name"])[:10]:
     e, texto = ESTADO.get(j.get("status"), ("🟡", j.get("status", "desconocido")))
     ac = ", ".join(j.get("anticheats") or []) or "anticheat desconocido"
     print(f"{e} {j['name']}: {texto} ({ac})")
 if len(hallados) > 10:
-    print(f"🐸 … y {len(hallados) - 10} más: afina la búsqueda.")
+    print(f"… y {len(hallados) - 10} más: afina la búsqueda.")
 PY
 }

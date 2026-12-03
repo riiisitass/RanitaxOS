@@ -2,7 +2,7 @@
 pkgname=ranitax-branding
 pkgver=2026.12.03
 pkgrel=2
-pkgdesc='Identidad de RanitaxOS: fondos, logo y os-release 🐸'
+pkgdesc='Identidad de RanitaxOS: fondos, logo y os-release'
 arch=('any')
 url='https://ranitaxos.invalid'
 # Código: GPL-3.0-or-later. Arte: la rana de frogcam, del autor (licencia del arte pendiente, ver §9 del diseño).

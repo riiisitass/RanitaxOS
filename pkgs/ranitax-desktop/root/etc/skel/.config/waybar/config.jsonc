@@ -30,7 +30,7 @@
         "custom/notificaciones"
     ],
     "custom/rana": {
-        "format": "🐸",
+        "format": "󰀻",
         "tooltip-format": "Aplicaciones (clic derecho: apagar, clic central: centro de control)",
         "on-click": "rofi -show drun",
         "on-click-right": "ranitax-power-menu",

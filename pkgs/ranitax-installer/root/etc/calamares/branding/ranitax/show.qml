@@ -27,7 +27,7 @@ Presentation {
             anchors.top: logo.bottom; anchors.topMargin: 20
             anchors.horizontalCenter: parent.horizontalCenter
             color: "#c0caf5"; font.pixelSize: 22
-            text: "Instalando RanitaxOS 🐸"
+            text: "Instalando RanitaxOS"
         }
     }
     Slide {
