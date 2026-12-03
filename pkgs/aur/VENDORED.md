@@ -96,3 +96,6 @@ Build del 2026-12-03 (`out/namcap.log`). Ningún aviso pide cambios; los errores
 - Se leyó el `install.sh` de upstream que ejecuta el PKGBUILD: solo copia archivos, crea enlaces y regenera la caché.
 - **Cambio local** (`pkgrel=1.1`): instala también la variante verde (`-t default green`); el sistema usa
   `WhiteSur-green-dark`. Papirus se queda instalado como respaldo.
+- **Cambio local** (`pkgrel=1.2`): borra los enlaces rotos de verdad (`find -xtype l`, en bucle). namcap además
+  marca como rotos enlaces que pasan por enlaces a carpetas (p. ej. `WhiteSur-dark/status/22 → ../../WhiteSur/status/22`),
+  que sí funcionan: excepción en `namcap-ignore`, limitada a enlaces dentro de `usr/share/icons/WhiteSur*`.
