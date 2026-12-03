@@ -1,0 +1,19 @@
+# Mantenedor: RanitaxOS
+# SOLO para la prueba de vuelta atrás (§3.4): vive en [ranitax-testing], nunca en [ranitax] ni en la ISO de release.
+# Rompe el escritorio a propósito: SDDM solo ve una sesión "RanitaxOS" cuyo Exec es /usr/bin/false.
+pkgname=ranitax-break
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='RanitaxOS: rompe la sesión gráfica para probar ribbit rollback (no instalar en equipos reales)'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+depends=('sddm')
+
+package() {
+  cd "$startdir/root"
+  local f
+  while IFS= read -r -d '' f; do
+    install -Dm644 "$f" "$pkgdir/${f#./}"
+  done < <(find . -type f -print0)
+}

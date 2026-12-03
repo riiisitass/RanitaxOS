@@ -20,7 +20,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- Programas de /etc/xdg/autostart (applet de red, ribbit steam dgpu…)
     hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
-    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("ranitax-wallpaper-start")
     -- En el USB en vivo no se bloquea la pantalla (liveuser no tiene contraseña).
     hl.exec_cmd("[ -d /run/archiso ] || exec hypridle")
     hl.exec_cmd("waybar")

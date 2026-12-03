@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# RanitaxOS: pone el fondo de pantalla. Usa hyprpaper; si no puede arrancar (pasa con algunas gráficas
+# virtuales, p. ej. VMSVGA de VirtualBox), usa swaybg con la misma imagen para que nunca quede gris.
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprpaper.conf
+img=$(sed -n 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*//p' "$conf" 2>/dev/null | head -1)
+[[ -f $img ]] || img=/usr/share/backgrounds/ranitax/charca.png
+pkill -x hyprpaper
+pkill -x swaybg
+hyprpaper >/dev/null 2>&1 &
+pid=$!
+sleep "${RANITAX_WALLPAPER_WAIT:-3}"
+if kill -0 "$pid" 2>/dev/null; then
+    exit 0
+fi
+exec swaybg -m fill -i "$img"

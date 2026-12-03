@@ -94,3 +94,20 @@ setup() {
     grep -qx 'TIMELINE_CREATE="no"' "$f"
     grep -qx 'FSTYPE="btrfs"' "$f"
 }
+
+@test "hook de locale: activa es_CL.UTF-8 y en_US.UTF-8 una sola vez y no toca las demás" {
+    export RANITAX_ROOT=$BATS_TEST_TMPDIR/r
+    mkdir -p "$RANITAX_ROOT/etc"
+    printf '#en_US.UTF-8 UTF-8
+#es_CL.UTF-8 UTF-8
+#de_DE.UTF-8 UTF-8
+' > "$RANITAX_ROOT/etc/locale.gen"
+    sh $R/usr/share/libalpm/scripts/ranitax-locale
+    sh $R/usr/share/libalpm/scripts/ranitax-locale
+    grep -qx 'es_CL.UTF-8 UTF-8' "$RANITAX_ROOT/etc/locale.gen"
+    grep -qx 'en_US.UTF-8 UTF-8' "$RANITAX_ROOT/etc/locale.gen"
+    grep -qx '#de_DE.UTF-8 UTF-8' "$RANITAX_ROOT/etc/locale.gen"
+    [ "$(grep -c '^es_CL' "$RANITAX_ROOT/etc/locale.gen")" -eq 1 ]
+    grep -qx 'Target = glibc' $R/usr/share/libalpm/hooks/ranitax-locale.hook
+}
+

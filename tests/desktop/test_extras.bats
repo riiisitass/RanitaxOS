@@ -103,3 +103,40 @@ stub() {  # <nombre> <cuerpo>
     grep -qx 'text/plain=org.gnome.TextEditor.desktop' "$f"
     grep -qx 'application/zip=org.gnome.FileRoller.desktop' "$f"
 }
+
+@test "fondo: si hyprpaper no arranca (gráficas virtuales) usa swaybg con la misma imagen" {
+    export XDG_CONFIG_HOME=$BATS_TEST_TMPDIR/cfg RANITAX_WALLPAPER_WAIT=1
+    mkdir -p "$XDG_CONFIG_HOME/hypr"
+    img=$BATS_TEST_TMPDIR/fondo.png; touch "$img"
+    printf 'wallpaper {\n    monitor =\n    path = %s\n}\n' "$img" > "$XDG_CONFIG_HOME/hypr/hyprpaper.conf"
+    stub pkill 'exit 0'
+    stub hyprpaper 'exit 1'
+    stub swaybg 'echo "swaybg $*" > "$BATS_TEST_TMPDIR/swaybg"'
+    run bash $R/usr/bin/ranitax-wallpaper-start
+    [ "$(cat "$BATS_TEST_TMPDIR/swaybg")" = "swaybg -m fill -i $img" ]
+}
+
+@test "fondo: si hyprpaper funciona no arranca swaybg" {
+    export XDG_CONFIG_HOME=$BATS_TEST_TMPDIR/cfg RANITAX_WALLPAPER_WAIT=1
+    stub pkill 'exit 0'
+    stub hyprpaper 'sleep 5'
+    stub swaybg 'touch "$BATS_TEST_TMPDIR/swaybg"'
+    run bash $R/usr/bin/ranitax-wallpaper-start
+    [ "$status" -eq 0 ]
+    [ ! -e "$BATS_TEST_TMPDIR/swaybg" ]
+    grep -Fq 'hl.exec_cmd("ranitax-wallpaper-start")' "$H"
+}
+
+@test "módulo de GPU: sin NVIDIA no muestra nada; con NVIDIA dormida dice Radeon" {
+    stub supergfxctl 'echo Hybrid'
+    export RANITAX_ROOT=$BATS_TEST_TMPDIR/r
+    mkdir -p "$RANITAX_ROOT/sys/bus/pci/devices/0000:00:02.0"
+    echo 0x15ad > "$RANITAX_ROOT/sys/bus/pci/devices/0000:00:02.0/vendor"
+    echo 0x030000 > "$RANITAX_ROOT/sys/bus/pci/devices/0000:00:02.0/class"
+    run sh $R/usr/lib/ranitax/waybar-gpu
+    [ -z "$output" ]
+    d=$RANITAX_ROOT/sys/bus/pci/devices/0000:01:00.0; mkdir -p "$d/power"
+    echo 0x10de > "$d/vendor"; echo 0x030200 > "$d/class"; echo suspended > "$d/power/runtime_status"
+    run sh $R/usr/lib/ranitax/waybar-gpu
+    jq -e '.class == "radeon"' <<<"$output"
+}

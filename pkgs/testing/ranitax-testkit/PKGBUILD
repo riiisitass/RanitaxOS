@@ -2,12 +2,14 @@
 # SOLO para ISOs de prueba (build.sh --test): nunca entra en [ranitax] ni en la ISO de release.
 pkgname=ranitax-testkit
 pkgver=2026.12.03
-pkgrel=1
+pkgrel=3
 pkgdesc='RanitaxOS: acceso SSH por llave para las pruebas en VM (no instalar en equipos reales)'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')
-depends=('openssh')
+# ranitax-settings: así se instala después y su ufw-defaults no queda por encima de la regla de SSH.
+depends=('openssh' 'ufw' 'ranitax-settings')
+install=ranitax-testkit.install
 
 package() {
   cd "$startdir/root"

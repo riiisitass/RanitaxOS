@@ -180,14 +180,17 @@ paquetes() { ls "$D/root/var/lib/pacman/local" | sed -E 's/-[^-]+-[^-]+$//'; }
     [ ! -e "$w/work" ]
 }
 
-@test "ranitax-testkit: sshd solo con llave, sin root y solo liveuser" {
+@test "ranitax-testkit: sshd solo con llave, sin root, llaves solo en /etc/ssh/ranitax-testkit y activo tras preset-all" {
     d=pkgs/testing/ranitax-testkit
     c=$d/root/etc/ssh/sshd_config.d/90-ranitax-testkit.conf
     grep -qx 'PermitRootLogin no' "$c"
     grep -qx 'PasswordAuthentication no' "$c"
     grep -qx 'KbdInteractiveAuthentication no' "$c"
-    grep -qx 'AllowUsers liveuser' "$c"
-    cmp "$d/root/etc/ssh/ranitax-testkit/liveuser" vm/ranitax-test.pub
+    # Nunca las llaves del HOME del usuario (~/.ssh): solo la de pruebas en /etc/ssh/ranitax-testkit.
+    ! grep -qE '^AuthorizedKeysFile.*(%h|~)/\.ssh' "$c" || false
+    grep -qx "enable sshd.service" "$d/root/usr/lib/systemd/system-preset/50-ranitax-testkit.preset"
+    grep -qx "AuthorizedKeysFile /etc/ssh/ranitax-testkit/authorized_keys" "$c"
+    cmp "$d/root/etc/ssh/ranitax-testkit/authorized_keys" vm/ranitax-test.pub
     grep -qx 'vm/ranitax-test' .gitignore
     [ ! -e vm/ranitax-test ] || ! git ls-files --error-unmatch vm/ranitax-test 2>/dev/null
 }

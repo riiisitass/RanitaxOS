@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: selector de fondo con Rofi (Super+W). Reescribe ~/.config/hypr/hyprpaper.conf y reinicia hyprpaper.
+# RanitaxOS: selector de fondo con Rofi (Super+W). Reescribe ~/.config/hypr/hyprpaper.conf y vuelve a poner el fondo.
 set -euo pipefail
 dir=/usr/share/backgrounds/ranitax
 elegido=$(find "$dir" ~/Imágenes ~/Pictures -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \) 2>/dev/null |
@@ -8,5 +8,4 @@ elegido=$(find "$dir" ~/Imágenes ~/Pictures -maxdepth 1 -type f \( -name '*.png
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprpaper.conf
 mkdir -p "$(dirname "$conf")"
 printf '# RanitaxOS: fondo de pantalla (Super+W para elegir otro)\nwallpaper {\n    monitor =\n    path = %s\n    fit_mode = cover\n}\n' "$elegido" > "$conf"
-pkill -x hyprpaper || true
-setsid -f hyprpaper >/dev/null 2>&1
+setsid -f ranitax-wallpaper-start >/dev/null 2>&1
