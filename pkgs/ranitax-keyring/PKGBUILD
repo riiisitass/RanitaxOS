@@ -1,0 +1,17 @@
+# Mantenedor: RanitaxOS
+pkgname=ranitax-keyring
+pkgver=2026.12.02
+pkgrel=1
+pkgdesc='Llave GPG del repositorio [ranitax] de RanitaxOS'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+install=ranitax-keyring.install
+source=('ranitax.gpg' 'ranitax-trusted' 'ranitax-revoked')
+sha256sums=('151677e0f63d28775f768457154cd2a5ff0ba3dd42f617064195b8d3a245206e'
+            'a1895ee0762a4c4beff6c15570f2af7d922f1398c8ba26eed07045971a55806f'
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+
+package() {
+    install -Dm644 -t "$pkgdir/usr/share/pacman/keyrings/" ranitax.gpg ranitax-trusted ranitax-revoked
+}

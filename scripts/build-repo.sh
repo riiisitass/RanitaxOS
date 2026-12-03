@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# RanitaxOS: compila los paquetes de pkgs/ en un chroot limpio, los firma y arma el repositorio [ranitax].
+# Uso (dentro de WSL, como builder):  bash scripts/build-repo.sh [--testing]
+#
+# Orden: pkgs/aur/* → repo-add → pkgs/ranitax-* y pkgs/ribbit (resuelven contra [ranitax] ya poblado).
+# Con --testing, además pkgs/testing/* en el repositorio aparte [ranitax-testing].
+# Solo recompila un paquete si cambió su versión o el contenido de su carpeta (estado en out/.built-state).
+#
+# El repositorio de trabajo vive en ext4 (/srv/ranitax-repo, /srv/ranitax-testing-repo) y al final se copia
+# a out/repo y out/repo-testing.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+ROOT=$PWD
+
+TESTING=0
+[[ ${1:-} == --testing ]] && TESTING=1
+
+RDIR="$HOME/.ranitax"
+export GNUPGHOME="$RDIR/gnupg"
+PASSFILE="$RDIR/passphrase"
+CHROOT="$RDIR/chroot"
+REPO=/srv/ranitax-repo
+TREPO=/srv/ranitax-testing-repo
+STATE="$ROOT/out/.built-state"
+CONF="$ROOT/scripts/chroot-pacman.conf"
+
+msg() { printf '\e[1;32m==>\e[0m %s\n' "$*"; }
+die() { printf '\e[1;31mError:\e[0m %s\n' "$*" >&2; exit 1; }
+
+[[ -s $PASSFILE && -f keys/FINGERPRINT ]] || die "Falta la llave de firma: ejecuta antes scripts/gpg-key.sh"
+FPR=$(<keys/FINGERPRINT)
+export GPGKEY=$FPR
+
+# Precarga la contraseña en gpg-agent para que repo-add firme sin preguntar.
+KEYGRIP=$(gpg --batch --with-colons --with-keygrip --list-secret-keys "$FPR" | awk -F: '/^grp:/{print $10; exit}')
+gpg-connect-agent /bye >/dev/null
+/usr/lib/gnupg/gpg-preset-passphrase --preset "$KEYGRIP" < "$PASSFILE"
+
+sign() { gpg --batch --yes --pinentry-mode loopback --passphrase-file "$PASSFILE" -u "$FPR" --detach-sign "$1"; }
+
+# Base de datos vacía y firmada si aún no existe (pacman -Sy necesita encontrarla).
+init_repo() {  # <dir> <nombre>
+    sudo install -d -o "$USER" -g "$USER" "$1"
+    if [[ ! -f $1/$2.db.tar.gz ]]; then
+        repo-add --sign --key "$FPR" "$1/$2.db.tar.gz" >/dev/null
+    fi
+}
+
+init_repo "$REPO" ranitax
+((TESTING)) && init_repo "$TREPO" ranitax-testing
+
+mkdir -p "$ROOT/out"
+touch "$STATE"
+
+if [[ ! -d $CHROOT/root ]]; then
+    msg "Creando el chroot limpio de construcción"
+    mkdir -p "$CHROOT"
+    sudo mkarchroot -C "$CONF" "$CHROOT/root" base-devel
+fi
+
+build_dir() {  # <carpeta> <dir-repo> <nombre-repo>
+    local dir=$1 repo=$2 name=$3 info ver hash key work pkg
+    info=$(cd "$dir" && makepkg --printsrcinfo)
+    ver=$(awk -F' = ' '/^\tepoch/{e=$2":"} /^\tpkgver/{v=$2} /^\tpkgrel/{r=$2} END{print e v "-" r}' <<<"$info")
+    hash=$(cd "$dir" && find . -type f ! -name '*.pkg.tar.*' ! -path './src/*' ! -path './pkg/*' -print0 \
+           | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+    key="$dir $ver $hash"
+    if grep -qxF "$key" "$STATE"; then
+        echo "   sin cambios: $dir ($ver)"
+        return
+    fi
+
+    msg "Compilando $dir ($ver)"
+    # [ranitax] al día dentro del chroot base (el repo se monta solo durante la actualización).
+    sudo arch-nspawn "$CHROOT/root" --bind-ro="$REPO" pacman -Syu --noconfirm >/dev/null
+
+    work=$(mktemp -d)
+    cp -r "$dir"/. "$work/"
+    (cd "$work" && makechrootpkg -c -r "$CHROOT" -D "$REPO")
+
+    for pkg in "$work"/*.pkg.tar.zst; do
+        sign "$pkg"
+        cp "$pkg" "$pkg.sig" "$repo/"
+        repo-add --sign --verify --key "$FPR" -R "$repo/$name.db.tar.gz" "$repo/$(basename "$pkg")"
+    done
+    rm -rf "$work"
+
+    grep -v "^$dir " "$STATE" > "$STATE.tmp" || true
+    echo "$key" >> "$STATE.tmp"
+    mv "$STATE.tmp" "$STATE"
+}
+
+shopt -s nullglob
+for d in pkgs/aur/*/; do build_dir "${d%/}" "$REPO" ranitax; done
+for d in pkgs/ranitax-*/ pkgs/ribbit/; do
+    [[ -f $d/PKGBUILD ]] && build_dir "${d%/}" "$REPO" ranitax
+done
+if ((TESTING)); then
+    for d in pkgs/testing/*/; do build_dir "${d%/}" "$TREPO" ranitax-testing; done
+fi
+
+msg "Copiando el repositorio a out/"
+rm -rf out/repo && cp -rL "$REPO" out/repo
+if ((TESTING)); then
+    rm -rf out/repo-testing && cp -rL "$TREPO" out/repo-testing
+fi
+msg "Repositorio listo: out/repo ($(find out/repo -name '*.pkg.tar.zst' | wc -l) paquetes)"

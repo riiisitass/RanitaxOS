@@ -80,3 +80,13 @@ vendoriza, pero el diseño (§3.2) limita `[cachyos]` a kernels, NVIDIA, `proton
 y `cachyos-ananicy-rules`. Se aplica el diseño: **Heroic y paru se vendorizan desde AUR** (coste: `paru` compila Rust
 en cada build). Cambiarlo es quitar dos carpetas de `pkgs/aur/`. Lo mismo para `bibata-cursor-theme` (en `[cachyos]`
 con ese nombre; se usa el `-bin` de AUR).
+
+## Decisiones del revisor (2026-12-02)
+1. **`ranitax-dgpu-run`** (aprobado): envoltorio que ejecuta `prime-run "$@"` solo si hay una NVIDIA utilizable y, si no,
+   `exec "$@"` sin tocar variables. Comprobación: existe `/dev/dri/ranitax-dgpu` **y** el módulo está cargado
+   (`/proc/driver/nvidia/version`). No se usa `nvidia-smi` para esto: despierta la RTX y anula RTD3.
+   Lo usan Lutris (`prefix_command: ranitax-dgpu-run`), `ribbit steam dgpu` (`ranitax-dgpu-run %command%`, nativos y Proton)
+   y Heroic si hiciera falta. Va en `ranitax-settings` (Task 3) o en `ribbit` (Task 5).
+2. **Heroic, paru y Bibata** desde AUR (se mantiene el diseño). `paru` no se recompila en cada build: `build-repo.sh`
+   reutiliza el paquete ya construido si no cambió su PKGBUILD (`.built-state`).
+3. **`proton-cachyos-slr`** queda como Proton de CachyOS por defecto.

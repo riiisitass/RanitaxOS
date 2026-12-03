@@ -75,5 +75,9 @@ fi
 printf 'builder ALL=(ALL:ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/10-builder
 chmod 0440 /etc/sudoers.d/10-builder
 visudo -cf /etc/sudoers.d/10-builder >/dev/null
+# El repositorio está en /mnt/c (dueño: el usuario de Windows); sin esto git se niega a leerlo.
+if ! sudo -u builder git config --global --get-all safe.directory | grep -qx '\*'; then
+    sudo -u builder git config --global --add safe.directory '*'
+fi
 
 msg "Listo: entorno de construcción de RanitaxOS preparado."
