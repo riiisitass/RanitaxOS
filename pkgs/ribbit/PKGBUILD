@@ -1,0 +1,22 @@
+# Mantenedor: RanitaxOS
+pkgname=ribbit
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás 🐸'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+# Task 5 añade las del resto de subcomandos (mesa-utils, python-vdf, efibootmgr…).
+depends=('bash' 'pacman-contrib' 'snapper' 'curl' 'grub' 'util-linux' 'sudo')
+optdepends=(
+  'paru: actualizar paquetes de AUR'
+  'flatpak: actualizar aplicaciones Flatpak'
+  'fwupd: buscar actualizaciones de firmware'
+  'hyprland: revisar la configuración tras actualizar'
+)
+
+package() {
+  cd "$startdir"
+  install -Dm755 ribbit "$pkgdir/usr/bin/ribbit"
+  install -Dm644 -t "$pkgdir/usr/lib/ribbit/" lib/*.sh
+}

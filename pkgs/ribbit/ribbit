@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# ribbit: mantenimiento de RanitaxOS. 🐸
+# Códigos de salida: 0 = éxito, 1 = error del usuario o del entorno, 2 = uso incorrecto.
+# shellcheck source-path=SCRIPTDIR
+set -uo pipefail
+
+RIBBIT_LIB=${RIBBIT_LIB:-$(dirname "$(readlink -f "$0")")/lib}
+[[ -d $RIBBIT_LIB ]] || RIBBIT_LIB=/usr/lib/ribbit
+# shellcheck source=lib/common.sh
+source "$RIBBIT_LIB/common.sh" || { echo "ribbit: falta $RIBBIT_LIB/common.sh (reinstala ribbit)." >&2; exit 1; }
+
+ribbit_help() {
+    cat <<'AYUDA'
+🐸 ribbit: mantenimiento de RanitaxOS
+
+Uso: ribbit <subcomando> [opciones]
+
+  update [--from <carpeta>]   Crea una instantánea y actualiza todo (pacman, AUR, Flatpak, firmware).
+                              Con --from, instala el repositorio [ranitax] copiado en un USB, sin internet.
+  clean                       Borra paquetes viejos de la caché, huérfanos, registros y instantáneas antiguas.
+  rollback [<id>]             Vuelve a una instantánea anterior (si arrancaste desde una, a esa).
+  help                        Muestra esta ayuda.
+AYUDA
+}
+
+cmd=${1:-help}
+(($#)) && shift
+case $cmd in
+    help | -h | --help) ribbit_help ;;
+    update | clean | rollback)
+        export RIBBIT_CMD=$cmd  # lo usa ribbit_need_root para volver a ejecutarse con sudo
+        # shellcheck source=/dev/null
+        source "$RIBBIT_LIB/$cmd.sh"
+        "cmd_$cmd" "$@"
+        ;;
+    *)
+        ribbit_say err "No conozco el subcomando «$cmd»."
+        ribbit_help >&2
+        exit 2
+        ;;
+esac

@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+while (($#)); do case $1 in -u) shift 2 ;; -*) shift ;; *) break ;; esac; done
+exec "$@"

@@ -1,0 +1,118 @@
+#!/usr/bin/env bats
+# ribbit update (Task 4). Ejecutar en WSL: bats tests/ribbit/
+load helpers
+
+setup() { setup_ribbit; }
+
+@test "sin red no crea instantánea" {
+    export STUB_NET=fail
+    run "$RIBBIT" update
+    [ "$status" -eq 1 ]
+    [[ $output == *"No hay internet."* ]]
+    ! called "snapper"
+    ! called "pacman"
+}
+
+@test "con db.lck no crea instantánea" {
+    touch "$RIBBIT_ROOT/var/lib/pacman/db.lck"
+    run "$RIBBIT" update
+    [ "$status" -eq 1 ]
+    [[ $output == *"$RIBBIT_ROOT/var/lib/pacman/db.lck"* ]]
+    ! called "snapper"
+    ! called "pacman -Su"
+}
+
+@test "kernel nuevo sin módulo aborta antes de pacman -Su" {
+    export STUB_QU="linux-cachyos 7.3.5-2 -> 7.3.6-1"
+    export STUB_INSTALLED="linux-cachyos linux-cachyos-nvidia-open"
+    export STUB_SI="linux-cachyos-nvidia-open=7.3.5-2"
+    run "$RIBBIT" update
+    [ "$status" -eq 1 ]
+    [[ $output == *"El módulo NVIDIA para el kernel 7.3.6-1 aún no está publicado. Hoy no se actualiza nada; prueba mañana."* ]]
+    ! called "snapper"
+    ! called "pacman -Su"
+}
+
+@test "kernel nuevo con módulo de la misma versión actualiza" {
+    export STUB_QU="linux-cachyos 7.3.5-2 -> 7.3.6-1"
+    export STUB_INSTALLED="linux-cachyos linux-cachyos-nvidia-open"
+    export STUB_SI="linux-cachyos-nvidia-open=7.3.6-1"
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+    called "pacman -Su --noconfirm"
+}
+
+@test "kernel LTS nuevo sin módulo también aborta" {
+    export STUB_QU="foo 1-1 -> 1-2;linux-cachyos-lts 6.18.64-1 -> 6.18.65-1"
+    export STUB_INSTALLED="linux-cachyos-lts linux-cachyos-lts-nvidia-open"
+    export STUB_SI="linux-cachyos-lts-nvidia-open=6.18.64-1"
+    run "$RIBBIT" update
+    [ "$status" -eq 1 ]
+    [[ $output == *"6.18.65-1 aún no está publicado"* ]]
+    ! called "pacman -Su"
+}
+
+@test "orden de llamadas: Sy, Qu, snapper create, Su, paru, flatpak, fwupdmgr" {
+    export STUB_QU="foo 1-1 -> 1-2"
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+    run bash -c "grep -oE '^(pacman -Sy|pacman -Qu|snapper .*create|pacman -Su|paru|flatpak|fwupdmgr)' '$CALLS' | sed -E 's/^snapper .*create/snapper create/' | uniq | tr '\n' ','"
+    [ "$output" = "pacman -Sy,pacman -Qu,snapper create,pacman -Su,paru,flatpak,fwupdmgr," ]
+}
+
+@test "la instantánea se crea en la configuración root con descripción" {
+    run "$RIBBIT" update
+    called 'snapper -c root create -d ribbit update'
+}
+
+@test "si snapper create falla no llama pacman -Su" {
+    export STUB_SNAPPER_CREATE=fail
+    run "$RIBBIT" update
+    [ "$status" -eq 1 ]
+    ! called "pacman -Su"
+}
+
+@test "sin HYPRLAND_INSTANCE_SIGNATURE no llama hyprctl y sale 0" {
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+    ! called "hyprctl"
+}
+
+@test "con sesión de Hyprland avisa de errores de configuración sin fallar" {
+    export HYPRLAND_INSTANCE_SIGNATURE=abc STUB_HYPR_ERRORS="hyprland.conf: línea 3: error"
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+    called "hyprctl configerrors"
+    [[ $output == *"línea 3"* ]]
+}
+
+@test "fwupdmgr sin actualizaciones (código 2) no es un error" {
+    export STUB_FWUPD_RC=2
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+}
+
+@test "--from con repo sin firma sale 1" {
+    usb="$BATS_TEST_TMPDIR/usb"; mkdir -p "$usb"; touch "$usb/ranitax.db"
+    run "$RIBBIT" update --from "$usb"
+    [ "$status" -eq 1 ]
+    [[ $output == *"no está firmado"* ]]
+    ! called "snapper"
+    ! called "pacman -Su"
+}
+
+@test "--from con repo firmado no necesita red y usa SigLevel Required" {
+    export STUB_NET=fail
+    usb="$BATS_TEST_TMPDIR/usb"; mkdir -p "$usb"; touch "$usb/ranitax.db" "$usb/ranitax.db.sig"
+    run "$RIBBIT" update --from "$usb"
+    [ "$status" -eq 0 ]
+    conf=$(grep -oE 'pacman --config [^ ]+ -Su' "$CALLS" | awk '{print $3}')
+    [ -n "$conf" ]
+    called "pacman --config $conf -Su --noconfirm"
+    ! called "paru"
+}
+
+@test "--from sin carpeta es uso incorrecto (código 2)" {
+    run "$RIBBIT" update --from
+    [ "$status" -eq 2 ]
+}

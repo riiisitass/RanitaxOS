@@ -1,0 +1,49 @@
+# shellcheck shell=bash
+# ribbit: funciones comunes.
+
+RIBBIT_ROOT=${RIBBIT_ROOT:-/}
+RIBBIT_ROOT=${RIBBIT_ROOT%/}
+
+# ribbit_say <ok|warn|err|info> <mensaje>: con colores de la paleta solo si la salida es una terminal.
+ribbit_say() {
+    local nivel=$1; shift
+    local color=''
+    case $nivel in
+        ok) color='158;206;106' ;;    # #9ece6a
+        warn) color='224;175;104' ;;  # #e0af68
+        err) color='247;118;142' ;;   # #f7768e
+        *) color='122;162;247' ;;     # #7aa2f7
+    esac
+    local fd=1
+    [[ $nivel == err || $nivel == warn ]] && fd=2
+    if [[ -t $fd && -z ${NO_COLOR:-} ]]; then
+        printf '\e[38;2;%sm🐸 %s\e[0m\n' "$color" "$*" >&"$fd"
+    else
+        printf '🐸 %s\n' "$*" >&"$fd"
+    fi
+}
+
+ribbit_die() { ribbit_say err "$1"; exit "${2:-1}"; }
+
+# ribbit_need_root "$@": si no es root, se vuelve a ejecutar con sudo (conservando la sesión de Hyprland).
+# RIBBIT_NO_ROOT=1 lo desactiva (tests).
+ribbit_need_root() {
+    [[ ${RIBBIT_NO_ROOT:-0} == 1 || $EUID -eq 0 ]] && return 0
+    # Si ya se relanzó con sudo y sigue sin ser root, no insistir (evita un bucle).
+    [[ ${RIBBIT_VIA_SUDO:-0} == 1 ]] && ribbit_die "sudo no dio permisos de administrador."
+    exec sudo --preserve-env=HYPRLAND_INSTANCE_SIGNATURE,XDG_RUNTIME_DIR         env RIBBIT_VIA_SUDO=1 "$(readlink -f "$0")" "$RIBBIT_CMD" "$@"
+}
+
+# Ejecuta un comando como el usuario que llamó a sudo (paru y hyprctl no deben correr como root).
+ribbit_as_user() {
+    if [[ $EUID -eq 0 && -n ${SUDO_USER:-} ]]; then
+        sudo -u "$SUDO_USER" env HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-}" \
+            XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u "$SUDO_USER")}" "$@"
+    else
+        "$@"
+    fi
+}
+
+ribbit_has_network() {
+    curl -fsSI --max-time 5 -o /dev/null https://geo.mirror.pkgbuild.com
+}

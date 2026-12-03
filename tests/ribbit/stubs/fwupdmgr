@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+[[ $1 == get-updates ]] && exit "${STUB_FWUPD_RC:-0}"
+exit 0
