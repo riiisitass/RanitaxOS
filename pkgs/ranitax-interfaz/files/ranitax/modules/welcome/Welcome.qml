@@ -236,7 +236,11 @@ PanelWindow {
                 required property int index
                 readonly property bool on: win.chosen === modelData.id
                 readonly property real k: win.stage(1 + index)
-                width: Math.min(400, (win.width - 240) / 4 - 21); height: width * 1.1; radius: 28
+                // RanitaxOS: el ancho depende de cuántos estilos hay (son 5) y la altura, del texto,
+                // para que en pantallas de 1280 o 1366 px no se corten las tarjetas ni sus descripciones.
+                readonly property int n: win.options.length
+                width: Math.min(400, (win.width - 160 - 28 * (n - 1)) / n)
+                height: Math.max(width * 1.1, info.y + info.implicitHeight + 26); radius: 28
                 color: on ? Qt.rgba(0.2, 0.18, 0.28, 0.92) : area.containsMouse ? Qt.rgba(0.17, 0.15, 0.22, 0.9) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
                 border.width: on ? 3 : 1
                 border.color: on ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.08)
@@ -247,19 +251,20 @@ PanelWindow {
                 Behavior on color { ColorAnimation { duration: 150 } }
                 Mini { x: 18; y: 18; width: parent.width - 36; height: (parent.width - 36) * 0.6; kind: c.modelData.id }
                 Column {
+                    id: info
                     x: 26; y: (c.width - 36) * 0.6 + 42; width: parent.width - 52; spacing: 10
-                    Row {
-                        spacing: 12
-                        Txt { text: c.modelData.name; color: "#EDE9F7"; font.pixelSize: 28; font.weight: Font.Bold }
+                    Flow {
+                        width: parent.width
+                        spacing: 10
+                        Txt { text: c.modelData.name; color: "#EDE9F7"; font.pixelSize: Math.max(19, Math.min(28, c.width * 0.1)); font.weight: Font.Bold }
                         Rectangle {
                             visible: c.modelData.tag !== ""
-                            anchors.verticalCenter: parent.verticalCenter
                             width: tagTxt.implicitWidth + 22; height: 28; radius: 14
                             color: c.modelData.tag === "Recomendado" ? Qt.rgba(0.77, 0.75, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
                             Txt { id: tagTxt; anchors.centerIn: parent; text: c.modelData.tag; color: c.modelData.tag === "Recomendado" ? "#C5C0FF" : "#A39DB8"; font.pixelSize: 14; font.weight: Font.DemiBold }
                         }
                     }
-                    Txt { width: parent.width; wrapMode: Text.WordWrap; text: c.modelData.desc; color: "#A39DB8"; font.pixelSize: 18 }
+                    Txt { width: parent.width; wrapMode: Text.WordWrap; text: c.modelData.desc; color: "#A39DB8"; font.pixelSize: Math.max(13, Math.min(18, c.width * 0.065)) }
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 30
