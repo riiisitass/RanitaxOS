@@ -10,7 +10,7 @@ MARK=art/src/frog_mark.svg
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-PALETA=(1a1b26 24283b 2f344d 565f89 a9b1d6 c0caf5 9ece6a b2e07f 8ec45a c3e894 5f8a39 eef2ff 7aa2f7 e0af68 f7768e)
+PALETA=(1a1b26 24283b 2f344d 565f89 a9b1d6 c0caf5 84b98e 9cc9a4 6fa67b b6dcbc 3f6a4b eef2ff 7aa2f7 e0af68 f7768e)
 SIN_FECHA=(-strip -define 'png:exclude-chunks=date,time')
 
 rm -rf "$OUT"

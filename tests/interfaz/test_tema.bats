@@ -19,7 +19,7 @@ setup() {
 @test "de fábrica (estilo Ranitax): paleta fija de la rana, íconos WhiteSur verdes y esquinas redondas" {
     run $TEMA apply
     [ "$status" -eq 0 ]
-    grep -q '"primary": "#9ece6a"' "$S/colors.json"
+    grep -q '"primary": "#84b98e"' "$S/colors.json"
     grep -q '"surface": "#1a1b26"' "$S/colors.json"
     [ "$(cat "$S/icon-theme")" = "WhiteSur-green-dark" ]
     grep -q 'rounding = 14,' "$S/hyprland-tema.lua"
@@ -28,7 +28,7 @@ setup() {
     grep -q 'tema-vidrio' "$S/hyprland-tema.lua"
     ! grep -q 'tema-flotantes' "$S/hyprland-tema.lua"
     grep -q 'Generado por ranitax-tema' "$XDG_CONFIG_HOME/kitty/ranitax-tema.conf"
-    grep -q '@define-color accent_color #9ece6a;' "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
+    grep -q '@define-color accent_color #84b98e;' "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
     grep -q 'icon_theme=WhiteSur-green-dark' "$XDG_CONFIG_HOME/qt6ct/qt6ct.conf"
 }
 
@@ -37,7 +37,7 @@ setup() {
     run $TEMA set appearance.accent '#2F7BFF'
     run $TEMA set windows.corners sharp
     [ "$status" -eq 0 ]
-    ! grep -q '"primary": "#9ece6a"' "$S/colors.json"
+    ! grep -q '"primary": "#84b98e"' "$S/colors.json"
     [ "$(cat "$S/icon-theme")" = "WhiteSur-dark" ]
     grep -q 'rounding = 0,' "$S/hyprland-tema.lua"
 }
@@ -166,4 +166,13 @@ setup() {
     [ "$(grep -o 'icon = "[^"]*"' "$f" | tr '\n' ' ')" = 'icon = "×" icon = "−" icon = "□" ' ]
     run $TEMA set windows.titlebars false
     grep -qF 'enabled = false, bar_height' "$f"
+}
+
+@test "el verde de la casa en otro estilo usa la paleta hecha a mano (no la calculada, que sale fosforescente)" {
+    run $TEMA set ui.style custom
+    run $TEMA set appearance.accent '#9ECE6A'    # el lima de antes: se toma como el verde jade nuevo
+    grep -q '"primary": "#84b98e"' "$S/colors.json"
+    grep -q '"primary_container": "#3f6a4b"' "$S/colors.json"
+    run $TEMA set appearance.accent '#84B98E'
+    grep -q '"primary": "#84b98e"' "$S/colors.json"
 }

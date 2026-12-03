@@ -13,8 +13,8 @@ Sale 0 si todo cumple, 1 si no.
 import re
 import sys
 
-PALETA = ["1a1b26", "24283b", "2f344d", "565f89", "a9b1d6", "c0caf5", "9ece6a", "b2e07f",
-          "8ec45a", "c3e894", "5f8a39", "eef2ff", "7aa2f7", "e0af68", "f7768e"]
+PALETA = ["1a1b26", "24283b", "2f344d", "565f89", "a9b1d6", "c0caf5", "84b98e", "9cc9a4",
+          "6fa67b", "b6dcbc", "3f6a4b", "eef2ff", "7aa2f7", "e0af68", "f7768e"]
 # Excepción de terminal (aprobada por el revisor, Task 7): morado y cian de Tokyo Night, solo con --terminal
 # (Kitty y el prompt), para que los colores ANSI se distingan. Ninguna otra pieza puede usarlos.
 TERMINAL = ["bb9af7", "7dcfff"]

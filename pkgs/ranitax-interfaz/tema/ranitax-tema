@@ -37,6 +37,9 @@ MARKER = "Generado por ranitax-tema"
 DEV = bool(os.environ.get("RANITAX_DEV"))
 
 BRAND_ACCENT = "#6A5CFF"
+RANITAX_ACCENT = "#84b98e"     # verde jade de la rana (paleta-ranitax.json)
+# Acentos guardados por versiones anteriores que equivalen al de ahora (el lima resultaba chillón).
+LEGACY_ACCENTS = {"#9ece6a": RANITAX_ACCENT}
 FALLBACK_SETTINGS = {
     "appearance": {
         "mode": "dark",
@@ -199,11 +202,13 @@ def palette(s):
         except (subprocess.SubprocessError, ValueError, KeyError) as e:
             print(f"ranitax-tema: matugen falló ({e}); uso la paleta fija", file=sys.stderr)
     # Estilo Ranitax en modo oscuro: la paleta fija de la rana (hecha a mano, no calculada).
-    if s.get("ui", {}).get("style") == "ranitax" and mode == "dark":
+    # También con el verde de la casa elegido como acento en otro estilo: calculada sale fosforescente.
+    accent = str(s["appearance"].get("accent") or BRAND_ACCENT)
+    accent = LEGACY_ACCENTS.get(accent.lower(), accent)
+    if (s.get("ui", {}).get("style") == "ranitax" or accent.lower() == RANITAX_ACCENT) and mode == "dark":
         fixed = read_json(SHARE / "paleta-ranitax.json").get("dark")
         if fixed:
             return mode, fixed, False
-    accent = str(s["appearance"].get("accent") or BRAND_ACCENT)
     if accent.lower() != BRAND_ACCENT.lower() and len(accent) == 7 and accent.startswith("#"):
         return mode, accent_palette(mode, accent), False
     return mode, read_json(SHARE / "palette.json")[mode], False

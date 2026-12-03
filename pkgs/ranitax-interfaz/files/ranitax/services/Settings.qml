@@ -99,7 +99,7 @@ Singleton {
     // aplican encima de esto, así un estilo siempre se ve igual.
     // Estilo de fábrica de RanitaxOS (igual a styles/0-ranitax.json).
     readonly property var ranitaxStyle: ({
-        appearance: { mode: "dark", dynamicColors: false, accent: "#9ECE6A", panelOpacity: 0.88, wallpaper: frogWall, iconTheme: "whitesur" },
+        appearance: { mode: "dark", dynamicColors: false, accent: "#84B98E", panelOpacity: 0.88, wallpaper: frogWall, iconTheme: "whitesur" },
         windows: { corners: "round", animations: "smooth" }
     })
 
@@ -332,7 +332,7 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string mode: "dark"
                 property bool dynamicColors: false
-                property string accent: "#9ECE6A"   // RanitaxOS: de fábrica, el estilo Ranitax
+                property string accent: "#84B98E"   // RanitaxOS: de fábrica, el estilo Ranitax
                 property string wallpaper: root.frogWall
                 property var customWallpapers: []        // fondos propios guardados en el selector
                 property bool desktopIcons: true         // íconos en el escritorio (carpeta Escritorio + Papelera)

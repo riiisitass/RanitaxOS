@@ -20,15 +20,15 @@ def circulo(s):
     """Rana blanca dentro de un círculo oscuro; líneas interiores oscuras."""
     s = sin_sombra(s)
     s = (s.replace(".c  { fill: #4a7330; }", f".c  {{ fill: {OSCURO}; }}")
-          .replace(".p  { fill: #b2e07f; }", f".p  {{ fill: {BLANCO}; }}")
-          .replace(".s  { fill: #8ec45a; }", ".s  { fill: #c9cfdf; }")
+          .replace(".p  { fill: #9cc9a4; }", f".p  {{ fill: {BLANCO}; }}")
+          .replace(".s  { fill: #6fa67b; }", ".s  { fill: #c9cfdf; }")
           .replace(".z  { fill: #d6f0ae; }", ".z  { fill: #e6e9f3; }")
           .replace("stroke: #4a7330", f"stroke: {OSCURO}")
           .replace('stroke="#4a7330"', f'stroke="{OSCURO}"')
           .replace('fill="#4a7330"', f'fill="{OSCURO}"')
-          .replace('stroke="#b2e07f"', f'stroke="{BLANCO}"')
-          .replace('fill="#b2e07f"', f'fill="{OSCURO}"')       # hoja del engranaje
-          .replace('fill="#8ec45a"', f'fill="{OSCURO}"')       # dientes del engranaje
+          .replace('stroke="#9cc9a4"', f'stroke="{BLANCO}"')
+          .replace('fill="#9cc9a4"', f'fill="{OSCURO}"')       # hoja del engranaje
+          .replace('fill="#6fa67b"', f'fill="{OSCURO}"')       # dientes del engranaje
           .replace('fill="#d6f0ae"', f'fill="{BLANCO}"')       # centro del engranaje
           .replace('fill="#ffb7a3" opacity="0.8"', f'fill="{OSCURO}" opacity="0.18"'))
     # anillo en los ojos para que no se pierdan en la cabeza blanca
@@ -44,15 +44,15 @@ def silueta(s):
     """Silueta oscura; ojos, líneas y detalles en blanco."""
     s = sin_sombra(s)
     return (s.replace(".c  { fill: #4a7330; }", f".c  {{ fill: {OSCURO}; }}")
-             .replace(".p  { fill: #b2e07f; }", f".p  {{ fill: {OSCURO}; }}")
-             .replace(".s  { fill: #8ec45a; }", f".s  {{ fill: {GRIS}; }}")
+             .replace(".p  { fill: #9cc9a4; }", f".p  {{ fill: {OSCURO}; }}")
+             .replace(".s  { fill: #6fa67b; }", f".s  {{ fill: {GRIS}; }}")
              .replace(".z  { fill: #d6f0ae; }", ".z  { fill: #262a3b; }")
              .replace("stroke: #4a7330", f"stroke: {BLANCO}")
              .replace('stroke="#4a7330"', f'stroke="{BLANCO}"')
              .replace('fill="#4a7330"', f'fill="{BLANCO}"')
-             .replace('stroke="#b2e07f"', f'stroke="{OSCURO}"')
-             .replace('fill="#b2e07f"', f'fill="{BLANCO}"')
-             .replace('fill="#8ec45a"', f'fill="{OSCURO}"')
+             .replace('stroke="#9cc9a4"', f'stroke="{OSCURO}"')
+             .replace('fill="#9cc9a4"', f'fill="{BLANCO}"')
+             .replace('fill="#6fa67b"', f'fill="{OSCURO}"')
              .replace('fill="#d6f0ae"', f'fill="{OSCURO}"')
              .replace('fill="#ffb7a3" opacity="0.8"', f'fill="{BLANCO}" opacity="0.85"'))
 

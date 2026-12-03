@@ -450,7 +450,7 @@ Variants {
                         required property int index
                         anchors.verticalCenter: parent.verticalCenter
                         width: 3; radius: 1.5
-                        color: Shell.tint(index, ["#4FD8FF", "#6A5CFF", "#B14DFF", "#4FD8FF"][index])
+                        color: Shell.tint(index, [Theme.brandCyan, Theme.brandIndigo, Theme.brandViolet, Theme.brandCyan][index])
                         Behavior on color { ColorAnimation { duration: 900 } }
                         height: 6 + 10 * Math.abs(Math.sin(waves.t * (3 + index * 1.3) + index))
                     }

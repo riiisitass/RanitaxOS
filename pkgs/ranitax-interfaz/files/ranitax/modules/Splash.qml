@@ -92,7 +92,7 @@ Scope {
                     scale: (1 + 0.02 * Math.sin(win.time * 1.6)) * (1 + 0.5 * (1 - win.fade))
                     readonly property real tilt: -24 + 10 * Math.sin(win.time * 0.6)
                     readonly property real u: win.time * 2.6
-                    readonly property var cols: ["#4FD8FF", "#6A5CFF", "#B14DFF"]
+                    readonly property var cols: [Theme.brandCyan, Theme.brandIndigo, Theme.brandViolet]
 
                     // halo que respira
                     Shape {
@@ -104,9 +104,9 @@ Scope {
                             strokeWidth: 0
                             fillGradient: RadialGradient {
                                 centerX: 300; centerY: 300; centerRadius: 210; focalX: 300; focalY: 300
-                                GradientStop { position: 0; color: "#996A5CFF" }
-                                GradientStop { position: 0.55; color: "#336A5CFF" }
-                                GradientStop { position: 1; color: "#006A5CFF" }
+                                GradientStop { position: 0; color: Theme.alpha(Theme.brandIndigo, 0.6) }
+                                GradientStop { position: 0.55; color: Theme.alpha(Theme.brandIndigo, 0.2) }
+                                GradientStop { position: 1; color: Theme.alpha(Theme.brandIndigo, 0) }
                             }
                             PathAngleArc { centerX: 300; centerY: 300; radiusX: 210; radiusY: 210; startAngle: 0; sweepAngle: 360 }
                         }

@@ -9,7 +9,7 @@ ribbit_say() {
     local nivel=$1; shift
     local color=''
     case $nivel in
-        ok) color='158;206;106' ;;    # #9ece6a
+        ok) color='132;185;142' ;;    # #84b98e
         warn) color='224;175;104' ;;  # #e0af68
         err) color='247;118;142' ;;   # #f7768e
         *) color='122;162;247' ;;     # #7aa2f7

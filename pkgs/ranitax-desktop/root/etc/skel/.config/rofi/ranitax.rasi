@@ -7,7 +7,7 @@
     texto: #c0caf5;
     blanco: #eef2ff;
     apagado: #565f89;
-    rana: #9ece6a;
+    rana: #84b98e;
     background-color: transparent;
     text-color: @texto;
 }
@@ -29,7 +29,7 @@ inputbar {
     children: [prompt, entry];
     background-color: @superficie;
     border: 2px;
-    border-color: #9ece6ab3;
+    border-color: #84b98eb3;
     border-radius: 24px;
     padding: 12px 18px;
     spacing: 12px;
@@ -64,9 +64,9 @@ element {
 }
 
 element selected {
-    background-color: #9ece6a29;
+    background-color: #84b98e29;
     border: 1px;
-    border-color: #9ece6a73;
+    border-color: #84b98e73;
     text-color: @blanco;
 }
 

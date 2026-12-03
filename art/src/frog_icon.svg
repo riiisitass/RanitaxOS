@@ -5,8 +5,8 @@
       <stop offset="1" stop-color="#1a1b26"/>
     </linearGradient>
     <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#b2e07f"/>
-      <stop offset="1" stop-color="#8ec45a"/>
+      <stop offset="0" stop-color="#9cc9a4"/>
+      <stop offset="1" stop-color="#6fa67b"/>
     </linearGradient>
   </defs>
   <!-- tile -->
@@ -14,7 +14,7 @@
   <!-- frog (nudged down to center under eye bulges) -->
   <g transform="translate(0,10)">
     <path d="M128,74 C190,74 210,118 210,156 C210,198 172,220 128,220 C84,220 46,198 46,156 C46,118 66,74 128,74 Z" fill="url(#skin)"/>
-    <ellipse cx="128" cy="178" rx="52" ry="38" fill="#c3e894" opacity="0.5"/>
+    <ellipse cx="128" cy="178" rx="52" ry="38" fill="#b6dcbc" opacity="0.5"/>
     <circle cx="86" cy="84" r="40" fill="url(#skin)"/>
     <circle cx="170" cy="84" r="40" fill="url(#skin)"/>
     <circle cx="86" cy="82" r="25" fill="#eef2ff"/>
@@ -23,8 +23,8 @@
     <circle cx="165" cy="86" r="12.5" fill="#1a1b26"/>
     <circle cx="85.5" cy="80.5" r="4.5" fill="#ffffff"/>
     <circle cx="159.5" cy="80.5" r="4.5" fill="#ffffff"/>
-    <circle cx="117" cy="150" r="4.5" fill="#5f8a39"/>
-    <circle cx="139" cy="150" r="4.5" fill="#5f8a39"/>
-    <path d="M84,168 Q128,208 172,168" fill="none" stroke="#5f8a39" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="117" cy="150" r="4.5" fill="#3f6a4b"/>
+    <circle cx="139" cy="150" r="4.5" fill="#3f6a4b"/>
+    <path d="M84,168 Q128,208 172,168" fill="none" stroke="#3f6a4b" stroke-width="7.5" stroke-linecap="round"/>
   </g>
 </svg>

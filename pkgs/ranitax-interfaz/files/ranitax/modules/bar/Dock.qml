@@ -182,7 +182,7 @@ Variants {
                 color: Theme.alpha(Theme.fg, 0.08)
             }
 
-            // brillo superior con los colores de Quantum
+            // brillo superior con los colores del estilo (verde rana → azul de charca)
             Rectangle {
                 visible: dock.floating && !dock.clear
                 anchors.top: parent.top

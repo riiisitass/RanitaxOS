@@ -1,7 +1,7 @@
 /* RanitaxOS: indicador de volumen y brillo con la paleta rana. */
 window#osd {
     background: alpha(#1a1b26, 0.92);
-    border: 2px solid #9ece6a;
+    border: 2px solid #84b98e;
     border-radius: 18px;
     padding: 12px 18px;
 }
@@ -17,7 +17,7 @@ window#osd progressbar trough {
 }
 
 window#osd progressbar progress {
-    background: #9ece6a;
+    background: #84b98e;
     border-radius: 8px;
     min-height: 8px;
 }

@@ -3,7 +3,7 @@ format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
 add_newline = true
 
 [character]
-success_symbol = "[❯](bold #9ece6a)"
+success_symbol = "[❯](bold #84b98e)"
 error_symbol = "[❯](bold #f7768e)"
 
 [directory]
@@ -12,7 +12,7 @@ truncation_length = 3
 
 [git_branch]
 symbol = " "
-style = "#b2e07f"
+style = "#9cc9a4"
 
 [git_status]
 style = "#e0af68"

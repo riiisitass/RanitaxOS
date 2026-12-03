@@ -6,8 +6,8 @@
   <defs>
     <style>
       .c  { fill: #4a7330; }                 /* contorno */
-      .p  { fill: #b2e07f; }                 /* piel */
-      .s  { fill: #8ec45a; }                 /* sombra / patas traseras */
+      .p  { fill: #9cc9a4; }                 /* piel */
+      .s  { fill: #6fa67b; }                 /* sombra / patas traseras */
       .z  { fill: #d6f0ae; }                 /* panza */
       .ln { fill: none; stroke: #4a7330; stroke-linecap: round; stroke-linejoin: round; }
     </style>
@@ -56,7 +56,7 @@
       <rect x="-30" y="-134" width="60" height="64" rx="14" transform="rotate(270)"/>
       <rect x="-30" y="-134" width="60" height="64" rx="14" transform="rotate(315)"/>
     </g>
-    <g fill="#8ec45a">
+    <g fill="#6fa67b">
       <circle r="90"/>
       <rect x="-17" y="-120" width="34" height="56" rx="8" transform="rotate(0)"/>
       <rect x="-17" y="-120" width="34" height="56" rx="8" transform="rotate(45)"/>
@@ -68,7 +68,7 @@
       <rect x="-17" y="-120" width="34" height="56" rx="8" transform="rotate(315)"/>
     </g>
     <circle r="62" fill="#d6f0ae" stroke="#4a7330" stroke-width="10"/>
-    <path d="M -34 34 C -44 -14 -6 -44 40 -40 C 44 6 10 42 -34 34 Z" fill="#b2e07f" stroke="#4a7330" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M -34 34 C -44 -14 -6 -44 40 -40 C 44 6 10 42 -34 34 Z" fill="#9cc9a4" stroke="#4a7330" stroke-width="10" stroke-linejoin="round"/>
     <path d="M -34 34 Q 2 -2 40 -40" fill="none" stroke="#4a7330" stroke-width="9" stroke-linecap="round"/>
   </g>
   <!-- brazos: "tubo" (contorno ancho + piel encima) que baja por los lados de la panza hasta las manos -->
@@ -78,7 +78,7 @@
     <ellipse class="c" cx="414" cy="786" rx="66" ry="36"/>
     <ellipse class="c" cx="610" cy="786" rx="66" ry="36"/>
     <path d="M 352 560 C 344 640 372 712 414 770 M 672 560 C 680 640 652 712 610 770"
-          fill="none" stroke="#b2e07f" stroke-width="44" stroke-linecap="round"/>
+          fill="none" stroke="#9cc9a4" stroke-width="44" stroke-linecap="round"/>
     <ellipse class="p" cx="414" cy="784" rx="52" ry="23"/>
     <ellipse class="p" cx="610" cy="784" rx="52" ry="23"/>
     <!-- dedos: 3 bultitos por mano -->
