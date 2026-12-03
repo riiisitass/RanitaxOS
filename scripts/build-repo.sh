@@ -58,6 +58,8 @@ if [[ ! -d $CHROOT/root ]]; then
     mkdir -p "$CHROOT"
     sudo mkarchroot -C "$CONF" "$CHROOT/root" base-devel
 fi
+# chroot-pacman.conf incluye la lista de espejos de CachyOS: se copia la del sistema WSL.
+sudo install -m644 /etc/pacman.d/cachyos-mirrorlist "$CHROOT/root/etc/pacman.d/cachyos-mirrorlist"
 
 build_dir() {  # <carpeta> <dir-repo> <nombre-repo>
     local dir=$1 repo=$2 name=$3 info ver hash key work pkg
@@ -77,9 +79,28 @@ build_dir() {  # <carpeta> <dir-repo> <nombre-repo>
 
     work=$(mktemp -d)
     cp -r "$dir"/. "$work/"
-    (cd "$work" && makechrootpkg -c -r "$CHROOT" -D "$REPO")
+    # Las fuentes firmadas (validpgpkeys) se verifican con un llavero aparte, nunca con el de firma de [ranitax].
+    (
+        cd "$work"
+        export GNUPGHOME="$RDIR/upstream-gnupg"
+        install -d -m 700 "$GNUPGHOME"
+        for k in keys/pgp/*.asc; do gpg --batch -q --import "$k"; done
+        makechrootpkg -c -r "$CHROOT" -D "$REPO"
+    )
 
     for pkg in "$work"/*.pkg.tar.zst; do
+        # Los paquetes de símbolos (-debug) no se publican en [ranitax].
+        [[ $(basename "$pkg") == *-debug-*.pkg.tar.zst ]] && continue
+        # namcap: los errores bloquean; los avisos se anotan (VENDORED.md o el commit).
+        # Excepciones aceptadas y documentadas: una expresión regular por línea en <carpeta>/namcap-ignore.
+        local nc errs
+        nc=$(namcap "$pkg")
+        printf '%s\n' "$nc" >> "$ROOT/out/namcap.log"
+        errs=$(grep ' E: ' <<<"$nc" || true)
+        if [[ -n $errs && -f $dir/namcap-ignore ]]; then
+            errs=$(grep -v -E -f "$dir/namcap-ignore" <<<"$errs" || true)
+        fi
+        [[ -z $errs ]] || { printf '%s\n' "$errs" >&2; die "namcap con errores en $(basename "$pkg")"; }
         sign "$pkg"
         cp "$pkg" "$pkg.sig" "$repo/"
         repo-add --sign --verify --key "$FPR" -R "$repo/$name.db.tar.gz" "$repo/$(basename "$pkg")"

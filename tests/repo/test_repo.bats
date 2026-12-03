@@ -30,6 +30,7 @@ setup() {
     grep -A2 '^\[ranitax\]' scripts/chroot-pacman.conf | grep -q 'SigLevel = Required'
     tmp=$(mktemp -d)
     sudo mkarchroot -C scripts/chroot-pacman.conf "$tmp/root" base >/dev/null
+    sudo install -m644 /etc/pacman.d/cachyos-mirrorlist "$tmp/root/etc/pacman.d/cachyos-mirrorlist"
     run sudo arch-nspawn -C scripts/chroot-pacman.conf "$tmp/root" \
         --bind-ro="$PWD/out/repo:/srv/ranitax-repo" pacman -Sy --noconfirm ranitax-keyring
     sudo rm -rf "$tmp"

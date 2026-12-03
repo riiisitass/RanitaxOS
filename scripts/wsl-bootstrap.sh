@@ -56,6 +56,10 @@ msg "Actualizando el sistema"
 pacman -Syu --noconfirm
 pacman -S --noconfirm --needed --overwrite /etc/pacman.d/cachyos-mirrorlist \
     cachyos-keyring cachyos-mirrorlist
+# pacman deja la lista completa del paquete como .pacnew: usarla en lugar del espejo único inicial.
+if [[ -f /etc/pacman.d/cachyos-mirrorlist.pacnew ]]; then
+    mv /etc/pacman.d/cachyos-mirrorlist.pacnew /etc/pacman.d/cachyos-mirrorlist
+fi
 
 msg "Instalando herramientas de construcción"
 pacman -S --noconfirm --needed "${TOOLS[@]}"
