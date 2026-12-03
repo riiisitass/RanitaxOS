@@ -123,6 +123,10 @@ linux-cachyos
 linux-cachyos-nvidia-open
 linux-cachyos-lts
 linux-cachyos-lts-nvidia-open
+# El driver de NVIDIA (también el de 32 bits para Steam/Proton) desde [cachyos], igual que los módulos del kernel:
+# si Arch y CachyOS van en versiones distintas, pacman mezclaría ambos y no resuelve.
+cachyos/nvidia-utils
+cachyos/lib32-nvidia-utils
 cachyos-keyring
 cachyos-mirrorlist
 ranitax-keyring
