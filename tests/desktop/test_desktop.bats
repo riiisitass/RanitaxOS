@@ -20,26 +20,26 @@ setup() {
         > "$BATS_TEST_TMPDIR/bin/systemd-detect-virt"
     chmod +x "$BATS_TEST_TMPDIR"/bin/*
     export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
-    unset AQ_DRM_DEVICES RANITAX_APPS_GL_SOFTWARE LIBGL_ALWAYS_SOFTWARE
+    unset AQ_DRM_DEVICES RANITAX_APPS_GL_SOFTWARE LIBGL_ALWAYS_SOFTWARE RANITAX_VIRTUALBOX
 }
 
 # Stub de start-hyprland que muestra las variables de GL que recibe Hyprland.
 stub_gl() {
-    printf '#!/bin/sh\necho "SW=${RANITAX_APPS_GL_SOFTWARE-<sin>} LIBGL=${LIBGL_ALWAYS_SOFTWARE-<sin>}"\n' \
+    printf '#!/bin/sh\necho "SW=${RANITAX_APPS_GL_SOFTWARE-<sin>} LIBGL=${LIBGL_ALWAYS_SOFTWARE-<sin>} VB=${RANITAX_VIRTUALBOX-<sin>}"\n' \
         > "$BATS_TEST_TMPDIR/bin/start-hyprland"
 }
 
 @test "en VirtualBox pide GL por software para las apps (el 3D de VirtualBox tumba kitty y la VM)" {
     stub_gl
     STUB_VIRT=oracle run "$LAUNCH"
-    [ "$output" = "SW=1 LIBGL=<sin>" ]
+    [ "$output" = "SW=1 LIBGL=<sin> VB=1" ]
 }
 
 @test "fuera de VirtualBox no toca el GL (equipo real, KVM, WSL)" {
     stub_gl
     for v in none kvm wsl vmware; do
         STUB_VIRT=$v run "$LAUNCH"
-        [ "$output" = "SW=<sin> LIBGL=<sin>" ]
+        [ "$output" = "SW=<sin> LIBGL=<sin> VB=<sin>" ]
     done
 }
 
@@ -48,6 +48,12 @@ stub_gl() {
         $SK/hypr/hyprland.lua
     # y nunca sin condición
     ! grep -E '^hl\.env\("LIBGL_ALWAYS_SOFTWARE"' $SK/hypr/hyprland.lua
+}
+
+@test "en VirtualBox la pantalla va a escala 1 (la escala automática elige 2 y todo se ve enorme)" {
+    grep -qxF 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = os.getenv("RANITAX_VIRTUALBOX") == "1" and 1 or "auto" })' \
+        $SK/hypr/hyprland.lua
+    [ "$(grep -c '^hl\.monitor(' $SK/hypr/hyprland.lua)" -eq 1 ]
 }
 
 @test "ranitax-hypr-launch sin enlaces no exporta AQ_DRM_DEVICES" {

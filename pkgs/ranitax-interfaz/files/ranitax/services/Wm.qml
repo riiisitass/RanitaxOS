@@ -3,8 +3,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
-// Gestor de ventanas (Wayfire) a través de protocolos estándar de Wayland:
+// Gestor de ventanas (Hyprland) a través de protocolos estándar de Wayland:
 // ventanas abiertas para la barra de tareas y la pantalla donde mostrar paneles.
 Singleton {
     id: root
@@ -100,12 +101,59 @@ Singleton {
         return DesktopEntries.heuristicLookup(appId)?.name ?? appId;
     }
 
-    // Clic en la barra de tareas: si ya está activa se minimiza, si no, se enfoca.
+    // ---------------------------------------------------------------- minimizar
+    // Hyprland no minimiza: ignora la petición de Wayland (Toplevel.minimized no cambia nada). Minimizar es mover
+    // la ventana a un escritorio especial oculto, recordando de dónde venía; restaurar la devuelve allí.
+    readonly property string minWs: "special:minimizadas"
+    property var _origin: ({})          // dirección de la ventana -> escritorio de donde salió
+
+    function hyprOf(win: Toplevel): var {
+        return win ? Hyprland.toplevels.values.find(h => h.wayland === win) ?? null : null;
+    }
+    function _addr(h: var): string {
+        const a = String(h.address);
+        return a.startsWith("0x") ? a : "0x" + a;
+    }
+    function isMin(win: Toplevel): bool {
+        return hyprOf(win)?.workspace?.name === minWs;
+    }
+    function minimize(win: Toplevel): void {
+        const h = hyprOf(win);
+        if (!h || isMin(win)) return;
+        _origin[_addr(h)] = h.workspace?.name ?? "";
+        Hyprland.dispatch(`hl.dsp.window.move({ workspace = '${minWs}', window = 'address:${_addr(h)}', follow = false })`);
+    }
+    function restore(win: Toplevel): void {
+        const h = hyprOf(win);
+        if (!h) return;
+        if (isMin(win)) {
+            const a = _addr(h);
+            const to = _origin[a] || Hyprland.focusedWorkspace?.name || "1";
+            delete _origin[a];
+            Hyprland.dispatch(`hl.dsp.window.move({ workspace = '${to}', window = 'address:${a}', follow = true })`);
+        }
+        win.activate();
+    }
+    // Maximizar / volver al tamaño normal (alterna).
+    function toggleMax(win: Toplevel): void {
+        const h = hyprOf(win);
+        if (h) Hyprland.dispatch(`hl.dsp.window.fullscreen({ mode = 'maximized', window = 'address:${_addr(h)}' })`);
+    }
+    // La ventana propia del shell con ese título (Personalizar, Papelera…).
+    function shellWindow(title: string): var {
+        return windows.find(w => w.appId === "org.quickshell" && w.title === title) ?? null;
+    }
+    // Enfoca una ventana, devolviéndola primero si estaba minimizada.
+    function show(win: Toplevel): void {
+        if (isMin(win)) restore(win); else win.activate();
+    }
+
+    // Clic en la barra de tareas: si ya está activa se minimiza, si no, se enfoca (o se restaura).
     function toggle(win: Toplevel): void {
-        if (win.activated && !win.minimized)
-            win.minimized = true;
+        if (win.activated && !isMin(win))
+            minimize(win);
         else
-            win.activate();
+            show(win);
     }
 
     // Super + número (como en Windows): la app en esa posición de la barra. Cerrada: se abre. Abierta: se enfoca;
@@ -119,20 +167,20 @@ Singleton {
             return;
         }
         if (wins.length === 1) { toggle(wins[0]); return; }
-        const cur = wins.findIndex(w => w.activated && !w.minimized);
+        const cur = wins.findIndex(w => w.activated && !isMin(w));
         const next = wins[(cur + 1) % wins.length];
-        next.activate();
+        show(next);
     }
 
     // «Mostrar escritorio» (como el rincón de Windows): minimiza todo; otra vez, vuelve a como estaba
     property var _hidden: []
     function toggleDesktop(): void {
-        const vis = ToplevelManager.toplevels.values.filter(w => !w.minimized);
+        const vis = ToplevelManager.toplevels.values.filter(w => !isMin(w));
         if (vis.length) {
             _hidden = vis;
-            for (const w of vis) w.minimized = true;
+            for (const w of vis) minimize(w);
         } else {
-            for (const w of _hidden) { try { w.minimized = false; } catch (e) {} }
+            for (const w of _hidden) { try { restore(w); } catch (e) {} }
             if (_hidden.length) _hidden[_hidden.length - 1].activate();
             _hidden = [];
         }

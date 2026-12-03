@@ -18,7 +18,13 @@ stub() {  # <nombre> <cuerpo>
 }
 
 @test "los scripts nuevos pasan shellcheck" {
-    run shellcheck $R/usr/bin/ranitax-* $R/usr/lib/ranitax/*
+    # solo los de shell (ranitax-menu es Python)
+    local f scripts=()
+    for f in $R/usr/bin/ranitax-* $R/usr/lib/ranitax/*; do
+        head -1 "$f" | grep -qE '^#!.*(ba|da|k)?sh\b' && scripts+=("$f")
+    done
+    [ "${#scripts[@]}" -gt 5 ]
+    run shellcheck "${scripts[@]}"
     echo "$output"
     [ "$status" -eq 0 ]
 }

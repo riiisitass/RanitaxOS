@@ -23,6 +23,7 @@ ColumnLayout {
         implicitHeight: 230
         radius: Theme.radiusLarge + 4
         clip: true
+        layer.enabled: true; layer.effect: RoundClip { radius: Theme.radiusLarge + 4 }
         color: Theme.surfaceContainer
         border.width: 1; border.color: Theme.alpha(Theme.fg, 0.06)
         MiniDesktop {
@@ -146,6 +147,7 @@ ColumnLayout {
         implicitHeight: 196
         radius: Theme.radiusLarge
         clip: true
+        layer.enabled: true; layer.effect: RoundClip { radius: Theme.radiusLarge }
         color: area.containsMouse ? Theme.surfaceHigh : Theme.surfaceContainer
         border.width: 1; border.color: area.containsMouse ? Theme.alpha(Theme.primary, 0.45) : Theme.alpha(Theme.fg, 0.06)
         scale: area.pressed ? 0.97 : area.containsMouse ? 1.02 : 1

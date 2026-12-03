@@ -11,7 +11,8 @@ local mod      = "SUPER"
 local terminal = "kitty"
 local files    = "thunar"
 
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- En VirtualBox (lo avisa ranitax-hypr-launch) la escala automática elige 2 y todo se ve enorme: ahí va a 1.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = os.getenv("RANITAX_VIRTUALBOX") == "1" and 1 or "auto" })
 
 ---- Arranque de la sesión ----
 hl.on("hyprland.start", function()

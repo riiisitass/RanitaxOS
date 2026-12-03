@@ -190,6 +190,7 @@ ColumnLayout {
                 border.width: on ? 3 : 0
                 border.color: Theme.primary
                 clip: true
+                layer.enabled: true; layer.effect: RoundClip { radius: Theme.radius }
                 LiveWallpaper {
                     anchors.fill: parent
                     anchors.margins: liveTile.on ? 3 : 0
@@ -228,6 +229,7 @@ ColumnLayout {
                     border.width: on ? 3 : 0
                     border.color: Theme.primary
                     clip: true
+                    layer.enabled: true; layer.effect: RoundClip { radius: Theme.radius }
                     scale: wArea.containsMouse ? 1.03 : 1
                     Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
                     Image {
@@ -332,6 +334,7 @@ ColumnLayout {
             Layout.preferredHeight: 150
             radius: Theme.radiusLarge
             clip: true
+            layer.enabled: true; layer.effect: RoundClip { radius: Theme.radiusLarge }
             color: Theme.surfaceHigh
             // El fondo vivo (átomo) no es una imagen: se dibuja el degradado de Quantum.
             readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
