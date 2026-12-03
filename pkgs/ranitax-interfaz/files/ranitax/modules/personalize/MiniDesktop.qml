@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.services
+import qs.components
 
 // Escritorio en miniatura dibujado a partir de unos ajustes: sirve de vista previa
 // en vivo y de imagen en las tarjetas de estilos. `v` tiene la forma de settings.json
@@ -40,6 +41,7 @@ Rectangle {
 
     radius: 10 * k
     clip: true
+    layer.enabled: true; layer.effect: RoundClip { radius: 10 * root.k }
     gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: root.light ? "#C9C4F2" : "#140F2E" }
@@ -96,6 +98,7 @@ Rectangle {
             border.width: 1
             border.color: modelData.on ? root.accent : Qt.rgba(0.5, 0.5, 0.6, 0.3)
             clip: true
+            layer.enabled: true; layer.effect: RoundClip { radius: root.cr }
             Rectangle {
                 width: parent.width
                 height: 11 * root.k

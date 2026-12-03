@@ -13,3 +13,4 @@ fondos/
 art/src/ranita/*.png
 art/src/ranita/maqueta/*.png
 art/src/ranita/maqueta/*.gif
+__pycache__/

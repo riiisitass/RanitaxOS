@@ -17,9 +17,10 @@ Scope {
             id: win
 
             title: "Personalizar"
-            implicitWidth: 1180
-            implicitHeight: 780
-            minimumSize: Qt.size(860, 600)
+            // nunca más grande que la pantalla (si no, Hyprland la coloca en coordenadas negativas y se corta)
+            implicitWidth: Math.min(1180, (screen?.width ?? 1920) - 96)
+            implicitHeight: Math.min(780, (screen?.height ?? 1080) - 140)
+            minimumSize: Qt.size(Math.min(860, implicitWidth), Math.min(600, implicitHeight))
             color: Theme.surface
             visible: true
             onVisibleChanged: if (!visible) Shell.personalizeOpen = false
@@ -107,6 +108,14 @@ Scope {
                     Layout.leftMargin: 30; Layout.rightMargin: 30; Layout.topMargin: 22; Layout.bottomMargin: 14
                     spacing: 14
 
+                    // cerrar / minimizar / maximizar (a la izquierda o a la derecha, según Personalizar → Ventanas)
+                    WindowControls {
+                        visible: Settings.windows.buttonsLeft
+                        Layout.rightMargin: 8
+                        title: win.title
+                        onClose: Shell.personalizeOpen = false
+                    }
+
                     // atrás (en una sección) o el ícono de Personalizar (en la portada)
                     Rectangle {
                         implicitWidth: 46; implicitHeight: 46; radius: 14
@@ -157,6 +166,12 @@ Scope {
                         text: "Deshacer"; icon: "undo"
                         enabled_: Settings.changed
                         onClicked: Settings.undo()
+                    }
+                    WindowControls {
+                        visible: !Settings.windows.buttonsLeft
+                        Layout.leftMargin: 8
+                        title: win.title
+                        onClose: Shell.personalizeOpen = false
                     }
                 }
 
