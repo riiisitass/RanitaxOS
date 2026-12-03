@@ -14,13 +14,13 @@ setup() { setup_ribbit; fixture_sistema; RUN="$REPO_ROOT/pkgs/ribbit/ranitax-dgp
     rm "$RIBBIT_ROOT/dev/dri/ranitax-dgpu"
     run "$RUN" echo hola
     [ "$output" = hola ]
-    ! called "prime-run"
+    ! called "prime-run" || false
 }
 
 @test "con el módulo NVIDIA sin cargar ejecuta el programa tal cual" {
     rm -r "$RIBBIT_ROOT/proc/driver/nvidia"
     run "$RUN" echo hola
-    ! called "prime-run"
+    ! called "prime-run" || false
 }
 
 @test "conserva el código de salida y los argumentos con espacios" {

@@ -104,5 +104,5 @@ setup() {
     run bsdtar -tvf "$pkg"
     [[ $output == *"-rwxr-xr-x"*"usr/bin/ranitax-hypr-launch"* ]]
     [[ $output == *"etc/skel/.config/hypr/hyprland.lua"* ]]
-    ! grep -q ' home/' <<<"$output"
+    ! grep -q ' home/' <<<"$output" || false
 }

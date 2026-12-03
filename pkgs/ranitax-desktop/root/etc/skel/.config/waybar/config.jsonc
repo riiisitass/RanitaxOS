@@ -8,7 +8,7 @@
     "spacing": 6,
     "modules-left": ["custom/rana", "hyprland/workspaces"],
     "modules-center": ["clock"],
-    "modules-right": ["custom/asus", "custom/gpu", "network", "pulseaudio", "battery", "tray", "custom/notificaciones"],
+    "modules-right": ["custom/install", "custom/asus", "custom/gpu", "network", "pulseaudio", "battery", "tray", "custom/notificaciones"],
     "custom/rana": {
         "format": "🐸",
         "tooltip-format": "Aplicaciones",
@@ -24,6 +24,14 @@
         "format-alt": "{:%A %d de %B}",
         "tooltip-format": "<tt>{calendar}</tt>",
         "locale": "es_CL.UTF-8"
+    },
+    "custom/install": {
+        "exec": "echo Instalar RanitaxOS",
+        "exec-if": "test -d /run/archiso",
+        "interval": "once",
+        "format": "{}",
+        "on-click": "ranitax-install",
+        "tooltip-format": "Instala RanitaxOS en este equipo (solo en el USB en vivo)"
     },
     "custom/asus": {
         "exec": "/usr/lib/ranitax/waybar-asus",

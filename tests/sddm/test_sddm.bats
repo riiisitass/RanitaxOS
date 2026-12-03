@@ -26,7 +26,7 @@ setup() {
     grep -qx '\[Theme\]' "$CONF"
     grep -qx 'Current=ranitax' "$CONF"
     grep -qx 'DisplayServer=wayland' "$CONF"
-    ! grep -q 'Autologin' "$CONF"
+    ! grep -q 'Autologin' "$CONF" || false
 }
 
 @test "el greeter en Wayland tiene compositor (weston) con teclado latam" {
@@ -46,14 +46,19 @@ setup() {
 
 @test "el greeter carga el tema sin errores de QML (modo prueba en Xvfb)" {
     command -v sddm-greeter-qt6 || skip "sddm no instalado"
+    [[ -f out/art/sddm-bg.png && -f out/art/ranitax-logo.png ]] || skip "falta out/art (scripts/build-repo.sh)"
     th=$(mktemp -d); cp -r "$T/." "$th/"
+    # Las imágenes de ranitax-branding no están instaladas en WSL: se usan las generadas en out/art.
+    sed -i "s|/usr/share/ranitax/sddm-bg.png|$PWD/out/art/sddm-bg.png|" "$th/theme.conf"
+    sed -i "s|file:///usr/share/pixmaps/ranitax-logo.png|file://$PWD/out/art/ranitax-logo.png|" "$th/Main.qml"
+    grep -q "$PWD/out/art/ranitax-logo.png" "$th/Main.qml"
     # QT_QPA_PLATFORM=xcb: si no, en WSLg Qt abre la ventana en la pantalla de Windows y no en Xvfb.
     run timeout 15 env QT_QPA_PLATFORM=xcb xvfb-run -a sddm-greeter-qt6 --test-mode --theme "$th"
     rm -rf "$th"
     echo "$output"
     # Cualquier aviso de QML sobre el tema (tipos, imágenes que no cargan, errores de JS).
-    ! grep -E 'file://.*Main\.qml:[0-9]+' <<<"$output"
-    ! grep -Ei 'error decoding|is not a type|is not installed|ReferenceError|TypeError' <<<"$output"
+    ! grep -E 'file://.*Main\.qml:[0-9]+' <<<"$output" || false
+    ! grep -Ei 'error decoding|is not a type|is not installed|ReferenceError|TypeError' <<<"$output" || false
 }
 
 @test "el paquete construido trae el tema y la configuración" {

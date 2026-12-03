@@ -77,7 +77,7 @@ print(a.get(sys.argv[2], {}).get("LaunchOptions", "<sin entrada>"))' "$LC" "$1"
     run "$RIBBIT" steam dgpu
     [ "$status" -eq 0 ]
     [ "$(sha256sum < "$LC")" = "$antes" ]
-    ! ls "$LC".ribbit-* 2>/dev/null
+    ! ls "$LC".ribbit-* 2>/dev/null || false
 }
 
 @test "--quiet no imprime nada si todo va bien" {

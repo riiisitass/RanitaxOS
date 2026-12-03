@@ -1,0 +1,21 @@
+# Mantenedor: RanitaxOS
+# SOLO para ISOs de prueba (build.sh --test): nunca entra en [ranitax] ni en la ISO de release.
+pkgname=ranitax-testkit
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='RanitaxOS: acceso SSH por llave para las pruebas en VM (no instalar en equipos reales)'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+depends=('openssh')
+
+package() {
+  cd "$startdir/root"
+  local f
+  while IFS= read -r -d '' f; do
+    install -Dm644 "$f" "$pkgdir/${f#./}"
+  done < <(find . -type f -print0)
+  # sshd arranca solo (enlace de systemctl enable).
+  install -d "$pkgdir/etc/systemd/system/multi-user.target.wants"
+  ln -s /usr/lib/systemd/system/sshd.service "$pkgdir/etc/systemd/system/multi-user.target.wants/sshd.service"
+}

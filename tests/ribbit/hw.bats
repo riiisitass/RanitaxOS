@@ -43,7 +43,7 @@ setup() { setup_ribbit; fixture_sistema; }
     [ "$status" -eq 2 ]
     run "$RIBBIT" battery
     [ "$status" -eq 2 ]
-    ! called "asusctl"
+    ! called "asusctl" || false
 }
 
 @test "battery 80 usa asusctl" {

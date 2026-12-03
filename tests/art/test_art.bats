@@ -84,7 +84,7 @@ tam() { identify -format '%wx%h' "$1"; }
              usr/share/libalpm/hooks/ranitax-os-release.hook usr/share/libalpm/scripts/ranitax-os-release; do
         grep -qx "$p" <<<"$output" || { echo "falta $p"; return 1; }
     done
-    ! grep -qxE 'usr/lib/os-release|etc/issue|etc/os-release' <<<"$output"
+    ! grep -qxE 'usr/lib/os-release|etc/issue|etc/os-release' <<<"$output" || false
 }
 
 @test "en un chroot: tras instalar y tras reinstalar filesystem, /etc/os-release es RanitaxOS" {

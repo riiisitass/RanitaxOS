@@ -15,7 +15,7 @@ setup() { setup_ribbit; }
 @test "sin huérfanos sale 0 y no llama pacman -Rns" {
     run "$RIBBIT" clean
     [ "$status" -eq 0 ]
-    ! called "pacman -Rns"
+    ! called "pacman -Rns" || false
 }
 
 @test "con huérfanos los quita" {

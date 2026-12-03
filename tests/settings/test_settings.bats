@@ -46,7 +46,7 @@ setup() {
 @test "mkinitcpio: hooks busybox con grub-btrfs-overlayfs al final y sin systemd" {
     f=$R/etc/mkinitcpio.conf.d/ranitax.conf
     grep -Eq 'HOOKS=\(base udev .*filesystems fsck grub-btrfs-overlayfs\)' "$f"
-    ! grep -q systemd "$f"
+    ! grep -q systemd "$f" || false
 }
 
 @test "NVIDIA: RTD3 activado y memoria de GPU inicializada" {
@@ -83,7 +83,7 @@ setup() {
     pkg=$(ls /srv/ranitax-repo/ranitax-settings-*.pkg.tar.zst | sort -V | tail -1)
     [ -n "$pkg" ]
     run bsdtar -tf "$pkg"
-    ! grep -Eq '^(home|etc/skel)/' <<<"$output"
+    ! grep -Eq '^(home|etc/skel)/' <<<"$output" || false
     run bsdtar -tvf "$pkg" etc/sudoers.d/10-ranitax-pwfeedback
     [[ $output == -r--r-----* ]]
 }

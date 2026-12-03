@@ -8,7 +8,7 @@ setup() { setup_ribbit; }
     run "$RIBBIT" firewall allow Foo
     [ "$status" -eq 1 ]
     [[ $output == *"LocalSend"* ]]
-    ! called "ufw allow"
+    ! called "ufw allow" || false
 }
 
 @test "firewall allow LocalSend llama ufw allow" {

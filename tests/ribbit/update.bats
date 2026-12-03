@@ -9,8 +9,8 @@ setup() { setup_ribbit; }
     run "$RIBBIT" update
     [ "$status" -eq 1 ]
     [[ $output == *"No hay internet."* ]]
-    ! called "snapper"
-    ! called "pacman"
+    ! called "snapper" || false
+    ! called "pacman" || false
 }
 
 @test "con db.lck no crea instantánea" {
@@ -18,8 +18,8 @@ setup() { setup_ribbit; }
     run "$RIBBIT" update
     [ "$status" -eq 1 ]
     [[ $output == *"$RIBBIT_ROOT/var/lib/pacman/db.lck"* ]]
-    ! called "snapper"
-    ! called "pacman -Su"
+    ! called "snapper" || false
+    ! called "pacman -Su" || false
 }
 
 @test "kernel nuevo sin módulo aborta antes de pacman -Su" {
@@ -29,8 +29,8 @@ setup() { setup_ribbit; }
     run "$RIBBIT" update
     [ "$status" -eq 1 ]
     [[ $output == *"El módulo NVIDIA para el kernel 7.3.6-1 aún no está publicado. Hoy no se actualiza nada; prueba mañana."* ]]
-    ! called "snapper"
-    ! called "pacman -Su"
+    ! called "snapper" || false
+    ! called "pacman -Su" || false
 }
 
 @test "kernel nuevo con módulo de la misma versión actualiza" {
@@ -49,7 +49,7 @@ setup() { setup_ribbit; }
     run "$RIBBIT" update
     [ "$status" -eq 1 ]
     [[ $output == *"6.18.65-1 aún no está publicado"* ]]
-    ! called "pacman -Su"
+    ! called "pacman -Su" || false
 }
 
 @test "orden de llamadas: Sy, Qu, snapper create, Su, paru, flatpak, fwupdmgr" {
@@ -69,13 +69,13 @@ setup() { setup_ribbit; }
     export STUB_SNAPPER_CREATE=fail
     run "$RIBBIT" update
     [ "$status" -eq 1 ]
-    ! called "pacman -Su"
+    ! called "pacman -Su" || false
 }
 
 @test "sin HYPRLAND_INSTANCE_SIGNATURE no llama hyprctl y sale 0" {
     run "$RIBBIT" update
     [ "$status" -eq 0 ]
-    ! called "hyprctl"
+    ! called "hyprctl" || false
 }
 
 @test "con sesión de Hyprland avisa de errores de configuración sin fallar" {
@@ -97,8 +97,8 @@ setup() { setup_ribbit; }
     run "$RIBBIT" update --from "$usb"
     [ "$status" -eq 1 ]
     [[ $output == *"no está firmado"* ]]
-    ! called "snapper"
-    ! called "pacman -Su"
+    ! called "snapper" || false
+    ! called "pacman -Su" || false
 }
 
 @test "--from con repo firmado no necesita red y usa SigLevel Required" {
@@ -109,7 +109,7 @@ setup() { setup_ribbit; }
     conf=$(grep -oE 'pacman --config [^ ]+ -Su' "$CALLS" | awk '{print $3}')
     [ -n "$conf" ]
     called "pacman --config $conf -Su --noconfirm"
-    ! called "paru"
+    ! called "paru" || false
 }
 
 @test "--from sin carpeta es uso incorrecto (código 2)" {

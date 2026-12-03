@@ -26,7 +26,7 @@ Boot0003* RanitaxOS	HD()"
 @test "RanitaxOS ya primera: no cambia nada" {
     run "$RIBBIT" boot-repair
     [ "$status" -eq 0 ]
-    ! called "efibootmgr -o"
+    ! called "efibootmgr -o" || false
 }
 
 @test "sin entrada RanitaxOS explica F8 y sale 1" {
@@ -35,7 +35,7 @@ Boot0000* Windows Boot Manager	HD()"
     run "$RIBBIT" boot-repair
     [ "$status" -eq 1 ]
     [[ $output == *"F8"* ]]
-    ! called "efibootmgr -o"
+    ! called "efibootmgr -o" || false
 }
 
 @test "sin EFI sale 1" {

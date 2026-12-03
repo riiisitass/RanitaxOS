@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-sddm-theme
 pkgver=2026.12.03
-pkgrel=1
+pkgrel=2
 pkgdesc='Pantalla de inicio de sesión de RanitaxOS (tema SDDM rana) 🐸'
 arch=('any')
 url='https://ranitaxos.invalid'

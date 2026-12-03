@@ -66,3 +66,13 @@ tooltip {
     border-radius: 10px;
     color: #c0caf5;
 }
+
+/* Botón "Instalar RanitaxOS": solo existe en el USB en vivo. */
+#custom-install {
+    background: #9ece6a;
+    color: #1a1b26;
+    border-radius: 8px;
+    padding: 0 12px;
+    margin: 4px 6px;
+    font-weight: bold;
+}

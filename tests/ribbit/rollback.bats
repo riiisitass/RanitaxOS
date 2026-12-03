@@ -16,14 +16,14 @@ setup() { setup_ribbit; export STUB_SNAPSHOTS="1 2 42"; }
 @test "id inexistente sale 1 y no llama rollback" {
     run "$RIBBIT" rollback 99
     [ "$status" -eq 1 ]
-    ! called "rollback"
-    ! called "grub-mkconfig"
+    ! called "rollback" || false
+    ! called "grub-mkconfig" || false
 }
 
 @test "id no numérico es uso incorrecto" {
     run "$RIBBIT" rollback abc
     [ "$status" -eq 2 ]
-    ! called "grub-mkconfig"
+    ! called "grub-mkconfig" || false
 }
 
 @test "sin argumentos en arranque normal lista y espera id" {
@@ -31,7 +31,7 @@ setup() { setup_ribbit; export STUB_SNAPSHOTS="1 2 42"; }
     [ "$status" -eq 1 ]
     [[ $output == *"42"* ]]
     [[ $output == *"pacman -Syu (42)"* ]]
-    ! called "grub-mkconfig"
+    ! called "grub-mkconfig" || false
 }
 
 @test "sin argumentos y eligiendo 2 hace la vuelta atrás a la 2" {

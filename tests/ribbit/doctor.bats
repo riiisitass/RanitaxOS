@@ -21,7 +21,7 @@ setup() { setup_ribbit; fixture_sistema; export HOME="$BATS_TEST_TMPDIR/home"; m
     [[ $output == *"🟡 GPU con PRIME: no aplica"* ]]
     [[ $output == *"🟡 Módulo NVIDIA: no aplica"* ]]
     [[ $output == *"🟡 RTD3: no aplica"* ]]
-    ! called "prime-run"
+    ! called "prime-run" || false
 }
 
 @test "sin ASUS la línea de asusd sale amarilla" {
