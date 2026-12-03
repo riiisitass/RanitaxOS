@@ -9,6 +9,8 @@ enable systemd-timesyncd.service
 enable fstrim.timer
 # Dynamic Boost de NVIDIA; sin NVIDIA no hace nada.
 enable nvidia-powerd.service
+# Bluetooth activo: la interfaz lee el adaptador por D-Bus y sin bluetoothd muestra "no hay adaptador".
+# El adaptador se enciende y apaga desde el centro de control.
+enable bluetooth.service
 disable cups.service
 disable avahi-daemon.service
-disable bluetooth.service
