@@ -90,7 +90,7 @@ Variants {
             anchors.rightMargin: bar.floating ? 10 : 6
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: bar.floating ? 3 : 0
-            SystemArea { window: bar; compact: bar.width < 1300 }
+            SystemArea { window: bar; compact: bar.width < 1300; islandAware: true }
         }
     }
 }

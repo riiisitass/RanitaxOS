@@ -11,6 +11,7 @@ RowLayout {
     required property var window
     property bool compact: false
     property bool showClock: true
+    property bool islandAware: false     // barra de arriba: si la isla muestra la hora, aquí solo la fecha
     spacing: 4
 
     Tray { window: root.window; visible: Settings.dock.showTray }
@@ -61,7 +62,7 @@ RowLayout {
         }
     }
     Status {}
-    Clock { compact: root.compact; visible: root.showClock }
+    Clock { compact: root.compact; hideTime: root.islandAware && !!Shell.islandClock[root.window?.screen?.name ?? ""]; visible: root.showClock && (!hideTime || dateShown) }
     IconButton {
         icon: Notifs.count > 0 ? "notifications_unread" : Settings.notifications.dnd ? "notifications_off" : "notifications"
         onClicked: Shell.toggleControlCenter()

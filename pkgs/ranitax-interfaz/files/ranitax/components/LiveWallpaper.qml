@@ -173,38 +173,57 @@ Item {
         }
     }
 
-    // nenúfares pequeños que flotan
+    // hoja de nenúfar (assets/nenufar.svg) vista en perspectiva: se gira la hoja y luego se aplasta en
+    // vertical, como una hoja que flota en el agua. Es una imagen: casi no gasta CPU.
+    component LilyPad: Item {
+        id: lp
+        property real giro: 0
+        height: width * 0.36
+        Item {
+            width: lp.width; height: lp.width
+            anchors.centerIn: parent
+            transform: Scale { origin.x: lp.width / 2; origin.y: lp.width / 2; yScale: 0.36 }
+            Image {
+                anchors.fill: parent
+                source: Quickshell.shellDir + "/assets/nenufar.svg"
+                sourceSize: Qt.size(256, 256)
+                smooth: true
+                rotation: lp.giro + Math.sin(root.time * 0.15 + lp.giro) * 4
+            }
+        }
+    }
+
+    // nenúfares pequeños que flotan (uno con su flor)
     Repeater {
-        model: [{ x: 0.18, y: 0.84, s: 0.7 }, { x: 0.58, y: 0.92, s: 0.55 }, { x: 0.86, y: 0.73, s: 0.45 }]
-        Rectangle {
+        model: [{ x: 0.16, y: 0.84, s: 0.8, g: 40 }, { x: 0.56, y: 0.93, s: 0.6, g: 200, flor: true },
+                { x: 0.88, y: 0.72, s: 0.45, g: 300 }, { x: 0.36, y: 0.71, s: 0.35, g: 120 }]
+        LilyPad {
+            id: small
             required property var modelData
             required property int index
-            width: 150 * root.u * modelData.s; height: width * 0.34; radius: height / 2
+            width: 190 * root.u * modelData.s
+            giro: modelData.g
             x: root.width * modelData.x - width / 2 + Math.sin(root.time * 0.3 + index * 2) * 6 * root.u
             y: root.height * modelData.y + Math.sin(root.time * 0.8 + index) * 2 * root.u
-            color: root.cRanaOscuro
-            opacity: 0.85
-            Rectangle {
-                width: parent.width * 0.7; height: parent.height * 0.5; radius: height / 2
-                x: parent.width * 0.12; y: parent.height * 0.12
-                color: root.cRana; opacity: 0.35
+            opacity: 0.9
+            Image {
+                visible: !!small.modelData.flor
+                width: small.width * 0.42; height: width
+                x: small.width * 0.3; y: small.height * 0.5 - height * 0.85
+                source: Quickshell.shellDir + "/assets/loto.svg"
+                sourceSize: Qt.size(128, 128)
             }
         }
     }
 
     // el nenúfar de la rana (abajo a la derecha: el centro y arriba quedan libres para las ventanas)
-    Rectangle {
+    LilyPad {
         id: pad
         readonly property real bob: Math.sin(root.time * 0.9) * 4 * root.u
-        width: 300 * root.u; height: width * 0.32; radius: height / 2
+        width: 360 * root.u
+        giro: 100
         x: root.width * 0.7 - width / 2
-        y: root.height * 0.8 + bob
-        color: root.cRanaOscuro
-        Rectangle {
-            width: parent.width * 0.78; height: parent.height * 0.55; radius: height / 2
-            x: parent.width * 0.1; y: parent.height * 0.1
-            color: root.cRana; opacity: 0.4
-        }
+        y: root.height * 0.79 + bob
     }
 
     // la rana sobre el nenúfar, con un balanceo leve
@@ -212,7 +231,7 @@ Item {
         id: frog
         width: 210 * root.u; height: width
         x: pad.x + pad.width / 2 - width / 2
-        y: pad.y + pad.height * 0.55 - height * 0.92
+        y: pad.y + pad.height * 0.5 - height * 0.9
         source: Quickshell.shellDir + "/assets/marca-ranitax.svg"
         sourceSize: Qt.size(Math.ceil(width) * 2, Math.ceil(height) * 2)
         smooth: true
