@@ -49,7 +49,8 @@ FALLBACK_SETTINGS = {
     },
     # Personalizar (Quantum Shell): ventanas y animaciones
     "windows": {"tiling": True, "animations": "normal", "openAnimation": "zoom",
-                "minimizeAnimation": "zoom", "buttonsLeft": False, "wobbly": False, "titleHeight": 34, "borderSize": 1},
+                "minimizeAnimation": "zoom", "buttonsLeft": False, "wobbly": False, "titleHeight": 34, "borderSize": 1,
+                "titlebars": True, "buttonStyle": "mac", "buttonSize": "medium"},
     "keyboard": {"layout": "", "variant": "", "options": "grp:alt_shift_toggle"},
     "notifications": {"dnd": False},
     # Personalizar → Mouse y touchpad / Pantalla
@@ -275,6 +276,81 @@ def lua_str(v):
     return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+# Barras de título (plugin hyprbars, paquete ranitax-hyprbars). Solo se carga si se compiló para este Hyprland:
+# si no coinciden, las ventanas quedan sin barra pero nada se rompe.
+HYPRBARS = "/usr/lib/hyprland-plugins/hyprbars.so"
+HYPRBARS_VERSION = "/usr/share/ranitax/hyprbars-hyprland"
+BUTTON_SIZE = {"small": 12, "medium": 15, "large": 18}
+# Apps que ya dibujan su propia barra (CSD): libadwaita/Flatpak (id al revés: org.gnome.Calculator…), navegadores,
+# Steam y Electron. Excepciones con id al revés pero sin barra propia: pavucontrol y las apps de KDE/Qt.
+CSD_CLASSES = (r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|chromium|[Gg]oogle-chrome|brave-browser|"
+               r"[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|[Ee]lectron|gnome-disks)$")
+CSD_EXCEPTIONS = r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*)$"
+ACT_CLOSE = "hyprctl dispatch 'hl.dsp.window.close()'"
+ACT_MIN = "hyprctl dispatch \"hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false })\""
+ACT_MAX = "hyprctl dispatch \"hl.dsp.window.fullscreen({ mode = 'maximized' })\""
+
+
+def titlebars_lua(c, w):
+    """Lua de las barras de título: estilo «mac» (círculos de color, símbolo al pasar el mouse), «modern» (botones
+    neutros con símbolo) o «minimal» (solo el símbolo); tamaño y lado de los botones según Personalizar."""
+    style = w.get("buttonStyle") if w.get("buttonStyle") in ("mac", "modern", "minimal") else "mac"
+    size = BUTTON_SIZE.get(w.get("buttonSize"), 15)
+    left = bool(w.get("buttonsLeft"))
+    th = w.get("titleHeight")
+    height = max(26, min(44, int(th))) if isinstance(th, (int, float)) else 34
+    if style == "mac":
+        glyphs = {"close": "×", "min": "−", "max": "+"}
+        bg = {"close": "rgb(ff5f57)", "min": "rgb(febc2e)", "max": "rgb(28c840)"}
+        fg = "rgba(00000099)"
+        inactive = hypr_color(c["outline_variant"])
+    else:
+        glyphs = {"close": "×", "min": "−", "max": "□"}
+        base = hypr_color(c["surface_container_high"]) if style == "modern" else "rgba(00000000)"
+        bg = dict.fromkeys(glyphs, base)
+        fg = hypr_color(c["on_surface"] if style == "modern" else c["on_surface_variant"])
+        inactive = base
+    acts = {"close": ACT_CLOSE, "min": ACT_MIN, "max": ACT_MAX}
+    # hyprbars pone el primer botón en el extremo: a la izquierda cerrar-minimizar-maximizar (como macOS),
+    # a la derecha minimizar-maximizar-cerrar (como Windows); por eso a la derecha se agregan al revés.
+    order = ("close", "min", "max") if left else ("close", "max", "min")
+    out = [
+        "-- Barras de título con botones (ranitax-hyprbars)",
+        "do",
+        f"    local f = io.open({lua_str(HYPRBARS_VERSION)})",
+        '    local v = f and f:read("l")',
+        "    if f then f:close() end",
+        # Se pide en CADA recarga: hl.plugin.load es declarativo y Hyprland descarga el plugin que no se pidió
+        # (y recarga otra vez); saltárselo cuando ya está cargado hace un bucle de recargas que tumba Hyprland.
+        # En la primera pasada hl.plugin.hyprbars aún no existe: Hyprland carga el plugin y recarga sola.
+        f"    if v == hl.version() then pcall(hl.plugin.load, {lua_str(HYPRBARS)}) end",
+        "    if hl.plugin.hyprbars then",
+        "        hl.config({ plugin = { hyprbars = {",
+        f"            enabled = {'true' if w.get('titlebars', True) else 'false'}, bar_height = {height},",
+        f"            bar_color = {lua_str(hypr_color(c['surface'], 'b8'))}, bar_blur = true,",
+        f"            [\"col.text\"] = {lua_str(hypr_color(c['on_surface']))},",
+        '            bar_text_font = "Inter", bar_text_size = 11, bar_text_weight = "semibold", bar_text_align = "center",',
+        "            bar_padding = 12, bar_button_padding = 8, bar_part_of_window = true, bar_precedence_over_border = true,",
+        f"            bar_buttons_alignment = {lua_str('left' if left else 'right')}, "
+        f"icon_on_hover = {'true' if style == 'mac' else 'false'},",
+        f"            inactive_button_color = {lua_str(inactive)},",
+        f"            on_double_click = {lua_str(ACT_MAX)},",
+        "        } } })",
+    ]
+    for k in order:
+        out.append(f"        hl.plugin.hyprbars.add_button({{ bg_color = {lua_str(bg[k])}, fg_color = {lua_str(fg)}, "
+                   f"size = {size}, icon = {lua_str(glyphs[k])}, action = {lua_str(acts[k])} }})")
+    out += [
+        f'        hl.window_rule({{ name = "barra-propia", match = {{ class = {lua_str(CSD_CLASSES)} }}, '
+        '["hyprbars:no_bar"] = true })',
+        f'        hl.window_rule({{ name = "barra-propia-no", match = {{ class = {lua_str(CSD_EXCEPTIONS)} }}, '
+        '["hyprbars:no_bar"] = false })',
+        "    end",
+        "end",
+    ]
+    return out
+
+
 def hyprland_lua(c, s, gamemode=False, vm=False):
     """Texto Lua para Hyprland con los ajustes de Personalizar (función pura: la prueban los tests)."""
     a, w, m, t = s["appearance"], s["windows"], s["mouse"], s["touchpad"]
@@ -373,6 +449,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     if not w.get("tiling", True):
         # Ventanas flotantes, como en Quantum y Windows (los diálogos ya flotan siempre)
         out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
+    out += titlebars_lua(c, w)
     return "\n".join(out) + "\n"
 
 

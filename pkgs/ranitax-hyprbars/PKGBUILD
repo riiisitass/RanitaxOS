@@ -1,0 +1,32 @@
+# RanitaxOS: barras de título con botones (cerrar, minimizar, maximizar) para todas las ventanas.
+# Es el plugin oficial hyprbars (hyprwm/hyprland-plugins), compilado para la versión exacta de Hyprland del
+# repositorio: un plugin solo carga en el Hyprland con el que se compiló. hyprland.lua lo carga solo si la versión
+# coincide (/usr/share/ranitax/hyprbars-hyprland); si Hyprland se actualiza antes que este paquete, las ventanas
+# quedan sin barra (nada se rompe) hasta recompilarlo. Al actualizar Hyprland: _hypr y _commit (pin de hyprpm.toml).
+pkgname=ranitax-hyprbars
+_hypr=0.57.2
+_commit=2e03a09a92ba8b0adcd2840a69d84ffc2174b886   # hyprpm.toml: pin para Hyprland 0.57.2 (11cbc6c)
+pkgver=0.57.2
+pkgrel=1
+pkgdesc='Barras de título con botones para todas las ventanas (plugin hyprbars para RanitaxOS)'
+arch=('x86_64')
+url='https://github.com/hyprwm/hyprland-plugins'
+license=('BSD-3-Clause')
+depends=('hyprland')
+makedepends=('git' "hyprland=$_hypr" 'pkgconf' 'pixman' 'libdrm' 'libinput' 'systemd-libs' 'wayland' 'libxkbcommon')
+options=('!debug')
+source=("hyprland-plugins::git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+
+build() {
+  cd hyprland-plugins/hyprbars
+  make all
+}
+
+package() {
+  cd hyprland-plugins
+  install -Dm755 hyprbars/hyprbars.so "$pkgdir/usr/lib/hyprland-plugins/hyprbars.so"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -dm755 "$pkgdir/usr/share/ranitax"
+  echo "$_hypr" > "$pkgdir/usr/share/ranitax/hyprbars-hyprland"
+}
