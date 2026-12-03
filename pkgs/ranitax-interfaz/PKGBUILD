@@ -14,7 +14,7 @@ depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimed
          'hyprland' 'python' 'pacman-contrib' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
          'networkmanager' 'bluez' 'upower' 'power-profiles-daemon' 'pipewire' 'wireplumber'
          'brightnessctl' 'cliphist' 'wl-clipboard' 'pam' 'kitty' 'thunar' 'mission-center'
-         'adw-gtk-theme' 'papirus-icon-theme' 'whitesur-icon-theme' 'bibata-cursor-theme-bin')
+         'adw-gtk-theme' 'hicolor-icon-theme' 'papirus-icon-theme' 'whitesur-icon-theme' 'bibata-cursor-theme-bin')
 optdepends=('matugen: colores tomados del fondo de pantalla')
 
 # Fuente de íconos Material Symbols Rounded (Apache 2.0), fijada a un commit (igual que Quantum).
