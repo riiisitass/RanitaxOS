@@ -1,0 +1,13 @@
+/* RanitaxOS: Rofi */
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    font: "Inter 12";
+    display-drun: "🐸";
+    display-run: "▶";
+    display-window: "▢";
+    drun-display-format: "{name}";
+}
+
+@import "ranitax.rasi"

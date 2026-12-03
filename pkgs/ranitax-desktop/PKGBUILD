@@ -1,0 +1,37 @@
+# Mantenedor: RanitaxOS
+pkgname=ranitax-desktop
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos 🐸'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+depends=(
+  # Escritorio
+  'hyprland' 'hyprpaper' 'hypridle' 'hyprlock' 'hyprpolkitagent'
+  'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk' 'xdg-utils'
+  'waybar' 'rofi' 'swaync' 'libnotify' 'kitty' 'starship' 'fastfetch' 'thunar' 'librewolf'
+  'network-manager-applet' 'pavucontrol' 'brightnessctl' 'grim' 'slurp' 'wl-clipboard'
+  # Tema
+  'qt6ct' 'kvantum' 'papirus-icon-theme' 'papirus-folders' 'bibata-cursor-theme-bin' 'tokyonight-gtk-theme-git'
+  'inter-font' 'ttf-jetbrains-mono-nerd' 'noto-fonts-emoji'
+  # Juegos
+  'steam' 'steam-devices' 'heroic-games-launcher-bin' 'lutris' 'wine-staging' 'winetricks'
+  'gamemode' 'lib32-gamemode' 'mangohud' 'lib32-mangohud' 'gamescope'
+  'proton-cachyos-slr' 'proton-ge-custom-bin'
+  # Gráficas
+  'vulkan-radeon' 'lib32-vulkan-radeon' 'nvidia-utils' 'lib32-nvidia-utils' 'nvidia-prime'
+  # RanitaxOS
+  'ranitax-branding' 'ribbit'
+)
+
+# La configuración va a /etc/skel: solo la reciben los usuarios nuevos (o con ribbit theme reset).
+package() {
+  cd "$startdir/root"
+  local f mode
+  while IFS= read -r -d '' f; do
+    mode=644
+    case $f in ./usr/bin/* | ./usr/lib/ranitax/*) mode=755 ;; esac
+    install -Dm"$mode" "$f" "$pkgdir/${f#./}"
+  done < <(find . -type f -print0)
+}

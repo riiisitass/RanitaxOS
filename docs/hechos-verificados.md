@@ -103,3 +103,21 @@ con ese nombre; se usa el `-bin` de AUR).
   `ufw enable` no, por eso `ufw-defaults` deja `ENABLED=yes` en `/etc/ufw/ufw.conf` y lo aplica `ufw.service`.
 - El preset (`80-ranitax.preset`) solo actúa con `systemctl preset-all` o en el primer arranque: lo ejecutan la ISO (Task 9)
   y el instalador (Task 10).
+
+## Task 7 (2026-12-03): escritorio
+- **Hyprland 0.57.2 se configura solo en Lua**: `~/.config/hypr/hyprland.lua` (el formato hyprlang de `hyprland.conf` ya
+  no se acepta: hasta `general { }` falla como Lua). API: `hl.config({...})`, `hl.bind("SUPER + X", hl.dsp.…, {opciones})`,
+  `hl.on("hyprland.start", function() hl.exec_cmd(…) end)` (en lugar de `exec-once`), `hl.layer_rule({match = {namespace = …}, blur = true})`,
+  `hl.curve`/`hl.animation`. Referencia: `/usr/share/hypr/hyprland.lua` y `/usr/share/hypr/stubs/hl.meta.lua`.
+  Desde `hyprctl`: `hyprctl dispatch 'hl.dsp.exit()'`. `Hyprland --verify-config --config <archivo>` sigue funcionando
+  y detecta claves y funciones inexistentes (probado).
+- Hyprland trae **`start-hyprland`** (lanzador recomendado, vigila a Hyprland): `ranitax-hypr-launch` lo usa si existe.
+- hyprlock 0.9.7, hypridle 0.1.8 y hyprpaper 0.8.5 siguen con hyprlang. hyprpaper 0.8 usa bloques
+  `wallpaper { monitor = …  path = …  fit_mode = cover }` (ya no `preload`).
+- **LibreWolf 161** (`EnterprisePoliciesParent.sys.mjs`): si existe `<SysConfD>/policies/policies.json` lo usa **en lugar**
+  del `distribution/policies.json` del paquete (no los mezcla). Escribir uno en `/etc` quitaría las políticas de privacidad
+  de LibreWolf, así que no se escribe. Su tema por defecto ("automático") sigue el tema GTK (Tokyonight-Dark).
+  `.desktop`: `librewolf.desktop`.
+- Tema GTK del paquete `tokyonight-gtk-theme-git`: `Tokyonight-Dark`.
+- **Sin verificar** (se probará en la VM, Task 11): `hl.dsp.dpms({ action = "off" })` (deducido de la API de `float`),
+  el tema Kvantum solo con colores (sin SVG propio), y que asusctl/supergfxctl funcionen desde la barra sin root.

@@ -1,0 +1,6 @@
+{
+    "defaultSettings": {
+        "nvidiaPrime": true,
+        "winePrefix": "~/Games/Heroic/Prefixes/shared"
+    }
+}

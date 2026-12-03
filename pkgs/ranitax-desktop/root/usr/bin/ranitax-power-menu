@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# RanitaxOS: menú de energía con Rofi (Super+X).
+op=$(printf '%s\n' "󰌾  Bloquear" "󰍃  Cerrar sesión" "󰤄  Suspender" "󰜉  Reiniciar" "󰐥  Apagar" |
+     rofi -dmenu -i -p "🐸" -no-custom) || exit 0
+case $op in
+    *Bloquear) loginctl lock-session ;;
+    *"Cerrar sesión") hyprctl dispatch 'hl.dsp.exit()' ;;
+    *Suspender) systemctl suspend ;;
+    *Reiniciar) systemctl reboot ;;
+    *Apagar) systemctl poweroff ;;
+esac

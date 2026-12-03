@@ -1,0 +1,11 @@
+#!/bin/sh
+# Waybar: modo de la gráfica (supergfxctl) y si la NVIDIA está encendida (RTD3), sin despertarla.
+command -v supergfxctl >/dev/null || exit 0
+modo=$(supergfxctl -g 2>/dev/null)
+estado=suspended
+for d in /sys/bus/pci/devices/*; do
+    [ "$(cat "$d/vendor" 2>/dev/null)" = 0x10de ] || continue
+    case $(cat "$d/class" 2>/dev/null) in 0x03*) estado=$(cat "$d/power/runtime_status" 2>/dev/null) ;; esac
+done
+if [ "$estado" = active ]; then clase=nvidia; texto="󰢮 RTX"; else clase=radeon; texto="󰢮 Radeon"; fi
+printf '{"text": "%s", "class": "%s", "tooltip": "Modo: %s · NVIDIA: %s"}\n' "$texto" "$clase" "${modo:-?}" "$estado"

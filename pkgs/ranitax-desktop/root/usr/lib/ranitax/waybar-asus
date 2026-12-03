@@ -1,0 +1,9 @@
+#!/bin/sh
+# Waybar: perfil de ventilador de asusctl (sin salida si no es un ASUS).
+command -v asusctl >/dev/null || exit 0
+p=$(asusctl profile get 2>/dev/null | sed -n 's/^Active profile[^A-Za-z]*\([A-Za-z]*\).*/\1/p' | head -1)
+case $p in
+    Quiet) echo "󰾆 silencio" ;;
+    Balanced) echo "󰾅 equilibrado" ;;
+    Performance) echo "󰓅 turbo" ;;
+esac

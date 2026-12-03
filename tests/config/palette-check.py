@@ -4,7 +4,7 @@
 Imágenes: k-means (k=8, sRGB) sobre los píxeles; cada color dominante debe quedar a una distancia
 euclídea RGB <= 25 de algún color de la paleta. Dominante = grupo con al menos el 0,5 % de los píxeles:
 con pocos colores, k=8 obliga a crear grupos diminutos de bordes suavizados (mezcla de dos colores de la paleta).
-Texto (--css): cada #rrggbb, #rrggbbaa o rgb()/rgba() debe ser exactamente un color de la paleta (sin contar el alfa).
+Texto (--css): cada #rrggbb, #rrggbbaa, rgb()/rgba() (decimal o hex de Hyprland) o *_color= de MangoHud debe ser exactamente un color de la paleta (sin contar el alfa).
 
 Uso: palette-check.py <imagen>...   |   palette-check.py --css <archivo>...
 Sale 0 si todo cumple, 1 si no.
@@ -70,15 +70,20 @@ def revisar_imagen(ruta):
     return ok
 
 
-COLOR = re.compile(r"#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)")
+# #rrggbb[aa]; rgb()/rgba() decimales; rgb(rrggbb)/rgba(rrggbbaa) de Hyprland; *_color=rrggbb de MangoHud.
+COLOR = re.compile(r"#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b"
+                   r"|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)"
+                   r"|rgba?\(([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\)"
+                   r"|_color\s*=\s*([0-9a-fA-F]{6})\b")
 
 
 def revisar_texto(ruta):
     malos = set()
     with open(ruta, encoding="utf-8") as f:
         for m in COLOR.finditer(f.read()):
-            if m.group(1):
-                h = m.group(1).lower()
+            hexa = m.group(1) or m.group(5) or m.group(6)
+            if hexa:
+                h = hexa.lower()
             else:
                 h = "%02x%02x%02x" % tuple(int(m.group(i)) for i in (2, 3, 4))
             if h not in PALETA:

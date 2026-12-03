@@ -1,0 +1,62 @@
+/* RanitaxOS: tema de Rofi */
+* {
+    fondo: #1a1b26e6;
+    superficie: #24283b;
+    borde: #2f344d;
+    texto: #c0caf5;
+    apagado: #565f89;
+    rana: #9ece6a;
+    background-color: transparent;
+    text-color: @texto;
+}
+
+window {
+    width: 600px;
+    background-color: @fondo;
+    border: 2px;
+    border-color: @rana;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+inputbar {
+    children: [prompt, entry];
+    background-color: @superficie;
+    border-radius: 8px;
+    padding: 10px;
+    spacing: 10px;
+}
+
+prompt {
+    text-color: @rana;
+}
+
+entry {
+    placeholder: "Buscar…";
+    placeholder-color: @apagado;
+}
+
+listview {
+    lines: 8;
+    margin: 12px 0 0 0;
+    spacing: 4px;
+}
+
+element {
+    padding: 8px;
+    border-radius: 8px;
+    spacing: 10px;
+}
+
+element selected {
+    background-color: @borde;
+    text-color: @rana;
+}
+
+element-icon {
+    size: 24px;
+}
+
+element-text {
+    text-color: inherit;
+}

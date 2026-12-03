@@ -4,35 +4,50 @@
 # Cada comprobación se salta si todavía no existen sus archivos. Sale con 0 solo si todo pasa.
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
-shopt -s nullglob globstar
+# dotglob: los dotfiles viven en etc/skel/.config, que ** no recorre sin él.
+shopt -s nullglob globstar dotglob
 
 fallos=0
 ok()    { printf 'OK    %s\n' "$*"; }
 falla() { printf 'FALLA %s\n' "$*"; fallos=$((fallos + 1)); }
-
-# Paleta (Global Constraints): únicos colores permitidos en los temas.
-PALETA='1a1b26 24283b 2f344d 565f89 a9b1d6 c0caf5 9ece6a b2e07f 8ec45a c3e894 5f8a39 eef2ff 7aa2f7 e0af68 f7768e'
 
 # 1. Reglas udev
 for f in pkgs/*/root/**/rules.d/*.rules; do
     if out=$(udevadm verify "$f" 2>&1); then ok "udev $f"; else falla "udev $f: $out"; fi
 done
 
-# 2. Paleta en los archivos de tema (#rrggbb y #rrggbbaa; se compara el color sin la transparencia)
-for f in pkgs/ranitax-{desktop,branding,sddm-theme}/root/**/*.{css,rasi,conf,jsonc,qml,toml,ini,kvconfig,svg}; do
-    malos=$(grep -oiE '#[0-9a-f]{6}([0-9a-f]{2})?\b' "$f" | cut -c2-7 | tr 'A-F' 'a-f' | sort -u |
-            while read -r c; do [[ " $PALETA " == *" $c "* ]] || echo "#$c"; done | tr '\n' ' ')
-    if [[ -z $malos ]]; then ok "paleta $f"; else falla "paleta $f: fuera de la paleta: $malos"; fi
+# 2. Paleta (Global Constraints) en los archivos de tema: tests/config/palette-check.py --css
+for f in pkgs/ranitax-{desktop,branding,sddm-theme}/root/**/*.{css,rasi,conf,jsonc,qml,toml,ini,kvconfig,svg,lua}; do
+    if out=$(python3 tests/config/palette-check.py --css "$f" 2>&1); then ok "paleta $f"; else falla "paleta $f: $(grep FUERA <<<"$out" | tr -s ' ' | tr '\n' ' ')"; fi
 done
 
-# 3. Hyprland (flag verificado en docs/hechos-verificados.md)
-for f in pkgs/*/root/**/hypr/hyprland.conf; do
-    if out=$(Hyprland --verify-config --config "$f" 2>&1); then ok "hyprland $f"; else falla "hyprland $f: $out"; fi
+# 3. Hyprland (flag verificado en docs/hechos-verificados.md). Se valida la copia de /etc/skel en un HOME
+#    temporal (como la vería el usuario). Hyprland >= 0.55 usa hyprland.lua.
+for skel in pkgs/*/root/etc/skel; do
+    [[ -f $skel/.config/hypr/hyprland.lua ]] || continue
+    h=$(mktemp -d); cp -r "$skel/." "$h/"
+    if out=$(HOME=$h XDG_CONFIG_HOME=$h/.config Hyprland --verify-config --config "$h/.config/hypr/hyprland.lua" 2>&1) &&
+       ! grep -qiE 'error|invalid' <<<"${out//config ok/}"; then
+        ok "hyprland $skel"
+    else
+        falla "hyprland $skel: $out"
+    fi
+    rm -rf "$h"
 done
 
 # 4. Waybar: JSON válido (sin comentarios)
 for f in pkgs/*/root/**/waybar/config.jsonc; do
     if jq empty "$f" 2>/dev/null; then ok "waybar $f"; else falla "waybar $f: JSON inválido"; fi
+done
+
+# 4b. Rofi: carga el .rasi (y su tema) en una pantalla virtual.
+for f in pkgs/*/root/**/rofi/config.rasi; do
+    if out=$(xvfb-run -a rofi -config "$f" -dump-theme 2>&1 >/dev/null) && [[ -z $out ]]; then ok "rofi $f"; else falla "rofi $f: $out"; fi
+done
+
+# 4c. JSON de swaync, fastfetch y Heroic
+for f in pkgs/*/root/**/{swaync/config.json,fastfetch/config.jsonc,heroic/config.json}; do
+    if jq empty "$f" 2>/dev/null; then ok "json $f"; else falla "json $f: JSON inválido"; fi
 done
 
 # 5. QML (tema SDDM): sintaxis con qmllint si está disponible

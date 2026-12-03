@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=RanitaxOS
+Comment=Escritorio rana de RanitaxOS (Hyprland)
+Exec=/usr/bin/ranitax-hypr-launch
+Type=Application
+DesktopNames=Hyprland

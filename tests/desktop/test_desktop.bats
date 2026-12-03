@@ -1,0 +1,108 @@
+#!/usr/bin/env bats
+# Task 7: ranitax-desktop.
+# Ejecutar dentro de WSL como builder, desde la raíz del repo:  bats tests/desktop/
+# El test del paquete construido necesita antes scripts/build-repo.sh.
+
+setup() {
+    cd "$BATS_TEST_DIRNAME/../.." || exit 1
+    R=pkgs/ranitax-desktop/root
+    SK=$R/etc/skel/.config
+    LAUNCH=$PWD/$R/usr/bin/ranitax-hypr-launch
+    export RANITAX_ROOT="$BATS_TEST_TMPDIR/root"
+    mkdir -p "$RANITAX_ROOT/dev/dri"
+    # Stubs que imprimen AQ_DRM_DEVICES en vez de arrancar Hyprland (copiados a ext4 para poder hacer chmod).
+    mkdir -p "$BATS_TEST_TMPDIR/bin"
+    for n in Hyprland start-hyprland; do
+        printf '#!/bin/sh\necho "%s AQ=${AQ_DRM_DEVICES-<sin>}"\n' "$n" > "$BATS_TEST_TMPDIR/bin/$n"
+    done
+    chmod +x "$BATS_TEST_TMPDIR"/bin/*
+    export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
+    unset AQ_DRM_DEVICES
+}
+
+@test "ranitax-hypr-launch sin enlaces no exporta AQ_DRM_DEVICES" {
+    run "$LAUNCH"
+    [ "$output" = "start-hyprland AQ=<sin>" ]
+}
+
+@test "solo con igpu exporta solo igpu" {
+    touch "$RANITAX_ROOT/dev/dri/ranitax-igpu"
+    run "$LAUNCH"
+    [ "$output" = "start-hyprland AQ=/dev/dri/ranitax-igpu" ]
+}
+
+@test "con los dos los pone en el orden igpu:dgpu" {
+    touch "$RANITAX_ROOT/dev/dri/ranitax-dgpu" "$RANITAX_ROOT/dev/dri/ranitax-igpu"
+    run "$LAUNCH"
+    [ "$output" = "start-hyprland AQ=/dev/dri/ranitax-igpu:/dev/dri/ranitax-dgpu" ]
+}
+
+@test "solo con dgpu exporta solo dgpu" {
+    touch "$RANITAX_ROOT/dev/dri/ranitax-dgpu"
+    run "$LAUNCH"
+    [ "$output" = "start-hyprland AQ=/dev/dri/ranitax-dgpu" ]
+}
+
+@test "sin start-hyprland usa Hyprland" {
+    rm "$BATS_TEST_TMPDIR/bin/start-hyprland"
+    # PATH solo con los stubs (el start-hyprland real está en /usr/bin); bash se llama por su ruta.
+    PATH="$BATS_TEST_TMPDIR/bin" run /usr/bin/bash "$LAUNCH"
+    [ "$output" = "Hyprland AQ=<sin>" ]
+}
+
+@test "la sesión ranitax.desktop lanza ranitax-hypr-launch" {
+    grep -qx 'Exec=/usr/bin/ranitax-hypr-launch' $R/usr/share/wayland-sessions/ranitax.desktop
+}
+
+@test "LibreWolf es el navegador por defecto" {
+    for t in x-scheme-handler/http x-scheme-handler/https text/html; do
+        grep -qx "$t=librewolf.desktop" $SK/mimeapps.list || { echo "falta $t"; return 1; }
+    done
+    # Sin políticas en /etc: reemplazarían las de privacidad de LibreWolf en vez de sumarse.
+    [ ! -e $R/etc/librewolf ]
+}
+
+@test "Lutris y Heroic usan la gráfica dedicada con las claves verificadas" {
+    run python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["defaultSettings"]; assert d["nvidiaPrime"] is True and d["winePrefix"]' $SK/heroic/config.json
+    [ "$status" -eq 0 ]
+    grep -A1 '^system:' $SK/lutris/system.yml | grep -q 'prefix_command: ranitax-dgpu-run'
+}
+
+@test "autostart de steam dgpu y Hyprland arranca el autostart XDG" {
+    grep -qx 'Exec=ribbit steam dgpu --quiet' $R/etc/xdg/autostart/ranitax-steam-dgpu.desktop
+    grep -q 'xdg-desktop-autostart.target' $SK/hypr/hyprland.lua
+}
+
+@test "atajos fijos del plan" {
+    f=$SK/hypr/hyprland.lua
+    grep -Fq 'hl.bind(mod .. " + SUPER_L", hl.dsp.exec_cmd("pkill rofi || " .. menu), { release = true })' "$f"
+    grep -Fq 'hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))' "$f"
+    grep -Fq 'hl.bind(mod .. " + E", hl.dsp.exec_cmd(files))' "$f"
+    grep -Fq 'hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))' "$f"
+    grep -Fq 'hl.bind(mod .. " + Q", hl.dsp.window.close())' "$f"
+    grep -Fq 'hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next' "$f"
+}
+
+@test "MangoHud oculto al inicio con Shift_R+F12" {
+    f=$SK/MangoHud/MangoHud.conf
+    grep -qx 'toggle_hud=Shift_R+F12' "$f"
+    grep -qx 'no_display' "$f"
+}
+
+@test "la configuración pasa validate.sh" {
+    run bash tests/config/validate.sh
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [[ $output == *"OK    hyprland"* && $output == *"OK    waybar"* && $output == *"OK    rofi"* ]]
+    # Ninguna comprobación se salta en silencio: udev y la paleta de los dotfiles de /etc/skel/.config también corren.
+    [[ $output == *"OK    udev"* && $output == *"OK    paleta pkgs/ranitax-desktop/root/etc/skel/.config/kitty/kitty.conf"* ]]
+}
+
+@test "el paquete construido trae la sesión y /etc/skel y nada en /home" {
+    pkg=$(ls /srv/ranitax-repo/ranitax-desktop-*.pkg.tar.zst | sort -V | tail -1)
+    [ -n "$pkg" ]
+    run bsdtar -tvf "$pkg"
+    [[ $output == *"-rwxr-xr-x"*"usr/bin/ranitax-hypr-launch"* ]]
+    [[ $output == *"etc/skel/.config/hypr/hyprland.lua"* ]]
+    ! grep -q ' home/' <<<"$output"
+}

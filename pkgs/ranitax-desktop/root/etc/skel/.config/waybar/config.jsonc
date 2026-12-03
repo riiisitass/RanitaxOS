@@ -1,0 +1,68 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 6,
+    "modules-left": ["custom/rana", "hyprland/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right": ["custom/asus", "custom/gpu", "network", "pulseaudio", "battery", "tray", "custom/notificaciones"],
+    "custom/rana": {
+        "format": "🐸",
+        "tooltip-format": "Aplicaciones",
+        "on-click": "rofi -show drun",
+        "on-click-right": "ranitax-power-menu"
+    },
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "on-click": "activate"
+    },
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%A %d de %B}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "locale": "es_CL.UTF-8"
+    },
+    "custom/asus": {
+        "exec": "/usr/lib/ranitax/waybar-asus",
+        "interval": 10,
+        "on-click": "asusctl profile next",
+        "tooltip-format": "Perfil de ventilador (clic para cambiar)"
+    },
+    "custom/gpu": {
+        "exec": "/usr/lib/ranitax/waybar-gpu",
+        "return-type": "json",
+        "interval": 10
+    },
+    "network": {
+        "format-wifi": "  {essid}",
+        "format-ethernet": "󰈀",
+        "format-disconnected": "󰖪",
+        "tooltip-format": "{ifname}: {ipaddr}",
+        "on-click": "kitty nmtui"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟",
+        "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]},
+        "on-click": "pavucontrol"
+    },
+    "battery": {
+        "states": {"bajo": 20, "critico": 10},
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
+    },
+    "tray": {
+        "spacing": 8
+    },
+    "custom/notificaciones": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "format": "󰂚",
+        "on-click": "swaync-client -t -sw",
+        "escape": true
+    }
+}

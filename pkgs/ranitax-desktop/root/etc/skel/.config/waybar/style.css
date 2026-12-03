@@ -1,0 +1,68 @@
+/* RanitaxOS: Waybar flotante */
+* {
+    font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif;
+    font-size: 13px;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: #c0caf5;
+}
+
+.modules-left, .modules-center, .modules-right {
+    background: rgba(36, 40, 59, 0.85);
+    border: 1px solid #2f344d;
+    border-radius: 10px;
+    padding: 0 8px;
+}
+
+#custom-rana {
+    font-size: 18px;
+    padding: 0 6px;
+}
+
+#workspaces button {
+    color: #565f89;
+    padding: 0 6px;
+    border-radius: 8px;
+}
+
+#workspaces button.active {
+    color: #1a1b26;
+    background: #9ece6a;
+}
+
+#workspaces button:hover {
+    background: #2f344d;
+    color: #c0caf5;
+}
+
+#clock {
+    color: #c0caf5;
+    font-weight: bold;
+}
+
+#custom-asus, #custom-gpu, #network, #pulseaudio, #battery, #tray, #custom-notificaciones {
+    padding: 0 6px;
+}
+
+#custom-gpu.nvidia {
+    color: #9ece6a;
+}
+
+#battery.bajo {
+    color: #e0af68;
+}
+
+#battery.critico, #network.disconnected {
+    color: #f7768e;
+}
+
+tooltip {
+    background: #24283b;
+    border: 1px solid #2f344d;
+    border-radius: 10px;
+    color: #c0caf5;
+}

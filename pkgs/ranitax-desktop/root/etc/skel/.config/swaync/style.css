@@ -1,0 +1,25 @@
+/* RanitaxOS: swaync */
+* {
+    font-family: "Inter", sans-serif;
+}
+
+.notification, .control-center {
+    background: #24283b;
+    border: 1px solid #2f344d;
+    border-radius: 10px;
+    color: #c0caf5;
+}
+
+.notification .summary {
+    color: #9ece6a;
+    font-weight: bold;
+}
+
+.notification.critical {
+    border-color: #f7768e;
+}
+
+.widget-title button, .widget-dnd switch:checked {
+    background: #9ece6a;
+    color: #1a1b26;
+}

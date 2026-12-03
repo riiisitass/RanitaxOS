@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# RanitaxOS: arranca Hyprland con la Radeon como GPU principal.
+# AQ_DRM_DEVICES lista primero la integrada (enlaces de 70-ranitax-gpu.rules, ranitax-settings): el escritorio se dibuja en
+# la Radeon y la NVIDIA queda libre para PRIME y RTD3. Si no hay ningún enlace (VM, otro equipo), Hyprland elige solo.
+r=${RANITAX_ROOT:-}
+r=${r%/}
+devs=()
+for n in ranitax-igpu ranitax-dgpu; do
+    [[ -e $r/dev/dri/$n ]] && devs+=("/dev/dri/$n")
+done
+if ((${#devs[@]})); then
+    AQ_DRM_DEVICES=$(IFS=:; echo "${devs[*]}")
+    export AQ_DRM_DEVICES
+fi
+# start-hyprland (Hyprland >= 0.53) vigila a Hyprland y es el lanzador recomendado.
+if command -v start-hyprland >/dev/null; then
+    exec start-hyprland "$@"
+fi
+exec Hyprland "$@"

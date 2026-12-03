@@ -1,0 +1,12 @@
+# Carpetas verdes de Papirus: papirus-icon-theme las devuelve al azul en cada actualización.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = papirus-icon-theme
+Target = ranitax-desktop
+
+[Action]
+Description = Pintando de verde las carpetas de Papirus...
+When = PostTransaction
+Exec = /bin/sh -c 'papirus-folders -C green --theme Papirus-Dark >/dev/null 2>&1 || true'
