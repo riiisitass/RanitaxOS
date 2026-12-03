@@ -1,0 +1,21 @@
+# Mantenedor: RanitaxOS
+pkgname=ranitax-installer
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='Instalador de RanitaxOS: configuración de Calamares, identidad y post-install 🐸'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+# Sin depender de calamares: los dos van en el live por packages.x86_64 y post-install los quita del
+# sistema instalado. os-prober: Calamares lo usa para ver Windows; GRUB, para añadirlo al menú.
+# qt6-declarative: las pantallas QML de la marca (show.qml, antes-de-empezar.qml).
+depends=('os-prober' 'ranitax-branding' 'qt6-declarative')
+
+package() {
+  cd "$startdir/root"
+  local f
+  while IFS= read -r -d '' f; do
+    install -Dm644 "$f" "$pkgdir/${f#./}"
+  done < <(find . -type f -print0)
+  chmod 755 "$pkgdir/usr/lib/ranitax/installer/post-install"
+}

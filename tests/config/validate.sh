@@ -17,7 +17,7 @@ for f in pkgs/*/root/**/rules.d/*.rules; do
 done
 
 # 2. Paleta (Global Constraints) en los archivos de tema: tests/config/palette-check.py --css
-for f in pkgs/ranitax-{desktop,branding,sddm-theme}/root/**/*.{css,rasi,conf,jsonc,qml,toml,ini,kvconfig,svg,lua}; do
+for f in pkgs/ranitax-{desktop,branding,sddm-theme,installer}/root/**/*.{css,rasi,conf,jsonc,qml,toml,ini,kvconfig,svg,lua,desc}; do
     extra=()
     # Excepción de terminal (revisor, Task 7): solo Kitty y el prompt de Starship.
     [[ $f == */kitty/kitty.conf || $f == */starship.toml ]] && extra=(--terminal)

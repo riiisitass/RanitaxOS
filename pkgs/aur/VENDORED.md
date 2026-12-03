@@ -18,6 +18,10 @@ Uso: **R** = runtime del sistema instalado, **I** = solo instalador/ISO, **M** =
 - Dependencias Qt6/KF6 (`kpmcore`, `kcoreaddons`, `qt6-declarative`, `qt6-svg`, `yaml-cpp`) desde `[extra]`.
 - **Cambio local** (`pkgrel=2.1`): se añaden `python` (sus módulos `main.py` y `libpython3.14` los usan) y
   `hicolor-icon-theme` a `depends`; namcap los marcaba como errores (`E:`) en el PKGBUILD de AUR.
+- **Parche local** `ranitax-particiones.patch` (`pkgrel=2.2`, Task 10), en `ChoicePage.cpp`: Calamares 3.4.2 no tiene
+  opción para lo que exige §3.9, así que (1) la opción "Instalar junto a" (redimensiona NTFS) se oculta siempre;
+  (2) si os-prober encuentra Windows en el disco se oculta "Borrar disco"; y (3) en ese disco "Reemplazar" solo
+  acepta el espacio libre (nunca una partición existente). Al actualizar Calamares hay que rehacerlo.
 - Nunca debe quedar en el sistema instalado (lo quita el propio instalador, Task 10).
 
 ## proton-ge-custom-bin

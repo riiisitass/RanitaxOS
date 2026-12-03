@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Stub de prueba: registra la llamada junto con SYSTEMD_OFFLINE.
+echo "systemctl $* [SYSTEMD_OFFLINE=${SYSTEMD_OFFLINE:-}]" >> "$CALLS"
+[[ ${STUB_FAIL:-} == systemctl ]] && exit 1
+exit 0

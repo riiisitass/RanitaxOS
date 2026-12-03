@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stub de prueba: imprime STUB_VIRT; como el real, sale 1 si no hay virtualización.
+echo "systemd-detect-virt $*" >> "$CALLS"
+echo "${STUB_VIRT:-none}"
+[[ ${STUB_VIRT:-none} == none ]] && exit 1
+exit 0

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stub de prueba: registra la llamada y falla si STUB_FAIL nombra este comando.
+n=$(basename "$0")
+echo "$n $*" >> "$CALLS"
+[[ ${STUB_FAIL:-} == "$n" ]] && exit 1
+exit 0

@@ -1,6 +1,7 @@
 # RanitaxOS: paquetes del live. Base de releng (sin el kernel de Arch, archinstall, cloud-init ni lectores de pantalla)
-# y los de RanitaxOS. linux-cachyos va explÌcito: ntsync-autoload pide NTSYNC-MODULE y asÌ no entra el kernel de Arch.
-# ranitax-installer entra en la Task 10. ranitax-testkit solo lo aÒade build-iso.sh con TEST=1.
+# y los de RanitaxOS. linux-cachyos va expl√≠cito: ntsync-autoload pide NTSYNC-MODULE y as√≠ no entra el kernel de Arch.
+# ranitax-installer trae la configuraci√≥n de Calamares (post-install los quita a los dos del sistema instalado).
+# ranitax-testkit solo lo a√±ade build-iso.sh con TEST=1.
 alsa-utils
 amd-ucode
 arch-install-scripts
@@ -131,6 +132,7 @@ ranitax-desktop
 ranitax-sddm-theme
 ribbit
 calamares
+ranitax-installer
 os-prober
 cage
 asusctl

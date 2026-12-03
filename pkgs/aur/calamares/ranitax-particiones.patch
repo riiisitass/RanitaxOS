@@ -1,0 +1,81 @@
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -58,6 +58,21 @@
+ 
+ using Calamares::Partition::findPartitionByPath;
+ using Calamares::Partition::isPartitionFreeSpace;
++
++// RanitaxOS (§3.9 del diseño): ¿os-prober encontró Windows en este disco?
++static bool
++ranitaxHasWindows( const OsproberEntryList& entries )
++{
++    for ( const OsproberEntry& e : entries )
++    {
++        if ( e.prettyName.contains( QStringLiteral( "Windows" ), Qt::CaseInsensitive )
++             || e.line.join( ':' ).contains( QStringLiteral( "Windows" ), Qt::CaseInsensitive ) )
++        {
++            return true;
++        }
++    }
++    return false;
++}
+ using Calamares::Partition::PartitionIterator;
+ using Calamares::Widgets::PrettyRadioButton;
+ using InstallChoice = Config::InstallChoice;
+@@ -807,6 +822,28 @@
+         return;
+     }
+ 
++    // RanitaxOS (§3.9): en un disco con Windows solo se instala en el espacio libre; nunca se
++    // reemplaza una partición existente (Windows, Recuperación, la de fábrica de ASUS...).
++    Partition* ranitaxSelected
++        = static_cast< Partition* >( current.data( PartitionModel::PartitionPtrRole ).value< void* >() );
++    if ( ranitaxHasWindows( getOsproberEntriesForDevice( selectedDevice() ) )
++         && !( ranitaxSelected && isPartitionFreeSpace( ranitaxSelected ) ) )
++    {
++        cDebug() << "RanitaxOS: en un disco con Windows solo se permite el espacio libre.";
++        m_messageLabel->setText( QStringLiteral(
++            "Este disco tiene Windows: RanitaxOS solo se instala en el <strong>espacio libre</strong>. "
++            "Elige el espacio sin asignar que dejaste al encoger C: desde Windows." ) );
++        m_messageLabel->show();
++        if ( m_core->isDirty() )
++        {
++            m_core->revertDevice( selectedDevice() );
++        }
++        m_beforePartitionBarsView->selectionModel()->clear();
++        updateNextEnabled();
++        return;
++    }
++    m_messageLabel->hide();
++
+     // Reset state on selection regardless of whether this will be used.
+     m_reuseHomeCheckBox->setChecked( false );
+ 
+@@ -1430,6 +1467,15 @@
+         force_uncheck( m_grp, m_eraseButton );
+     }
+ 
++    // RanitaxOS (§3.9): el instalador nunca redimensiona particiones (el espacio se libera desde
++    // Windows) y no ofrece "Borrar disco" si os-prober encontró Windows en este disco.
++    force_uncheck( m_grp, m_alongsideButton );
++    if ( ranitaxHasWindows( osproberEntriesForCurrentDevice ) )
++    {
++        cDebug() << "RanitaxOS: Windows en el disco; se oculta 'Borrar disco'.";
++        force_uncheck( m_grp, m_eraseButton );
++    }
++
+     bool isEfi = PartUtils::isEfiSystem();
+     bool efiSystemPartitionFound = !m_core->efiSystemPartitions().isEmpty();
+ 
+@@ -1453,7 +1499,10 @@
+         cWarning() << "Partition table" << PartitionTable::tableTypeToName( tableType )
+                    << "does not match the requirement " << m_config->partitionTableTypes().join( ',' )
+                    << ", ENABLING erase feature and DISABLING alongside, replace and manual features.";
+-        m_eraseButton->show();
++        if ( !ranitaxHasWindows( osproberEntriesForCurrentDevice ) )
++        {
++            m_eraseButton->show();
++        }
+         m_alongsideButton->hide();
+         m_replaceButton->hide();
+         m_somethingElseButton->hide();

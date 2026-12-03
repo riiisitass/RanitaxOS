@@ -114,3 +114,13 @@ color6 #7dcfff
     run python3 $PALCHECK --css --terminal "$BATS_TEST_TMPDIR/kitty.conf"
     [ "$status" -eq 0 ]
 }
+
+@test "tema de GRUB: colores de la paleta e imágenes de la selección presentes" {
+    d=pkgs/ranitax-branding/root/usr/share/grub/themes/ranitax
+    run python3 tests/config/palette-check.py --css "$d/theme.txt"
+    echo "$output"
+    [ "$status" -eq 0 ]
+    for p in c n s e w ne nw se sw; do [ -f "$d/select_$p.png" ] || { echo "falta select_$p.png"; return 1; }; done
+    grep -q 'id = "__timeout__"' "$d/theme.txt"
+}
+
