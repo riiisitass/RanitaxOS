@@ -15,6 +15,8 @@ etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service -> /usr/lib/sy
 etc/systemd/system/dbus-org.freedesktop.timesync1.service -> /usr/lib/systemd/system/systemd-timesyncd.service
 etc/systemd/system/multi-user.target.wants/systemd-resolved.service -> /usr/lib/systemd/system/systemd-resolved.service
 etc/systemd/system/dbus-org.freedesktop.resolve1.service -> /usr/lib/systemd/system/systemd-resolved.service
+etc/systemd/system/bluetooth.target.wants/bluetooth.service -> /usr/lib/systemd/system/bluetooth.service
+etc/systemd/system/dbus-org.bluez.service -> /usr/lib/systemd/system/bluetooth.service
 # Del live de Arch (releng)
 etc/systemd/system/multi-user.target.wants/pacman-init.service -> ../pacman-init.service
 etc/systemd/system/multi-user.target.wants/choose-mirror.service -> ../choose-mirror.service

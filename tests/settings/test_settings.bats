@@ -27,6 +27,15 @@ setup() {
     grep -qx 'disable cups.service' "$PRESET"
 }
 
+@test "Bluetooth activo por defecto (la interfaz lee el adaptador por D-Bus; sin bluetoothd dice 'no hay adaptador')" {
+    grep -qx 'enable bluetooth.service' "$PRESET"
+    ! grep -q 'disable bluetooth.service' "$PRESET"
+    # y también en la sesión de prueba del USB
+    grep -qx 'etc/systemd/system/bluetooth.target.wants/bluetooth.service -> /usr/lib/systemd/system/bluetooth.service' \
+        profile/symlinks.txt
+    grep -qx 'etc/systemd/system/dbus-org.bluez.service -> /usr/lib/systemd/system/bluetooth.service' profile/symlinks.txt
+}
+
 @test "zram-generator.conf usa la mitad de la RAM con zstd" {
     f=$R/etc/systemd/zram-generator.conf
     grep -q '^\[zram0\]' "$f"
