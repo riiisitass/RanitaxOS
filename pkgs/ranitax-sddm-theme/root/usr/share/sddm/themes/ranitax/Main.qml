@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 // RanitaxOS: tema de SDDM (Qt 6)
 import QtQuick
 import QtQuick.Controls.Basic
@@ -15,6 +16,8 @@ Rectangle {
     readonly property color texto2: "#a9b1d6"
     readonly property color apagado: "#565f89"
     readonly property color rojo: "#f7768e"
+    // hora actual: la renueva el Timer de abajo (si no, el reloj queda congelado al abrir SDDM)
+    property date ahora: new Date()
 
     function entrar() {
         sddm.login(usuario.text, clave.text, sesion.currentIndex)
@@ -36,92 +39,107 @@ Rectangle {
         asynchronous: true
     }
 
-    Column {
+    // Tarjeta translúcida: contraste limpio para el reloj y los campos aunque el fondo
+    // tenga detalles o luces. Sin efectos de desenfoque (el greeter no siempre los soporta).
+    Rectangle {
+        id: tarjeta
         anchors.centerIn: parent
         // Más arriba del centro: deja ver la parte baja del fondo (la rana de "noche").
         anchors.verticalCenterOffset: -root.height * 0.12
-        spacing: 18
-        width: 360
+        width: columna.width + 72
+        height: columna.implicitHeight + 72
+        radius: 24
+        color: Qt.rgba(0.10, 0.11, 0.16, 0.72)
+        border.color: Qt.rgba(0.75, 0.79, 0.96, 0.14)
+        border.width: 1
 
-        Image {
-            anchors.horizontalCenter: parent.horizontalCenter
-            // PNG y no SVG: el SVG necesitaría el plugin qt6-svg.
-            source: "file:///usr/share/pixmaps/ranitax-logo.png"
-            sourceSize.width: 180
-            sourceSize.height: 180
-        }
+        Column {
+            id: columna
+            anchors.centerIn: parent
+            spacing: 18
+            width: 360
 
-        Text {
-            id: reloj
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: root.texto
-            font.family: "Inter"
-            font.pixelSize: 72
-            font.weight: Font.Light
-            text: Qt.formatTime(new Date(), "HH:mm")
-        }
-
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: root.texto2
-            font.family: "Inter"
-            font.pixelSize: 18
-            text: Qt.locale("es_CL").toString(new Date(), "dddd d 'de' MMMM")
-        }
-
-        Item { width: 1; height: 12 }
-
-        TextField {
-            id: usuario
-            width: parent.width
-            height: 48
-            text: userModel.lastUser
-            placeholderText: "Usuario"
-            color: root.texto
-            placeholderTextColor: root.apagado
-            font.family: "Inter"
-            font.pixelSize: 16
-            horizontalAlignment: TextInput.AlignHCenter
-            background: Rectangle {
-                radius: 10
-                color: root.superficie
-                border.color: usuario.activeFocus ? root.rana : root.borde
-                border.width: 2
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                // PNG y no SVG: el SVG necesitaría el plugin qt6-svg.
+                source: "file:///usr/share/pixmaps/ranitax-logo.png"
+                sourceSize.width: 180
+                sourceSize.height: 180
             }
-            KeyNavigation.tab: clave
-            onAccepted: clave.forceActiveFocus()
-        }
 
-        TextField {
-            id: clave
-            width: parent.width
-            height: 48
-            echoMode: TextInput.Password
-            placeholderText: "Contraseña"
-            color: root.texto
-            placeholderTextColor: root.apagado
-            font.family: "Inter"
-            font.pixelSize: 16
-            horizontalAlignment: TextInput.AlignHCenter
-            focus: true
-            background: Rectangle {
-                radius: 10
-                color: root.superficie
-                border.color: root.rana
-                border.width: 2
+            Text {
+                id: reloj
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: root.texto
+                font.family: "Inter"
+                font.pixelSize: 72
+                font.weight: Font.Light
+                text: Qt.formatTime(root.ahora, "HH:mm")
             }
-            KeyNavigation.tab: sesion
-            onAccepted: root.entrar()
-            onTextEdited: aviso.text = ""
-        }
 
-        Text {
-            id: aviso
-            anchors.horizontalCenter: parent.horizontalCenter
-            color: root.rojo
-            font.family: "Inter"
-            font.pixelSize: 14
-            text: ""
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: root.texto2
+                font.family: "Inter"
+                font.pixelSize: 18
+                text: Qt.locale("es_CL").toString(root.ahora, "dddd d 'de' MMMM")
+            }
+
+            Item { width: 1; height: 12 }
+
+            TextField {
+                id: usuario
+                width: parent.width
+                height: 48
+                text: userModel.lastUser
+                placeholderText: "Usuario"
+                color: root.texto
+                placeholderTextColor: root.apagado
+                font.family: "Inter"
+                font.pixelSize: 16
+                horizontalAlignment: TextInput.AlignHCenter
+                background: Rectangle {
+                    radius: 12
+                    color: Qt.rgba(0.14, 0.16, 0.23, 0.85)
+                    border.color: usuario.activeFocus ? root.rana : root.borde
+                    border.width: usuario.activeFocus ? 2 : 1
+                }
+                KeyNavigation.tab: clave
+                onAccepted: clave.forceActiveFocus()
+            }
+
+            TextField {
+                id: clave
+                width: parent.width
+                height: 48
+                echoMode: TextInput.Password
+                placeholderText: "Contraseña"
+                color: root.texto
+                placeholderTextColor: root.apagado
+                font.family: "Inter"
+                font.pixelSize: 16
+                horizontalAlignment: TextInput.AlignHCenter
+                focus: true
+                background: Rectangle {
+                    radius: 12
+                    color: Qt.rgba(0.14, 0.16, 0.23, 0.85)
+                    border.color: clave.activeFocus ? root.rana : root.borde
+                    border.width: clave.activeFocus ? 2 : 1
+                }
+                KeyNavigation.tab: sesion
+                onAccepted: root.entrar()
+                onTextEdited: aviso.text = ""
+            }
+
+            Text {
+                id: aviso
+                visible: text !== ""   // vacío no suma espacio abajo en la tarjeta
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: root.rojo
+                font.family: "Inter"
+                font.pixelSize: 14
+                text: ""
+            }
         }
     }
 
@@ -191,11 +209,13 @@ Rectangle {
         }
     }
 
+    // Reloj y fecha vivos: cada 15 s basta para que el minuto cambie a tiempo.
     Timer {
-        interval: 1000
+        interval: 15000
         running: true
         repeat: true
-        onTriggered: reloj.text = Qt.formatTime(new Date(), "HH:mm")
+        triggeredOnStart: true
+        onTriggered: root.ahora = new Date()
     }
 
     Component.onCompleted: clave.forceActiveFocus()
