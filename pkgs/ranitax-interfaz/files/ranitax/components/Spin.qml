@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 
 // Personaje que gira como una peonza (menú de apagado y bloqueo). Si existe una imagen propia en
 // ~/.config/ranitax/gira.gif, .png o .webp, gira esa; si no, Quarki.

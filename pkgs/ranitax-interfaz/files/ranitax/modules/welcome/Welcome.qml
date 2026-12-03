@@ -477,7 +477,7 @@ PanelWindow {
                     Image {
                         anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(480, 270)
                         source: sc.atomic ? Quickshell.shellDir + "/assets/atomic-preview.jpg"
-                                          : "file://" + win.wallDir + "/thumbs/" + (sc.serp ? "serpantium" : "orbita") + ".jpg"
+                                          : "file://" + win.wallDir + (sc.serp ? "/thumbs/serpantium.jpg" : "/animados/thumbs/nebulosa.jpg")
                     }
                     // Caelestial: barra arriba, dock flotante, panel de vidrio
                     Item {
