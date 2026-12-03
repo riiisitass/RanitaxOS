@@ -183,3 +183,16 @@ exit 0'
     # cero emojis: nada fuera del plano básico multilingüe ni símbolos pictográficos
     ! grep -P '[\x{1F000}-\x{1FFFF}\x{2600}-\x{27BF}]' "$f" || false
 }
+
+@test "un solo reloj arriba: con la isla en reposo la barra muestra solo la fecha" {
+    grep -q 'Shell.setIslandClock(modelData.name, showsClock)' "$Q/modules/island/Island.qml"
+    grep -q 'islandAware: true' "$Q/modules/bar/Bar.qml"
+    grep -q 'hideTime: root.islandAware && !!Shell.islandClock' "$Q/modules/bar/SystemArea.qml"
+    grep -q 'visible: !root.hideTime' "$Q/modules/bar/Clock.qml"
+}
+
+@test "Charca viva: nenúfares de imagen (nenufar.svg) en vez de rectángulos" {
+    [ -f "$Q/assets/nenufar.svg" ] && [ -f "$Q/assets/loto.svg" ]
+    grep -q 'component LilyPad' "$Q/components/LiveWallpaper.qml"
+    python3 tests/config/palette-check.py --css "$Q/assets/nenufar.svg" "$Q/assets/loto.svg"
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Hoja de nenúfar vista desde arriba, con su muesca (abajo). La Charca viva la aplasta en vertical para darle perspectiva. -->
+  <defs>
+    <radialGradient id="hoja" cx="0.45" cy="0.4" r="0.65">
+      <stop offset="0" stop-color="#6fa67b"/>
+      <stop offset="1" stop-color="#3f6a4b"/>
+    </radialGradient>
+    <linearGradient id="borde" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cc9a4" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9cc9a4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M128,128 L155.0,244.9 A120,120 0 1 0 101.0,244.9 Z" fill="url(#hoja)"/>
+  <path d="M128,128 L155.0,244.9 A120,120 0 1 0 101.0,244.9 Z" fill="none" stroke="url(#borde)" stroke-width="5"/>
+  <g fill="none" stroke="#84b98e" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"><path d="M128,128 Q88.6,164.9 61.7,207.1"/><path d="M128,128 Q75.0,138.4 29.9,159.9"/><path d="M128,128 Q77.5,108.8 27.9,103.0"/><path d="M128,128 Q95.4,84.9 56.3,53.8"/><path d="M128,128 Q123.2,74.2 106.5,27.1"/><path d="M128,128 Q152.4,79.8 163.3,31.0"/><path d="M128,128 Q174.2,100.1 209.3,64.5"/><path d="M128,128 Q182.0,128.8 230.6,117.2"/><path d="M128,128 Q173.4,157.3 220.8,173.2"/></g>
+</svg>

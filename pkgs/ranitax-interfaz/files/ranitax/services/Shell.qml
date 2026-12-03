@@ -32,6 +32,14 @@ Singleton {
     property var musicColors: []
     function tint(i: int, fallback: color): color { return musicColors.length ? musicColors[i % musicColors.length] : fallback; }
     property bool locked: false             // lo marca Lock.qml (pausa el fondo animado)
+    // pantallas donde la isla muestra la hora ahora (en reposo): ahí la barra no la repite
+    property var islandClock: ({})
+    function setIslandClock(screen: string, on: bool): void {
+        if (!!islandClock[screen] === on) return;
+        const m = Object.assign({}, islandClock);
+        m[screen] = on;
+        islandClock = m;
+    }
 
     function closeAll(): void {
         launcherOpen = false;

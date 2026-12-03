@@ -36,6 +36,11 @@ setup() {
     grep -qx 'keymap_layout=latam' "$R$ini"
 }
 
+@test "sin logo en la tarjeta (la rana ya está en el fondo) y selector de sesión legible" {
+    ! grep -q 'ranitax-logo' "$T/Main.qml" || false
+    grep -q 'font.pixelSize: 15' "$T/Main.qml"
+}
+
 @test "metadata: tema Qt6 con Main.qml y theme.conf" {
     m=$T/metadata.desktop
     grep -qx 'MainScript=Main.qml' "$m"
@@ -46,12 +51,10 @@ setup() {
 
 @test "el greeter carga el tema sin errores de QML (modo prueba en Xvfb)" {
     command -v sddm-greeter-qt6 || skip "sddm no instalado"
-    [[ -f out/art/sddm-bg.png && -f out/art/ranitax-logo.png ]] || skip "falta out/art (scripts/build-repo.sh)"
+    [[ -f out/art/sddm-bg.png ]] || skip "falta out/art (scripts/build-repo.sh)"
     th=$(mktemp -d); cp -r "$T/." "$th/"
     # Las imágenes de ranitax-branding no están instaladas en WSL: se usan las generadas en out/art.
     sed -i "s|/usr/share/ranitax/sddm-bg.png|$PWD/out/art/sddm-bg.png|" "$th/theme.conf"
-    sed -i "s|file:///usr/share/pixmaps/ranitax-logo.png|file://$PWD/out/art/ranitax-logo.png|" "$th/Main.qml"
-    grep -q "$PWD/out/art/ranitax-logo.png" "$th/Main.qml"
     # QT_QPA_PLATFORM=xcb: si no, en WSLg Qt abre la ventana en la pantalla de Windows y no en Xvfb.
     run timeout 15 env QT_QPA_PLATFORM=xcb xvfb-run -a sddm-greeter-qt6 --test-mode --theme "$th"
     rm -rf "$th"

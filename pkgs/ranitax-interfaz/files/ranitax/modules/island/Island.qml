@@ -90,6 +90,12 @@ Variants {
             onTriggered: if (win.notif) Notifs.dismissPopup(win.notif)
         }
 
+        // en reposo la isla es el reloj: la barra de arriba deja solo la fecha (sin dos relojes a la vez)
+        readonly property bool showsClock: visible && mode === "idle"
+        onShowsClockChanged: Shell.setIslandClock(modelData.name, showsClock)
+        Component.onCompleted: Shell.setIslandClock(modelData.name, showsClock)
+        Component.onDestruction: Shell.setIslandClock(modelData.name, false)
+
         readonly property string mode: flash !== "" ? flash
             : notif ? "notif"
             : Quarki.working ? "job"
@@ -255,7 +261,7 @@ Variants {
                 Row {
                     anchors.centerIn: parent
                     spacing: 8
-                    Txt { anchors.verticalCenter: parent.verticalCenter; text: Qt.formatTime(clock.date, "HH:mm"); color: "white"; font.weight: Font.Bold; font.pixelSize: 13 }
+                    Txt { anchors.verticalCenter: parent.verticalCenter; text: Qt.formatTime(clock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP"); color: "white"; font.weight: Font.Bold; font.pixelSize: 13 }
                 }
             }
 

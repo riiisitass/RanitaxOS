@@ -59,14 +59,7 @@ Rectangle {
             spacing: 18
             width: 360
 
-            Image {
-                anchors.horizontalCenter: parent.horizontalCenter
-                // PNG y no SVG: el SVG necesitaría el plugin qt6-svg.
-                source: "file:///usr/share/pixmaps/ranitax-logo.png"
-                sourceSize.width: 180
-                sourceSize.height: 180
-            }
-
+            // Sin logo: la rana ya asoma en el fondo ("noche"); dos ranas juntas competían.
             Text {
                 id: reloj
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -157,17 +150,20 @@ Rectangle {
             textRole: "name"
             currentIndex: sessionModel.lastIndex
             font.family: "Inter"
+            font.pixelSize: 15
+            font.weight: Font.DemiBold
             contentItem: Text {
-                leftPadding: 12
+                leftPadding: 14
                 text: sesion.displayText
                 color: root.texto
                 font: sesion.font
                 verticalAlignment: Text.AlignVCenter
             }
+            // el mismo vidrio que la tarjeta: se lee sobre el agua oscura del fondo
             background: Rectangle {
-                radius: 10
-                color: root.superficie
-                border.color: sesion.activeFocus ? root.rana : root.borde
+                radius: 12
+                color: Qt.rgba(0.10, 0.11, 0.16, 0.72)
+                border.color: sesion.activeFocus || sesion.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                 border.width: 1
             }
         }
