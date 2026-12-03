@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=RanitaxOS
+Description=Tema rana de RanitaxOS
+Author=RanitaxOS
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Theme-Id=ranitax
+Theme-API=2.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

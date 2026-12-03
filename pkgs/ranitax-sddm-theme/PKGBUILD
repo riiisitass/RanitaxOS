@@ -1,0 +1,18 @@
+# Mantenedor: RanitaxOS
+pkgname=ranitax-sddm-theme
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='Pantalla de inicio de sesión de RanitaxOS (tema SDDM rana) 🐸'
+arch=('any')
+url='https://ranitaxos.invalid'
+license=('GPL-3.0-or-later')
+# weston: compositor del greeter en Wayland (CompositorCommand de SDDM); no es dependencia de sddm.
+depends=('sddm' 'qt6-declarative' 'weston' 'inter-font' 'ranitax-branding')
+
+package() {
+  cd "$startdir/root"
+  local f
+  while IFS= read -r -d '' f; do
+    install -Dm644 "$f" "$pkgdir/${f#./}"
+  done < <(find . -type f -print0)
+}
