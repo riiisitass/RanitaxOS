@@ -50,7 +50,7 @@ Variants {
         visible: enabled_ && !(Wm.active?.fullscreen ?? false)
         // sobre la barra de arriba (si no, la barra se queda con el mouse)
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "quantum-island"
+        WlrLayershell.namespace: "ranitax-island"
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true }
         // con la barra de tareas arriba, la isla va justo debajo de ella
@@ -258,7 +258,7 @@ Variants {
                     Image {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 18; height: 18
-                        source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+                        source: Theme.mark
                         sourceSize: Qt.size(36, 36)
                     }
                     Txt { anchors.verticalCenter: parent.verticalCenter; text: Qt.formatTime(clock.date, "HH:mm"); color: "white"; font.weight: Font.Bold; font.pixelSize: 13 }

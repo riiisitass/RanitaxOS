@@ -31,7 +31,7 @@ Scope {
             id: win
             screen: Wm.screen
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quantum-gamemode"
+            WlrLayershell.namespace: "ranitax-gamemode"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }

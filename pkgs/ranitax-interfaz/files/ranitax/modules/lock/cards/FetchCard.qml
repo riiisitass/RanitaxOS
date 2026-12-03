@@ -27,14 +27,14 @@ LockCard {
             width: 36; height: 36; radius: 10; color: Theme.primaryContainer
             Txt { anchors.centerIn: parent; text: ">"; font.family: "monospace"; font.pixelSize: 18; font.weight: Font.Bold; color: Theme.primaryContainerFg }
         }
-        Txt { anchors.verticalCenter: parent.verticalCenter; text: "quantumfetch"; font.family: "monospace"; font.pixelSize: 18; color: Theme.fg }
+        Txt { anchors.verticalCenter: parent.verticalCenter; text: "ranitaxfetch"; font.family: "monospace"; font.pixelSize: 18; color: Theme.fg }
     }
     Row {
         y: head.height + 22
         spacing: 22
         Image {
             width: 120; height: 120
-            source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+            source: Theme.mark
             sourceSize: Qt.size(240, 240)
         }
         Column {
@@ -42,8 +42,8 @@ LockCard {
             spacing: 8
             Repeater {
                 model: [
-                    ["SO  ", "Quantum Linux 1.0"],
-                    ["WM  ", "Wayfire"],
+                    ["SO  ", "RanitaxOS"],
+                    ["WM  ", "Hyprland"],
                     ["USER", Quickshell.env("USER") ?? ""],
                     ["UP  ", card.uptime],
                     (card.battery?.isLaptopBattery ? ["BAT ", Math.round(card.battery.percentage * 100) + "%"] : ["PC  ", "Escritorio"])

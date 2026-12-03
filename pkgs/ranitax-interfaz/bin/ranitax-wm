@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Ayudante de la interfaz para mover ventanas en Hyprland (diseños de ventanas y estela del cursor).
+
+Porte a Hyprland de quantum-wf (Quantum Linux, GPL-3.0-or-later), que usaba el IPC de Wayfire.
+Las ventanas se identifican por su dirección de Hyprland (p. ej. 0x55a84a11f860).
+
+  ranitax-wm target                    → JSON: la ventana bajo el mouse (o la enfocada), el
+                                          cursor y el área útil de su pantalla
+  ranitax-wm place ID FX FY FW FH      → pone la ventana ID en esa zona (fracciones del área útil)
+  ranitax-wm others ID                 → JSON: las otras ventanas de esa pantalla (para completar el diseño)
+  ranitax-wm focus ID                  → enfoca la ventana ID
+  ranitax-wm cursor                    → imprime «x y» cada vez que el mouse se mueve (estela del cursor)
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+GAP = 8      # espacio entre ventanas y con los bordes
+
+
+def hyprctl(*args):
+    return subprocess.run(["hyprctl", *args], capture_output=True, text=True, check=True).stdout
+
+
+def query(what):
+    return json.loads(hyprctl(what, "-j") or "null")
+
+
+def dispatch(*exprs):
+    """Ejecuta despachadores de Hyprland (Lua) en una sola llamada."""
+    hyprctl("eval", " ".join(f"hl.dispatch({e})" for e in exprs))
+
+
+def monitors():
+    return {m["id"]: m for m in query("monitors")}
+
+
+def visible(clients, mons):
+    """Ventanas mapeadas, no ocultas y en el escritorio activo de su pantalla."""
+    out = []
+    for c in clients:
+        m = mons.get(c.get("monitor"))
+        if c.get("mapped") and not c.get("hidden") and m and c["workspace"]["id"] == m["activeWorkspace"]["id"]:
+            out.append(c)
+    return out
+
+
+def screen(m):
+    s = m.get("scale") or 1.0
+    return {"x": m["x"], "y": m["y"], "width": round(m["width"] / s), "height": round(m["height"] / s)}
+
+
+def workarea(m):
+    sc = screen(m)
+    left, top, right, bottom = m.get("reserved") or [0, 0, 0, 0]
+    return {"x": sc["x"] + left, "y": sc["y"] + top,
+            "width": sc["width"] - left - right, "height": sc["height"] - top - bottom}
+
+
+def geometry(c):
+    return {"x": c["at"][0], "y": c["at"][1], "width": c["size"][0], "height": c["size"][1]}
+
+
+def inside(g, x, y):
+    return g["x"] <= x < g["x"] + g["width"] and g["y"] <= y < g["y"] + g["height"]
+
+
+def target():
+    cur = query("cursorpos")
+    cur = {"x": cur["x"], "y": cur["y"]}
+    mons = monitors()
+    views = visible(query("clients"), mons)
+    under = [c for c in views if inside(geometry(c), cur["x"], cur["y"])]
+    if under:
+        view = min(under, key=lambda c: c.get("focusHistoryID", 99))   # 0 = la usada más recientemente
+    else:
+        addr = (query("activewindow") or {}).get("address")
+        view = next((c for c in views if c["address"] == addr), None)
+    if not view:
+        return {"view": None, "cursor": cur}
+    m = mons[view["monitor"]]
+    return {"view": {"id": view["address"], "title": view.get("title", ""), "app-id": view.get("class", ""),
+                     "geometry": geometry(view), "tiled-edges": 0 if view.get("floating") else 15},
+            "cursor": cur, "workarea": workarea(m), "screen": screen(m)}
+
+
+def place(vid, fx, fy, fw, fh):
+    mons = monitors()
+    view = next((c for c in query("clients") if c["address"] == vid), None)
+    if not view:
+        return {"result": "error", "error": "no existe la ventana"}
+    wa = workarea(mons[view["monitor"]])
+    x0 = wa["x"] + GAP + fx * (wa["width"] - GAP)
+    y0 = wa["y"] + GAP + fy * (wa["height"] - GAP)
+    w = fw * (wa["width"] - GAP) - GAP
+    h = fh * (wa["height"] - GAP) - GAP
+    w, h = round(w), round(h)
+    x0 = min(x0, wa["x"] + wa["width"] - GAP - w)
+    y0 = min(y0, wa["y"] + wa["height"] - GAP - h)
+    x0, y0 = round(max(x0, wa["x"])), round(max(y0, wa["y"]))
+    win = f'window = "address:{vid}"'
+    dispatch(f'hl.dsp.window.float({{ action = "enable", {win} }})',
+             f"hl.dsp.window.resize({{ x = {w}, y = {h}, {win} }})",
+             f"hl.dsp.window.move({{ x = {x0}, y = {y0}, {win} }})",
+             f"hl.dsp.focus({{ {win} }})")
+    return {"result": "ok", "geometry": {"x": x0, "y": y0, "width": w, "height": h}}
+
+
+def others(vid):
+    clients = query("clients")
+    mons = monitors()
+    me = next((c for c in clients if c["address"] == vid), None)
+    out = [{"id": c["address"], "title": c.get("title", ""), "app-id": c.get("class", "")}
+           for c in visible(clients, mons) if c["address"] != vid and (not me or c["monitor"] == me["monitor"])]
+    return sorted(out, key=lambda v: v["title"].lower())
+
+
+def cursor_stream():
+    """~60 consultas por segundo al socket de Hyprland; imprime solo si el mouse se movió."""
+    path = os.path.join(os.environ["XDG_RUNTIME_DIR"], "hypr", os.environ["HYPRLAND_INSTANCE_SIGNATURE"], ".socket.sock")
+    last = None
+    while True:
+        s = socket.socket(socket.AF_UNIX)
+        s.connect(path)
+        s.sendall(b"j/cursorpos")
+        buf = b""
+        while chunk := s.recv(4096):
+            buf += chunk
+        s.close()
+        pos = json.loads(buf or b"{}")
+        cur = (round(pos.get("x", 0)), round(pos.get("y", 0)))
+        if cur != last:
+            print(cur[0], cur[1], flush=True)
+            last = cur
+        time.sleep(1 / 60)
+
+
+def main(a):
+    if a == ["target"]:
+        print(json.dumps(target()))
+    elif len(a) == 6 and a[0] == "place":
+        print(json.dumps(place(a[1], *map(float, a[2:]))))
+    elif len(a) == 2 and a[0] == "others":
+        print(json.dumps(others(a[1])))
+    elif a == ["cursor"]:
+        try:
+            cursor_stream()
+        except (BrokenPipeError, KeyboardInterrupt, ConnectionError):
+            return 0
+    elif len(a) == 2 and a[0] == "focus":
+        dispatch(f'hl.dsp.focus({{ window = "address:{a[1]}" }})')
+    else:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

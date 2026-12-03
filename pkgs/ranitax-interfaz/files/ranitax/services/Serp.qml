@@ -24,7 +24,7 @@ Singleton {
     readonly property color fg: "#F3E7ED"
     readonly property color muted: "#A3919B"
     readonly property string font: "JetBrains Mono"
-    readonly property string wallpaper: (Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum") + "/serpantium.jpg"
+    readonly property string wallpaper: (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/serpantium.jpg"
 
     // «viernes 30 de octubre» → «Viernes 30 de octubre»
     function cap(t: string): string { return t.length ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
@@ -58,7 +58,7 @@ Singleton {
             const b = Settings.ui.before ?? {};
             const back = { accent: b.accent ?? Settings.defaults.appearance.accent, dynamicColors: b.dynamicColors ?? false, mode: b.mode ?? "dark" };
             // si el fondo de ahora no es el rosado de Serpantium, lo eligió la persona: se queda
-            if (a.wallpaper === root.wallpaper) back.wallpaper = b.wallpaper ?? "quantum:live";
+            if (a.wallpaper === root.wallpaper) back.wallpaper = b.wallpaper ?? Settings.neutralWall;
             Settings.setMany({ appearance: back, ui: { shell: id } });
         }
         panel = "";

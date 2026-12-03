@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b2e07f"/>
+      <stop offset="1" stop-color="#8ec45a"/>
+    </linearGradient>
+  </defs>
+  <!-- head -->
+  <path d="M128,74 C190,74 210,118 210,156 C210,198 172,220 128,220 C84,220 46,198 46,156 C46,118 66,74 128,74 Z" fill="url(#skin)"/>
+  <!-- belly highlight -->
+  <ellipse cx="128" cy="178" rx="52" ry="38" fill="#c3e894" opacity="0.5"/>
+  <!-- eye bulges -->
+  <circle cx="86" cy="84" r="40" fill="url(#skin)"/>
+  <circle cx="170" cy="84" r="40" fill="url(#skin)"/>
+  <!-- eye whites -->
+  <circle cx="86" cy="82" r="25" fill="#eef2ff"/>
+  <circle cx="170" cy="82" r="25" fill="#eef2ff"/>
+  <!-- pupils -->
+  <circle cx="91" cy="86" r="12.5" fill="#1a1b26"/>
+  <circle cx="165" cy="86" r="12.5" fill="#1a1b26"/>
+  <!-- highlights -->
+  <circle cx="85.5" cy="80.5" r="4.5" fill="#ffffff"/>
+  <circle cx="159.5" cy="80.5" r="4.5" fill="#ffffff"/>
+  <!-- nostrils -->
+  <circle cx="117" cy="150" r="4.5" fill="#5f8a39"/>
+  <circle cx="139" cy="150" r="4.5" fill="#5f8a39"/>
+  <!-- mouth -->
+  <path d="M84,168 Q128,208 172,168" fill="none" stroke="#5f8a39" stroke-width="7.5" stroke-linecap="round"/>
+</svg>

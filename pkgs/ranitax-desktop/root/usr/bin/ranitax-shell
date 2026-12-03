@@ -1,13 +1,23 @@
 #!/usr/bin/env bash
-# RanitaxOS: arranca la interfaz Charca (Quickshell: barra, dock, fondo, paneles y notificaciones).
+# RanitaxOS: arranca la interfaz (Quickshell, copia adaptada de Quantum Shell: barra, dock, fondo, paneles,
+# notificaciones y Personalizar). Antes aplica el estilo elegido (ranitax-tema) y le pasa sus íconos.
 # Si se cae, la vuelve a abrir. Si se cae 3 veces en menos de un minuto:
 #   1.º prueba otra vez dibujando por software (QT_QUICK_BACKEND=software): sirve cuando falla la gráfica
 #       (drivers rotos tras una actualización, VMs como VirtualBox donde EGL no crea la superficie);
 #   2.º si también falla así, pasa a la interfaz clásica (Waybar + swaync + fondo) para no dejar el escritorio vacío.
+#
+#   ranitax-shell --reiniciar   la cierra para que el bucle la vuelva a abrir (p. ej. al cambiar los íconos:
+#                               Quickshell los elige solo al arrancar). No cuenta como caída.
 # RANITAX_QS y RANITAX_ESPERA solo los usan los tests.
 qs_cmd=${RANITAX_QS:-qs}
 espera=${RANITAX_ESPERA:-2}
-fallos=()
+estado=${XDG_STATE_HOME:-$HOME/.local/state}/ranitax
+marca=${XDG_RUNTIME_DIR:-/tmp}/ranitax-shell.reiniciar
+
+if [[ ${1:-} == --reiniciar ]]; then
+    touch "$marca"
+    exec "$qs_cmd" kill -c ranitax
+fi
 
 clasica() {
     notify-send -a RanitaxOS -u critical "🐸 La interfaz se cerró varias veces" \
@@ -17,8 +27,30 @@ clasica() {
     exec waybar
 }
 
+iconos() {
+    local t
+    t=$(cat "$estado/icon-theme" 2>/dev/null)
+    export QS_ICON_THEME=${t:-Papirus-Dark}
+}
+
+# En PCs con menos de 4 GB, todas las ventanas de la interfaz se dibujan en un solo hilo (~60 MB menos).
+mem=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null)
+if [[ -z ${QSG_RENDER_LOOP:-} && ${mem:-0} -gt 0 && $mem -lt 4194304 ]]; then
+    export QSG_RENDER_LOOP=basic
+fi
+
+ranitax-tema apply >/dev/null 2>&1
+rm -f "$marca"
+fallos=()
 while true; do
-    "$qs_cmd" -c ranitax && exit 0   # salida limpia (cerrar sesión)
+    iconos
+    "$qs_cmd" -c ranitax
+    codigo=$?
+    if [[ -e $marca ]]; then   # reinicio pedido: no es una caída
+        rm -f "$marca"
+        continue
+    fi
+    ((codigo == 0)) && exit 0   # salida limpia (cerrar sesión)
     ahora=$(date +%s)
     recientes=()
     for t in "${fallos[@]}"; do

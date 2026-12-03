@@ -47,7 +47,7 @@ Variants {
             switch (id) {
             case "start": return Settings.dock.showStart && !Serp.on;
             case "search": return Settings.dock.showSearch && !Serp.on;
-            case "quarki": return Settings.dock.showQuarki && !Serp.on;
+            case "quarki": return false;   // RanitaxOS: sin Quarki (mascota de Quantum) ni asistente
             case "apps": return true;
             case "tray": return single;
             case "clock": return single && (Settings.dock.showClock ?? true);
@@ -83,7 +83,7 @@ Variants {
 
         screen: modelData
         visible: shown || card.opacity > 0.01
-        WlrLayershell.namespace: "quantum-dock"
+        WlrLayershell.namespace: "ranitax-dock"
         WlrLayershell.layer: WlrLayer.Top
         anchors { bottom: !dock.top; top: dock.top; left: true; right: true }
         // La ventana tiene SIEMPRE el mismo alto (cambiarlo hacía que la barra saltara
@@ -217,7 +217,7 @@ Variants {
                     Image {
                         anchors.centerIn: parent
                         width: Math.round(28 * Theme.dockScale); height: width
-                        source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+                        source: Theme.mark
                         sourceSize: Qt.size(56, 56)
                         rotation: parent.hovered ? 30 : 0
                         Behavior on rotation { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.OutBack } }

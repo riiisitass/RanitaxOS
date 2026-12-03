@@ -123,7 +123,7 @@ Singleton {
     // Modo juego: quita animaciones y desenfoque de Wayfire para ganar FPS.
     function setGameMode(on: bool): void {
         gameMode = on;
-        Quickshell.execDetached(["quantum-theme", "gamemode", on ? "on" : "off"]);
+        Quickshell.execDetached(["ranitax-tema", "gamemode", on ? "on" : "off"]);
     }
 
     IpcHandler {

@@ -15,7 +15,7 @@ Singleton {
 
     // Estilos de sonidos (hechos para Quantum, branding/sounds): «quantum» es el original
     readonly property var packs: [
-        { id: "quantum", name: "Quantum", desc: "Campanas de cristal suaves. El de siempre.", icon: "blur_on" },
+        { id: "quantum", name: "Original", desc: "Campanas de cristal suaves. El de siempre.", icon: "blur_on" },
         { id: "cristal", name: "Cristal", desc: "Campanitas brillantes y claras.", icon: "diamond" },
         { id: "zen", name: "Zen", desc: "Kalimba y madera: tranquilo y suave.", icon: "spa" },
         { id: "espacial", name: "Espacial", desc: "Sintetizadores con eco, como en el espacio.", icon: "rocket_launch" },
@@ -70,7 +70,7 @@ Singleton {
 
     // Sonido con ubicación: pan de -1 (izquierda) a 1 (derecha), según dónde pasa algo en la
     // pantalla. La primera vez se prepara una copia con esa ubicación (ffmpeg) y queda guardada.
-    readonly property string cache: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/quantum/sounds/"
+    readonly property string cache: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/ranitax/sounds/"
     function playAt(name: string, pan: real): void {
         if (!enabled) return;
         const now = Date.now();

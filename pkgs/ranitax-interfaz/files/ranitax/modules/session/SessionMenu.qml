@@ -16,7 +16,7 @@ PanelWindow {
     visible: open || progress > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-session"
+    WlrLayershell.namespace: "ranitax-session"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }

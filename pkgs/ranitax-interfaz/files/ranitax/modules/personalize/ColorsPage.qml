@@ -19,8 +19,8 @@ ColumnLayout {
     Component.onCompleted: lister.running = true
     Process {
         id: lister
-        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(Settings.appearance.customWallpapers ?? []).concat([Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum",
-                  (Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum") + "/animados",
+        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(Settings.appearance.customWallpapers ?? []).concat([Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax",
+                  (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/animados",
                   Quickshell.env("HOME") + "/Imágenes/Fondos", Quickshell.env("HOME") + "/Pictures/Wallpapers"])
         stdout: StdioCollector { onStreamFinished: page.walls = text.trim().split("\n").filter(s => s.length) }
     }
@@ -170,7 +170,7 @@ ColumnLayout {
     // ---------------------------------------------------------- fondos
     Group {
         title: "Fondo de pantalla"
-        help: "Elige uno de Quantum o una imagen tuya."
+        help: "Elige uno de RanitaxOS o una imagen tuya."
         icon: "wallpaper"
 
         GridLayout {
@@ -181,7 +181,8 @@ ColumnLayout {
             // Fondo vivo: el átomo de Quantum animado
             Rectangle {
                 id: liveTile
-                readonly property bool on: Settings.appearance.wallpaper === "quantum:live"
+                visible: false   // RanitaxOS: sin el átomo animado (es el logo de Quantum)
+                readonly property bool on: Settings.appearance.wallpaper === "ranitax:live"
                 Layout.fillWidth: true
                 Layout.preferredHeight: width * 9 / 16
                 radius: Theme.radius
@@ -211,7 +212,7 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: page.setWallpaper("quantum:live")
+                    onClicked: page.setWallpaper("ranitax:live")
                 }
             }
             Repeater {
@@ -333,7 +334,7 @@ ColumnLayout {
             clip: true
             color: Theme.surfaceHigh
             // El fondo vivo (átomo) no es una imagen: se dibuja el degradado de Quantum.
-            readonly property bool live: Settings.appearance.wallpaper === "quantum:live"
+            readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
             Gradient {
                 id: liveGradient
                 orientation: Gradient.Horizontal
@@ -458,7 +459,7 @@ ColumnLayout {
         advanced: true
         OptionRow {
             title: "Tamaño del texto"
-            help: "Afecta a la barra, menús y paneles de Quantum."
+            help: "Afecta a la barra, menús y paneles."
             Segmented {
                 options: [{ v: 0.9, t: "Pequeño" }, { v: 1.0, t: "Normal" }, { v: 1.12, t: "Grande" }]
                 value: Settings.appearance.textScale

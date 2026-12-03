@@ -17,7 +17,7 @@ Singleton {
 
     // ---- reinicio pendiente: el hook de pacman quantum-reboot.hook anota en /run qué se
     // actualizó (con quantum-update, la Tienda, yay o pacman). /run se borra al reiniciar.
-    readonly property string rebootFile: Quickshell.env("QUANTUM_REBOOT_FILE") || "/run/quantum/reboot-required"
+    readonly property string rebootFile: Quickshell.env("QUANTUM_REBOOT_FILE") || "/run/ranitax/reboot-required"
     property var rebootPackages: []
     readonly property bool rebootNeeded: rebootPackages.length > 0
     property bool rebootAsk: false          // se muestra el aviso
@@ -31,11 +31,11 @@ Singleton {
     // Nombres que entiende cualquiera, para el aviso
     function friendly(): string {
         const names = { "linux-zen": "el kernel", "linux": "el kernel", "mesa": "los drivers de video", "nvidia-open-dkms": "el driver de NVIDIA",
-                        "quantum-shell": "el escritorio", "wayfire": "el gestor de ventanas", "systemd": "el sistema base",
+                        "ranitax-interfaz": "el escritorio", "hyprland": "el gestor de ventanas", "systemd": "el sistema base",
                         "glibc": "el sistema base", "firefox": "Firefox", "steam": "Steam" };
         const out = [];
         for (const p of rebootPackages) {
-            const n = names[p] ?? (p.startsWith("quantum-") ? "las apps de Quantum" : null);
+            const n = names[p] ?? (p.startsWith("ranitax-") ? "las apps de RanitaxOS" : null);
             if (n && !out.includes(n)) out.push(n);
             if (out.length >= 3) break;
         }
@@ -68,7 +68,7 @@ Singleton {
 
     // Abre una terminal que actualiza todo (con instantánea previa gracias a snap-pac)
     function update(): void {
-        Quickshell.execDetached(["quantum-update"]);
+        Quickshell.execDetached(["ranitax-centro", "actualizar"]);
     }
 
     // primera revisión 2 min después de iniciar sesión, luego cada 3 horas
@@ -85,7 +85,7 @@ Singleton {
     Process {
         id: proc
         // también las apps de Flatpak (p. ej. Sober/Roblox deja de funcionar si no se actualiza)
-        command: ["sh", "-c", "checkupdates 2>/dev/null; pacman -Sl quantum 2>/dev/null | awk '{print \"#\" $2}'; "
+        command: ["sh", "-c", "checkupdates 2>/dev/null; pacman -Sl ranitax 2>/dev/null | awk '{print \"#\" $2}'; "
                   + "command -v flatpak >/dev/null && flatpak remote-ls --updates --app --columns=name,application,version 2>/dev/null "
                   + "| awk -F'\\t' 'NF >= 2 {print \"@\" $1 \"\\t\" $2 \"\\t\" $3}'"]
         stdout: StdioCollector {
@@ -110,8 +110,8 @@ Singleton {
                 root.checking = false;
                 if (root.count > 0 && root.count !== root.notifiedFor) {
                     root.notifiedFor = root.count;
-                    const extra = root.quantumCount > 0 ? ", con " + root.quantumCount + " mejoras de Quantum" : "";
-                    Quickshell.execDetached(["notify-send", "-a", "Quantum Linux", "-i", "system-software-update",
+                    const extra = root.quantumCount > 0 ? ", con " + root.quantumCount + " mejoras de RanitaxOS" : "";
+                    Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "system-software-update",
                                              "Hay " + root.count + " actualizaciones" + extra,
                                              "Toca el ícono de actualizaciones en la barra para instalarlas."]);
                 }

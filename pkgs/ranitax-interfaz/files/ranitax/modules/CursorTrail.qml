@@ -16,7 +16,7 @@ Scope {
 
     Process {
         running: root.on
-        command: [Quickshell.env("QUANTUM_WF") || "quantum-wf", "cursor"]
+        command: [Quickshell.env("RANITAX_WM") || "ranitax-wm", "cursor"]
         stdout: SplitParser {
             onRead: line => {
                 const p = line.split(" ");
@@ -34,7 +34,7 @@ Scope {
             id: win
             screen: Wm.screen
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quantum-trail"
+            WlrLayershell.namespace: "ranitax-trail"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }

@@ -16,16 +16,16 @@ PanelWindow {
     property bool open: false
     property real progress: 0
     property int step: 0
-    property string chosen: "quantum"
+    property string chosen: "ranitax"
     property bool live: true                         // hasta saber si es el sistema en vivo
 
-    readonly property string wallDir: Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum"
-    readonly property string beako: wallDir + "/beako.jpg"
+    readonly property string wallDir: Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax"
+    readonly property string frog: wallDir + "/charca.png"
 
     visible: open || progress > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-welcome"
+    WlrLayershell.namespace: "ranitax-welcome"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
@@ -56,13 +56,13 @@ PanelWindow {
 
     // si en el paso 2 eligió fondo o colores, Serpantium los respeta (no pone su fondo rosado)
     property bool lookTouched: false
-    function show(): void { lookTouched = false; step = 0; chosen = Settings.ui.style === "custom" ? "quantum" : chosen; open = true; }
+    function show(): void { lookTouched = false; step = 0; chosen = Settings.ui.style === "custom" ? "ranitax" : chosen; open = true; }
     function finish(): void {
         Sounds.stopPreview();
         Settings.setUi("welcomed", true);
         open = false;
         // si hay una NVIDIA sin su driver, se ofrece instalarlo apenas termina la bienvenida
-        Quickshell.execDetached(["quantum-drivers", "--now"]);
+        Quickshell.execDetached(["ranitax-centro", "drivers"]);
         applyIcons();
     }
 
@@ -79,9 +79,12 @@ PanelWindow {
           desc: "Barra pegada abajo con los íconos a la izquierda. Como siempre.",
           style: "clasico", values: { appearance: { accent: "#2F7BFF", panelOpacity: 0.95 }, layout: { style: "single" },
                                       dock: { floating: false, align: "left" }, windows: { corners: "sharp", animations: "fast" } } },
-        { id: "quantum", name: "Quantum", tag: "Recomendado",
-          desc: "Barra flotante, animaciones y los colores de tu fondo.",
-          style: "quantum", values: { appearance: { dynamicColors: true, wallpaper: win.beako } } },
+        { id: "ranitax", name: "Ranitax", tag: "Recomendado",
+          desc: "El de la casa: verde rana, esquinas redondas y la charca de fondo.",
+          style: "ranitax", values: Settings.ranitaxStyle },
+        { id: "quantum", name: "Órbita", tag: "",
+          desc: "El original de Quantum Linux: barra flotante y los colores de tu fondo.",
+          style: "quantum", values: { appearance: { dynamicColors: true, wallpaper: Settings.neutralWall } } },
         { id: "macos", name: "macOS", tag: "",
           desc: "Barra arriba y un dock centrado, limpio y elegante.",
           style: "muelle", values: { appearance: { accent: "#FF6B8B" }, layout: { style: "split", topBar: { floating: false, showApp: true } },
@@ -126,13 +129,13 @@ PanelWindow {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
-            Image { source: Quickshell.shellDir + "/assets/quantum-mark.svg"; width: 40; height: 40; sourceSize: Qt.size(80, 80) }
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: "¡Bienvenido a Quantum!"; color: "#C5C0FF"; font.pixelSize: 24; font.weight: Font.DemiBold }
+            Image { source: Theme.mark; width: 40; height: 40; sourceSize: Qt.size(80, 80) }
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: "¡Bienvenido a RanitaxOS!"; color: "#C5C0FF"; font.pixelSize: 24; font.weight: Font.DemiBold }
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: ["Elige cómo se ve tu escritorio", "Elige tus colores y tu fondo", "Elige tu Quantum Shell",
-                   "Elige cómo suena Quantum", "Elige tus íconos"][win.step]
+            text: ["Elige cómo se ve tu escritorio", "Elige tus colores y tu fondo", "Elige la forma de tu escritorio",
+                   "Elige cómo suena tu escritorio", "Elige tus íconos"][win.step]
             color: "#EDE9F7"; font.pixelSize: 58; font.weight: Font.Black
         }
         Txt {
@@ -152,7 +155,8 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(480, 270)
             asynchronous: true
-            source: "file://" + win.wallDir + "/thumbs/" + (mini.kind === "quantum" ? "beako" : mini.kind === "macos" ? "aurora" : mini.kind === "minimal" ? "nucleo" : "orbita") + ".jpg"
+            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/animados/thumbs/nebulosa", macos: "/animados/thumbs/aurora",
+                                                                                   minimal: "/animados/thumbs/montanas", windows: "/thumbs/serpantium" })[mini.kind] + ".jpg")
         }
         Rectangle { anchors.fill: parent; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.35) : "transparent" }
         Rectangle {
@@ -181,7 +185,7 @@ PanelWindow {
             }
         }
         Rectangle {   // barra superior
-            visible: mini.kind === "quantum" || mini.kind === "macos" || mini.kind === "minimal"
+            visible: mini.kind === "ranitax" || mini.kind === "quantum" || mini.kind === "macos" || mini.kind === "minimal"
             width: parent.width; height: 14; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(0.06, 0.06, 0.08, mini.kind === "macos" ? 0.55 : 0.7)
             Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 6; radius: 3; color: mini.kind === "minimal" ? "#8E8BA0" : Qt.rgba(1, 1, 1, 0.5) }
             Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 6; radius: 3; color: mini.kind === "minimal" ? "#8E8BA0" : Qt.rgba(1, 1, 1, 0.5) }
@@ -198,7 +202,7 @@ PanelWindow {
             Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.45) }
         }
         Rectangle {   // Quantum y macOS: barra flotante centrada (Minimal: escondida)
-            visible: mini.kind === "quantum" || mini.kind === "macos"
+            visible: mini.kind === "ranitax" || mini.kind === "quantum" || mini.kind === "macos"
             anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
             width: dockRow.width + 14; height: mini.kind === "macos" ? 28 : 24; radius: 9
             color: Qt.rgba(0.12, 0.1, 0.15, mini.kind === "macos" ? 0.55 : 0.85)
@@ -270,8 +274,8 @@ PanelWindow {
     }
 
     // ---------------------------------------------------------------- paso 2: colores y fondo
-    readonly property var walls: ["quantum:live", wallDir + "/animados/montanas.mp4", wallDir + "/beako.jpg", wallDir + "/orbita.png",
-                                  wallDir + "/nucleo.png", wallDir + "/animados/aurora.mp4"]
+    readonly property var walls: [wallDir + "/charca.png", wallDir + "/animados/nebulosa.mp4", wallDir + "/animados/montanas.mp4",
+                                  wallDir + "/biblioteca.jpg", wallDir + "/lirios.png", wallDir + "/animados/aurora.mp4"]
     readonly property var accents: ["#6A5CFF", "#2F7BFF", "#14B8A6", "#22C55E", "#F59E0B", "#FF6B8B", "#E5484D"]
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -322,11 +326,13 @@ PanelWindow {
                     clip: true
                     Image {
                         anchors.fill: parent; anchors.margins: 3
-                        visible: w.modelData !== "quantum:live"
+                        visible: w.modelData !== "ranitax:live"
                         fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(520, 292)
                         // miniatura en la carpeta thumbs/ que está junto al fondo
-                        source: w.modelData === "quantum:live" ? "" : "file://" + w.modelData.substring(0, w.modelData.lastIndexOf("/")) + "/thumbs/"
-                                + w.modelData.split("/").pop().replace(/\.[^.]+$/, ".jpg")
+                        // animados: miniatura en thumbs/ junto al fondo; imágenes: la misma imagen, reducida
+                        source: !/\.(mp4|webm|mkv|mov|m4v)$/i.test(w.modelData) ? "file://" + w.modelData
+                                : "file://" + w.modelData.substring(0, w.modelData.lastIndexOf("/")) + "/thumbs/"
+                                  + w.modelData.split("/").pop().replace(/\.[^.]+$/, ".jpg")
                     }
                     Rectangle {
                         visible: Settings.isAnimated(w.modelData)
@@ -340,9 +346,9 @@ PanelWindow {
                     }
                     Item {
                         anchors.fill: parent
-                        visible: w.modelData === "quantum:live"
+                        visible: w.modelData === "ranitax:live"
                         Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: "#1B1640" } GradientStop { position: 1; color: "#06050C" } } }
-                        Image { anchors.centerIn: parent; width: 70; height: 70; source: Quickshell.shellDir + "/assets/quantum-mark.svg"; sourceSize: Qt.size(140, 140) }
+                        Image { anchors.centerIn: parent; width: 70; height: 70; source: Theme.mark; sourceSize: Qt.size(140, 140) }
                         Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: "Fondo vivo"; color: "white"; font.pixelSize: 14; font.weight: Font.DemiBold }
                     }
                     MouseArea { id: wa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "wallpaper", w.modelData); } }
@@ -769,7 +775,7 @@ PanelWindow {
             Row {
                 id: goRow
                 anchors.centerIn: parent; spacing: 8
-                Txt { text: win.step < 4 ? "Continuar" : "Empezar a usar Quantum"; color: "#2A1A9A"; font.pixelSize: 19; font.weight: Font.Bold }
+                Txt { text: win.step < 4 ? "Continuar" : "Empezar a usar RanitaxOS"; color: "#2A1A9A"; font.pixelSize: 19; font.weight: Font.Bold }
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: win.step < 4 ? "arrow_forward" : "check"; size: 20; color: "#2A1A9A" }
             }
             MouseArea { id: goMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.step < 4 ? win.step++ : win.finish() }

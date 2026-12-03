@@ -11,7 +11,7 @@ DockButton {
     implicitWidth: row.implicitWidth + 18
     Component.onCompleted: SysInfo.users++
     Component.onDestruction: SysInfo.users--
-    onClicked: Quickshell.execDetached(["quantum-center", "--page", "sistema"])
+    onClicked: Quickshell.execDetached(["ranitax-centro", "sistema"])
 
     component Meter: ColumnLayout {
         property string label: ""

@@ -1,0 +1,57 @@
+# Maintainer: Ranitax <ranitax@ranitaxos.invalid>
+# Interfaz de RanitaxOS: barra, dock, menú de apps, centro de control, notificaciones, Personalizar
+# (con 7 estilos), bloqueo y bienvenida, hechos con Quickshell. Copia adaptada de Quantum Shell
+# (Quantum Linux, GPL-3.0-or-later): ver CREDITOS.md.
+
+pkgname=ranitax-interfaz
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc="Interfaz de RanitaxOS (Quickshell), adaptada de Quantum Shell"
+arch=('any')
+url="https://github.com/QuantumLinux-arch/quantum-linux"
+license=('GPL-3.0-or-later' 'Apache-2.0')
+depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'ffmpeg'
+         'hyprland' 'python' 'pacman-contrib' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
+         'networkmanager' 'bluez' 'upower' 'power-profiles-daemon' 'pipewire' 'wireplumber'
+         'brightnessctl' 'cliphist' 'wl-clipboard' 'pam' 'kitty' 'thunar' 'mission-center'
+         'adw-gtk-theme' 'papirus-icon-theme' 'whitesur-icon-theme' 'bibata-cursor-theme-bin')
+optdepends=('matugen: colores tomados del fondo de pantalla')
+
+# Fuente de íconos Material Symbols Rounded (Apache 2.0), fijada a un commit (igual que Quantum).
+_icons_commit=49d4db35df873165d6bd6ba09b063c7dafbac2f4
+source=("MaterialSymbolsRounded.ttf::https://raw.githubusercontent.com/google/material-design-icons/$_icons_commit/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf"
+        "MaterialSymbols-LICENSE::https://raw.githubusercontent.com/google/material-design-icons/$_icons_commit/LICENSE")
+sha256sums=('32e4011709e055596eb8d2dd0f7cb547b47c1d40ac9ecb8fad54f7f7eac202e7'
+            '58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd')
+
+package() {
+  cd "$startdir"
+  # La interfaz (qs -c ranitax)
+  install -d "$pkgdir/etc/xdg/quickshell"
+  cp -r files/ranitax "$pkgdir/etc/xdg/quickshell/ranitax"
+  find "$pkgdir/etc/xdg/quickshell/ranitax" -type f -exec chmod 644 {} +
+  find "$pkgdir/etc/xdg/quickshell/ranitax" -type d -exec chmod 755 {} +
+  # Estilos (también los busca en /usr/share/ranitax/styles), paletas y ajustes de fábrica
+  install -Dm644 -t "$pkgdir/usr/share/ranitax/styles" files/ranitax/styles/*.json
+  install -Dm644 tema/palette.json "$pkgdir/usr/share/ranitax/palette.json"
+  install -Dm644 tema/paleta-ranitax.json "$pkgdir/usr/share/ranitax/paleta-ranitax.json"
+  install -Dm644 tema/settings.json "$pkgdir/etc/xdg/ranitax/settings.json"
+  # Programas
+  install -Dm755 tema/ranitax-tema "$pkgdir/usr/bin/ranitax-tema"
+  install -Dm755 bin/ranitax-wm "$pkgdir/usr/bin/ranitax-wm"
+  install -Dm755 bin/ranitax-centro "$pkgdir/usr/bin/ranitax-centro"
+  # Personalizar en el menú de apps
+  install -Dm644 files/ranitax/assets/ranitax-personalize.desktop "$pkgdir/usr/share/applications/ranitax-personalize.desktop"
+  install -Dm644 files/ranitax/assets/ranitax-personalize.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/ranitax-personalize.svg"
+  # Fondos de Quantum hechos con sus propios scripts (CC-BY-SA-4.0 / GPL), junto a los de RanitaxOS
+  local f="$pkgdir/usr/share/backgrounds/ranitax"
+  install -Dm644 -t "$f" fondos/*.jpg
+  install -Dm644 -t "$f/thumbs" fondos/thumbs/*.jpg
+  install -Dm644 -t "$f/animados" fondos/animados/*.mp4
+  install -Dm644 -t "$f/animados/thumbs" fondos/animados/thumbs/*.jpg
+  # Fuente de íconos, licencias y créditos
+  install -Dm644 "$srcdir/MaterialSymbolsRounded.ttf" "$pkgdir/usr/share/fonts/ranitax/MaterialSymbolsRounded.ttf"
+  install -Dm644 "$srcdir/MaterialSymbols-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/MaterialSymbols-LICENSE"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 CREDITOS.md "$pkgdir/usr/share/doc/$pkgname/CREDITOS.md"
+}

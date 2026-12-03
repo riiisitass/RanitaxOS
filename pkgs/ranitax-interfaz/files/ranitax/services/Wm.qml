@@ -17,7 +17,7 @@ Singleton {
 
     // Las ventanas propias del shell (Personalizar) llegan como «org.quickshell».
     function iconFor(appId: string): string {
-        if (appId === "org.quickshell") return "quantum-personalize";
+        if (appId === "org.quickshell") return "ranitax-personalize";
         return DesktopEntries.heuristicLookup(appId)?.icon ?? appId;
     }
 

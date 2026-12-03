@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""quantum-theme: aplica los ajustes de apariencia de Quantum Linux.
+"""ranitax-tema: aplica los ajustes de apariencia de RanitaxOS.
 
-Lee ~/.config/quantum/settings.json (con valores por defecto del sistema en
-/etc/xdg/quantum/settings.json), calcula la paleta (dinámica desde el fondo
-de pantalla con matugen, o la paleta fija de Quantum) y escribe los archivos
-que usan el shell, Wayfire, kitty, GTK y Qt.
+Porte de quantum-theme (Quantum Linux, GPL-3.0-or-later): donde aquel escribía wayfire.ini,
+este escribe un archivo Lua que carga hyprland.lua (~/.local/state/ranitax/hyprland-tema.lua).
+
+Lee ~/.config/ranitax/settings.json (con valores por defecto del sistema en
+/etc/xdg/ranitax/settings.json), calcula la paleta (fija del estilo Ranitax, dinámica desde
+el fondo de pantalla con matugen o girada desde el acento) y escribe los archivos que usan
+la interfaz, Hyprland, kitty, GTK y Qt.
 
 Uso:
-  quantum-theme apply              regenera todo con los ajustes actuales
-  quantum-theme set CLAVE VALOR    cambia un ajuste (p. ej. appearance.mode light) y aplica
-  quantum-theme wallpaper RUTA     cambia el fondo y aplica
-  quantum-theme get CLAVE          muestra un ajuste
-  quantum-theme gamemode on|off    modo juego (sin animaciones ni desenfoque)
-  quantum-theme save-outputs       guarda la resolución, posición y escala actuales de cada monitor
+  ranitax-tema apply              regenera todo con los ajustes actuales
+  ranitax-tema set CLAVE VALOR    cambia un ajuste (p. ej. appearance.mode light) y aplica
+  ranitax-tema wallpaper RUTA     cambia el fondo y aplica
+  ranitax-tema get CLAVE          muestra un ajuste
+  ranitax-tema gamemode on|off    modo juego (sin animaciones ni desenfoque)
 """
 import hashlib
 import json
@@ -26,13 +28,13 @@ from pathlib import Path
 HOME = Path.home()
 DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local" / "share"))
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
-STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local" / "state")) / "quantum"
-SETTINGS = CONFIG / "quantum" / "settings.json"
-SYSTEM_SETTINGS = Path("/etc/xdg/quantum/settings.json")
-SHARE = Path(os.environ.get("QUANTUM_SHARE", "/usr/share/quantum"))
-MARKER = "Generado por quantum-theme"
-# En modo desarrollo (Wayfire anidado) no se tocan ajustes globales del usuario.
-DEV = bool(os.environ.get("QUANTUM_DEV"))
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local" / "state")) / "ranitax"
+SETTINGS = CONFIG / "ranitax" / "settings.json"
+SYSTEM_SETTINGS = Path(os.environ.get("RANITAX_SYSTEM_SETTINGS", "/etc/xdg/ranitax/settings.json"))
+SHARE = Path(os.environ.get("RANITAX_SHARE", "/usr/share/ranitax"))
+MARKER = "Generado por ranitax-tema"
+# En modo desarrollo (pruebas) no se tocan ajustes globales del usuario ni se recarga nada.
+DEV = bool(os.environ.get("RANITAX_DEV"))
 
 BRAND_ACCENT = "#6A5CFF"
 FALLBACK_SETTINGS = {
@@ -40,13 +42,13 @@ FALLBACK_SETTINGS = {
         "mode": "dark",
         "dynamicColors": False,
         "accent": BRAND_ACCENT,
-        "wallpaper": "quantum:live",
+        "wallpaper": "/usr/share/backgrounds/ranitax/charca.png",
         "blur": True,
         "glass": {"bar": True, "dock": True, "panels": True, "windows": False},
         "windowOpacity": 0.9,
     },
     # Personalizar (Quantum Shell): ventanas y animaciones
-    "windows": {"tiling": False, "animations": "normal", "openAnimation": "zoom",
+    "windows": {"tiling": True, "animations": "normal", "openAnimation": "zoom",
                 "minimizeAnimation": "zoom", "buttonsLeft": False, "wobbly": False, "titleHeight": 34, "borderSize": 1},
     "keyboard": {"layout": "", "variant": "", "options": "grp:alt_shift_toggle"},
     "notifications": {"dnd": False},
@@ -153,7 +155,7 @@ def accent_palette(mode, accent):
             colors = json.loads(out)["colors"]
             return {k: v["default"]["color"] for k, v in colors.items()}
         except (subprocess.SubprocessError, ValueError, KeyError) as e:
-            print(f"quantum-theme: matugen falló con el acento ({e}); giro la paleta", file=sys.stderr)
+            print(f"ranitax-tema: matugen falló con el acento ({e}); giro la paleta", file=sys.stderr)
     base = read_json(SHARE / "palette.json")[mode]
     delta = hue_of(accent) - hue_of(BRAND_ACCENT)
     keep = ("error", "on_error", "error_container", "on_error_container")
@@ -165,7 +167,7 @@ ANIMATED = (".mp4", ".webm", ".mkv", ".mov", ".m4v", ".gif")
 
 def wall_still(wall):
     """Fondos animados (video o GIF): un cuadro fijo del video, para los colores y el inicio
-    de sesión. Es el mismo archivo que usa Quantum Shell (stills/<md5 de la ruta>.jpg)."""
+    de sesión. Es el mismo archivo que usa la interfaz (stills/<md5 de la ruta>.jpg)."""
     wall = str(wall)
     if not wall.lower().endswith(ANIMATED) or not Path(wall).is_file():
         return wall
@@ -192,7 +194,12 @@ def palette(s):
             colors = json.loads(out)["colors"]
             return mode, {k: v["default"]["color"] for k, v in colors.items()}, True
         except (subprocess.SubprocessError, ValueError, KeyError) as e:
-            print(f"quantum-theme: matugen falló ({e}); uso la paleta fija", file=sys.stderr)
+            print(f"ranitax-tema: matugen falló ({e}); uso la paleta fija", file=sys.stderr)
+    # Estilo Ranitax en modo oscuro: la paleta fija de la rana (hecha a mano, no calculada).
+    if s.get("ui", {}).get("style") == "ranitax" and mode == "dark":
+        fixed = read_json(SHARE / "paleta-ranitax.json").get("dark")
+        if fixed:
+            return mode, fixed, False
     accent = str(s["appearance"].get("accent") or BRAND_ACCENT)
     if accent.lower() != BRAND_ACCENT.lower() and len(accent) == 7 and accent.startswith("#"):
         return mode, accent_palette(mode, accent), False
@@ -209,7 +216,7 @@ def write_if_ours(path, content):
     """Escribe solo si el archivo no existe o lo generamos nosotros."""
     path = Path(path)
     if path.exists() and MARKER not in path.read_text(errors="ignore"):
-        print(f"quantum-theme: {path} fue editado a mano; no lo toco", file=sys.stderr)
+        print(f"ranitax-tema: {path} fue editado a mano; no lo toco", file=sys.stderr)
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content)
@@ -221,42 +228,30 @@ def write_state(mode, c, s, dynamic):
     data["mode"] = mode
     (STATE / "colors.json").write_text(json.dumps(data, indent=1) + "\n")
 
-    write_wayfire(c, s)
+    write_hyprland(c, s)
 
 
-# Plugins de Wayfire. El modo juego quita los efectos; el mosaico agrega simple-tile.
-WAYFIRE_PLUGINS = ("animate autostart blur command DECOR expo ext-toplevel fast-switcher "
-                   "foreign-toplevel grid gtk-shell idle ipc ipc-rules move place resize "
-                   "session-lock shortcuts-inhibit vswitch window-rules wm-actions "
-                   "xdg-activation").split()
-GAME_MODE_OFF = {"animate", "wobbly", "blur"}
+# ------------------------------------------------------------------ Hyprland
+# Lo que en Quantum iba a wayfire.ini: bordes, esquinas, desenfoque, animaciones, mouse y
+# touchpad. Se escribe en un archivo Lua que hyprland.lua carga al final, y se aplica al instante.
 
+HYPR_FILE = STATE / "hyprland-tema.lua"
 
-def wf_color(hex_color, alpha="ff"):
-    # En el ini de Wayfire "#" inicia un comentario: se escapa como "\#".
-    return "\\#" + hex_color.lstrip("#").upper() + alpha.upper()
+# Efecto vidrio (Personalizar): superficies de la interfaz (namespace de layer-shell) por parte
+GLASS_SURFACES = {
+    "bar": ["ranitax-bar", "ranitax-serpantium", "ranitax-island"],
+    "dock": ["ranitax-dock"],
+    "panels": ["ranitax-launcher", "ranitax-panel", "ranitax-dashboard", "ranitax-wallpapers",
+               "ranitax-notifications", "ranitax-session", "ranitax-osd", "ranitax-snap", "ranitax-welcome"],
+}
 
-
-def merge_ini(base, extra):
-    """Aplica las secciones/opciones de `extra` sobre `base` (texto ini de Wayfire)."""
-    sections, order, current = {}, [], None
-    for text in (base, extra):
-        for line in text.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("[") and stripped.endswith("]"):
-                current = stripped[1:-1]
-                if current not in sections:
-                    sections[current] = {}
-                    order.append(current)
-            elif current and "=" in stripped and not stripped.startswith("#"):
-                key, value = stripped.split("=", 1)
-                sections[current][key.strip()] = value.strip()
-    out = [f"# {MARKER}: no editar. Cambia tus ajustes en ~/.config/quantum/wayfire-user.ini", ""]
-    for name in order:
-        out.append(f"[{name}]")
-        out.extend(f"{k} = {v}" for k, v in sections[name].items())
-        out.append("")
-    return "\n".join(out)
+# Esquinas (Personalizar → Ventanas): radio en píxeles
+CORNERS = {"sharp": 0, "soft": 8, "round": 14}
+# Velocidad de animaciones (Personalizar): en Hyprland, más «speed» = más lenta (décimas de segundo)
+ANIM_SPEED = {"fast": 0.6, "normal": 1.0, "smooth": 1.6}
+# Animación al abrir: Hyprland tiene popin, slide y gnomed (las de Wayfire se aproximan)
+OPEN_STYLE = {"zoom": "popin 80%", "fade": "popin 95%", "fire": "gnomed", "spin": "popin 60%",
+              "zap": "slide", "squeezimize": "gnomed", "none": "popin 100%"}
 
 
 def in_vm():
@@ -266,223 +261,95 @@ def in_vm():
         return False
 
 
-def decor_plugin():
-    """quantum-decor (botones estilo Windows) solo si fue compilado para el Wayfire
-    instalado; si Wayfire se actualizó y cambió su ABI, se usa la decoración normal."""
-    pc = Path(os.environ.get("QUANTUM_WAYFIRE_PC", "/usr/lib/pkgconfig/wayfire.pc"))
-    built = SHARE / "decor-abi"
-    try:
-        abi = next(l.split("=", 1)[1].strip() for l in pc.read_text().splitlines() if l.startswith("pluginabi="))
-        if built.read_text().strip() == abi:
-            return "quantum-decor"
-    except (OSError, StopIteration):
-        pass
-    return "decoration"
+def hypr_color(hex_color, alpha="ff"):
+    return f"rgba({hex_color.lstrip('#').lower()}{alpha})"
 
 
-# Efecto vidrio (Personalizar): superficies del shell (namespace de layer-shell) por parte
-GLASS_SURFACES = {
-    "bar": ["quantum-bar"],
-    "dock": ["quantum-dock"],
-    "panels": ["quantum-launcher", "quantum-panel", "quantum-dashboard", "quantum-wallpapers",
-               "quantum-notifications", "quantum-session", "quantum-osd"],
-}
+def lua_str(v):
+    return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def glass_ini(s):
-    a = s["appearance"]
-    g = {**FALLBACK_SETTINGS["appearance"]["glass"], **(a.get("glass") or {})}
-    out = []
-    if a.get("blur", True):
-        rules = ['app_id is "kitty"']
-        for part, names in GLASS_SURFACES.items():
-            if g.get(part):
-                rules += [f'app_id is "{n}"' for n in names]
-        out += ["[blur]", "blur_by_default = " + " | ".join(rules)]
-    op = max(0.6, min(1.0, float(a.get("windowOpacity", 0.9))))
-    if g.get("windows") and op < 0.995:
-        out += ["[window-rules]", f"quantum_glass = on created if type is \"toplevel\" then set alpha {op:.2f}"]
-    return "\n".join(out) + ("\n" if out else "")
-
-
-# Velocidad de animaciones (Personalizar): multiplicador de las duraciones base
-ANIM_SPEED = {"fast": 0.6, "normal": 1.0, "smooth": 1.6}
-OPEN_ANIMS = {"zoom", "fade", "fire", "spin", "zap", "squeezimize", "none"}
-
-
-def personalize_ini(s, decor):
-    """Opciones de Wayfire que salen de Personalizar (se aplican antes que wayfire-user.ini)."""
-    w = s["windows"]
-    k = ANIM_SPEED.get(w.get("animations", "normal"), 1.0)
-    ms = lambda base: f"{round(base * k)}ms circle"
-    anim = w.get("openAnimation", "zoom")
-    anim = anim if anim in OPEN_ANIMS else "zoom"
-    mini = w.get("minimizeAnimation", "squeezimize")
-    mini = mini if mini in ("zoom", "squeezimize", "none") else "squeezimize"
-    # abrir con un pequeño rebote; cerrar desvaneciéndose (más suave que encogerse)
-    bounce = lambda base: f"{round(base * k)}ms easeOutElastic" if k > 0.5 else ms(base)
-    th = max(24, min(48, int(w.get("titleHeight", 34))))
-    border = max(0, min(4, int(w.get("borderSize", 1))))
-    out = [
-        "[animate]", f"open_animation = {anim}", f"close_animation = {'fade' if anim in ('zoom', 'fire') else anim}",
-        f"minimize_animation = {mini}",
-        f"duration = {ms(180)}", f"squeezimize_duration = {ms(280)}", f"fade_duration = {ms(220)}",
-        f"zoom_duration = {bounce(340) if anim == 'zoom' else ms(180)}", f"fire_duration = {ms(500)}", f"spin_duration = {ms(250)}",
-        "[grid]", f"duration = {ms(220)}",
-        "[expo]", f"duration = {ms(280)}",
-        "[vswitch]", f"duration = {ms(280)}",
-        "[simple-tile]", f"animation_duration = {ms(220)}",
-        f"[{decor}]", f"title_height = {th}", f"border_size = {border}",
-    ]
-    if decor == "quantum-decor":
-        left = bool(w.get("buttonsLeft"))
-        out += [f"button_side = {'left' if left else 'right'}",
-                f"button_order = {'close minimize maximize' if left else 'minimize maximize close'}"]
-    return "\n".join(out) + "\n" + glass_ini(s)
-
-
-def input_ini(s):
-    """[input] de Wayfire desde Personalizar → Mouse y touchpad (antes de wayfire-user.ini)."""
-    m, t = s["mouse"], s["touchpad"]
+def hyprland_lua(c, s, gamemode=False, vm=False):
+    """Texto Lua para Hyprland con los ajustes de Personalizar (función pura: la prueban los tests)."""
+    a, w, m, t = s["appearance"], s["windows"], s["mouse"], s["touchpad"]
     num = lambda v, lo, hi, d: max(lo, min(hi, float(v if isinstance(v, (int, float)) else d)))
-    b = lambda v: "true" if v else "false"
-    click = t.get("clickMethod") if t.get("clickMethod") in ("clickfinger", "button-areas") else "clickfinger"
-    size = int(num(m.get("cursorSize"), 16, 64, 24))
-    return "\n".join([
-        "[input]",
-        f"mouse_cursor_speed = {num(m.get('speed'), -1, 1, 0):.2f}",
-        f"mouse_accel_profile = {'adaptive' if m.get('accel', True) else 'flat'}",
-        f"mouse_natural_scroll = {b(m.get('natural'))}",
-        f"mouse_scroll_speed = {num(m.get('scrollSpeed'), 0.1, 5, 1):.2f}",
-        f"left_handed_mode = {b(m.get('leftHanded'))}",
-        f"cursor_size = {size}",
-        f"touchpad_cursor_speed = {num(t.get('speed'), -1, 1, 0):.2f}",
-        f"tap_to_click = {b(t.get('tapToClick', True))}",
-        f"natural_scroll = {b(t.get('natural', True))}",
-        f"disable_touchpad_while_typing = {b(t.get('disableWhileTyping', True))}",
-        f"touchpad_scroll_speed = {num(t.get('scrollSpeed'), 0.1, 5, 1):.2f}",
-        f"click_method = {click}",
-    ]) + "\n"
-
-
-def has_wayfire_plugin(name):
-    paths = os.environ.get("WAYFIRE_PLUGIN_PATH", "").split(":") + ["/usr/lib/wayfire"]
-    return any(p and (Path(p) / f"lib{name}.so").exists() for p in paths)
-
-
-def outputs_ini():
-    """[output:NOMBRE] guardados por save-outputs (resolución, posición, escala, giro de cada monitor)."""
-    try:
-        return (CONFIG / "quantum" / "outputs.ini").read_text()
-    except OSError:
-        return ""
-
-
-def save_outputs():
-    """Lee los monitores con wlr-randr y los guarda en ~/.config/quantum/outputs.ini. Sin esto, los cambios hechos
-    en Pantallas (wdisplays) se pierden al reiniciar o cuando quantum-theme reescribe wayfire.ini (p. ej. Modo juego)."""
-    try:
-        data = json.loads(subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True,
-                                         timeout=10, check=True).stdout)
-    except (OSError, subprocess.SubprocessError, ValueError) as e:
-        print(f"quantum-theme: no se pudieron leer los monitores ({e})", file=sys.stderr)
-        return 1
-    path = CONFIG / "quantum" / "outputs.ini"
-    old = {}
-    cur = None
-    for line in (path.read_text().splitlines() if path.exists() else []):
-        if line.startswith("[output:"):
-            cur = line.strip(); old[cur] = [line]
-        elif cur:
-            old[cur].append(line)
-    for o in data:
-        name = o.get("name")
-        if not name:
-            continue
-        lines = [f"[output:{name}]"]
-        if not o.get("enabled", True):
-            lines.append("mode = off")
-        else:
-            m = next((m for m in o.get("modes", []) if m.get("current")), None)
-            if m:
-                hz = round(float(m.get("refresh") or 0) * 1000)       # Wayfire usa mHz; los modos a medida no tienen
-                lines.append(f"mode = {m['width']}x{m['height']}" + (f"@{hz}" if hz else ""))
-            pos = o.get("position") or {}
-            lines.append(f"position = {pos.get('x', 0)},{pos.get('y', 0)}")
-            lines.append(f"scale = {float(o.get('scale', 1)):.6f}")
-            lines.append(f"transform = {o.get('transform', 'normal')}")
-        old[f"[output:{name}]"] = lines + [""]        # los monitores desconectados conservan lo último guardado
-    path.parent.mkdir(parents=True, exist_ok=True)
-    head = "# Quantum: resolución, posición y escala de cada monitor (lo escribe quantum-theme save-outputs).\n\n"
-    path.write_text(head + "\n".join("\n".join(v).rstrip() + "\n" for v in old.values()))
-    print(f"quantum-theme: monitores guardados en {path}")
-    return 0
-
-
-def write_wayfire(c, s):
     layout, variant = s["keyboard"].get("layout"), s["keyboard"].get("variant")
     if not layout:
         layout, variant = system_keyboard()
-    decor = decor_plugin()
-    plugins = [decor if p == "DECOR" else p for p in WAYFIRE_PLUGINS]
-    w = s["windows"]
-    if w.get("tiling"):
-        plugins.append("simple-tile")
-    if w.get("wobbly"):
-        plugins.append("wobbly")
-    if w.get("animations") == "none":
-        plugins = [p for p in plugins if p != "animate"]
-    if not s["appearance"].get("blur", True):
-        plugins = [p for p in plugins if p != "blur"]
-    # filtro de saturación (Personalizar → Pantalla): solo si hace falta y sin Modo juego
-    saturation = max(0.0, min(2.0, float(s["display"].get("saturation", 1) or 0)))
-    use_color = (abs(saturation - 1) > 0.001 and not (STATE / "gamemode").exists()
-                 and has_wayfire_plugin("quantum-color"))
-    if use_color:
-        plugins.append("quantum-color")
-    if (STATE / "gamemode").exists():
-        plugins = [p for p in plugins if p not in GAME_MODE_OFF]
-    elif in_vm():
-        # en máquinas virtuales no hay GPU real: el desenfoque cuesta mucho
-        plugins = [p for p in plugins if p != "blur"]
-    values = {
-        "@PLUGINS@": " ".join(plugins),
-        "@KB_LAYOUT@": layout or "latam,es,us",
-        "@KB_VARIANT@": variant or "",
-        "@KB_OPTIONS@": s["keyboard"].get("options", ""),
-        "@ACTIVE_COLOR@": wf_color(c["surface_container_high"]),
-        "@INACTIVE_COLOR@": wf_color(c["surface_container"], "f0"),
-        "@TITLE_COLOR@": wf_color(c["on_surface"]),
-        "@BUTTON_COLOR@": wf_color(c["on_surface"]),
-        "@BUTTON_HOVER@": wf_color(c["on_surface"], "26"),
-        "@SHELL_CMD@": os.environ.get("QUANTUM_SHELL_CMD", "quantum-shell-start"),
-    }
-    try:
-        text = (SHARE / "wayfire" / "wayfire.ini").read_text()
-    except OSError:
-        print("quantum-theme: falta la configuración base de Wayfire", file=sys.stderr)
+    blur = bool(a.get("blur", True)) and not gamemode and not vm
+    anims = w.get("animations", "normal") != "none" and not gamemode
+    k = ANIM_SPEED.get(w.get("animations", "normal"), 1.0)
+    sp = lambda base: f"{base * k:.1f}"
+    open_style = OPEN_STYLE.get(w.get("openAnimation", "zoom"), "popin 80%")
+    border = max(0, min(4, int(w.get("borderSize", 1))))
+    op = max(0.6, min(1.0, float(a.get("windowOpacity", 0.9))))
+    glass = {**FALLBACK_SETTINGS["appearance"]["glass"], **(a.get("glass") or {})}
+    win_op = op if glass.get("windows") and op < 0.995 else 1.0
+    clickfinger = t.get("clickMethod", "clickfinger") == "clickfinger"
+    b = lambda v: "true" if v else "false"
+    out = [
+        f"-- {MARKER}: no editar. Tus cambios van en ~/.config/hypr/hyprland.lua (después de cargar este).",
+        "hl.config({",
+        "    input = {",
+        f"        kb_layout = {lua_str(layout or 'latam')},",
+        f"        kb_variant = {lua_str(variant or '')},",
+        f"        kb_options = {lua_str(s['keyboard'].get('options', ''))},",
+        f"        sensitivity = {num(m.get('speed'), -1, 1, 0):.2f},",
+        f"        accel_profile = {lua_str('adaptive' if m.get('accel', True) else 'flat')},",
+        f"        natural_scroll = {b(m.get('natural'))},",
+        f"        scroll_factor = {num(m.get('scrollSpeed'), 0.1, 5, 1):.2f},",
+        f"        left_handed = {b(m.get('leftHanded'))},",
+        "        touchpad = {",
+        f"            natural_scroll = {b(t.get('natural', True))},",
+        f"            tap_to_click = {b(t.get('tapToClick', True))},",
+        f"            disable_while_typing = {b(t.get('disableWhileTyping', True))},",
+        f"            scroll_factor = {num(t.get('scrollSpeed'), 0.1, 5, 1):.2f},",
+        f"            clickfinger_behavior = {b(clickfinger)},",
+        "        },",
+        "    },",
+        "    general = {",
+        f"        border_size = {border},",
+        "        col = {",
+        f"            active_border = {{ colors = {{ {lua_str(hypr_color(c['primary']))}, {lua_str(hypr_color(c['tertiary']))} }}, angle = 45 }},",
+        f"            inactive_border = {lua_str(hypr_color(c['outline_variant'], 'cc'))},",
+        "        },",
+        "    },",
+        "    decoration = {",
+        f"        rounding = {CORNERS.get(w.get('corners', 'soft'), 8)},",
+        f"        active_opacity = {win_op:.2f},",
+        f"        inactive_opacity = {win_op:.2f},",
+        f"        blur = {{ enabled = {b(blur)}, size = 6, passes = 2 }},",
+        "    },",
+        f"    animations = {{ enabled = {b(anims)} }},",
+        "})",
+    ]
+    if anims:
+        out += [
+            'hl.curve("tema", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })',
+            f'hl.animation({{ leaf = "windows",    enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(open_style)} }})',
+            f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "default", style = "popin 80%" }})',
+            f'hl.animation({{ leaf = "fade",       enabled = true, speed = {sp(2.5)}, bezier = "default" }})',
+            f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {sp(3)}, bezier = "tema", style = "slide" }})',
+        ]
+    names = [n for part, ns in GLASS_SURFACES.items() if glass.get(part) for n in ns]
+    if blur and names:
+        out.append(f'hl.layer_rule({{ name = "tema-vidrio", match = {{ namespace = {lua_str("^(" + "|".join(names) + ")$")} }}, '
+                   'blur = true, ignore_alpha = 0.05 })')
+    out.append('hl.layer_rule({ name = "tema-sin-anim", match = { namespace = "^ranitax-(background|desktop-icons|splash|trail)$" }, no_anim = true })')
+    if not w.get("tiling", True):
+        # Ventanas flotantes, como en Quantum y Windows (los diálogos ya flotan siempre)
+        out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
+    return "\n".join(out) + "\n"
+
+
+def write_hyprland(c, s):
+    text = hyprland_lua(c, s, gamemode=(STATE / "gamemode").exists(), vm=in_vm())
+    if HYPR_FILE.exists() and HYPR_FILE.read_text() == text:
         return
-    for key, val in values.items():
-        text = text.replace(key, val)
-    if decor == "decoration":
-        # la decoración normal no conoce las opciones de botones
-        text = "\n".join(l for l in text.splitlines()
-                         if not l.startswith(("button_icon_color", "button_hover_color", "close_hover_color")))
-    text = text.replace("[quantum-decor]", f"[{decor}]")
-    user = CONFIG / "quantum" / "wayfire-user.ini"
-    extra = personalize_ini(s, decor) + "\n" + input_ini(s) + "\n" + outputs_ini()
-    if use_color:
-        extra += f"[quantum-color]\nsaturation = {saturation:.2f}\n"
-    user_text = user.read_text() if user.exists() else ""
-    if use_color:
-        # si la persona escribió su propia lista de plugins, el filtro se suma igual
-        user_text = re.sub(r"^(\s*plugins\s*=(?!.*quantum-color).*)$", r"\1 quantum-color", user_text, flags=re.M)
-    extra += user_text
-    # Wayfire vuelve a leer el archivo solo cuando cambia
-    target = STATE / "wayfire.ini"
-    new = merge_ini(text, extra) + "\n"
-    if not target.exists() or target.read_text() != new:
-        target.write_text(new)
+    HYPR_FILE.parent.mkdir(parents=True, exist_ok=True)
+    HYPR_FILE.write_text(text)
+    if not DEV and shutil.which("hyprctl") and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        subprocess.run(["hyprctl", "reload"], capture_output=True)
 
 
 def write_kitty(c):
@@ -506,7 +373,7 @@ def write_kitty(c):
         "color7": c["on_surface_variant"], "color15": c["on_surface"],
     }
     body = "\n".join(f"{k} {v}" for k, v in names.items())
-    write_if_ours(CONFIG / "kitty" / "quantum-theme.conf", f"# {MARKER}\n{body}\n")
+    write_if_ours(CONFIG / "kitty" / "ranitax-tema.conf", f"# {MARKER}\n{body}\n")
     if not DEV:
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], capture_output=True)
 
@@ -518,7 +385,7 @@ def gtk_buttons(s, sep):
 
 
 # Paquetes de íconos (bienvenida y Personalizar). Las carpetas toman el color del estilo:
-# violeta en Caelestial y rosado en Serpantium. Si el tema no está instalado, Papirus.
+# violeta en Caelestial, rosado en Serpantium y verde en el estilo Ranitax. Si el tema no está, Papirus.
 ICON_PACKAGES = {"papirus": "papirus-icon-theme", "tela": "tela-icon-theme", "fluent": "fluent-icon-theme",
                  "whitesur": "whitesur-icon-theme", "colloid": "colloid-icon-theme", "candy": "candy-icons-git"}
 
@@ -531,7 +398,8 @@ def icon_theme(s, mode):
         "papirus": ["Papirus-Dark" if dark else "Papirus"],
         "tela": [f"Tela-{color}-dark" if dark else f"Tela-{color}-light", "Tela-dark" if dark else "Tela-light"],
         "fluent": [f"Fluent-{color}-dark" if dark else f"Fluent-{color}-light", "Fluent-dark" if dark else "Fluent-light"],
-        "whitesur": ["WhiteSur-dark" if dark else "WhiteSur-light", "WhiteSur"],
+        "whitesur": ((["WhiteSur-green-dark" if dark else "WhiteSur-green-light"] if s.get("ui", {}).get("style") == "ranitax" else [])
+                     + ["WhiteSur-dark" if dark else "WhiteSur-light", "WhiteSur"]),
         "colloid": [f"Colloid-{color.capitalize()}-Dark" if dark else f"Colloid-{color.capitalize()}-Light",
                     f"Colloid-{color}-dark" if dark else f"Colloid-{color}-light", "Colloid-Dark" if dark else "Colloid-Light", "Colloid"],
         "candy": ["candy-icons"],
@@ -545,7 +413,7 @@ def icon_theme(s, mode):
 
 
 def write_icon_theme(s, mode):
-    """Anota el tema para Quantum Shell (quantum-shell-start lo lee al arrancar). Si cambió
+    """Anota el tema para la interfaz (ranitax-shell lo lee al arrancar). Si cambió
     el PAQUETE de íconos con el escritorio abierto, lo recarga (el shell toma sus íconos solo
     al arrancar). Cambiar solo la variante (modo claro/oscuro, color de carpetas del estilo)
     no recarga nada: se ve en la próxima recarga o al iniciar sesión."""
@@ -558,8 +426,8 @@ def write_icon_theme(s, mode):
         f.write_text(name + "\n")
     if old_fam != fam:
         ff.write_text(fam + "\n")
-        if old_fam and shutil.which("quantum-shell-restart") and not DEV:
-            subprocess.Popen(["quantum-shell-restart"], start_new_session=True,
+        if old_fam and shutil.which("ranitax-shell") and not DEV:
+            subprocess.Popen(["ranitax-shell", "--reiniciar"], start_new_session=True,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return name
 
@@ -598,7 +466,7 @@ def write_gtk(mode, c, s):
         ("icon-theme", icon_theme(s, mode)),
         ("font-name", "Inter 10"),
         ("monospace-font-name", "JetBrainsMono Nerd Font 10"),
-        ("cursor-theme", "Adwaita"),
+        ("cursor-theme", "Bibata-Modern-Classic"),
     ]
     if shutil.which("gsettings") and not DEV:
         for key, val in gsettings:
@@ -632,13 +500,13 @@ active_colors={row()}
 disabled_colors={row(True)}
 inactive_colors={row()}
 """
-    write_if_ours(CONFIG / "qt6ct" / "colors" / "Quantum.conf", scheme)
-    write_if_ours(CONFIG / "qt5ct" / "colors" / "Quantum.conf", scheme)
+    write_if_ours(CONFIG / "qt6ct" / "colors" / "Ranitax.conf", scheme)
+    write_if_ours(CONFIG / "qt5ct" / "colors" / "Ranitax.conf", scheme)
     icons = icon_theme(s, mode)
     for ver in ("qt6ct", "qt5ct"):
         write_if_ours(CONFIG / ver / f"{ver}.conf", f"""# {MARKER}
 [Appearance]
-color_scheme_path={CONFIG / ver / 'colors' / 'Quantum.conf'}
+color_scheme_path={CONFIG / ver / 'colors' / 'Ranitax.conf'}
 custom_palette=true
 icon_theme={icons}
 standard_dialogs=xdgdesktopportal
@@ -652,9 +520,9 @@ general="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 
 def write_login(s):
     """La pantalla de inicio (SDDM) no puede leer la carpeta del usuario: se le deja
-    una copia del fondo en /var/lib/quantum/login/<usuario>.jpg (carpeta 1733 de
-    quantum-branding). Con el fondo vivo se borra y SDDM usa el de Quantum."""
-    d = Path("/var/lib/quantum/login")
+    una copia del fondo en /var/lib/ranitax/login/<usuario>.jpg (si esa carpeta existe; RanitaxOS
+    todavía no la crea, así que hoy no hace nada)."""
+    d = Path("/var/lib/ranitax/login")
     if not d.is_dir() or not os.access(d, os.W_OK | os.X_OK):
         return
     dst = d / f"{os.environ.get('USER') or HOME.name}.jpg"
@@ -666,7 +534,7 @@ def write_login(s):
             shutil.copyfile(wall, dst)
             dst.chmod(0o644)
     except OSError as e:
-        print(f"quantum-theme: no pude copiar el fondo para el inicio de sesión ({e})", file=sys.stderr)
+        print(f"ranitax-tema: no pude copiar el fondo para el inicio de sesión ({e})", file=sys.stderr)
 
 
 def apply(s):
@@ -696,16 +564,12 @@ def main(argv):
         else:
             flag.unlink(missing_ok=True)
         apply(s)
-    elif cmd == "save-outputs":
-        if save_outputs() != 0:
-            return 1
-        apply(s)
     elif cmd == "get" and len(argv) == 3:
         print(json.dumps(get_key(s, argv[2]), ensure_ascii=False))
     elif cmd == "wallpaper" and len(argv) == 3:
         path = Path(argv[2]).expanduser().resolve()
         if not path.is_file():
-            print(f"quantum-theme: no existe {path}", file=sys.stderr)
+            print(f"ranitax-tema: no existe {path}", file=sys.stderr)
             return 1
         set_key(s, "appearance.wallpaper", str(path))
         save_settings(s)

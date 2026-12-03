@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# RanitaxOS: lo que en Quantum Linux abría su Centro (quantum-center), con las apps de RanitaxOS.
+#   ranitax-centro ajustes     Personalizar (apariencia, barra, ventanas, mouse, pantalla, sonidos)
+#   ranitax-centro sistema     monitor del sistema (Mission Center, como en Quantum)
+#   ranitax-centro actualizar  actualiza en una terminal (ribbit update) y avisa a la barra al terminar
+#   ranitax-centro drivers     nada: el instalador de RanitaxOS ya deja los drivers de NVIDIA puestos
+set -u
+
+case ${1:-ajustes} in
+    ajustes)
+        exec qs -c ranitax ipc call shell personalize ;;
+    sistema)
+        if command -v missioncenter >/dev/null; then exec missioncenter; fi
+        exec kitty --class ranitax-sistema -e top ;;
+    actualizar)
+        kitty --class ranitax-update --title "Actualizar RanitaxOS" -e bash -c \
+            'ribbit update; echo; read -rp "Listo. Pulsa Enter para cerrar…"'
+        exec qs -c ranitax ipc call updates check ;;
+    drivers)
+        exit 0 ;;
+    *)
+        sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' >&2
+        exit 2 ;;
+esac

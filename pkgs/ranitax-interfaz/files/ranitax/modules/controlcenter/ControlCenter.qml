@@ -24,7 +24,7 @@ PanelWindow {
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.1 }
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-panel"
+    WlrLayershell.namespace: "ranitax-panel"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     // Ocupa toda la pantalla (transparente) para cerrarse al hacer clic fuera del panel
     anchors { top: true; bottom: true; left: true; right: true }
@@ -108,11 +108,11 @@ PanelWindow {
                         Layout.fillWidth: true
                         spacing: 0
                         Txt { text: "Hola, " + win.user; font.weight: Font.DemiBold; font.pixelSize: Theme.textLarge }
-                        Txt { text: "Quantum Linux"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                        Txt { text: "RanitaxOS"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
                     }
                     IconButton {
                         icon: "settings"
-                        onClicked: { Shell.closeAll(); Quickshell.execDetached(["quantum-center", "--page", "ajustes"]); }
+                        onClicked: { Shell.closeAll(); Quickshell.execDetached(["ranitax-centro", "ajustes"]); }
                     }
                     IconButton { icon: "wallpaper"; onClicked: Shell.toggleWallpapers() }
                     IconButton { icon: "lock"; onClicked: Shell.lock() }
@@ -211,7 +211,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         icon: "palette"
                         title: "Colores del fondo"
-                        subtitle: Settings.appearance.dynamicColors ? "Activado" : "Colores Quantum"
+                        subtitle: Settings.appearance.dynamicColors ? "Activado" : "Colores del estilo"
                         on: Settings.appearance.dynamicColors
                         onToggled: Settings.set("appearance", "dynamicColors", !Settings.appearance.dynamicColors)
                     }

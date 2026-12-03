@@ -12,7 +12,7 @@ Singleton {
     id: root
     readonly property bool on: Settings.ui.shell === "atomic"
     readonly property string wall: Settings.appearance.wallpaper
-    readonly property bool hasTex: on && wall !== "" && wall !== "quantum:live"
+    readonly property bool hasTex: on && wall !== "" && wall !== "ranitax:live"
     property int rev: 0
     // La luz del reflejo: viene de donde está el mouse (siempre un poco desde arriba), y cambia de a
     // poco. Solo se escucha el mouse mientras Atomic está activo y no hay un juego a pantalla completa.
@@ -21,7 +21,7 @@ Singleton {
     readonly property bool follow: on && !weak && !Shell.gameMode && !(Wm.active?.fullscreen ?? false)
     Process {
         running: root.follow
-        command: [Quickshell.env("QUANTUM_WF") || "quantum-wf", "cursor"]
+        command: [Quickshell.env("RANITAX_WM") || "ranitax-wm", "cursor"]
         stdout: SplitParser {
             onRead: line => {
                 const p = line.split(" ");
@@ -68,9 +68,9 @@ Singleton {
     Process {
         id: avisoProc
         command: ["sh", "-c",
-            "f=\"${XDG_STATE_HOME:-$HOME/.local/state}/quantum/atomic-aviso\"; [ -e \"$f\" ] && exit 0; mkdir -p \"$(dirname \"$f\")\"; : > \"$f\"; sleep 8; " +
-            "r=$(notify-send -a Quantum -i dialog-information -A caelestial='Usar Caelestial' \"Atomic puede ir lento en este PC\" \"$1. El cristal se simplificó, pero Caelestial se verá más fluido.\"); " +
-            "[ \"$r\" = caelestial ] && qs -c quantum ipc call atomic caelestial",
+            "f=\"${XDG_STATE_HOME:-$HOME/.local/state}/ranitax/atomic-aviso\"; [ -e \"$f\" ] && exit 0; mkdir -p \"$(dirname \"$f\")\"; : > \"$f\"; sleep 8; " +
+            "r=$(notify-send -a RanitaxOS -i dialog-information -A caelestial='Usar Caelestial' \"Atomic puede ir lento en este PC\" \"$1. El cristal se simplificó, pero Caelestial se verá más fluido.\"); " +
+            "[ \"$r\" = caelestial ] && qs -c ranitax ipc call atomic caelestial",
             "sh", root.weakWhy]
     }
     IpcHandler {

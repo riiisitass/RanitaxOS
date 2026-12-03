@@ -59,7 +59,7 @@ ColumnLayout {
 
     Group {
         title: "Esquinas"
-        help: "Qué tan redondeados se ven los paneles, menús y tarjetas de Quantum."
+        help: "Qué tan redondeados se ven los paneles, menús y tarjetas."
         icon: "rounded_corner"
         RowLayout {
             Layout.fillWidth: true

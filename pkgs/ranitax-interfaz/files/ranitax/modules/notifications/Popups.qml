@@ -13,7 +13,7 @@ PanelWindow {
     visible: !islandOn && Notifs.popups.length > 0 && !Shell.controlCenterOpen
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-notifications"
+    WlrLayershell.namespace: "ranitax-notifications"
     anchors { top: true; right: true }
     margins { top: 8; right: 10 }
     implicitWidth: 400

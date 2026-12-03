@@ -4,12 +4,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Ajustes del usuario (~/.config/quantum/settings.json), compartidos con el
+// Ajustes del usuario (~/.config/ranitax/settings.json), compartidos con el
 // Centro Quantum, Personalizar y quantum-theme.
 Singleton {
     id: root
 
-    readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quantum/settings.json"
+    readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ranitax/settings.json"
 
     property alias appearance: adapter.appearance
     property alias windows: adapter.windows
@@ -28,8 +28,8 @@ Singleton {
 
     // ---------------------------------------------------- fondos animados (video o GIF)
     // Para lo que no reproduce video (bloqueo, bienvenida, vistas previas, colores del
-    // fondo) se usa un cuadro fijo del video, guardado en ~/.local/state/quantum/stills.
-    readonly property string stillsDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quantum/stills"
+    // fondo) se usa un cuadro fijo del video, guardado en ~/.local/state/ranitax/stills.
+    readonly property string stillsDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/ranitax/stills"
     function isAnimated(p: string): bool { return /\.(mp4|webm|mkv|mov|m4v|gif)$/i.test(p || ""); }
     function isVideo(p: string): bool { return /\.(mp4|webm|mkv|mov|m4v)$/i.test(p || ""); }
     function stillFor(p: string): string { return isAnimated(p) ? stillsDir + "/" + Qt.md5(p) + ".jpg" : p; }
@@ -38,7 +38,7 @@ Singleton {
     // ruta (o URL lista para Image) del fondo como imagen fija
     readonly property string wallStill: stillFor(appearance.wallpaper)
     function stillUrl(p: string): string {
-        if (!p || p === "quantum:live") return "";
+        if (!p || p === "ranitax:live") return "";
         return "file://" + stillFor(p) + (isAnimated(p) ? "?r=" + stillRev : "");
     }
     function makeStill(p: string): void {
@@ -64,7 +64,7 @@ Singleton {
     function wallThumbFallback(p: string): string { return "file://" + stillFor(p); }
     // Fondos propios (elegidos desde cualquier carpeta): quedan en el selector hasta que los quites
     function isSystemWall(p: string): bool {
-        return !p.startsWith("/") || p.startsWith("/usr/share/backgrounds/") || p.startsWith(Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum");
+        return !p.startsWith("/") || p.startsWith("/usr/share/backgrounds/") || p.startsWith(Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax");
     }
     // true cuando el archivo ya se leyó entero: antes de eso NO se escribe nada (mientras carga, las demás
     // opciones aún tienen los valores de fábrica y se guardarían encima de las tuyas)
@@ -84,8 +84,19 @@ Singleton {
     }
     Component.onCompleted: makeStill(appearance.wallpaper)
 
-    // Valores de fábrica de todo lo visual (= estilo «Quantum»). Los estilos se
+    // RanitaxOS: la rana es solo del estilo Ranitax. Fondo neutro de los demás estilos.
+    readonly property string sysWalls: Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax"
+    readonly property string neutralWall: sysWalls + "/animados/nebulosa.mp4"
+    readonly property string frogWall: sysWalls + "/charca.png"
+
+    // Valores de fábrica de todo lo visual (= estilo «Órbita», el original de Quantum). Los estilos se
     // aplican encima de esto, así un estilo siempre se ve igual.
+    // Estilo de fábrica de RanitaxOS (igual a styles/0-ranitax.json).
+    readonly property var ranitaxStyle: ({
+        appearance: { mode: "dark", dynamicColors: false, accent: "#9ECE6A", panelOpacity: 0.88, wallpaper: frogWall, iconTheme: "whitesur" },
+        windows: { corners: "round", animations: "smooth" }
+    })
+
     readonly property var defaults: ({
         appearance: { mode: "dark", dynamicColors: false, accent: "#6A5CFF", panelOpacity: 0.86, blur: true, textScale: 1.0, glassTint: "",
                       glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9, cursorTrail: false },
@@ -204,14 +215,21 @@ Singleton {
     // salvo que el estilo traiga uno.
     function applyStyle(id: string, values: var): void {
         const v = _deepMerge(defaults, values || {});
+        // Al salir de Ranitax, el fondo y los íconos de la rana se cambian (un fondo propio se respeta).
+        if (id !== "ranitax" && adapter.ui.style === "ranitax") {
+            if (values?.appearance?.wallpaper === undefined && adapter.appearance.wallpaper === frogWall)
+                v.appearance.wallpaper = neutralWall;
+            if (values?.appearance?.iconTheme === undefined && adapter.appearance.iconTheme === "whitesur")
+                v.appearance.iconTheme = "papirus";
+        }
         v.ui = { style: id };
         setMany(v);
     }
 
-    // Vuelve todo lo visual a como viene Quantum (incluido el fondo).
+    // Vuelve todo lo visual a como viene RanitaxOS: el estilo Ranitax (incluido el fondo).
     function resetAll(): void {
-        const v = _deepMerge(defaults, { appearance: { wallpaper: "quantum:live" } });
-        v.ui = { style: "quantum" };
+        const v = _deepMerge(defaults, ranitaxStyle);
+        v.ui = { style: "ranitax" };
         setMany(v);
     }
 
@@ -234,12 +252,12 @@ Singleton {
 
     Process {
         id: themeProc
-        command: ["quantum-theme", "apply"]
+        command: ["ranitax-tema", "apply"]
     }
 
-    // Quien prefiere editar archivos: ~/.config/quantum/wayfire-user.ini se aplica al guardarlo
+    // Quien prefiere editar archivos: ~/.config/ranitax/wayfire-user.ini se aplica al guardarlo
     FileView {
-        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quantum/wayfire-user.ini"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ranitax/wayfire-user.ini"
         watchChanges: true
         printErrors: false
         onFileChanged: root.applyTheme()
@@ -277,13 +295,13 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string mode: "dark"
                 property bool dynamicColors: false
-                property string accent: "#6A5CFF"
-                property string wallpaper: "quantum:live"
+                property string accent: "#9ECE6A"   // RanitaxOS: de fábrica, el estilo Ranitax
+                property string wallpaper: root.frogWall
                 property var customWallpapers: []        // fondos propios guardados en el selector
                 property bool desktopIcons: true         // íconos en el escritorio (carpeta Escritorio + Papelera)
                 property string glassTint: ""            // color del vidrio de barras y paneles ("" = neutro, "accent" o #RRGGBB)
-                property string iconTheme: "papirus"     // papirus | tela | fluent | whitesur | colloid | candy
-                property real panelOpacity: 0.86
+                property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
+                property real panelOpacity: 0.88
                 property bool blur: true
                 property bool cursorTrail: false         // estela de luz detrás del mouse (modules/CursorTrail)
                 property real textScale: 1.0
@@ -298,8 +316,8 @@ Singleton {
             }
             property JsonObject windows: JsonObject {
                 property bool tiling: false
-                property string corners: "soft"          // sharp | soft | round
-                property string animations: "normal"     // none | fast | normal | smooth
+                property string corners: "round"         // sharp | soft | round
+                property string animations: "smooth"     // none | fast | normal | smooth
                 property string openAnimation: "zoom"    // zoom | fade | fire | spin
                 property string minimizeAnimation: "squeezimize" // zoom | squeezimize | none
                 property bool buttonsLeft: false
@@ -346,7 +364,7 @@ Singleton {
             }
             property JsonObject dock: JsonObject {
                 // apps fijadas en la barra de tareas (ids de .desktop)
-                property var pinned: ["quantum-files", "firefox", "kitty", "quantum-center"]
+                property var pinned: ["thunar", "librewolf", "kitty", "steam", "org.gnome.Software"]
                 property bool floating: true
                 property string align: "center"          // center | left
                 property string size: "medium"           // small | medium | large
@@ -404,7 +422,7 @@ Singleton {
                 property string serpApps: "bar"          // Serpantium: apps en la barra de arriba (bar) o en un dock abajo (dock)
                 property var before: ({})                // fondo y colores de antes de Serpantium (para volver)
                 property bool advanced: false
-                property string style: "quantum"
+                property string style: "ranitax"
                 property string page: "styles"
             }
         }

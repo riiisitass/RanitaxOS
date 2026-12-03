@@ -2,9 +2,9 @@
 # RanitaxOS: bienvenida del primer inicio (como Mint Welcome o Manjaro Hello). No aparece en el USB en vivo.
 marca=${XDG_CONFIG_HOME:-$HOME/.config}/ranitax/bienvenida-vista
 [[ ${1:-} == --siempre ]] || { [[ -d /run/archiso || -e $marca ]] && exit 0; }
-# Interfaz Charca: su ventana de bienvenida (al iniciar sesión puede tardar unos segundos en estar lista).
+# La interfaz trae su propia bienvenida (al iniciar sesión puede tardar unos segundos en estar lista).
 for _ in $(seq "${RANITAX_INTENTOS:-15}"); do
-    qs -c ranitax ipc call bienvenida alternar >/dev/null 2>&1 && exit 0
+    qs -c ranitax ipc call welcome open >/dev/null 2>&1 && exit 0
     pgrep -x qs >/dev/null || pgrep -x quickshell >/dev/null || break
     sleep 1
 done

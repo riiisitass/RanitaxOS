@@ -13,7 +13,7 @@ PanelWindow {
 
     screen: Quickshell.screens[0]
     visible: Desktop.enabled && Desktop.dir !== ""
-    WlrLayershell.namespace: "quantum-desktop-icons"
+    WlrLayershell.namespace: "ranitax-desktop-icons"
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock

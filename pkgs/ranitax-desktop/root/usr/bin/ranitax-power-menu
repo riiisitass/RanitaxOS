@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # RanitaxOS: menú de energía con Rofi (Super+X).
-# Con la interfaz Charca abierta se usa su panel; si no (interfaz clásica), el menú de Rofi de abajo.
-qs -c ranitax ipc call energia alternar >/dev/null 2>&1 && exit 0
+# Con la interfaz abierta se usa su panel; si no (interfaz clásica de respaldo), el menú de Rofi de abajo.
+qs -c ranitax ipc call shell session >/dev/null 2>&1 && exit 0
 op=$(printf '%s\n' "󰌾  Bloquear" "󰍃  Cerrar sesión" "󰤄  Suspender" "󰜉  Reiniciar" "󰐥  Apagar" |
      rofi -dmenu -i -p "🐸" -no-custom) || exit 0
 case $op in

@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 // Personaje que gira como una peonza (menú de apagado y bloqueo). Si existe una imagen propia en
-// ~/.config/quantum/gira.gif, .png o .webp, gira esa; si no, Quarki.
+// ~/.config/ranitax/gira.gif, .png o .webp, gira esa; si no, Quarki.
 Item {
     id: root
 
@@ -11,7 +11,7 @@ Item {
     implicitWidth: 120
     implicitHeight: 120
 
-    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quantum/"
+    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ranitax/"
     readonly property var names: ["gira.gif", "gira.png", "gira.webp"]
     property int tryIndex: 0
     // qué archivos existen (así no se intenta abrir lo que no está)
@@ -61,12 +61,12 @@ Item {
             // la siguiente extensión si esta no existe
             onStatusChanged: if (status === AnimatedImage.Error && root.tryIndex < root.names.length) Qt.callLater(() => root.tryIndex++)
         }
-        Mascot {
+        Image {   // RanitaxOS: la marca del estilo en vez de Quarki
             anchors.fill: parent
             visible: !root.own
-            active: root.running
-            mood: "awake"
-            showZ: false
+            source: Theme.mark
+            sourceSize: Qt.size(160, 160)
+            fillMode: Image.PreserveAspectFit
         }
     }
     // sombra en el piso

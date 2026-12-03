@@ -19,7 +19,7 @@ PanelWindow {
     visible: open || progress > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-wallpapers"
+    WlrLayershell.namespace: "ranitax-wallpapers"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Normal
@@ -35,7 +35,7 @@ PanelWindow {
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.15 }
 
     readonly property string current: Settings.appearance.wallpaper
-    readonly property string sysDir: "/usr/share/backgrounds/quantum"
+    readonly property string sysDir: "/usr/share/backgrounds/ranitax"
     readonly property var custom: Settings.appearance.customWallpapers ?? []
     onCustomChanged: if (open) lister.running = true
 
@@ -43,8 +43,8 @@ PanelWindow {
     Process {
         id: lister
         // primero tus fondos propios, después los de Quantum
-        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(win.custom).concat([win.sysDir, Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum",
-                  (Quickshell.env("QUANTUM_WALLPAPERS") || "/usr/share/backgrounds/quantum") + "/animados",
+        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(win.custom).concat([win.sysDir, Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax",
+                  (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/animados",
                   Quickshell.env("HOME") + "/Imágenes/Fondos", Quickshell.env("HOME") + "/Pictures/Wallpapers"])
         stdout: StdioCollector {
             onStreamFinished: win.walls = text.trim().split("\n").filter(s => s.length)
@@ -151,7 +151,8 @@ PanelWindow {
                     // Fondo vivo: el átomo de Quantum animado
                     Rectangle {
                         id: liveTile
-                        readonly property bool on: Settings.appearance.wallpaper === "quantum:live"
+                        visible: false   // RanitaxOS: sin el átomo animado (es el logo de Quantum)
+                        readonly property bool on: Settings.appearance.wallpaper === "ranitax:live"
                         width: 240; height: 140; radius: 18
                         color: "#0B0820"
                         border.width: on ? 3 : 0
@@ -172,7 +173,7 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: Settings.set("appearance", "wallpaper", "quantum:live")
+                            onClicked: Settings.set("appearance", "wallpaper", "ranitax:live")
                         }
                     }
                     Repeater {

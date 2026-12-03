@@ -17,7 +17,7 @@ Variants {
 
         required property ShellScreen modelData
         // «quantum:live» = fondo vivo (el átomo de Quantum animado); si no, una imagen
-        readonly property bool live: Settings.appearance.wallpaper === "quantum:live"
+        readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
         // la imagen que revela el círculo (en los fondos animados, un cuadro fijo del video)
         readonly property string source: !live && Settings.appearance.wallpaper ? Settings.stillUrl(Settings.appearance.wallpaper) : ""
         // Fondos animados (video o GIF): se pausan con juegos o videos a pantalla completa,
@@ -35,7 +35,7 @@ Variants {
 
         screen: modelData
         WlrLayershell.layer: WlrLayer.Background
-        WlrLayershell.namespace: "quantum-background"
+        WlrLayershell.namespace: "ranitax-background"
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; bottom: true; left: true; right: true }
         color: Theme.surface

@@ -20,7 +20,7 @@ Variants {
 
         screen: modelData
         visible: Settings.layout.style !== "single" && Settings.dock.position !== "top"
-        WlrLayershell.namespace: "quantum-bar"
+        WlrLayershell.namespace: "ranitax-bar"
         anchors { top: true; left: true; right: true }
         implicitHeight: floating ? 54 : 46
         exclusiveZone: implicitHeight
@@ -63,7 +63,7 @@ Variants {
                 Image {
                     anchors.fill: parent
                     visible: !activeApp.win
-                    source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+                    source: Theme.mark
                     sourceSize: Qt.size(52, 52)
                 }
                 AppIcon {
@@ -77,7 +77,7 @@ Variants {
                 Layout.leftMargin: 4
                 Layout.rightMargin: 6
                 Layout.maximumWidth: bar.width * 0.3 - 40
-                text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : "Quantum"
+                text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : "RanitaxOS"
                 font.weight: Font.Bold
                 elide: Text.ElideRight
             }

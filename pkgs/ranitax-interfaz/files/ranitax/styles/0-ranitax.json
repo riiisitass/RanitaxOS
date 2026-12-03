@@ -1,0 +1,18 @@
+{
+  "name": "Ranitax",
+  "description": "El de la casa: verde rana, esquinas redondas, íconos estilo macOS y la charca de fondo",
+  "settings": {
+    "appearance": {
+      "mode": "dark",
+      "dynamicColors": false,
+      "accent": "#9ECE6A",
+      "panelOpacity": 0.88,
+      "wallpaper": "/usr/share/backgrounds/ranitax/charca.png",
+      "iconTheme": "whitesur"
+    },
+    "windows": {
+      "corners": "round",
+      "animations": "smooth"
+    }
+  }
+}

@@ -20,7 +20,7 @@ PanelWindow {
     visible: open || progress > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-dashboard"
+    WlrLayershell.namespace: "ranitax-dashboard"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Normal

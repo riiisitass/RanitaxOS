@@ -29,23 +29,25 @@ stub() {  # <nombre> <cuerpo>
     for n in $(cat "$H" "$W" $R/usr/bin/ranitax-* | grep -vE '^[[:space:]]*(#|--)' | grep -v 'layer_rule' | grep -oE 'ranitax-[a-z-]+' | sort -u); do
         # ranitax-install es del live; ranitax-igpu/dgpu son enlaces de /dev/dri y ranitax-gpu una regla udev: no son programas.
         case $n in ranitax-install|ranitax-igpu|ranitax-dgpu|ranitax-gpu) continue ;; esac
-        [ -f "$R/usr/bin/$n" ] || { echo "falta usr/bin/$n"; return 1; }
+        # los de la interfaz (ranitax-tema, ranitax-wm, ranitax-centro) vienen en el paquete ranitax-interfaz
+        [ -f "$R/usr/bin/$n" ] || [ -f "pkgs/ranitax-interfaz/bin/$n" ] || [ -f "pkgs/ranitax-interfaz/tema/$n" ]             || { echo "falta usr/bin/$n"; return 1; }
     done
 }
 
 @test "los programas que lanzan los menús están en depends" {
     deps=$(sed -n '/^depends=(/,/^)/p' pkgs/ranitax-desktop/PKGBUILD)
     for p in nm-connection-editor blueman gnome-software gnome-disk-utility baobab btrfs-assistant satty cliphist \
-             hyprsunset swayosd nwg-displays rofi-emoji playerctl pacman-contrib gvfs loupe celluloid papers \
+             hyprsunset nwg-displays rofi-emoji playerctl pacman-contrib gvfs loupe celluloid papers \
              gnome-text-editor gnome-calculator file-roller; do
         grep -q "'$p'" <<<"$deps" || { echo "falta en depends: $p"; return 1; }
     done
 }
 
-@test "atajos: Super+I centro de control, Super+V portapapeles, Super+F1 atajos, Alt+Tab y capturas" {
-    grep -Fq 'hl.bind(mod .. " + I", hl.dsp.global("ranitax:centro"))' "$H"
-    grep -Fq 'hl.bind(mod .. " + V", hl.dsp.global("ranitax:portapapeles"))' "$H"
-    grep -Fq 'hl.bind(mod .. " + F1", hl.dsp.global("ranitax:atajos"))' "$H"
+@test "atajos: Super+I ajustes, Super+A centro de control, Super+V portapapeles, Super+F1 atajos, Alt+Tab y capturas" {
+    grep -Fq 'hl.bind(mod .. " + I", hl.dsp.exec_cmd("ranitax-centro ajustes"))' "$H"
+    grep -Fq 'hl.bind(mod .. " + A", shell("controlCenter"))' "$H"
+    grep -Fq 'hl.bind(mod .. " + V", shell("clipboard"))' "$H"
+    grep -Fq 'hl.bind(mod .. " + F1", hl.dsp.exec_cmd("ranitax-keys"))' "$H"
     grep -Fq 'hl.bind("ALT + Tab"' "$H"
     grep -Fq 'hl.bind("Print", hl.dsp.exec_cmd("ranitax-screenshot zona"))' "$H"
     grep -Fq 'hl.bind("SHIFT + Print", hl.dsp.exec_cmd("ranitax-screenshot completa"))' "$H"

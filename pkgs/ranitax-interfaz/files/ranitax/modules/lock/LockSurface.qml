@@ -72,7 +72,7 @@ Item {
         opacity: 1 - 0.6 * root.out
         Image {
             anchors.fill: parent
-            visible: Settings.appearance.wallpaper !== "quantum:live"
+            visible: Settings.appearance.wallpaper !== "ranitax:live"
             source: visible ? Settings.stillUrl(Settings.appearance.wallpaper) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
@@ -86,7 +86,7 @@ Item {
         }
         LiveWallpaper {
             anchors.fill: parent
-            visible: Settings.appearance.wallpaper === "quantum:live"
+            visible: Settings.appearance.wallpaper === "ranitax:live"
             running: visible && !root.still
             scale: 1.12 - 0.07 * root.ease(root.appear)
         }
@@ -390,7 +390,7 @@ Item {
                                 visible: avatar.si >= avatar.sources.length
                                 anchors.centerIn: parent
                                 width: 150; height: 150
-                                source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+                                source: Theme.mark
                                 sourceSize: Qt.size(300, 300)
                                 rotation: Math.sin(root.time * 0.6) * 8
                             }
@@ -540,7 +540,7 @@ Item {
         anchors.bottomMargin: 22
         spacing: 8
         opacity: 0.7 * root.ease(root.stage(900, 500)) * (1 - root.out)
-        Image { width: 20; height: 20; source: Quickshell.shellDir + "/assets/quantum-mark.svg"; sourceSize: Qt.size(40, 40) }
-        Txt { text: "Quantum Linux"; color: "white" }
+        Image { width: 20; height: 20; source: Theme.mark; sourceSize: Qt.size(40, 40) }
+        Txt { text: "RanitaxOS"; color: "white" }
     }
 }

@@ -12,7 +12,7 @@ ColumnLayout {
     // Estilos de sonidos: tocar uno lo elige y lo hace sonar; el botón ▶ solo lo escucha
     Group {
         title: "Estilo de sonidos"
-        help: "Siete estilos hechos para Quantum. Toca ▶ para escuchar cada uno."
+        help: "Siete estilos de sonidos (de Quantum Linux). Toca ▶ para escuchar cada uno."
         icon: "library_music"
         GridLayout {
             Layout.fillWidth: true
@@ -50,7 +50,7 @@ ColumnLayout {
 
     Group {
         title: "Sonidos del sistema"
-        help: "Sonidos suaves creados para Quantum: al iniciar sesión, cambiar el volumen, tocar la barra rápida y más."
+        help: "Sonidos suaves creados por Quantum Linux: al iniciar sesión, cambiar el volumen, tocar la barra rápida y más."
         icon: "music_note"
         OptionRow {
             title: "Activar sonidos"

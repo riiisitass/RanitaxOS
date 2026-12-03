@@ -11,7 +11,7 @@ ColumnLayout {
     spacing: 18
     signal go(string id)
 
-    readonly property var styleNames: ({ quantum: "Quantum", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
+    readonly property var styleNames: ({ quantum: "Órbita", ranitax: "Ranitax", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
                                          gamer: "Gamer", minimal: "Minimal", custom: "Tu propio estilo" })
     readonly property string shapeNow: Settings.dock.shape && Settings.dock.shape !== "auto" ? Settings.dock.shape
         : !Settings.dock.floating && !Atomic.on ? "attached"
@@ -60,13 +60,13 @@ ColumnLayout {
             Image {
                 anchors.fill: parent
                 readonly property string w: Settings.appearance.wallpaper
-                source: w && w !== "quantum:live" ? Settings.stillUrl(w) : ""
+                source: w && w !== "ranitax:live" ? Settings.stillUrl(w) : ""
                 sourceSize: Qt.size(400, 220); fillMode: Image.PreserveAspectCrop; asynchronous: true
             }
             Image {
-                visible: Settings.appearance.wallpaper === "quantum:live"
+                visible: Settings.appearance.wallpaper === "ranitax:live"
                 anchors.centerIn: parent; height: parent.height * 0.8; width: height
-                source: Quickshell.shellDir + "/assets/quantum-mark.svg"; sourceSize: Qt.size(160, 160)
+                source: Theme.mark; sourceSize: Qt.size(160, 160)
             }
         }
         Tile {
@@ -127,7 +127,7 @@ ColumnLayout {
         id: resetBtn
         Layout.alignment: Qt.AlignRight
         property bool sure: false
-        text: sure ? "¿Seguro? Toca otra vez" : "Restablecer todo como viene Quantum"
+        text: sure ? "¿Seguro? Toca otra vez" : "Restablecer todo como viene RanitaxOS"
         icon: "restart_alt"; danger: true
         onClicked: { if (!sure) { sure = true; sureTimer.restart(); return; } sure = false; Settings.resetAll(); }
         Timer { id: sureTimer; interval: 3000; onTriggered: resetBtn.sure = false }

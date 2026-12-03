@@ -50,7 +50,7 @@ Singleton {
     // ------------------------------------------------------------ casillas guardadas
     FileView {
         id: posFile
-        path: root.home + "/.config/quantum/desktop-icons.json"
+        path: root.home + "/.config/ranitax/desktop-icons.json"
         printErrors: false
         onAdapterUpdated: writeAdapter()
         JsonAdapter {
@@ -113,11 +113,11 @@ Singleton {
 
     // ------------------------------------------------------------ acciones
     function open(path: string, isDesktopFile: bool): void {
-        if (path === "trash") Quickshell.execDetached(["quantum-files", "quantum:trash"]);
+        if (path === "trash") Quickshell.execDetached(["thunar", "trash:///"]);
         else if (isDesktopFile) Quickshell.execDetached(["gio", "launch", path]);
         else Quickshell.execDetached(["xdg-open", path]);
     }
-    function showInFiles(path: string): void { Quickshell.execDetached(["quantum-files", path.substring(0, path.lastIndexOf("/"))]); }
+    function showInFiles(path: string): void { Quickshell.execDetached(["thunar", path.substring(0, path.lastIndexOf("/"))]); }
     function toTrash(path: string): void { Quickshell.execDetached(["gio", "trash", path]); }
     function emptyTrash(): void { Quickshell.execDetached(["gio", "trash", "--empty"]); }
     function newFolder(): void {

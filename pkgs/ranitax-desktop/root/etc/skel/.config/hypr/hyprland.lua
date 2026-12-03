@@ -21,22 +21,13 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
     -- En el USB en vivo no se bloquea la pantalla (liveuser no tiene contraseña).
     hl.exec_cmd("[ -d /run/archiso ] || exec hypridle")
-    -- Interfaz Charca (Quickshell): barra, dock, fondo, paneles y notificaciones. Si falla, pasa a Waybar.
+    -- Interfaz (Quickshell, copia adaptada de Quantum Shell): barra, dock, fondo, paneles, notificaciones,
+    -- indicador de volumen y brillo, y bienvenida del primer inicio. Si falla, pasa a Waybar.
     hl.exec_cmd("ranitax-shell")
-    -- Indicador en pantalla de volumen, brillo y Bloq Mayús (como GNOME o Windows).
-    hl.exec_cmd("swayosd-server")
     -- Historial del portapapeles (Super+V).
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    -- Bienvenida del primer inicio (no aparece en el USB en vivo ni después de "no volver a mostrar").
-    hl.exec_cmd("ranitax-welcome")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme Tokyonight-Dark")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme WhiteSur-green-dark")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Classic")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface font-name 'Inter 11'")
-    -- Color de acento verde rana en las apps GNOME (libadwaita).
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface accent-color green")
+    -- Colores, íconos, tema de GTK/Qt y fuentes los pone ranitax-tema según el estilo elegido (Personalizar).
 end)
 
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")
@@ -84,14 +75,13 @@ hl.animation({ leaf = "border",     enabled = true, speed = 2.5, bezier = "defau
 hl.animation({ leaf = "fade",       enabled = true, speed = 2,   bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "rana", style = "slide" })
 
--- Interfaz Charca (Quickshell): desenfoque detrás de la barra, el dock y los paneles; sin animación de Hyprland
--- en los paneles (los anima la propia interfaz) ni en el fondo.
-hl.layer_rule({ name = "blur-charca", match = { namespace = "^ranitax-(barra|dock|avisos)$" }, blur = true, ignore_alpha = 0.2 })
-hl.layer_rule({ name = "blur-paneles", match = { namespace = "^ranitax-(lanzador|centro|energia|atajos|fondos|portapapeles|bienvenida)$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
-hl.layer_rule({ name = "fondo-sin-anim", match = { namespace = "^ranitax-fondo$" }, no_anim = true })
+-- Estilo elegido en Personalizar (bordes, esquinas, desenfoque de la interfaz, animaciones, mouse y touchpad):
+-- lo escribe ranitax-tema y se carga aquí, así lo que pongas más abajo en este archivo manda.
+pcall(dofile, (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/ranitax/hyprland-tema.lua")
+
+-- Interfaz clásica de respaldo (si la principal falla): desenfoque de Waybar y Rofi.
 hl.layer_rule({ name = "blur-waybar", match = { namespace = "^waybar$" }, blur = true })
 hl.layer_rule({ name = "blur-rofi",   match = { namespace = "^rofi$" },   blur = true })
-hl.layer_rule({ name = "blur-osd",    match = { namespace = "^swayosd$" }, blur = true })
 
 -- Tres dedos en el touchpad: cambiar de escritorio (como GNOME y macOS).
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
@@ -116,10 +106,11 @@ hl.window_rule({ name = "dialogos-archivo", match = { title = "^(Abrir archivo|G
 hl.window_rule({ name = "pip", match = { title = "^(Picture-in-Picture|Imagen en imagen)$" }, float = true, pin = true })
 
 ---- Atajos ----
--- Super solo (al soltarlo): lanzador
--- Paneles de la interfaz Charca: atajos globales (respuesta inmediata). Los scripts ranitax-* hacen lo mismo
--- por IPC y, con la interfaz clásica, abren Rofi.
-hl.bind(mod .. " + SUPER_L", hl.dsp.global("ranitax:lanzador"), { release = true })
+-- Los de la interfaz son los de Quantum Linux (qs ipc). Los scripts ranitax-* hacen lo mismo y, con la
+-- interfaz clásica de respaldo, abren Rofi.
+local function shell(fn) return hl.dsp.exec_cmd("qs -c ranitax ipc call shell " .. fn) end
+-- Super solo (al soltarlo): menú de apps
+hl.bind(mod .. " + SUPER_L", shell("launcher"), { release = true })
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(files))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("librewolf"))
@@ -127,14 +118,21 @@ hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mod .. " + T", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + V", hl.dsp.global("ranitax:portapapeles"))
-hl.bind(mod .. " + I", hl.dsp.global("ranitax:centro"))
-hl.bind(mod .. " + F1", hl.dsp.global("ranitax:atajos"))
+hl.bind(mod .. " + V", shell("clipboard"))
+hl.bind(mod .. " + A", shell("controlCenter"))
+hl.bind(mod .. " + N", shell("controlCenter"))
+hl.bind(mod .. " + I", hl.dsp.exec_cmd("ranitax-centro ajustes"))
+hl.bind(mod .. " + P", shell("personalize"))
+hl.bind(mod .. " + C", shell("dashboard"))
+hl.bind(mod .. " + Z", shell("snapLayouts"))
+hl.bind(mod .. " + G", shell("gameMode"))
+hl.bind(mod .. " + F1", hl.dsp.exec_cmd("ranitax-keys"))
 hl.bind(mod .. " + period", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"))
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
-hl.bind(mod .. " + X", hl.dsp.global("ranitax:energia"))
-hl.bind(mod .. " + W", hl.dsp.global("ranitax:fondos"))
-hl.bind(mod .. " + N", hl.dsp.global("ranitax:centro"))
+hl.bind(mod .. " + X", shell("session"))
+hl.bind("CTRL + ALT + Delete", shell("session"))
+hl.bind(mod .. " + W", shell("wallpapers"))
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("ranitax-centro sistema"))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
 -- Fn+F5 en ASUS: siguiente perfil de ventilador
 hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next && notify-send -a ribbit '🐸 Ventilador' \"$(/usr/lib/ranitax/waybar-asus)\""))
@@ -152,14 +150,13 @@ end
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Volumen y brillo con indicador en pantalla (swayosd).
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("swayosd-client --output-volume raise --max-volume 100"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("swayosd-client --output-volume lower"),                  { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"),            { locked = true })
-hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),             { locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("swayosd-client --brightness raise"),                     { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"),                     { locked = true, repeating = true })
-hl.bind("Caps_Lock",             hl.dsp.exec_cmd("sleep 0.1 && swayosd-client --caps-lock"),               { release = true })
+-- Volumen y brillo: la interfaz muestra el indicador en pantalla (como en Quantum).
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
+hl.bind("XF86MonBrightnessUp",   shell("brightnessUp"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", shell("brightnessDown"), { locked = true, repeating = true })
 -- Música y vídeo (Spotify, navegador, Celluloid…).
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

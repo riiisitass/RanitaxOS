@@ -7,7 +7,7 @@ import qs.services
 import qs.components
 
 // Estilos de un clic: los de Quantum (styles/*.json del shell) y los tuyos
-// (~/.config/quantum/styles/*.json). Un estilo es un JSON con nombre, descripción
+// (~/.config/ranitax/styles/*.json). Un estilo es un JSON con nombre, descripción
 // y los ajustes que cambia; se puede compartir como archivo.
 ColumnLayout {
     id: page
@@ -16,8 +16,8 @@ ColumnLayout {
     property var styles: []
     readonly property string sysDir: Quickshell.shellDir + "/styles"
     // Los paquetes también pueden instalar estilos compartidos en /usr/share
-    readonly property var sysDirs: [sysDir, "/usr/share/quantum/styles"]
-    readonly property string userDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/quantum/styles"
+    readonly property var sysDirs: [sysDir, "/usr/share/ranitax/styles"]
+    readonly property string userDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ranitax/styles"
     property bool naming: false
     property string notice: ""
 
@@ -98,7 +98,7 @@ ColumnLayout {
 
     // ------------------------------------------------------------ forma del shell
     Group {
-        title: "Quantum Shell"
+        title: "Forma del escritorio"
         help: Settings.ui.shell === "serpantium"
             ? "Serpantium: barra de píldoras, paneles oscuros y tonos rosados. Inspirado en Serpantinum de ilyamiro."
             : "Caelestial: barra arriba, dock y paneles de vidrio. Inspirado en Caelestia Shell, pero más liviano."
@@ -149,7 +149,7 @@ ColumnLayout {
     // ------------------------------------------------------- tus estilos
     Group {
         title: "Tus estilos"
-        help: "Guarda cómo tienes tu escritorio, o importa uno que te compartieron (por ejemplo, en el Discord de Quantum)."
+        help: "Guarda cómo tienes tu escritorio, o importa uno que te compartieron (un archivo .json)."
         icon: "bookmark"
 
         GridLayout {
@@ -258,8 +258,8 @@ ColumnLayout {
     // Importar: se valida el JSON y se copia a tus estilos
     FileDialog {
         id: openDialog
-        title: "Importar un estilo de Quantum"
-        nameFilters: ["Estilos de Quantum (*.json)"]
+        title: "Importar un estilo"
+        nameFilters: ["Estilos (*.json)"]
         onAccepted: {
             reader.command = ["cat", decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""))];
             reader.running = true;
@@ -278,7 +278,7 @@ ColumnLayout {
                                    JSON.stringify({ name: name, description: j.description || "Importado", settings: j.settings }, null, 2),
                                    "Estilo «" + name + "» importado");
                 } catch (e) {
-                    page.say("Ese archivo no es un estilo de Quantum");
+                    page.say("Ese archivo no es un estilo");
                 }
             }
         }
@@ -289,8 +289,8 @@ ColumnLayout {
         id: saveDialog
         title: "Exportar mi estilo"
         fileMode: FileDialog.SaveFile
-        currentFile: "file://" + Quickshell.env("HOME") + "/mi-estilo-quantum.json"
-        nameFilters: ["Estilos de Quantum (*.json)"]
+        currentFile: "file://" + Quickshell.env("HOME") + "/mi-estilo.json"
+        nameFilters: ["Estilos (*.json)"]
         onAccepted: {
             let path = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""));
             if (!path.endsWith(".json")) path += ".json";

@@ -131,7 +131,7 @@ Scope {
         PanelWindow {
             screen: Wm.screen
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quantum-lock-preview"
+            WlrLayershell.namespace: "ranitax-lock-preview"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore

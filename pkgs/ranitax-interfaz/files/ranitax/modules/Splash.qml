@@ -16,7 +16,7 @@ Scope {
     required property bool desktopReady       // el resto del shell ya cargó
     signal sessionStarted                     // la pantalla se fue: es el inicio de la sesión
 
-    readonly property string marker: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/quantum-session-ready"
+    readonly property string marker: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/ranitax-session-ready"
     property bool needed: false
     property bool checked: false
     property bool leaving: false
@@ -47,7 +47,7 @@ Scope {
             id: win
             screen: Quickshell.screens[0]
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quantum-splash"
+            WlrLayershell.namespace: "ranitax-splash"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
@@ -147,7 +147,7 @@ Scope {
                     Image {
                         anchors.centerIn: parent
                         width: 230; height: 230
-                        source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+                        source: Theme.mark
                         sourceSize: Qt.size(460, 460)
                     }
                     Half { front: true }

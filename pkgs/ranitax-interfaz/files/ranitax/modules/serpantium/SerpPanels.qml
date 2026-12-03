@@ -25,7 +25,7 @@ PanelWindow {
     visible: panel !== "" || k > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "quantum-serpantium"
+    WlrLayershell.namespace: "ranitax-serpantium"
     WlrLayershell.keyboardFocus: panel !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Normal      // empieza debajo de la barra

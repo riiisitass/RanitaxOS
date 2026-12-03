@@ -12,7 +12,7 @@ PanelWindow {
     screen: Wm.screen
     visible: !(Wm.active?.fullscreen ?? false)
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-dashboard-zone"
+    WlrLayershell.namespace: "ranitax-dashboard-zone"
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true }
     implicitWidth: Math.min(700, (screen?.width ?? 1920) - 40)

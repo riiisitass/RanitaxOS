@@ -14,7 +14,6 @@ import "modules/dashboard"
 import "modules/wallpapers"
 import "modules/notifications"
 import "modules/personalize"
-import "modules/assistant"
 import "modules/snap"
 import "modules/island"
 import "modules/gamemode"
@@ -26,7 +25,7 @@ import "modules/serpantium"
 import "modules/desktop"
 import "modules/updates"
 
-// Quantum Shell: el escritorio de Quantum Linux.
+// Interfaz de RanitaxOS: copia adaptada de Quantum Shell (Quantum Linux, GPL-3.0-or-later).
 // Primero aparece la pantalla de carga (liviana) y el resto se carga de fondo, sin
 // bloquear; cuando está todo listo, la pantalla se desvanece y aparece el escritorio.
 ShellRoot {
@@ -35,9 +34,7 @@ ShellRoot {
         onSessionStarted: {
             Sounds.play("startup");
             // apps de inicio que no deben competir con la carga del escritorio
-            Quickshell.execDetached(["quantum-center", "--autostart"]);
             // si se dijo «Más tarde» en la bienvenida, se recuerda con una notificación (no insiste más)
-            if (Settings.ui.welcomed) Quickshell.execDetached(["sh", "-c", "sleep 20; exec quantum-drivers --check"]);
         }
     }
 
@@ -68,7 +65,6 @@ ShellRoot {
             Dashboard {}
             WallpaperPicker {}
             Personalize {}
-            Assistant {}
             SessionMenu {}
             SnapLayouts {}
             Island {}

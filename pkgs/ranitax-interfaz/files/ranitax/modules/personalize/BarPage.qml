@@ -48,7 +48,7 @@ ColumnLayout {
 
     // Las dos formas de Quantum Shell: también aquí, que es donde se busca al querer cambiar la barra
     Group {
-        title: "Quantum Shell"
+        title: "Forma del escritorio"
         help: Serp.on ? "Serpantium: barra de píldoras arriba, paneles oscuros y tonos rosados."
             : Atomic.on ? "Atomic: todo es de Cristal Cuántico, que refracta tu fondo como un vidrio real."
                           + (Atomic.weak ? " " + Atomic.weakWhy + ": puede ir lento, Caelestial será más fluido." : "")
@@ -64,6 +64,7 @@ ColumnLayout {
     // Serpantium: dónde van las apps abiertas y fijadas
     Group {
         title: "Quarki"
+        visible: false   // RanitaxOS: sin Quarki
         help: "Tu asistente: abre e instala apps, cambia ajustes y responde tus dudas. También lo llamas con Super + H."
         icon: "auto_awesome"
         OptionRow {
@@ -133,7 +134,7 @@ ColumnLayout {
             spacing: 14
             ChoiceCard {
                 title: "Barra arriba + barra de tareas"
-                help: "Como viene Quantum: hora y estado arriba, apps abajo."
+                help: "Como viene de fábrica: hora y estado arriba, apps abajo."
                 selected: !page.single
                 previewHeight: 96
                 onClicked: Settings.setPath("layout.style", "split")

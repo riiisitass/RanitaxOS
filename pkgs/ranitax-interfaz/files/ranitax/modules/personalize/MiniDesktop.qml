@@ -48,16 +48,16 @@ Rectangle {
 
     // fondo vivo: el átomo quieto en miniatura
     Image {
-        visible: root.wallpaper === "quantum:live"
+        visible: root.wallpaper === "ranitax:live"
         anchors.centerIn: parent
         height: parent.height * 0.8; width: height
-        source: Quickshell.shellDir + "/assets/quantum-mark.svg"
+        source: Theme.mark
         sourceSize: Qt.size(256, 256)
         opacity: 0.85
     }
     Image {
         anchors.fill: parent
-        readonly property bool real: root.wallpaper !== "" && root.wallpaper !== "quantum:live"
+        readonly property bool real: root.wallpaper !== "" && root.wallpaper !== "ranitax:live"
         visible: real
         source: real ? Settings.stillUrl(root.wallpaper) : ""
         sourceSize: Qt.size(480, 270)

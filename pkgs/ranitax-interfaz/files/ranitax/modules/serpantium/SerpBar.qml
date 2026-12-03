@@ -58,7 +58,7 @@ Scope {
     PanelWindow {
         id: bar
         screen: Wm.screen
-        WlrLayershell.namespace: "quantum-bar"
+        WlrLayershell.namespace: "ranitax-bar"
         WlrLayershell.layer: WlrLayer.Top
         anchors { top: true; left: true; right: true }
         implicitHeight: 42
@@ -75,7 +75,7 @@ Scope {
             Pill { onClicked: Shell.personalize(); SIcon { text: "tune" } }
             Pill {
                 id: quarkiPill
-                visible: Settings.dock.showQuarki
+                visible: false   // RanitaxOS: sin Quarki
                 onClicked: Shell.toggleAi()
                 Mascot {
                     anchors.verticalCenter: parent.verticalCenter

@@ -20,7 +20,7 @@ PanelWindow {
     visible: open || k > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-reboot"
+    WlrLayershell.namespace: "ranitax-reboot"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
@@ -82,7 +82,7 @@ PanelWindow {
             Txt {
                 width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
                 readonly property string what: Updates.friendly()
-                text: "Quantum se actualizó" + (what ? " (" + what + ")" : "") +
+                text: "RanitaxOS se actualizó" + (what ? " (" + what + ")" : "") +
                       ". Los cambios se aplican al reiniciar. Guarda lo que estés haciendo antes."
                 font.pixelSize: 15; lineHeight: 1.15
                 color: win.serp ? Serp.muted : Theme.fgMuted

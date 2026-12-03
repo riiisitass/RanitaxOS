@@ -17,7 +17,7 @@ PanelWindow {
     visible: open || card.enter > 0.001
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-launcher"
+    WlrLayershell.namespace: "ranitax-launcher"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
@@ -312,7 +312,7 @@ PanelWindow {
                     }
                     IconButton {
                         icon: "settings"
-                        onClicked: { Shell.launcherOpen = false; Quickshell.execDetached(["quantum-center", "--page", "ajustes"]); }
+                        onClicked: { Shell.launcherOpen = false; Quickshell.execDetached(["ranitax-centro", "ajustes"]); }
                     }
                     IconButton {
                         icon: "power_settings_new"

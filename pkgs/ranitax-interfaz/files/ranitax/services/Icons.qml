@@ -34,7 +34,7 @@ Singleton {
         if (!pk) return;
         if (installed[id]) { Settings.set("appearance", "iconTheme", id); return; }
         installing = id;
-        Quickshell.execDetached(["notify-send", "-a", "Quantum", "-i", "folder-download", "Descargando los íconos " + pk.name,
+        Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "folder-download", "Descargando los íconos " + pk.name,
                                  "Te pedirá tu contraseña. El escritorio se recarga un segundo al terminar."]);
         install.command = ["pkexec", "pacman", "-S", "--needed", "--noconfirm", pk.pkg];
         install.running = true;
@@ -63,7 +63,7 @@ Singleton {
                 const inst = Object.assign({}, root.installed); inst[pk.id] = true; root.installed = inst;
                 Settings.set("appearance", "iconTheme", pk.id);
             } else if (pk) {
-                Quickshell.execDetached(["notify-send", "-a", "Quantum", "-i", "dialog-warning", "No se pudieron descargar los íconos " + pk.name,
+                Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "dialog-warning", "No se pudieron descargar los íconos " + pk.name,
                                          "Revisa tu internet e inténtalo de nuevo en Personalizar → Colores y fondo."]);
             }
             root.installing = "";

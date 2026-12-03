@@ -27,7 +27,7 @@ PanelWindow {
     visible: !islandOn && (shown || progress > 0.001)
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quantum-osd"
+    WlrLayershell.namespace: "ranitax-osd"
     exclusionMode: ExclusionMode.Ignore
     anchors { bottom: true }
     margins { bottom: 84 }

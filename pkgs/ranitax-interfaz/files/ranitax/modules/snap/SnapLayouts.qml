@@ -27,7 +27,7 @@ Scope {
     property var hoverZone: null           // [fx, fy, fw, fh] bajo el mouse
     property var pending: []               // zonas que faltan por completar
     property var others: []                // otras ventanas para completarlas
-    readonly property string wf: Quickshell.env("QUANTUM_WF") || "quantum-wf"
+    readonly property string wf: Quickshell.env("RANITAX_WM") || "ranitax-wm"
 
     function open(): void {
         if (phase !== "" || targetProc.running) return;
@@ -96,7 +96,7 @@ Scope {
             id: win
             screen: Wm.screen
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quantum-snap"
+            WlrLayershell.namespace: "ranitax-snap"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }

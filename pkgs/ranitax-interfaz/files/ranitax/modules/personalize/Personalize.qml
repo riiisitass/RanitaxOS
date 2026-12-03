@@ -114,7 +114,7 @@ Scope {
                         Image {
                             visible: !win.page
                             anchors.fill: parent
-                            source: Quickshell.shellDir + "/assets/quantum-personalize.svg"
+                            source: Quickshell.shellDir + "/assets/ranitax-personalize.svg"
                             sourceSize: Qt.size(92, 92)
                         }
                         Icon { visible: !!win.page; anchors.centerIn: parent; text: "arrow_back"; size: 22; color: Theme.fg }

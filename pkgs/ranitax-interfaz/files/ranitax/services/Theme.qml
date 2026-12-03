@@ -9,9 +9,12 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quantum"
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/ranitax"
 
     property var c: ({})
+
+    // Marca: la rana solo en el estilo Ranitax; en los demás, una marca neutra.
+    readonly property string mark: Quickshell.shellDir + (Settings.ui.style === "ranitax" ? "/assets/marca-ranitax.svg" : "/assets/marca.svg")
     readonly property bool dark: (c.mode ?? (Settings.appearance?.mode ?? "dark")) !== "light"
 
     function col(name: string, fallback: string): color {
