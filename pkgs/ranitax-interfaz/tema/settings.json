@@ -77,6 +77,9 @@
   "notifications": {
     "dnd": false
   },
+  "controlCenter": {
+    "tiles": ["dark", "dnd", "night", "game", "tiling", "dynamic"]
+  },
   "sounds": {
     "enabled": true,
     "startup": true,

@@ -167,3 +167,19 @@ exit 0'
         ! grep -A2 'id: liveTile' "$Q/$p" | grep -q 'visible: false' || { echo "$p: tile oculto"; return 1; }
     done
 }
+
+@test "centro de control: 364 px, botones en Settings.controlCenter.tiles con «Editar» y sin emojis" {
+    f=$Q/modules/controlcenter/ControlCenter.qml
+    grep -q 'width: 364' "$f"
+    grep -q 'columns: 3' "$f"
+    grep -q 'Settings.set("controlCenter", "tiles"' "$f"
+    grep -q 'property var tiles: \["dark", "dnd", "night", "game", "tiling", "dynamic"\]' "$Q/services/Settings.qml"
+    for t in "Modo oscuro" "No molestar" "Luz nocturna" "Modo juego" "Mosaico" "Tema dinámico" "Captura" "Portapapeles" "Fondos" \
+             "Ahorro" "Equilibrado" "Rendimiento" "Sin notificaciones"; do
+        grep -q "\"$t\"" "$f" || { echo "falta «$t»"; return 1; }
+    done
+    grep -q '"ranitax-screenshot", "zona"' "$f"
+    grep -q 'personalizePage("display")' "$f"
+    # cero emojis: nada fuera del plano básico multilingüe ni símbolos pictográficos
+    ! grep -P '[\x{1F000}-\x{1FFFF}\x{2600}-\x{27BF}]' "$f" || false
+}
