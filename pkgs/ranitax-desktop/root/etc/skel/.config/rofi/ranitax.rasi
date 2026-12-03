@@ -1,9 +1,11 @@
-/* RanitaxOS: tema de Rofi */
+/* RanitaxOS: tema de Rofi con el estilo de la interfaz Charca (vidrio, bordes muy redondeados, cápsulas).
+   Rofi queda para el portapapeles (Super+V), los emojis (Super+.) y la interfaz clásica de respaldo. */
 * {
-    fondo: #1a1b26e6;
+    fondo: #1a1b26eb;
     superficie: #24283b;
     borde: #2f344d;
     texto: #c0caf5;
+    blanco: #eef2ff;
     apagado: #565f89;
     rana: #9ece6a;
     background-color: transparent;
@@ -11,20 +13,26 @@
 }
 
 window {
-    width: 600px;
+    width: 640px;
     background-color: @fondo;
-    border: 2px;
-    border-color: @rana;
-    border-radius: 10px;
-    padding: 16px;
+    border: 1px;
+    border-color: @borde;
+    border-radius: 26px;
+    padding: 22px;
+}
+
+mainbox {
+    spacing: 14px;
 }
 
 inputbar {
     children: [prompt, entry];
     background-color: @superficie;
-    border-radius: 8px;
-    padding: 10px;
-    spacing: 10px;
+    border: 2px;
+    border-color: #9ece6ab3;
+    border-radius: 24px;
+    padding: 12px 18px;
+    spacing: 12px;
 }
 
 prompt {
@@ -32,31 +40,41 @@ prompt {
 }
 
 entry {
+    text-color: @blanco;
     placeholder: "Buscar…";
     placeholder-color: @apagado;
 }
 
+message {
+    background-color: @superficie;
+    border-radius: 16px;
+    padding: 12px 16px;
+}
+
 listview {
     lines: 8;
-    margin: 12px 0 0 0;
-    spacing: 4px;
+    spacing: 6px;
+    scrollbar: false;
 }
 
 element {
-    padding: 8px;
-    border-radius: 8px;
-    spacing: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    spacing: 12px;
 }
 
 element selected {
-    background-color: @borde;
-    text-color: @rana;
+    background-color: #9ece6a29;
+    border: 1px;
+    border-color: #9ece6a73;
+    text-color: @blanco;
 }
 
 element-icon {
-    size: 24px;
+    size: 26px;
 }
 
 element-text {
     text-color: inherit;
+    vertical-align: 0.5;
 }
