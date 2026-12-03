@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <g id="patas">
+    <path d="M 310 560 C 235 585, 225 710, 275 745 C 245 755, 240 778, 275 782 C 305 785, 345 775, 370 755 Z" fill="#8ec45a" stroke="#5f8a39" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 714 560 C 789 585, 799 710, 749 745 C 779 755, 784 778, 749 782 C 719 785, 679 775, 654 755 Z" fill="#8ec45a" stroke="#5f8a39" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 305 630 C 315 680, 330 720, 355 745" fill="none" stroke="#5f8a39" stroke-width="12" stroke-linecap="round" />
+    <path d="M 719 630 C 709 680, 694 720, 669 745" fill="none" stroke="#5f8a39" stroke-width="12" stroke-linecap="round" />
+  </g>
+  <g id="cuerpo">
+    <path d="M 368 250 C 312 250, 285 298, 308 352 C 262 415, 255 545, 288 645 C 318 730, 410 765, 512 765 C 614 765, 706 730, 736 645 C 769 545, 762 415, 716 352 C 739 298, 712 250, 656 250 C 612 250, 592 280, 578 302 C 535 294, 489 294, 446 302 C 432 280, 412 250, 368 250 Z" fill="#b2e07f" stroke="#5f8a39" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="panza">
+    <path d="M 365 650 C 365 535, 430 495, 512 495 C 594 495, 659 535, 659 650 C 659 725, 600 755, 512 755 C 424 755, 365 725, 365 650 Z" fill="#c3e894" />
+    <path d="M 380 585 L 405 752 C 408 772, 392 782, 382 770 C 374 784, 358 782, 354 766 C 344 778, 328 772, 332 752 L 358 635" fill="#b2e07f" stroke="#5f8a39" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 644 585 L 619 752 C 616 772, 632 782, 642 770 C 650 784, 666 782, 670 766 C 680 778, 696 772, 692 752 L 666 635" fill="#b2e07f" stroke="#5f8a39" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="mejillas">
+    <ellipse cx="322" cy="418" rx="34" ry="18" fill="#e0af68" fill-opacity="0.6" />
+    <ellipse cx="702" cy="418" rx="34" ry="18" fill="#e0af68" fill-opacity="0.6" />
+  </g>
+  <g id="ojo-izq-blanco"><circle cx="368" cy="312" r="46" fill="#eef2ff" /></g>
+  <g id="ojo-der-blanco"><circle cx="656" cy="312" r="46" fill="#eef2ff" /></g>
+  <g id="pupila-izq">
+    <circle cx="368" cy="312" r="23" fill="#1a1b26" />
+    <circle cx="358" cy="302" r="8" fill="#eef2ff" />
+  </g>
+  <g id="pupila-der">
+    <circle cx="656" cy="312" r="23" fill="#1a1b26" />
+    <circle cx="646" cy="302" r="8" fill="#eef2ff" />
+  </g>
+  <g id="boca-sonrisa">
+    <circle cx="497" cy="378" r="4.5" fill="#5f8a39" />
+    <circle cx="527" cy="378" r="4.5" fill="#5f8a39" />
+    <path d="M 442 406 Q 512 442 582 406" fill="none" stroke="#5f8a39" stroke-width="13" stroke-linecap="round" />
+  </g>
+</svg>
