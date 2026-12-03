@@ -23,7 +23,7 @@ setup() {
     grep -q '"surface": "#1a1b26"' "$S/colors.json"
     [ "$(cat "$S/icon-theme")" = "WhiteSur-green-dark" ]
     grep -q 'rounding = 14,' "$S/hyprland-tema.lua"
-    grep -q 'active_border = { colors = { "rgba(9ece6aff)", "rgba(e0af68ff)" }' "$S/hyprland-tema.lua"
+    grep -q 'active_border = "rgba(ffffff1a)"' "$S/hyprland-tema.lua"   # Liquid Glass: sin borde de color
     grep -q 'blur = { enabled = true' "$S/hyprland-tema.lua"
     grep -q 'tema-vidrio' "$S/hyprland-tema.lua"
     ! grep -q 'tema-flotantes' "$S/hyprland-tema.lua"
@@ -112,4 +112,26 @@ setup() {
     run $TEMA set windows.border accent
     f="$S/hyprland-tema.lua"
     grep -q '^            active_border = "rgba(' "$f"
+}
+
+@test "Liquid Glass de fábrica: borde de vidrio casi invisible y desenfoque con vibrancia" {
+    run $TEMA apply
+    f="$S/hyprland-tema.lua"
+    grep -qF '            active_border = "rgba(ffffff1a)",' "$f"
+    grep -qF '            inactive_border = "rgba(ffffff0d)",' "$f"
+    grep -qF 'blur = { enabled = true, size = 8, passes = 3, vibrancy = 0.20, noise = 0.01 },' "$f"
+}
+
+@test "kitty translúcido, barra de desplazamiento fina y ventanas flotantes con tamaño cómodo" {
+    cd "$BATS_TEST_DIRNAME/../.."
+    k=pkgs/ranitax-desktop/root/etc/skel/.config/kitty/kitty.conf
+    h=pkgs/ranitax-desktop/root/etc/skel/.config/hypr/hyprland.lua
+    grep -qx 'background_opacity 0.78' "$k"
+    grep -qx 'background_blur 1' "$k"
+    grep -qx 'scrollbar_width 0.25' "$k"
+    grep -qx 'remember_window_size no' "$k"
+    grep -qx 'scrollbar_handle_opacity 0.35' "$k"
+    # solo tamaño (sin forzar flotante): se usa cuando la ventana flota
+    grep -qF 'hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "1000 640", center = true })' "$h"
+    grep -qF 'hl.window_rule({ name = "archivos-tamano", match = { class = "^(thunar)$" }, size = "1100 700", center = true })' "$h"
 }

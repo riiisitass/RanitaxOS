@@ -102,6 +102,9 @@ for _, r in ipairs({
 }) do
     hl.window_rule({ name = r[1], match = { class = r[2] }, float = true, center = true, size = r[3] })
 end
+-- Terminal y Archivos: tamaño cómodo en vez del mínimo de la app (el tamaño solo cuenta cuando flotan).
+hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "1000 640", center = true })
+hl.window_rule({ name = "archivos-tamano", match = { class = "^(thunar)$" }, size = "1100 700", center = true })
 -- Ventanas de "copiando archivos…" de Thunar y diálogos de abrir/guardar.
 hl.window_rule({ name = "thunar-progreso", match = { class = "^(thunar)$", title = "^(Progreso de la operación|File Operation Progress)$" }, float = true, center = true })
 hl.window_rule({ name = "dialogos-archivo", match = { title = "^(Abrir archivo|Guardar como|Open File|Save As)(.*)$" }, float = true, center = true })
