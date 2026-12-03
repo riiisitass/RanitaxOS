@@ -178,15 +178,14 @@ ColumnLayout {
             columns: Math.max(2, Math.floor((page.width - 36) / 190))
             columnSpacing: 12
             rowSpacing: 12
-            // Fondo vivo: el átomo de Quantum animado
+            // Fondo vivo: la charca de noche animada (LiveWallpaper)
             Rectangle {
                 id: liveTile
-                visible: false   // RanitaxOS: sin el átomo animado (es el logo de Quantum)
                 readonly property bool on: Settings.appearance.wallpaper === "ranitax:live"
                 Layout.fillWidth: true
                 Layout.preferredHeight: width * 9 / 16
                 radius: Theme.radius
-                color: "#0B0820"
+                color: "#1a1b26"
                 border.width: on ? 3 : 0
                 border.color: Theme.primary
                 clip: true
@@ -200,7 +199,7 @@ ColumnLayout {
                     anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 8
                     width: liveT.implicitWidth + 16; height: 24; radius: 12
                     color: Qt.rgba(0, 0, 0, 0.55)
-                    Txt { id: liveT; anchors.centerIn: parent; text: "Fondo vivo"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white" }
+                    Txt { id: liveT; anchors.centerIn: parent; text: "Charca viva"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white" }
                 }
                 Rectangle {
                     visible: liveTile.on
@@ -336,14 +335,13 @@ ColumnLayout {
             clip: true
             layer.enabled: true; layer.effect: RoundClip { radius: Theme.radiusLarge }
             color: Theme.surfaceHigh
-            // El fondo vivo (átomo) no es una imagen: se dibuja el degradado de Quantum.
+            // El fondo vivo (la charca) no es una imagen: se dibuja su degradado de noche.
             readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
             Gradient {
                 id: liveGradient
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "#140F2E" }
-                GradientStop { position: 0.55; color: "#3B2C9A" }
-                GradientStop { position: 1; color: "#6A5CFF" }
+                GradientStop { position: 0; color: "#141622" }
+                GradientStop { position: 0.6; color: "#1a1b26" }
+                GradientStop { position: 1; color: "#24283b" }
             }
             Rectangle {
                 anchors.fill: parent

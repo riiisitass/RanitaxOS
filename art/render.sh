@@ -29,6 +29,13 @@ rsvg-convert -w 160 -h 90 "$tmp/pixel.svg" -o "$tmp/pixel.png"
 magick "$tmp/pixel.png" -alpha off -dither None -remap "$tmp/paleta.png" -filter point -resize 1600% \
     "${SIN_FECHA[@]}" "$OUT/backgrounds/pixel.png"
 
+# Miniaturas 480x270 para el selector de fondos (Super+W busca thumbs/<nombre>.jpg antes que el PNG
+# de 2560x1440). Cubre también los fondos ilustrados que se dejen a mano en out/art/backgrounds.
+mkdir -p "$OUT/backgrounds/thumbs"
+for f in "$OUT"/backgrounds/*.png; do
+    magick "$f" -resize 480x270^ -gravity center -extent 480x270 -strip -quality 85         "$OUT/backgrounds/thumbs/$(basename "${f%.png}").jpg"
+done
+
 # SDDM (1920x1080): la escena "noche".
 rsvg-convert -w 1920 -h 1080 "$tmp/noche.svg" | magick - -alpha off "${SIN_FECHA[@]}" "$OUT/sddm-bg.png"
 

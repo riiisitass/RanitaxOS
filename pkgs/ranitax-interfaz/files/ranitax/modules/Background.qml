@@ -16,7 +16,7 @@ Variants {
         id: win
 
         required property ShellScreen modelData
-        // «quantum:live» = fondo vivo (el átomo de Quantum animado); si no, una imagen
+        // «ranitax:live» = fondo vivo (Charca viva, components/LiveWallpaper.qml); si no, una imagen
         readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
         // la imagen que revela el círculo (en los fondos animados, un cuadro fijo del video)
         readonly property string source: !live && Settings.appearance.wallpaper ? Settings.stillUrl(Settings.appearance.wallpaper) : ""

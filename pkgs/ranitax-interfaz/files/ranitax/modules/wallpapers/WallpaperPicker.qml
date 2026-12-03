@@ -148,13 +148,12 @@ PanelWindow {
                 Row {
                     id: row
                     spacing: 14
-                    // Fondo vivo: el átomo de Quantum animado
+                    // Fondo vivo: la charca de noche animada (LiveWallpaper)
                     Rectangle {
                         id: liveTile
-                        visible: false   // RanitaxOS: sin el átomo animado (es el logo de Quantum)
                         readonly property bool on: Settings.appearance.wallpaper === "ranitax:live"
                         width: 240; height: 140; radius: 18
-                        color: "#0B0820"
+                        color: "#1a1b26"
                         border.width: on ? 3 : 0
                         border.color: Theme.primary
                         clip: true
@@ -166,7 +165,7 @@ PanelWindow {
                             anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 8
                             width: liveT.implicitWidth + 16; height: 24; radius: 12
                             color: Qt.rgba(0, 0, 0, 0.55)
-                            Txt { id: liveT; anchors.centerIn: parent; text: "Fondo vivo"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white" }
+                            Txt { id: liveT; anchors.centerIn: parent; text: "Charca viva"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white" }
                         }
                         MouseArea {
                             id: liveArea

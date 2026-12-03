@@ -48,7 +48,7 @@ Rectangle {
         GradientStop { position: 1; color: root.light ? "#F1D9F7" : "#3B2C9A" }
     }
 
-    // fondo vivo: el átomo quieto en miniatura
+    // fondo vivo (Charca viva): la rana quieta en miniatura
     Image {
         visible: root.wallpaper === "ranitax:live"
         anchors.centerIn: parent
