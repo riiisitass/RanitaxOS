@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <radialGradient id="fondo" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#24283b"/><stop offset="1" stop-color="#16161e"/>
+    </radialGradient>
+    <linearGradient id="verde" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6f0ae"/><stop offset="1" stop-color="#8ec45a"/>
+    </linearGradient>
+    <filter id="difuso" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#fondo)"/>
+  <circle cx="640.0" cy="330" r="205" fill="none" stroke="#2f344d" stroke-width="10" opacity="1.00"/><circle cx="640.0" cy="330" r="205" fill="none" stroke="#b2e07f" stroke-width="38.7" opacity="0.24" filter="url(#difuso)"/><circle cx="640.0" cy="330" r="205" fill="none" stroke="url(#verde)" stroke-width="14.1" stroke-linecap="round" stroke-dasharray="1288.1 1288.1" transform="rotate(-90 640.0 330)" opacity="1.00"/>
+  <g transform="translate(640.0 434.0) scale(0.4058 0.4129) translate(-512 -800)">
+  <!-- RanitaxOS · mascota "Ranita" (personaje base para animar).
+       Silueta = unión de formas: primero todas con contorno grueso, luego todas rellenas encima,
+       así el contorno queda limpio por fuera. Ojos: blanco r72, pupila r40 → la pupila puede
+       moverse hasta 26 px desde el centro (los <g> pupila-* se trasladan para mirar). -->
+  <defs>
+    <style>
+      .c  { fill: #4a7330; }                 /* contorno */
+      .p  { fill: #b2e07f; }                 /* piel */
+      .s  { fill: #8ec45a; }                 /* sombra / patas traseras */
+      .z  { fill: #d6f0ae; }                 /* panza */
+      .ln { fill: none; stroke: #4a7330; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <g id="sombra-suelo">
+    <ellipse cx="512" cy="812" rx="300" ry="26" fill="#000" opacity="0.18"/>
+  </g>
+
+  <!-- 1) contorno de toda la silueta -->
+  <g id="contorno" class="c">
+    <ellipse cx="262" cy="728" rx="104" ry="66"/>
+    <ellipse cx="762" cy="728" rx="104" ry="66"/>
+    <ellipse cx="512" cy="566" rx="294" ry="238"/>
+    <circle cx="368" cy="330" r="114"/>
+    <circle cx="656" cy="330" r="114"/>
+    <ellipse cx="420" cy="784" rx="70" ry="38"/>
+    <ellipse cx="604" cy="784" rx="70" ry="38"/>
+  </g>
+
+  <!-- 2) relleno -->
+  <g id="patas">
+    <ellipse class="s" cx="262" cy="728" rx="90" ry="52"/>
+    <ellipse class="s" cx="762" cy="728" rx="90" ry="52"/>
+  </g>
+  <g id="cuerpo">
+    <ellipse class="p" cx="512" cy="566" rx="280" ry="224"/>
+    <circle class="p" cx="368" cy="330" r="100"/>
+    <circle class="p" cx="656" cy="330" r="100"/>
+    <!-- brillo suave en la cabeza -->
+    <ellipse cx="512" cy="392" rx="120" ry="34" fill="#fff" opacity="0.13"/>
+  </g>
+  <g id="panza">
+    <ellipse class="z" cx="512" cy="636" rx="172" ry="138"/>
+  </g>
+  <!-- brazos: "tubo" (contorno ancho + piel encima) que baja por los lados de la panza hasta las manos -->
+  <g id="manos">
+    <path d="M 352 560 C 344 640 372 712 414 770 M 672 560 C 680 640 652 712 610 770"
+          fill="none" stroke="#4a7330" stroke-width="70" stroke-linecap="round"/>
+    <ellipse class="c" cx="414" cy="786" rx="66" ry="36"/>
+    <ellipse class="c" cx="610" cy="786" rx="66" ry="36"/>
+    <path d="M 352 560 C 344 640 372 712 414 770 M 672 560 C 680 640 652 712 610 770"
+          fill="none" stroke="#b2e07f" stroke-width="44" stroke-linecap="round"/>
+    <ellipse class="p" cx="414" cy="784" rx="52" ry="23"/>
+    <ellipse class="p" cx="610" cy="784" rx="52" ry="23"/>
+    <!-- dedos: 3 bultitos por mano -->
+    <path class="ln" stroke-width="9" d="M 390 770 Q 384 790 392 800 M 438 770 Q 444 790 436 800 M 586 770 Q 580 790 588 800 M 634 770 Q 640 790 632 800"/>
+  </g>
+
+  <g id="mejillas">
+    <ellipse cx="296" cy="450" rx="40" ry="21" fill="#ffb7a3" opacity="0.8"/>
+    <ellipse cx="728" cy="450" rx="40" ry="21" fill="#ffb7a3" opacity="0.8"/>
+  </g>
+
+  <g id="ojo-izq-blanco"><circle cx="368" cy="330" r="72" fill="#f7f9ff"/></g>
+  <g id="ojo-der-blanco"><circle cx="656" cy="330" r="72" fill="#f7f9ff"/></g>
+
+  <g id="pupila-izq" transform="translate(-0.00 -0.02)">
+    <circle cx="368" cy="336" r="40" fill="#1a1b26"/>
+    <circle cx="352" cy="318" r="14" fill="#fff"/>
+    <circle cx="384" cy="352" r="6"  fill="#fff" opacity="0.85"/>
+  </g>
+  <g id="pupila-der" transform="translate(-0.00 -0.02)">
+    <circle cx="656" cy="336" r="40" fill="#1a1b26"/>
+    <circle cx="640" cy="318" r="14" fill="#fff"/>
+    <circle cx="672" cy="352" r="6"  fill="#fff" opacity="0.85"/>
+  </g>
+
+  <!-- párpados: piel que baja sobre el ojo (para parpadear se anima scaleY desde arriba) -->
+  <g id="parpado-izq" display="none">
+    <circle class="p" cx="368" cy="330" r="76"/>
+    <path class="ln" stroke-width="12" d="M 318 344 Q 368 372 418 344"/>
+  </g>
+  <g id="parpado-der" display="none">
+    <circle class="p" cx="656" cy="330" r="76"/>
+    <path class="ln" stroke-width="12" d="M 606 344 Q 656 372 706 344"/>
+  </g>
+  <!-- guiño: ojo izquierdo cerrado sonriente "^" -->
+  <g id="guino-izq">
+    <circle class="p" cx="368" cy="330" r="76"/>
+    <path class="ln" stroke-width="14" d="M 322 350 Q 368 300 414 350"/>
+  </g>
+
+  <g id="nariz">
+    <circle class="c" cx="492" cy="418" r="5.5"/>
+    <circle class="c" cx="532" cy="418" r="5.5"/>
+  </g>
+
+  <g id="boca-sonrisa" display="none">
+    <path class="ln" stroke-width="13" d="M 462 450 Q 512 486 562 450"/>
+  </g>
+  <g id="boca-feliz">
+    <path d="M 456 446 Q 512 456 568 446 Q 560 510 512 512 Q 464 510 456 446 Z"
+          fill="#6b2f3a" stroke="#4a7330" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M 482 492 Q 512 476 542 492 Q 530 506 512 506 Q 494 506 482 492 Z" fill="#f07a8a"/>
+  </g>
+  <g id="boca-sorpresa" display="none">
+    <ellipse cx="512" cy="470" rx="26" ry="32" fill="#6b2f3a" stroke="#4a7330" stroke-width="12"/>
+    <ellipse cx="512" cy="484" rx="14" ry="12" fill="#f07a8a"/>
+  </g>
+  <!-- lengua: sale de la boca (512,476) hacia la derecha; para lanzarla se anima scaleX desde ese punto -->
+  <g id="lengua" display="none">
+    <path d="M 512 476 Q 650 436 800 462" fill="none" stroke="#4a7330" stroke-width="50" stroke-linecap="round"/>
+    <circle class="c" cx="806" cy="464" r="36"/>
+    <path d="M 512 476 Q 650 436 800 462" fill="none" stroke="#f07a8a" stroke-width="32" stroke-linecap="round"/>
+    <circle cx="806" cy="464" r="24" fill="#f07a8a"/>
+    <path d="M 548 464 Q 650 438 770 456" fill="none" stroke="#c9566a" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</g>
+  <text x="640.0" y="613" text-anchor="middle" font-family="Adwaita Sans, sans-serif" font-size="34" font-weight="600" fill="#c0caf5" opacity="1.00">¡Listo!</text><text x="640.0" y="651" text-anchor="middle" font-family="Adwaita Sans, sans-serif" font-size="20" fill="#565f89" opacity="1.00">RanitaxOS está instalado</text>
+</svg>
