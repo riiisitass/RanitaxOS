@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -216,11 +217,14 @@ Variants {
                     onClicked: Shell.toggleLauncher(false)
                     Image {
                         anchors.centerIn: parent
-                        width: Math.round(28 * Theme.dockScale); height: width
-                        source: Theme.mark
-                        sourceSize: Qt.size(56, 56)
-                        rotation: parent.hovered ? 30 : 0
-                        Behavior on rotation { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.OutBack } }
+                        width: Math.round((Theme.startMono ? 26 : 28) * Theme.dockScale); height: width
+                        source: Theme.startMark
+                        sourceSize: Qt.size(64, 64)
+                        scale: parent.hovered ? 1.12 : 1
+                        Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutBack } }
+                        // la silueta blanca toma el color del texto (oscura en modo claro)
+                        layer.enabled: Theme.startMono
+                        layer.effect: MultiEffect { colorization: 1; colorizationColor: Theme.fg }
                     }
                 }
             }

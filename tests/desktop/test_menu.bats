@@ -119,6 +119,7 @@ run_menu() { run python3 "$MENU"; }
     grep -qx 'nombre nwg-displays.desktop Pantallas' "$c"
     grep -qx 'nombre blueman-manager.desktop Bluetooth' "$c"
     grep -qx 'nombre nm-connection-editor.desktop Red (avanzado)' "$c"
+    grep -qx 'nombre org.gnome.Software.desktop Ribbit Store' "$c"
     ! grep -qE ' (localsend|net\.lutris\.Lutris|io\.missioncenter\.MissionCenter|mpv|steam|ranitax-install)\.desktop' "$c"
 }
 
