@@ -25,6 +25,7 @@ Singleton {
     property alias display: adapter.display
     property alias mouse: adapter.mouse
     property alias touchpad: adapter.touchpad
+    property alias controlCenter: adapter.controlCenter
 
     // ---------------------------------------------------- fondos animados (video o GIF)
     // Para lo que no reproduce video (bloqueo, bienvenida, vistas previas, colores del
@@ -185,11 +186,12 @@ Singleton {
         if (adapter[section] === undefined)
             return;
         adapter[section][key] = value;
-        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && !["display", "mouse", "touchpad", "sounds"].includes(section))   // no son parte de los estilos
+        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
         changed = true;
         file.writeAdapter();
-        if (key !== "customWallpapers" && key !== "desktopIcons") applyTheme();     // la lista de fondos propios no cambia el tema
+        // la lista de fondos propios y los botones del centro de control no cambian el tema
+        if (key !== "customWallpapers" && key !== "desktopIcons" && section !== "controlCenter") applyTheme();
     }
 
     // Cambia una clave anidada: setPath("layout.topBar.floating", false)
@@ -408,6 +410,11 @@ Singleton {
             }
             property JsonObject notifications: JsonObject {
                 property bool dnd: false
+            }
+            // Centro de control: botones rápidos de la cuadrícula, en orden (se quitan y añaden con «Editar»).
+            // dark · dnd · night · game · tiling · dynamic · screenshot · clipboard · wallpapers
+            property JsonObject controlCenter: JsonObject {
+                property var tiles: ["dark", "dnd", "night", "game", "tiling", "dynamic"]
             }
             property JsonObject dock: JsonObject {
                 // apps fijadas en la barra de tareas (ids de .desktop)

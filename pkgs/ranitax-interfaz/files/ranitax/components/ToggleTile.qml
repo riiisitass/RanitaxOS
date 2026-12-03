@@ -22,9 +22,9 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: root.moreVisible ? 44 : 12
-        spacing: 12
+        anchors.leftMargin: 12
+        anchors.rightMargin: root.moreVisible ? 32 : 10
+        spacing: 10
 
         Icon {
             text: root.icon
@@ -68,8 +68,9 @@ Rectangle {
     // Botón de la derecha (opcional): abre los detalles del tile
     IconButton {
         anchors.right: parent.right
-        anchors.rightMargin: 4
+        anchors.rightMargin: 2
         anchors.verticalCenter: parent.verticalCenter
+        implicitWidth: 30; implicitHeight: 30
         visible: root.moreVisible
         icon: "chevron_right"
         iconSize: 18
