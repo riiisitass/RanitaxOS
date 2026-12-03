@@ -30,6 +30,8 @@ depends=(
   'vulkan-radeon' 'lib32-vulkan-radeon' 'nvidia-utils' 'lib32-nvidia-utils' 'nvidia-prime'
   # RanitaxOS
   'ranitax-branding' 'ribbit'
+  # ranitax-menu (gancho que ordena el menú)
+  'python'
 )
 
 # La configuración va a /etc/skel: solo la reciben los usuarios nuevos (o con ribbit theme reset).

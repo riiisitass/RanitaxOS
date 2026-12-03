@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""RanitaxOS: corrige el menú de aplicaciones sin tocar los .desktop de los paquetes.
+
+Lee /usr/share/ranitax/menu.conf (una regla por línea):
+    ocultar <archivo.desktop>
+    nombre  <archivo.desktop> <texto>
+    icono   <archivo.desktop> <ícono>
+y escribe copias corregidas en /usr/local/share/applications, que tiene prioridad sobre /usr/share en XDG.
+Lo ejecuta el gancho 90-ranitax-menu.hook tras cada transacción de pacman. Nunca falla: avisa por stderr.
+RANITAX_ROOT (vacío = /) solo lo usan los tests.
+"""
+import os
+import pathlib
+import re
+import sys
+
+RAIZ = pathlib.Path(os.environ.get("RANITAX_ROOT") or "/")
+ORIGEN = RAIZ / "usr/share/applications"
+DESTINO = RAIZ / "usr/local/share/applications"
+REGLAS = RAIZ / "usr/share/ranitax/menu.conf"
+MARCA = "# ranitax-menu: copia corregida de /usr/share/applications (no editar, se regenera)"
+
+
+def avisar(msg):
+    print(f"ranitax-menu: {msg}", file=sys.stderr)
+
+
+def leer_reglas():
+    """{archivo: {"ocultar": bool, "nombre": str|None, "icono": str|None}}"""
+    reglas = {}
+    try:
+        lineas = REGLAS.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return reglas
+    for n, linea in enumerate(lineas, 1):
+        linea = linea.strip()
+        if not linea or linea.startswith("#"):
+            continue
+        partes = linea.split(None, 2)
+        accion = partes[0]
+        if accion not in ("ocultar", "nombre", "icono"):
+            avisar(f"{REGLAS}:{n}: acción desconocida «{accion}»")
+            continue
+        if len(partes) < 2 or not partes[1].endswith(".desktop") or "/" in partes[1]:
+            avisar(f"{REGLAS}:{n}: falta el archivo .desktop")
+            continue
+        if accion != "ocultar" and len(partes) < 3:
+            avisar(f"{REGLAS}:{n}: «{accion}» necesita un texto")
+            continue
+        r = reglas.setdefault(partes[1], {"ocultar": False, "nombre": None, "icono": None})
+        if accion == "ocultar":
+            r["ocultar"] = True
+        else:
+            r[accion] = partes[2].strip()
+    return reglas
+
+
+def corregir(texto, regla):
+    """Aplica la regla solo a la sección [Desktop Entry]; las demás secciones quedan intactas."""
+    salida, en_entrada, puesto = [], False, set()
+
+    def cerrar_entrada():
+        if regla["nombre"] and "nombre" not in puesto:
+            salida.extend([f"Name={regla['nombre']}", f"Name[es]={regla['nombre']}"])
+        if regla["icono"] and "icono" not in puesto:
+            salida.append(f"Icon={regla['icono']}")
+        if regla["ocultar"] and "ocultar" not in puesto:
+            salida.append("NoDisplay=true")
+
+    for linea in texto.splitlines():
+        seccion = re.match(r"^\[(.+)\]\s*$", linea)
+        if seccion:
+            if en_entrada:
+                cerrar_entrada()
+            en_entrada = seccion.group(1) == "Desktop Entry"
+            salida.append(linea)
+            continue
+        if en_entrada:
+            clave = linea.split("=", 1)[0].strip()
+            if regla["nombre"] and re.fullmatch(r"Name(\[[^\]]+\])?", clave):
+                if "nombre" not in puesto:
+                    salida.extend([f"Name={regla['nombre']}", f"Name[es]={regla['nombre']}"])
+                    puesto.add("nombre")
+                continue
+            if regla["icono"] and clave == "Icon":
+                salida.append(f"Icon={regla['icono']}")
+                puesto.add("icono")
+                continue
+            if regla["ocultar"] and clave == "NoDisplay":
+                salida.append("NoDisplay=true")
+                puesto.add("ocultar")
+                continue
+        salida.append(linea)
+    if en_entrada:
+        cerrar_entrada()
+    return MARCA + "\n" + "\n".join(salida) + "\n"
+
+
+def es_nuestra(f):
+    try:
+        with open(f, encoding="utf-8") as h:
+            return h.readline().rstrip("\n") == MARCA
+    except OSError:
+        return False
+
+
+def main():
+    reglas = leer_reglas()
+    hechas = set()
+    for archivo, regla in reglas.items():
+        orig = ORIGEN / archivo
+        if not orig.is_file():
+            continue
+        try:
+            DESTINO.mkdir(parents=True, exist_ok=True)
+            nuevo = corregir(orig.read_text(encoding="utf-8"), regla)
+            tmp = DESTINO / f".{archivo}.tmp"
+            tmp.write_text(nuevo, encoding="utf-8")
+            tmp.chmod(0o644)
+            tmp.replace(DESTINO / archivo)
+            hechas.add(archivo)
+        except (OSError, UnicodeDecodeError) as e:
+            avisar(f"{archivo}: {e}")
+    # Copias nuestras que ya no corresponden (programa desinstalado o regla quitada).
+    if DESTINO.is_dir():
+        for f in DESTINO.glob("*.desktop"):
+            if f.name not in hechas and es_nuestra(f):
+                try:
+                    f.unlink()
+                except OSError as e:
+                    avisar(f"{f.name}: {e}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as e:  # nunca romper la transacción de pacman
+        avisar(f"error inesperado: {e}")
+        sys.exit(0)

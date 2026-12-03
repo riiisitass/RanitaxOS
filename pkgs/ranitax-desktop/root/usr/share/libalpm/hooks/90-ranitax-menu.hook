@@ -1,0 +1,18 @@
+# RanitaxOS: tras instalar, actualizar o quitar programas (o cambiar las reglas), corrige el menú de aplicaciones.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = usr/share/applications/*.desktop
+
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/share/ranitax/menu.conf
+
+[Action]
+Description = Ordenando el menú de aplicaciones...
+When = PostTransaction
+Exec = /usr/lib/ranitax/ranitax-menu
