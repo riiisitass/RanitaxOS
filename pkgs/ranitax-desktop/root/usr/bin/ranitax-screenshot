@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# RanitaxOS: capturas de pantalla. zona = copiar una zona; completa = guardar la pantalla; editar = zona en Satty.
+set -o pipefail
+dir=$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imágenes")/Capturas
+mkdir -p "$dir"
+archivo="$dir/captura-$(date +%Y%m%d-%H%M%S).png"
+case ${1:-zona} in
+    zona)
+        zona=$(slurp) || exit 0
+        grim -g "$zona" - | wl-copy --type image/png && notify-send -a RanitaxOS '🐸 Captura copiada' 'Pégala con Ctrl+V' ;;
+    completa)
+        grim "$archivo" && wl-copy --type image/png < "$archivo" &&
+            notify-send -a RanitaxOS -i "$archivo" '🐸 Captura guardada' "$archivo" ;;
+    editar)
+        zona=$(slurp) || exit 0
+        grim -g "$zona" - | satty --filename - --output-filename "$archivo" --copy-command wl-copy --early-exit ;;
+    *) echo "Uso: ranitax-screenshot zona|completa|editar" >&2; exit 2 ;;
+esac

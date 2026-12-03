@@ -6,14 +6,35 @@
     "margin-left": 10,
     "margin-right": 10,
     "spacing": 6,
-    "modules-left": ["custom/rana", "hyprland/workspaces"],
-    "modules-center": ["clock"],
-    "modules-right": ["custom/install", "custom/asus", "custom/gpu", "network", "pulseaudio", "battery", "tray", "custom/notificaciones"],
+    "modules-left": [
+        "custom/rana",
+        "hyprland/workspaces"
+    ],
+    "modules-center": [
+        "clock",
+        "mpris"
+    ],
+    "modules-right": [
+        "custom/install",
+        "custom/updates",
+        "custom/asus",
+        "custom/gpu",
+        "idle_inhibitor",
+        "custom/nightlight",
+        "bluetooth",
+        "network",
+        "pulseaudio",
+        "battery",
+        "tray",
+        "custom/control",
+        "custom/notificaciones"
+    ],
     "custom/rana": {
         "format": "🐸",
-        "tooltip-format": "Aplicaciones",
+        "tooltip-format": "Aplicaciones (clic derecho: apagar, clic central: centro de control)",
         "on-click": "rofi -show drun",
-        "on-click-right": "ranitax-power-menu"
+        "on-click-right": "ranitax-power-menu",
+        "on-click-middle": "ranitax-control"
     },
     "hyprland/workspaces": {
         "format": "{name}",
@@ -49,19 +70,38 @@
         "format-ethernet": "󰈀",
         "format-disconnected": "󰖪",
         "tooltip-format": "{ifname}: {ipaddr}",
-        "on-click": "kitty nmtui"
+        "on-click": "nm-connection-editor",
+        "on-click-right": "kitty nmtui"
     },
     "pulseaudio": {
         "format": "{icon} {volume}%",
         "format-muted": "󰝟",
-        "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]},
-        "on-click": "pavucontrol"
+        "format-icons": {
+            "default": [
+                "󰕿",
+                "󰖀",
+                "󰕾"
+            ]
+        },
+        "on-click": "pavucontrol",
+        "on-click-right": "swayosd-client --output-volume mute-toggle",
+        "on-scroll-up": "swayosd-client --output-volume raise --max-volume 100",
+        "on-scroll-down": "swayosd-client --output-volume lower"
     },
     "battery": {
-        "states": {"bajo": 20, "critico": 10},
+        "states": {
+            "bajo": 20,
+            "critico": 10
+        },
         "format": "{icon} {capacity}%",
         "format-charging": "󰂄 {capacity}%",
-        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
+        "format-icons": [
+            "󰁺",
+            "󰁼",
+            "󰁾",
+            "󰂀",
+            "󰁹"
+        ]
     },
     "tray": {
         "spacing": 8
@@ -72,5 +112,58 @@
         "format": "󰂚",
         "on-click": "swaync-client -t -sw",
         "escape": true
+    },
+    "custom/updates": {
+        "exec": "/usr/lib/ranitax/waybar-updates",
+        "return-type": "json",
+        "interval": 1800,
+        "signal": 8,
+        "on-click": "kitty --title 'Actualizar RanitaxOS' -e bash -c 'ribbit update; read -rp \"Enter para cerrar…\"'; pkill -RTMIN+8 waybar"
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "󰅶",
+            "deactivated": "󰾪"
+        },
+        "tooltip-format-activated": "La pantalla no se apaga sola (clic para desactivar)",
+        "tooltip-format-deactivated": "La pantalla se apaga sola al no usarla (clic para mantenerla encendida)"
+    },
+    "custom/nightlight": {
+        "exec": "ranitax-nightlight status",
+        "return-type": "json",
+        "interval": 5,
+        "on-click": "ranitax-nightlight toggle"
+    },
+    "bluetooth": {
+        "format": "󰂯",
+        "format-disabled": "󰂲",
+        "format-off": "󰂲",
+        "format-connected": "󰂱 {num_connections}",
+        "tooltip-format": "Bluetooth: {status}",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "on-click": "ranitax-bluetooth"
+    },
+    "mpris": {
+        "format": "{player_icon} {dynamic}",
+        "format-paused": "{status_icon} {dynamic}",
+        "dynamic-len": 40,
+        "dynamic-order": [
+            "title",
+            "artist"
+        ],
+        "player-icons": {
+            "default": "󰎆"
+        },
+        "status-icons": {
+            "paused": "󰏤"
+        },
+        "on-click": "playerctl play-pause"
+    },
+    "custom/control": {
+        "format": "󰒓",
+        "tooltip-format": "Centro de control (Super+I)",
+        "on-click": "ranitax-control"
     }
 }

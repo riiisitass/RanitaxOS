@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# RanitaxOS: Centro de control (Super+I), como la Configuración de GNOME, Mint o Windows, en un solo menú.
+op=$(printf '%s\n' \
+    "󰖩  Wi-Fi y red" \
+    "󰂯  Bluetooth" \
+    "󰕾  Sonido" \
+    "󰍹  Pantallas" \
+    "󰃠  Luz nocturna" \
+    "󰸉  Fondo de pantalla" \
+    "󰏖  Tienda de aplicaciones" \
+    "󰚰  Actualizar el sistema" \
+    "󰁯  Puntos de restauración" \
+    "󰋊  Discos" \
+    "󰈀  Uso del disco" \
+    "󰌌  Atajos de teclado" \
+    "󰒓  Diagnóstico (ribbit doctor)" \
+    "󰋼  Acerca de RanitaxOS" |
+    rofi -dmenu -i -p "Centro de control" -no-custom) || exit 0
+term() { exec kitty --title "$1" -e bash -c "$2; echo; read -rp 'Pulsa Enter para cerrar…'"; }
+case $op in
+    *"Wi-Fi"*)          exec nm-connection-editor ;;
+    *Bluetooth)         exec ranitax-bluetooth ;;
+    *Sonido)            exec pavucontrol ;;
+    *Pantallas)         exec nwg-displays ;;
+    *"Luz nocturna")    exec ranitax-nightlight toggle ;;
+    *Fondo*)            exec ranitax-wallpaper ;;
+    *Tienda*)           exec gnome-software ;;
+    *Actualizar*)       term "Actualizar RanitaxOS" "ribbit update" ;;
+    *restauración)      exec btrfs-assistant ;;
+    *"Uso del disco")   exec baobab ;;
+    *Discos)            exec gnome-disks ;;
+    *Atajos*)           exec ranitax-keys ;;
+    *Diagnóstico*)      term "ribbit doctor" "ribbit doctor" ;;
+    *"Acerca de"*)      term "Acerca de RanitaxOS" "fastfetch" ;;
+esac

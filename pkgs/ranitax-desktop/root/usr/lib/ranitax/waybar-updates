@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# RanitaxOS: actualizaciones pendientes para Waybar (como el gestor de actualizaciones de Mint).
+# checkupdates usa una base de datos aparte: nunca bloquea ni cambia la de pacman.
+n=$(checkupdates 2>/dev/null | wc -l)
+f=$(flatpak remote-ls --updates 2>/dev/null | wc -l)
+t=$((n + f))
+if ((t == 0)); then
+    echo '{"text":"","tooltip":"Sistema al día","class":"aldia"}'
+else
+    printf '{"text":"󰚰 %d","tooltip":"%d de pacman y %d de Flatpak (clic: ribbit update)","class":"pendientes"}\n' "$t" "$n" "$f"
+fi

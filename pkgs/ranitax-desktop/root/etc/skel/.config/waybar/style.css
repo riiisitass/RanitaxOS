@@ -44,7 +44,8 @@ window#waybar {
     font-weight: bold;
 }
 
-#custom-asus, #custom-gpu, #network, #pulseaudio, #battery, #tray, #custom-notificaciones {
+#custom-asus, #custom-gpu, #network, #pulseaudio, #battery, #tray, #custom-notificaciones,
+#custom-updates, #idle_inhibitor, #custom-nightlight, #bluetooth, #mpris, #custom-control {
     padding: 0 6px;
 }
 
@@ -75,4 +76,28 @@ tooltip {
     padding: 0 12px;
     margin: 4px 6px;
     font-weight: bold;
+}
+
+/* Actualizaciones pendientes: aviso suave; sin pendientes, el módulo no se ve. */
+#custom-updates.pendientes {
+    color: #e0af68;
+}
+
+/* Activos: verde rana. */
+#idle_inhibitor.activated, #custom-nightlight.on, #bluetooth.connected {
+    color: #9ece6a;
+}
+
+#bluetooth.off, #bluetooth.disabled {
+    color: #565f89;
+}
+
+#mpris {
+    color: #a9b1d6;
+    font-style: italic;
+}
+
+#custom-control:hover, #custom-rana:hover, #custom-notificaciones:hover {
+    background: #2f344d;
+    border-radius: 8px;
 }

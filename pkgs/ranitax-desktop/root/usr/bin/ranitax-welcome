@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# RanitaxOS: bienvenida del primer inicio (como Mint Welcome o Manjaro Hello). No aparece en el USB en vivo.
+marca=${XDG_CONFIG_HOME:-$HOME/.config}/ranitax/bienvenida-vista
+[[ ${1:-} == --siempre ]] || { [[ -d /run/archiso || -e $marca ]] && exit 0; }
+while true; do
+    op=$(printf '%s\n' \
+        "󰚰  Actualizar el sistema ahora" \
+        "󰏖  Instalar más aplicaciones (Tienda)" \
+        "󰒓  Centro de control" \
+        "󰌌  Ver los atajos de teclado" \
+        "󰂯  Configurar Bluetooth" \
+        "󰁯  Puntos de restauración (instantáneas)" \
+        "󰄬  Listo, no volver a mostrar" |
+        rofi -dmenu -i -no-custom -p "🐸 Bienvenido a RanitaxOS" \
+             -mesg "Tu escritorio está listo. Elige un primer paso o ciérralo con Esc.") || exit 0
+    case $op in
+        *Actualizar*)   kitty --title "Actualizar RanitaxOS" -e bash -c "ribbit update; read -rp 'Enter para cerrar…'" ;;
+        *Tienda*)       gnome-software & ;;
+        *Centro*)       ranitax-control ;;
+        *atajos*)       ranitax-keys ;;
+        *Bluetooth)     ranitax-bluetooth & ;;
+        *restauración*) btrfs-assistant & ;;
+        *Listo*)        mkdir -p "${marca%/*}"; touch "$marca"; exit 0 ;;
+    esac
+done

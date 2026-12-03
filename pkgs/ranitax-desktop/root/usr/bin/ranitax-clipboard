@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# RanitaxOS: historial del portapapeles (Super+V), como el de Windows o Pop!_OS. Lo guarda cliphist.
+sel=$(cliphist list | rofi -dmenu -i -p "Portapapeles" -display-columns 2) || exit 0
+cliphist decode <<<"$sel" | wl-copy
