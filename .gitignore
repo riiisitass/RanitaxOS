@@ -1,0 +1,7 @@
+out/
+work/
+*.iso
+vm/ranitax-test
+keys/*
+!keys/FINGERPRINT
+.built-state
