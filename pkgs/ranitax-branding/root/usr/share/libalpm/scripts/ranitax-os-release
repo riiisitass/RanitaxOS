@@ -1,0 +1,7 @@
+#!/bin/sh
+# Lo ejecuta ranitax-os-release.hook. Ver el comentario del hook.
+set -e
+install -m644 /usr/share/ranitax/os-release /usr/lib/os-release
+# /etc/os-release es un enlace a /usr/lib/os-release; se repone si falta.
+[ -e /etc/os-release ] || ln -s ../usr/lib/os-release /etc/os-release
+# /etc/issue no se toca: el de Arch es "\S{PRETTY_NAME} \r (\l)" y agetty ya muestra "RanitaxOS" desde os-release.

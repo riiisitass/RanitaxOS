@@ -1,0 +1,8 @@
+NAME="RanitaxOS"
+PRETTY_NAME="RanitaxOS"
+ID=ranitaxos
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;158;206;106"
+HOME_URL=""
+LOGO=ranitax-logo

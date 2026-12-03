@@ -1,0 +1,106 @@
+#!/usr/bin/env bats
+# Task 6: arte y ranitax-branding.
+# Ejecutar dentro de WSL como builder, desde la raíz del repo:  bats tests/art/
+# Los tests del paquete necesitan antes scripts/build-repo.sh.
+
+ART=out/art
+PALCHECK=tests/config/palette-check.py
+
+setup_file() {
+    cd "$BATS_TEST_DIRNAME/../.." || exit 1
+    # render.sh no debe depender del directorio actual: se lanza desde otro sitio.
+    repo=$PWD
+    (cd /tmp && bash "$repo/art/render.sh") >&3 2>&1
+}
+
+setup() { cd "$BATS_TEST_DIRNAME/../.." || exit 1; }
+
+tam() { identify -format '%wx%h' "$1"; }
+
+@test "los 5 fondos existen y miden 2560x1440" {
+    run bash -c "ls $ART/backgrounds/*.png | xargs -n1 basename | sort | tr '\n' ' '"
+    [ "$output" = "charca.png lirios.png minimal.png noche.png pixel.png " ]
+    for f in $ART/backgrounds/*.png; do
+        [ "$(tam "$f")" = 2560x1440 ] || { echo "$f mide $(tam "$f")"; return 1; }
+    done
+}
+
+@test "fastfetch 256x256, SDDM 1920x1080 y logo 512x512" {
+    [ "$(tam $ART/fastfetch-frog.png)" = 256x256 ]
+    [ "$(tam $ART/sddm-bg.png)" = 1920x1080 ]
+    [ "$(tam $ART/ranitax-logo.png)" = 512x512 ]
+    [ -s $ART/ranitax-logo.svg ]
+}
+
+@test "los colores dominantes de los fondos y del fondo de SDDM están en la paleta" {
+    run python3 $PALCHECK $ART/backgrounds/*.png $ART/sddm-bg.png
+    echo "$output"
+    [ "$status" -eq 0 ]
+}
+
+@test "palette-check rechaza una imagen fuera de la paleta" {
+    magick -size 64x64 xc:'#ff00ff' "$BATS_TEST_TMPDIR/mal.png"
+    run python3 $PALCHECK "$BATS_TEST_TMPDIR/mal.png"
+    [ "$status" -ne 0 ]
+}
+
+@test "palette-check --css: acepta la paleta (también rgba) y rechaza otros colores" {
+    printf 'a { color: #9ece6a; background: rgba(26, 27, 38, 0.8); }\n' > "$BATS_TEST_TMPDIR/ok.css"
+    printf 'a { color: #123456; }\n' > "$BATS_TEST_TMPDIR/mal.css"
+    run python3 $PALCHECK --css "$BATS_TEST_TMPDIR/ok.css"
+    [ "$status" -eq 0 ]
+    run python3 $PALCHECK --css "$BATS_TEST_TMPDIR/mal.css"
+    [ "$status" -ne 0 ]
+    [[ $output == *"#123456"* ]]
+}
+
+@test "render.sh no usa rutas absolutas del usuario" {
+    run grep -nE '/mnt/c|/home/|Users|USERPROFILE|\$HOME' art/render.sh
+    [ "$status" -ne 0 ]
+}
+
+@test "os-release: RanitaxOS, ID=ranitaxos, ID_LIKE=arch, LOGO y HOME_URL vacío" {
+    f=pkgs/ranitax-branding/root/usr/share/ranitax/os-release
+    ( set -e; source "$f"
+      [ "$NAME" = RanitaxOS ] && [ "$PRETTY_NAME" = RanitaxOS ] && [ "$ID" = ranitaxos ] &&
+      [ "$ID_LIKE" = arch ] && [ "$LOGO" = ranitax-logo ] && [ -z "${HOME_URL-}" ] )
+}
+
+@test "el hook se dispara con filesystem y con ranitax-branding" {
+    f=pkgs/ranitax-branding/root/usr/share/libalpm/hooks/ranitax-os-release.hook
+    grep -qx 'Target = filesystem' "$f"
+    grep -qx 'Target = ranitax-branding' "$f"
+    grep -qx 'When = PostTransaction' "$f"
+}
+
+@test "el paquete construido trae fondos, logo, os-release y hook (y no pisa archivos de filesystem)" {
+    pkg=$(ls /srv/ranitax-repo/ranitax-branding-*.pkg.tar.zst | sort -V | tail -1)
+    [ -n "$pkg" ]
+    run bsdtar -tf "$pkg"
+    for p in usr/share/backgrounds/ranitax/charca.png usr/share/backgrounds/ranitax/pixel.png \
+             usr/share/pixmaps/ranitax-logo.svg usr/share/pixmaps/ranitax-logo.png \
+             usr/share/ranitax/fastfetch-frog.png usr/share/ranitax/sddm-bg.png \
+             usr/share/ranitax/os-release \
+             usr/share/libalpm/hooks/ranitax-os-release.hook usr/share/libalpm/scripts/ranitax-os-release; do
+        grep -qx "$p" <<<"$output" || { echo "falta $p"; return 1; }
+    done
+    ! grep -qxE 'usr/lib/os-release|etc/issue|etc/os-release' <<<"$output"
+}
+
+@test "en un chroot: tras instalar y tras reinstalar filesystem, /etc/os-release es RanitaxOS" {
+    tmp=$(mktemp -d)
+    sudo mkarchroot -C scripts/chroot-pacman.conf "$tmp/root" base >/dev/null
+    sudo install -m644 /etc/pacman.d/cachyos-mirrorlist "$tmp/root/etc/pacman.d/cachyos-mirrorlist"
+    ns() { sudo arch-nspawn -C scripts/chroot-pacman.conf "$tmp/root" --bind-ro="$PWD/out/repo:/srv/ranitax-repo" "$@"; }
+    # Caché propia: la del sistema (compartida por arch-nspawn) puede tener un paquete viejo con el mismo nombre.
+    sudo mkdir -p "$tmp/root/var/cache/ranitax-test"
+    ns pacman -Sy --noconfirm --cachedir /var/cache/ranitax-test ranitax-keyring ranitax-branding >/dev/null
+    uno=$(sudo cat "$tmp/root/etc/os-release"); issue=$(sudo cat "$tmp/root/etc/issue")
+    ns pacman -S --noconfirm --cachedir /var/cache/ranitax-test filesystem >/dev/null
+    dos=$(sudo cat "$tmp/root/etc/os-release"); issue2=$(sudo cat "$tmp/root/etc/issue")
+    sudo rm -rf "$tmp"
+    [[ $uno == *"ID=ranitaxos"* ]]
+    [[ $dos == *"ID=ranitaxos"* ]]
+    # /etc/issue de Arch toma el nombre de os-release (agetty expande \S{PRETTY_NAME}).
+    [[ $issue == *'\S{PRETTY_NAME}'* && $issue2 == *'\S{PRETTY_NAME}'* ]]
+}

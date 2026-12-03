@@ -118,6 +118,14 @@ build_dir() {  # <carpeta> <dir-repo> <nombre-repo>
     mv "$STATE.tmp" "$STATE"
 }
 
+# ranitax-branding empaqueta el arte generado (art/render.sh → out/art); se copia a su carpeta (no está en git).
+if [[ -f pkgs/ranitax-branding/PKGBUILD ]]; then
+    msg "Generando el arte"
+    bash art/render.sh >/dev/null
+    rm -rf pkgs/ranitax-branding/art
+    cp -r out/art pkgs/ranitax-branding/art
+fi
+
 shopt -s nullglob
 for d in pkgs/aur/*/; do build_dir "${d%/}" "$REPO" ranitax; done
 for d in pkgs/ranitax-*/ pkgs/ribbit/; do

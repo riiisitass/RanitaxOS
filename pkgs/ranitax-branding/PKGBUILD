@@ -1,0 +1,26 @@
+# Mantenedor: RanitaxOS
+pkgname=ranitax-branding
+pkgver=2026.12.03
+pkgrel=1
+pkgdesc='Identidad de RanitaxOS: fondos, logo y os-release 🐸'
+arch=('any')
+url='https://ranitaxos.invalid'
+# Código: GPL-3.0-or-later. Arte: la rana de frogcam, del autor (licencia del arte pendiente, ver §9 del diseño).
+license=('GPL-3.0-or-later')
+depends=('filesystem')
+
+# art/ es la salida de art/render.sh; build-repo.sh la copia aquí antes de compilar (no está en git).
+package() {
+  cd "$startdir"
+  [[ -d art/backgrounds ]] || { echo "Falta art/: ejecuta antes scripts/build-repo.sh o art/render.sh" >&2; return 1; }
+  install -Dm644 -t "$pkgdir/usr/share/backgrounds/ranitax/" art/backgrounds/*.png
+  install -Dm644 art/ranitax-logo.svg "$pkgdir/usr/share/pixmaps/ranitax-logo.svg"
+  install -Dm644 art/ranitax-logo.png "$pkgdir/usr/share/pixmaps/ranitax-logo.png"
+  install -Dm644 art/fastfetch-frog.png "$pkgdir/usr/share/ranitax/fastfetch-frog.png"
+  install -Dm644 art/sddm-bg.png "$pkgdir/usr/share/ranitax/sddm-bg.png"
+  install -Dm644 -t "$pkgdir/usr/share/ranitax/" root/usr/share/ranitax/os-release
+  install -Dm644 root/usr/share/libalpm/hooks/ranitax-os-release.hook \
+    "$pkgdir/usr/share/libalpm/hooks/ranitax-os-release.hook"
+  install -Dm755 root/usr/share/libalpm/scripts/ranitax-os-release \
+    "$pkgdir/usr/share/libalpm/scripts/ranitax-os-release"
+}

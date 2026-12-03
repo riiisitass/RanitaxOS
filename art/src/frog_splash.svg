@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b2e07f"/>
+      <stop offset="1" stop-color="#8ec45a"/>
+    </linearGradient>
+  </defs>
+  <!-- frog mark (centered, top) -->
+  <g transform="translate(96,8) scale(0.52)">
+    <path d="M128,74 C190,74 210,118 210,156 C210,198 172,220 128,220 C84,220 46,198 46,156 C46,118 66,74 128,74 Z" fill="url(#skin)"/>
+    <ellipse cx="128" cy="178" rx="52" ry="38" fill="#c3e894" opacity="0.5"/>
+    <circle cx="86" cy="84" r="40" fill="url(#skin)"/>
+    <circle cx="170" cy="84" r="40" fill="url(#skin)"/>
+    <circle cx="86" cy="82" r="25" fill="#eef2ff"/>
+    <circle cx="170" cy="82" r="25" fill="#eef2ff"/>
+    <circle cx="91" cy="86" r="12.5" fill="#1a1b26"/>
+    <circle cx="165" cy="86" r="12.5" fill="#1a1b26"/>
+    <circle cx="85.5" cy="80.5" r="4.5" fill="#ffffff"/>
+    <circle cx="159.5" cy="80.5" r="4.5" fill="#ffffff"/>
+    <circle cx="117" cy="150" r="4.5" fill="#5f8a39"/>
+    <circle cx="139" cy="150" r="4.5" fill="#5f8a39"/>
+    <path d="M84,168 Q128,208 172,168" fill="none" stroke="#5f8a39" stroke-width="7.5" stroke-linecap="round"/>
+  </g>
+  <!-- wordmark -->
+  <text x="160" y="150" text-anchor="middle" font-family="'Cascadia Mono','Consolas',monospace" font-size="38" font-weight="bold" letter-spacing="1">
+    <tspan fill="#c0caf5">FROG</tspan><tspan fill="#9ece6a">CAM</tspan>
+  </text>
+  <!-- tagline -->
+  <text x="160" y="172" text-anchor="middle" font-family="'Consolas',monospace" font-size="12" letter-spacing="3" fill="#565f89">ESCÁNER MASIVO DE CÁMARAS IP</text>
+</svg>

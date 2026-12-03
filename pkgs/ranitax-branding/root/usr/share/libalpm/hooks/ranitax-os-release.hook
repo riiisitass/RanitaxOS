@@ -1,0 +1,13 @@
+# filesystem es dueño de /usr/lib/os-release y lo reescribe al actualizarse:
+# tras cada instalación o actualización de filesystem o de ranitax-branding se vuelve a poner la identidad de RanitaxOS.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = filesystem
+Target = ranitax-branding
+
+[Action]
+Description = Aplicando la identidad de RanitaxOS (os-release)...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/ranitax-os-release

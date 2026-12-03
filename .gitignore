@@ -5,3 +5,4 @@ vm/ranitax-test
 keys/*
 !keys/FINGERPRINT
 .built-state
+pkgs/ranitax-branding/art/
