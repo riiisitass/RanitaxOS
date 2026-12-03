@@ -32,7 +32,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("ranitax-welcome")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme Tokyonight-Dark")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme WhiteSur-green-dark")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Classic")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface font-name 'Inter 11'")
     -- Color de acento verde rana en las apps GNOME (libadwaita).

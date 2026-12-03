@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-//@ pragma IconTheme Papirus-Dark
+//@ pragma IconTheme WhiteSur-green-dark
 // RanitaxOS "Charca": la interfaz del escritorio, hecha con Quickshell. La arranca ranitax-shell.
 // Por pantalla: fondo, barra y dock. Una vez: paneles (lanzador, centro de control, apagado, atajos,
 // fondos, portapapeles, bienvenida), notificaciones emergentes y los atajos/IPC que los abren.

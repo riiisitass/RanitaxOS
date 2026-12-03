@@ -2,7 +2,7 @@
 configuration {
     modi: "drun,run,window";
     show-icons: true;
-    icon-theme: "Papirus-Dark";
+    icon-theme: "WhiteSur-green-dark";
     font: "Inter 12";
     display-drun: "🐸";
     display-run: "▶";

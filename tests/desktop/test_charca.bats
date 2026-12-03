@@ -89,3 +89,16 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     grep -q 'hyprpaper.conf' "$Q/Fondos.qml"
     grep -q 'path = %s' "$Q/Fondos.qml"
 }
+
+@test "íconos: GTK, Qt, Rofi, Hyprland y la interfaz usan WhiteSur verde, que viene como dependencia" {
+    R="$BATS_TEST_DIRNAME/../../pkgs/ranitax-desktop"
+    t=WhiteSur-green-dark
+    grep -qx "gtk-icon-theme-name=$t" "$R/root/etc/skel/.config/gtk-3.0/settings.ini"
+    grep -qx "gtk-icon-theme-name=$t" "$R/root/etc/skel/.config/gtk-4.0/settings.ini"
+    grep -qx "icon_theme=$t" "$R/root/etc/skel/.config/qt6ct/qt6ct.conf"
+    grep -Fq "icon-theme: \"$t\";" "$R/root/etc/skel/.config/rofi/config.rasi"
+    grep -Fq "icon-theme $t" "$R/root/etc/skel/.config/hypr/hyprland.lua"
+    grep -qx "//@ pragma IconTheme $t" "$R/root/etc/xdg/quickshell/ranitax/shell.qml"
+    grep -q "'whitesur-icon-theme'" "$R/PKGBUILD"
+    grep -q -- "-t default green" "$BATS_TEST_DIRNAME/../../pkgs/aur/whitesur-icon-theme/PKGBUILD"
+}

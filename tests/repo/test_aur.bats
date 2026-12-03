@@ -5,7 +5,8 @@
 
 # Los que el diseño y docs/hechos-verificados.md mandan vendorizar (solo AUR o fuera del alcance de [cachyos]).
 EXPECTED=(supergfxctl calamares proton-ge-custom-bin papirus-folders bibata-cursor-theme-bin
-          tokyonight-gtk-theme-git heroic-games-launcher-bin paru)
+          tokyonight-gtk-theme-git heroic-games-launcher-bin paru
+          quickshell whitesur-icon-theme)
 
 setup() {
     cd "$BATS_TEST_DIRNAME/../.." || exit 1

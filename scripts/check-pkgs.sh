@@ -25,8 +25,8 @@ PKGS=(
     snapper snap-pac grub grub-btrfs btrfs-progs efibootmgr os-prober
     # Escritorio
     hyprland hyprlock hypridle hyprpaper hyprpolkitagent waybar rofi swaync kitty starship fastfetch
-    thunar librewolf qt6ct kvantum papirus-icon-theme papirus-folders bibata-cursor-theme-bin tokyonight-gtk-theme-git
-    inter-font ttf-jetbrains-mono-nerd sddm
+    thunar librewolf qt6ct kvantum papirus-icon-theme papirus-folders whitesur-icon-theme bibata-cursor-theme-bin tokyonight-gtk-theme-git
+    inter-font ttf-jetbrains-mono-nerd sddm quickshell
     gnome-keyring libsecret xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-user-dirs
     networkmanager pipewire wireplumber flatpak zram-generator
     # Gaming (§3.6)

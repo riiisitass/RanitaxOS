@@ -89,3 +89,10 @@ Build del 2026-12-03 (`out/namcap.log`). Ningún aviso pide cambios; los errores
 - Único cambio además del `pkgrel`: `DISTRIBUTOR` (sale en `qs --version` y en los informes de fallos).
 - Cuando Arch publique `0.3.2-2` o una versión nueva, la suya gana (2 > 1.1) y esta carpeta se puede borrar.
   Si las Qt vuelven a avanzar sin que Arch recompile, subir `pkgrel` (1.2…) y volver a construir.
+
+## whitesur-icon-theme
+- AUR `96a14475f7e05f7e0315b416c7faf03b5f2b5c60` (2026-09-10), versión 2026.09.10-1. Uso: R (escritorio).
+- Íconos estilo macOS que pidió el autor (2026-12-03) en lugar de Papirus. Fuente: tarball de GitHub, sha256 comprobada.
+- Se leyó el `install.sh` de upstream que ejecuta el PKGBUILD: solo copia archivos, crea enlaces y regenera la caché.
+- **Cambio local** (`pkgrel=1.1`): instala también la variante verde (`-t default green`); el sistema usa
+  `WhiteSur-green-dark`. Papirus se queda instalado como respaldo.
