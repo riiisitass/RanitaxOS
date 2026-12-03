@@ -1,4 +1,4 @@
-# RanitaxOS: instala Arch Linux en WSL2 para construir la ISO.
+﻿# RanitaxOS: instala Arch Linux en WSL2 para construir la ISO.
 # Ejecutar en PowerShell COMO ADMINISTRADOR. Puede pedir reiniciar el PC.
 $ErrorActionPreference = 'Stop'
 
@@ -9,6 +9,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host "==> Instalando WSL y Arch Linux (puede tardar unos minutos)..." -ForegroundColor Green
+wsl --install --no-distribution
 wsl --install -d archlinux --no-launch
 $code = $LASTEXITCODE
 
