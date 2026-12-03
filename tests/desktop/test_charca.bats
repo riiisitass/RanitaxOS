@@ -54,15 +54,17 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     [ ! -e "$BATS_TEST_TMPDIR/waybar" ]
 }
 
-@test "ranitax-shell: tras 3 caídas en un minuto abre Waybar, swaync y el fondo clásico" {
-    stub qs 'echo x >> "$BATS_TEST_TMPDIR/intentos"; exit 1'
+@test "ranitax-shell: tras 3 caídas reintenta por software y tras otras 3 abre la interfaz clásica" {
+    stub qs 'echo "${QT_QUICK_BACKEND:-gpu}" >> "$BATS_TEST_TMPDIR/intentos"; exit 1'
     stub waybar 'echo waybar >> "$BATS_TEST_TMPDIR/clasica"'
     stub swaync 'echo swaync >> "$BATS_TEST_TMPDIR/clasica"'
     stub ranitax-wallpaper-start 'echo fondo >> "$BATS_TEST_TMPDIR/clasica"'
     stub notify-send 'exit 0'
     RANITAX_ESPERA=0 run timeout 10 bash $R/usr/bin/ranitax-shell
     [ "$status" -eq 0 ]
-    [ "$(wc -l < "$BATS_TEST_TMPDIR/intentos")" -eq 3 ]
+    [ "$(grep -cx gpu "$BATS_TEST_TMPDIR/intentos")" -eq 3 ]
+    [ "$(grep -cx software "$BATS_TEST_TMPDIR/intentos")" -eq 3 ]
+    [ "$(wc -l < "$BATS_TEST_TMPDIR/intentos")" -eq 6 ]
     sleep 0.3
     grep -qx waybar "$BATS_TEST_TMPDIR/clasica"
     grep -qx swaync "$BATS_TEST_TMPDIR/clasica"

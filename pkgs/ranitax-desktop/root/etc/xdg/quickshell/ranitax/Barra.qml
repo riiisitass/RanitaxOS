@@ -101,7 +101,7 @@ PanelWindow {
         // Botón de instalar (solo en el USB en vivo)
         Rectangle {
             visible: Estado.enVivo
-            implicitWidth: filaInstalar.implicitWidth + 24
+            implicitWidth: filaInstalar.implicitWidth + (barra.width >= 1100 ? 24 : 18)
             implicitHeight: 32
             radius: 16
             color: zonaInstalar.containsMouse ? Tema.verdeClaro : Tema.verde
@@ -112,7 +112,8 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 6
                 Icono { text: "󰋊"; color: Tema.fondo; tam: 15 }
-                Texto { text: "Instalar RanitaxOS"; color: Tema.fondo; font.weight: Font.DemiBold }
+                // En pantallas angostas (o con escala grande) queda solo el ícono.
+                Texto { visible: barra.width >= 1100; text: "Instalar RanitaxOS"; color: Tema.fondo; font.weight: Font.DemiBold }
             }
             MouseArea {
                 id: zonaInstalar

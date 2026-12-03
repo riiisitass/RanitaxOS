@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # RanitaxOS: arranca la interfaz Charca (Quickshell: barra, dock, fondo, paneles y notificaciones).
-# Si se cae, la vuelve a abrir. Si se cae 3 veces en menos de un minuto (p. ej. Quickshell roto tras una
-# actualización de Qt), pasa a la interfaz clásica (Waybar + swaync + fondo) para no dejar el escritorio vacío.
+# Si se cae, la vuelve a abrir. Si se cae 3 veces en menos de un minuto:
+#   1.º prueba otra vez dibujando por software (QT_QUICK_BACKEND=software): sirve cuando falla la gráfica
+#       (drivers rotos tras una actualización, VMs como VirtualBox donde EGL no crea la superficie);
+#   2.º si también falla así, pasa a la interfaz clásica (Waybar + swaync + fondo) para no dejar el escritorio vacío.
 # RANITAX_QS y RANITAX_ESPERA solo los usan los tests.
 qs_cmd=${RANITAX_QS:-qs}
 espera=${RANITAX_ESPERA:-2}
@@ -23,6 +25,10 @@ while true; do
         ((ahora - t < 60)) && recientes+=("$t")
     done
     fallos=("${recientes[@]}" "$ahora")
-    ((${#fallos[@]} >= 3)) && clasica
+    if ((${#fallos[@]} >= 3)); then
+        [[ ${QT_QUICK_BACKEND:-} == software ]] && clasica
+        export QT_QUICK_BACKEND=software
+        fallos=()
+    fi
     sleep "$espera"
 done
