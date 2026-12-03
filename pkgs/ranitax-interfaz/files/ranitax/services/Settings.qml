@@ -88,6 +88,12 @@ Singleton {
     readonly property string sysWalls: Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax"
     readonly property string neutralWall: sysWalls + "/animados/nebulosa.mp4"
     readonly property string frogWall: sysWalls + "/charca.png"
+    // Fondo que va con cada estilo (el mismo de su vista previa en la bienvenida); los demás, la nebulosa.
+    readonly property var styleWalls: ({
+        minimal: sysWalls + "/animados/montanas.mp4",
+        muelle: sysWalls + "/animados/aurora.mp4",
+        clasico: sysWalls + "/serpantium.jpg"
+    })
 
     // Valores de fábrica de todo lo visual (= estilo «Órbita», el original de Quantum). Los estilos se
     // aplican encima de esto, así un estilo siempre se ve igual.
@@ -215,10 +221,12 @@ Singleton {
     // salvo que el estilo traiga uno.
     function applyStyle(id: string, values: var): void {
         const v = _deepMerge(defaults, values || {});
-        // Al salir de Ranitax, el fondo y los íconos de la rana se cambian (un fondo propio se respeta).
+        // RanitaxOS: cada estilo trae el fondo que le va, pero solo si el actual es uno de los del
+        // sistema (un fondo propio se respeta). La rana queda solo en el estilo Ranitax.
+        if (id !== "ranitax" && values?.appearance?.wallpaper === undefined
+                && String(adapter.appearance.wallpaper).indexOf(sysWalls + "/") === 0)
+            v.appearance.wallpaper = styleWalls[id] || neutralWall;
         if (id !== "ranitax" && adapter.ui.style === "ranitax") {
-            if (values?.appearance?.wallpaper === undefined && adapter.appearance.wallpaper === frogWall)
-                v.appearance.wallpaper = neutralWall;
             if (values?.appearance?.iconTheme === undefined && adapter.appearance.iconTheme === "whitesur")
                 v.appearance.iconTheme = "papirus";
         }

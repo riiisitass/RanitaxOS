@@ -145,3 +145,13 @@ exit 0'
         [ "$n" -eq "$g" ] || { echo "$f: $n Shape, $g protegidos"; return 1; }
     done
 }
+
+@test "Minimal: barra flotante (no la franja blanca de lado a lado) y cada estilo con su fondo" {
+    grep -q '"topBar": { "floating": true' "$Q/styles/6-minimal.json"
+    grep -q 'layout: { topBar: { floating: true, showApp: false } }' "$Q/modules/welcome/Welcome.qml"
+    for w in 'minimal: sysWalls + "/animados/montanas.mp4"' 'muelle: sysWalls + "/animados/aurora.mp4"' 'clasico: sysWalls + "/serpantium.jpg"'; do
+        grep -qF "$w" "$Q/services/Settings.qml" || { echo "falta $w"; return 1; }
+    done
+    # un fondo propio (fuera de /usr/share/backgrounds/ranitax) no se cambia al elegir estilo
+    grep -qF 'String(adapter.appearance.wallpaper).indexOf(sysWalls + "/") === 0' "$Q/services/Settings.qml"
+}

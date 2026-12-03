@@ -91,9 +91,9 @@ PanelWindow {
                                      dock: { floating: true, align: "center", size: "large", showSearch: false },
                                      windows: { corners: "round", buttonsLeft: true, animations: "smooth" } } },
         { id: "minimal", name: "Minimal", tag: "",
-          desc: "Claro y limpio: la barra se esconde sola.",
+          desc: "Claro y limpio: el dock se esconde solo.",
           style: "minimal", values: { appearance: { mode: "light", accent: "#5B5BD6", panelOpacity: 0.92 },
-                                      layout: { topBar: { floating: false, showApp: false } },
+                                      layout: { topBar: { floating: true, showApp: false } },
                                       dock: { autohide: true, showSearch: false },
                                       windows: { corners: "round", animations: "smooth", openAnimation: "fade" } } },
     ]
