@@ -2,7 +2,7 @@
 pkgname=ribbit
 pkgver=0.2.0
 pkgrel=1
-pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás 🐸'
+pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')

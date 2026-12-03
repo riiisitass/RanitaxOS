@@ -5,7 +5,7 @@ set -euo pipefail
 qs -c ranitax ipc call shell wallpapers >/dev/null 2>&1 && exit 0
 dir=/usr/share/backgrounds/ranitax
 elegido=$(find "$dir" ~/Imágenes ~/Pictures -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \) 2>/dev/null |
-          sort | rofi -dmenu -i -p "🐸 Fondo") || exit 0
+          sort | rofi -dmenu -i -p "Fondo") || exit 0
 [[ -f $elegido ]] || exit 0
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprpaper.conf
 mkdir -p "$(dirname "$conf")"

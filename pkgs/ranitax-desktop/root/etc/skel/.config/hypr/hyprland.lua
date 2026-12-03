@@ -1,4 +1,4 @@
--- RanitaxOS: Hyprland 🐸 (Hyprland >= 0.55 se configura en Lua)
+-- RanitaxOS: Hyprland (Hyprland >= 0.55 se configura en Lua)
 -- Este archivo es tuyo: ribbit update no lo toca. Para volver al de RanitaxOS: ribbit theme reset
 
 -- Paleta rana (frogcam, base Tokyo Night). hyprlock usa la misma en colors.conf.
@@ -138,7 +138,7 @@ hl.bind(mod .. " + W", shell("wallpapers"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("ranitax-centro sistema"))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
 -- Fn+F5 en ASUS: siguiente perfil de ventilador
-hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next && notify-send -a ribbit '🐸 Ventilador' \"$(/usr/lib/ranitax/waybar-asus)\""))
+hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next && notify-send -a ribbit 'Ventilador' \"$(/usr/lib/ranitax/waybar-asus)\""))
 hl.bind("Print", hl.dsp.exec_cmd("ranitax-screenshot zona"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("ranitax-screenshot completa"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("ranitax-screenshot editar"))

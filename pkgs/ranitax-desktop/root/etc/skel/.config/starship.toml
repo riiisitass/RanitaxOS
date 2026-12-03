@@ -1,10 +1,10 @@
-# RanitaxOS: prompt de Starship 🐸
+# RanitaxOS: prompt de Starship
 format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
 add_newline = true
 
 [character]
-success_symbol = "[🐸 ❯](bold #9ece6a)"
-error_symbol = "[🐸 ❯](bold #f7768e)"
+success_symbol = "[❯](bold #9ece6a)"
+error_symbol = "[❯](bold #f7768e)"
 
 [directory]
 style = "bold #7aa2f7"

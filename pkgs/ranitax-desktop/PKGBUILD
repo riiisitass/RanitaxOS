@@ -2,7 +2,7 @@
 pkgname=ranitax-desktop
 pkgver=2026.12.03
 pkgrel=8
-pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos 🐸'
+pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')

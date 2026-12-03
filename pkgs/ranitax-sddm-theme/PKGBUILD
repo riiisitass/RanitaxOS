@@ -2,7 +2,7 @@
 pkgname=ranitax-sddm-theme
 pkgver=2026.12.03
 pkgrel=2
-pkgdesc='Pantalla de inicio de sesión de RanitaxOS (tema SDDM rana) 🐸'
+pkgdesc='Pantalla de inicio de sesión de RanitaxOS (tema SDDM rana)'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')

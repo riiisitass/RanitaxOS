@@ -17,9 +17,9 @@ ribbit_say() {
     local fd=1
     [[ $nivel == err || $nivel == warn ]] && fd=2
     if [[ -t $fd && -z ${NO_COLOR:-} ]]; then
-        printf '\e[38;2;%sm🐸 %s\e[0m\n' "$color" "$*" >&"$fd"
+        printf '\e[38;2;%sm› %s\e[0m\n' "$color" "$*" >&"$fd"
     else
-        printf '🐸 %s\n' "$*" >&"$fd"
+        printf '› %s\n' "$*" >&"$fd"
     fi
 }
 

@@ -4,7 +4,7 @@ configuration {
     show-icons: true;
     icon-theme: "WhiteSur-green-dark";
     font: "Inter 12";
-    display-drun: "🐸";
+    display-drun: "Apps";
     display-run: "▶";
     display-window: "▢";
     drun-display-format: "{name}";

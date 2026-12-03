@@ -86,7 +86,7 @@ Boot0000* Windows Boot Manager	HD()"
 @test "cada línea tiene el formato emoji nombre: detalle" {
     run "$RIBBIT" doctor
     while IFS= read -r l; do
-        [[ -z $l || $l == "🐸"* ]] && continue
+        [[ -z $l || $l == "›"* ]] && continue
         [[ $l =~ ^(🟢|🟡|🔴)\ [^:]+:\ .+ ]] || { echo "mala línea: $l"; return 1; }
     done <<<"$output"
 }

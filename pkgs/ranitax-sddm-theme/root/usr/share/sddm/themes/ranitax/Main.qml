@@ -1,4 +1,4 @@
-// RanitaxOS: tema de SDDM 🐸 (Qt 6)
+// RanitaxOS: tema de SDDM (Qt 6)
 import QtQuick
 import QtQuick.Controls.Basic
 

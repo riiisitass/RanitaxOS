@@ -2,7 +2,7 @@
 pkgname=ranitax-installer
 pkgver=2026.12.03
 pkgrel=1
-pkgdesc='Instalador de RanitaxOS: configuración de Calamares, identidad y post-install 🐸'
+pkgdesc='Instalador de RanitaxOS: configuración de Calamares, identidad y post-install'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')

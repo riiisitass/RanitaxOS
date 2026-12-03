@@ -17,7 +17,7 @@ while true; do
         "󰂯  Configurar Bluetooth" \
         "󰁯  Puntos de restauración (instantáneas)" \
         "󰄬  Listo, no volver a mostrar" |
-        rofi -dmenu -i -no-custom -p "🐸 Bienvenido a RanitaxOS" \
+        rofi -dmenu -i -no-custom -p "Bienvenido a RanitaxOS" \
              -mesg "Tu escritorio está listo. Elige un primer paso o ciérralo con Esc.") || exit 0
     case $op in
         *Actualizar*)   kitty --title "Actualizar RanitaxOS" -e bash -c "ribbit update; read -rp 'Enter para cerrar…'" ;;

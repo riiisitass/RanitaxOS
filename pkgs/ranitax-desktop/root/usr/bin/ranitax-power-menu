@@ -3,7 +3,7 @@
 # Con la interfaz abierta se usa su panel; si no (interfaz clásica de respaldo), el menú de Rofi de abajo.
 qs -c ranitax ipc call shell session >/dev/null 2>&1 && exit 0
 op=$(printf '%s\n' "󰌾  Bloquear" "󰍃  Cerrar sesión" "󰤄  Suspender" "󰜉  Reiniciar" "󰐥  Apagar" |
-     rofi -dmenu -i -p "🐸" -no-custom) || exit 0
+     rofi -dmenu -i -p "Sesión" -no-custom) || exit 0
 case $op in
     *Bloquear) loginctl lock-session ;;
     *"Cerrar sesión") hyprctl dispatch 'hl.dsp.exit()' ;;

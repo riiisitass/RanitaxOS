@@ -255,12 +255,6 @@ Variants {
                 Row {
                     anchors.centerIn: parent
                     spacing: 8
-                    Image {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 18; height: 18
-                        source: Theme.mark
-                        sourceSize: Qt.size(36, 36)
-                    }
                     Txt { anchors.verticalCenter: parent.verticalCenter; text: Qt.formatTime(clock.date, "HH:mm"); color: "white"; font.weight: Font.Bold; font.pixelSize: 13 }
                 }
             }

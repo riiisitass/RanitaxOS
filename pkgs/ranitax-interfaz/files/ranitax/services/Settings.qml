@@ -107,7 +107,7 @@ Singleton {
         appearance: { mode: "dark", dynamicColors: false, accent: "#6A5CFF", panelOpacity: 0.86, blur: true, textScale: 1.0, glassTint: "",
                       glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9, cursorTrail: false },
         layout: { style: "split", topBar: { floating: true, showApp: true, island: true } },
-        dock: { floating: true, align: "center", size: "medium", autohide: false, showSearch: true, showStart: true, showTray: true, showUpdates: true, showQuarki: true,
+        dock: { floating: true, align: "center", size: "medium", autohide: false, showSearch: true, showStart: true, showTray: true, showUpdates: true, showQuarki: false,
                 position: "bottom", shape: "auto", opacity: -1, showClock: true, showDesktop: false, showSysmon: false, showWeather: false,
                 order: ["start", "search", "quarki", "apps", "weather", "sysmon", "tray", "clock", "desktop"] },
         clock: { format24h: true, showDate: true, showSeconds: false },
@@ -415,7 +415,7 @@ Singleton {
                 property bool showStart: true
                 property bool showTray: true
                 property bool showUpdates: true
-                property bool showQuarki: true           // Quarki (el asistente) en la barra de tareas
+                property bool showQuarki: false          // Quarki (el asistente) en la barra de tareas (se activa en Personalizar)
                 property string position: "bottom"       // bottom | top (arriba: siempre en modo «una sola barra»)
                 property string shape: "auto"            // auto (según el estilo) | floating | attached | dock
                 property real opacity: -1                // fondo de la barra 0..1 (0 = totalmente transparente); -1 = según «vidrio»
