@@ -6,3 +6,8 @@ keys/*
 !keys/FINGERPRINT
 .built-state
 pkgs/ranitax-branding/art/
+
+# Fondos de Wallpaper Engine: solo uso personal del autor, no se redistribuyen
+fondos/
+# Vistas previas generadas de la mascota
+art/src/ranita/*.png

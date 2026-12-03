@@ -4,6 +4,7 @@
 #   create            crea la VM RanitaxOS-test (EFI, 4 vCPU, 6144 MB, VMSVGA 128 MB, NAT 2222 -> 22)
 #                     Sin 3D: con 3D, VirtualBox se cae dentro del driver AMD del anfitrión (amdxx64.dll) al abrir apps.
 #   fakewin           crea (en WSL) el disco de 40 GB con un Windows falso y lo conecta como disco de la VM
+#   pantalla          deja la VM a 1920x1080, escala 1 y pantalla completa (como el portátil real)
 #   boot [iso]        mete la ISO (por defecto la más nueva out\ranitaxos-*-test-x86_64.iso) y arranca la VM
 #   shot <nombre>     captura de pantalla en out\shots\<nombre>.png
 #   ssh "<cmd>"       ejecuta un comando en la VM (usuario: liveuser o, con -User, el del sistema instalado)
@@ -16,7 +17,7 @@
 # La llave SSH de pruebas es vm\ranitax-test (no está en git; la pública la instala ranitax-testkit, solo en ISOs -test).
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('create', 'fakewin', 'boot', 'shot', 'ssh', 'push', 'eject', 'reset', 'stop', 'destroy')]
+    [ValidateSet('create', 'fakewin', 'pantalla', 'boot', 'shot', 'ssh', 'push', 'eject', 'reset', 'stop', 'destroy')]
     [string]$Action,
     [Parameter(Position = 1)]
     [string]$Arg,
@@ -45,6 +46,16 @@ function Invoke-VBoxQuiet {
 }
 
 function Get-VmExists { (& $VBox list vms) -match "^`"$Name`"" }
+
+# Pantalla igual a la del portátil real (1920x1080, escala 1): sin esto VirtualBox copia el 125 % de Windows
+# (GUI/ScaleFactor 1.26) y la VM usa el tamaño de su ventana (~1523x732), así que todo se ve enorme.
+# Pantalla completa (Host+F para salir) para que quepan los 1920x1080 sin reescalar.
+function Set-VmPantalla {
+    Invoke-VBox setextradata $Name GUI/ScaleFactor 1
+    Invoke-VBox setextradata $Name GUI/Fullscreen true
+    Invoke-VBox setextradata $Name GUI/LastGuestSizeHint '1920,1080'
+    Invoke-VBox setextradata $Name VBoxInternal2/EfiGraphicsResolution 1920x1080
+}
 
 function Get-SshKey {
     # ssh rechaza llaves legibles por otros: se usa una copia con permisos solo para el usuario actual.
@@ -76,6 +87,7 @@ switch ($Action) {
             --mouse usbtablet --usbxhci on --audio-enabled off `
             --nic1 nat --natpf1 "ssh,tcp,127.0.0.1,$Port,,22"
         Invoke-VBox storagectl $Name --name SATA --add sata --controller IntelAhci --portcount 2 --bootable on
+        Set-VmPantalla
         Write-Host "VM $Name creada. Siguiente: vm.ps1 fakewin"
     }
     'fakewin' {
@@ -92,6 +104,10 @@ switch ($Action) {
         Invoke-VBox storageattach $Name --storagectl SATA --port 0 --device 0 --type hdd --medium $Disk
         Write-Host "Disco con Windows falso conectado: $Disk"
     }
+    'pantalla' {
+        Set-VmPantalla
+        Write-Host "VM $Name a 1920x1080 (escala 1, pantalla completa). Si está encendida: apágala y vuelve a arrancarla."
+    }
     'boot' {
         $iso = $Arg
         if (-not $iso) {
@@ -101,6 +117,7 @@ switch ($Action) {
         }
         Invoke-VBox storageattach $Name --storagectl SATA --port 1 --device 0 --type dvddrive --medium (Resolve-Path $iso)
         Invoke-VBox modifyvm $Name --boot1 dvd --boot2 disk
+        Set-VmPantalla
         $type = if ($Gui) { 'gui' } else { 'headless' }
         Invoke-VBox startvm $Name --type $type
     }

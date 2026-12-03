@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- RanitaxOS · ícono pequeño (16–64 px): solo la cabeza, contorno más grueso, sin detalles finos. -->
+  <g id="contorno" fill="#4a7330">
+    <ellipse cx="512" cy="590" rx="470" ry="330"/>
+    <circle cx="282" cy="330" r="214"/>
+    <circle cx="742" cy="330" r="214"/>
+  </g>
+  <g id="cabeza" fill="#b2e07f">
+    <ellipse cx="512" cy="590" rx="430" ry="290"/>
+    <circle cx="282" cy="330" r="174"/>
+    <circle cx="742" cy="330" r="174"/>
+  </g>
+  <g id="mejillas" fill="#ffb7a3" opacity="0.85">
+    <ellipse cx="206" cy="640" rx="78" ry="44"/>
+    <ellipse cx="818" cy="640" rx="78" ry="44"/>
+  </g>
+  <g id="ojos">
+    <circle cx="282" cy="330" r="128" fill="#f7f9ff"/>
+    <circle cx="742" cy="330" r="128" fill="#f7f9ff"/>
+    <circle cx="282" cy="344" r="74" fill="#1a1b26"/>
+    <circle cx="742" cy="344" r="74" fill="#1a1b26"/>
+    <circle cx="252" cy="306" r="26" fill="#fff"/>
+    <circle cx="712" cy="306" r="26" fill="#fff"/>
+  </g>
+  <g id="boca">
+    <path d="M 404 640 Q 512 720 620 640" fill="none" stroke="#4a7330" stroke-width="44" stroke-linecap="round"/>
+  </g>
+</svg>
