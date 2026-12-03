@@ -155,3 +155,15 @@ exit 0'
     # un fondo propio (fuera de /usr/share/backgrounds/ranitax) no se cambia al elegir estilo
     grep -qF 'String(adapter.appearance.wallpaper).indexOf(sysWalls + "/") === 0' "$Q/services/Settings.qml"
 }
+
+@test "Charca viva: fondo vivo propio, sin Shapes ni el átomo, y visible en el selector y en Personalizar" {
+    f=$Q/components/LiveWallpaper.qml
+    ! grep -q 'import QtQuick.Shapes' "$f"
+    ! grep -qiE 'atom|4FD8FF|6A5CFF|B14DFF' "$f"
+    grep -q 'marca-ranitax.svg' "$f"
+    grep -q 'property bool running' "$f"
+    for p in modules/wallpapers/WallpaperPicker.qml modules/personalize/ColorsPage.qml; do
+        grep -q 'text: "Charca viva"' "$Q/$p" || { echo "$p sin «Charca viva»"; return 1; }
+        ! grep -A2 'id: liveTile' "$Q/$p" | grep -q 'visible: false' || { echo "$p: tile oculto"; return 1; }
+    done
+}

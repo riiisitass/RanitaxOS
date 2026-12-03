@@ -1,20 +1,21 @@
 import QtQuick
 import Quickshell
 import QtQuick.Effects
-import QtQuick.Shapes
 import qs.services
 
-// Fondo vivo de Quantum: espacio profundo con estrellas, nebulosas de colores y el
-// logo de Quantum al centro, con el cubo que brilla y electrones que orbitan dejando
-// estela. `running` lo pausa (juegos, ventanas a pantalla completa) para no gastar.
+// «Charca viva» (ranitax:live): una charca de noche con estrellas, bruma de colores,
+// luciérnagas, juncos que se mecen y la rana sobre su nenúfar, con ondas en el agua.
+// Solo Rectangles e Image (nada de QtQuick.Shapes, que tumba a Qt con el render por
+// software de las máquinas virtuales). `running` lo pausa (juegos, pantalla completa).
 Item {
     id: root
 
     property bool running: true
     property real time: 0
-    property real logoScale: Math.min(width, height) / 1080
-    // sin tarjeta gráfica (máquinas virtuales): 20 cuadros por segundo en vez de 60
-    readonly property bool lowPower: !!Quickshell.env("QUANTUM_SOFTWARE_GL")
+    readonly property real u: Math.min(width, height) / 1080   // escala: a 1080 px de alto vale 1
+    readonly property bool software: Quickshell.env("QT_QUICK_BACKEND") === "software"
+    // sin tarjeta gráfica (máquinas virtuales): 20 cuadros por segundo en vez de 60, y menos piezas
+    readonly property bool lowPower: software || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
     FrameAnimation {
         running: root.running && root.visible && !root.lowPower
         onTriggered: root.time += frameTime
@@ -25,172 +26,244 @@ Item {
         onTriggered: root.time += 0.05
     }
 
-    readonly property color cCyan: "#4FD8FF"
-    readonly property color cIndigo: "#6A5CFF"
-    readonly property color cViolet: "#B14DFF"
+    // paleta de la rana (la misma de colors.conf)
+    readonly property color cRana: "#84b98e"
+    readonly property color cRanaClaro: "#b6dcbc"
+    readonly property color cRanaOscuro: "#3f6a4b"
+    readonly property color cAzul: "#7aa2f7"
+    readonly property color cAmbar: "#e0af68"
+    readonly property color cLuna: "#eef2ff"
+    readonly property real horizon: height * 0.6          // línea entre cielo y agua
 
-    // fondo
+    // pseudoaleatorio fijo por índice (las piezas no saltan de sitio entre cuadros)
+    function rnd(i: int, k: real): real { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }
+
+    // mancha de luz muy difusa: se dibuja en pequeño (128 px), se desenfoca y se amplía,
+    // así no se le notan los bordes por grande que sea. Necesita gráfica (MultiEffect).
+    component SoftBlob: Item {
+        id: blob
+        property color c
+        property real o: 1
+        visible: !root.software
+        Item {
+            width: 128; height: 128
+            anchors.centerIn: parent
+            transform: Scale { origin.x: 64; origin.y: 64; xScale: blob.width / 128; yScale: blob.height / 128 }
+            layer.enabled: blob.visible
+            layer.smooth: true
+            Rectangle {
+                anchors.centerIn: parent
+                width: 48; height: 48; radius: 24
+                color: blob.c
+                opacity: blob.o
+                layer.enabled: blob.visible
+                layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 32 }
+            }
+        }
+    }
+
+    // cielo y agua
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: "#05040C" }
-            GradientStop { position: 0.55; color: "#0B0820" }
-            GradientStop { position: 1; color: "#120B2E" }
+            GradientStop { position: 0; color: "#141622" }
+            GradientStop { position: 0.6; color: "#1a1b26" }
+            GradientStop { position: 1; color: "#24283b" }
         }
     }
 
-    // nebulosas que derivan
+    // estrellas que titilan, solo en el cielo
+    Repeater {
+        model: root.lowPower ? 45 : 110
+        Rectangle {
+            required property int index
+            readonly property real sz: (1 + root.rnd(index, 3) * 2) * Math.max(1, root.u)
+            x: root.rnd(index, 1) * root.width
+            y: Math.pow(root.rnd(index, 2), 1.4) * root.horizon * 0.95
+            width: sz; height: sz; radius: sz / 2
+            color: root.rnd(index, 5) > 0.82 ? root.cRanaClaro : root.cLuna
+            opacity: (0.2 + 0.5 * root.rnd(index, 4)) * (0.65 + 0.35 * Math.sin(root.time * (0.5 + root.rnd(index, 6) * 1.3) + index))
+        }
+    }
+
+    // luna (arriba a la derecha, lejos de la barra y de las ventanas) y su halo
+    Item {
+        id: moon
+        readonly property real sz: 74 * root.u
+        x: root.width * 0.8 - sz / 2; y: root.height * 0.14
+        width: sz; height: sz
+        SoftBlob {
+            anchors.centerIn: parent
+            width: moon.sz * 4.5; height: width
+            c: root.cLuna; o: 0.22 + 0.04 * Math.sin(root.time * 0.7)
+        }
+        // por software (sin efectos): un solo anillo tenue
+        Rectangle {
+            visible: root.software
+            anchors.centerIn: parent
+            width: moon.sz * 1.8; height: width; radius: width / 2
+            color: root.cLuna; opacity: 0.08
+        }
+        Rectangle { anchors.fill: parent; radius: width / 2; color: root.cLuna; opacity: 0.92 }
+    }
+
+    // bruma de colores que deriva lenta sobre el agua
     Repeater {
         model: [
-            { c: root.cIndigo, x: 0.3, y: 0.35, r: 0.62, s: 0.05, o: 0.26 },
-            { c: root.cViolet, x: 0.74, y: 0.66, r: 0.7, s: 0.04, o: 0.24 },
-            { c: root.cCyan, x: 0.62, y: 0.22, r: 0.42, s: 0.06, o: 0.14 },
-            { c: "#FF4F9A", x: 0.18, y: 0.8, r: 0.36, s: 0.05, o: 0.10 },
+            { c: root.cRana, x: 0.22, y: 0.66, r: 0.55, s: 0.05, o: 0.16 },
+            { c: root.cAzul, x: 0.7, y: 0.58, r: 0.62, s: 0.04, o: 0.14 },
+            { c: root.cAmbar, x: 0.48, y: 0.9, r: 0.4, s: 0.06, o: 0.08 },
+            { c: root.cRanaClaro, x: 0.9, y: 0.82, r: 0.36, s: 0.05, o: 0.1 },
         ]
+        Item {
+            id: mist
+            required property var modelData
+            required property int index
+            width: root.width * modelData.r; height: width * 0.5
+            x: root.width * modelData.x - width / 2 + Math.sin(root.time * modelData.s + index * 1.7) * root.width * 0.05
+            y: root.height * modelData.y - height / 2 + Math.cos(root.time * modelData.s * 0.8 + index) * root.height * 0.02
+            visible: !root.software   // por software no hay desenfoque: mejor sin bruma que con óvalos duros
+            SoftBlob { anchors.fill: parent; c: mist.modelData.c; o: mist.modelData.o * 1.6 }
+        }
+    }
+
+    // reflejo de la luna: rayas cortas que brillan sobre el agua
+    Repeater {
+        model: root.lowPower ? 6 : 10
+        Rectangle {
+            required property int index
+            readonly property real w0: (90 - index * 6) * root.u
+            width: w0 * (0.7 + 0.3 * Math.sin(root.time * 1.1 + index * 1.9))
+            height: Math.max(2, 3 * root.u); radius: height / 2
+            x: root.width * 0.8 - width / 2 + Math.sin(root.time * 0.6 + index) * 8 * root.u
+            y: root.horizon + 14 * root.u + index * 15 * root.u
+            color: root.cLuna
+            opacity: 0.22 * (1 - index / 12) * (0.6 + 0.4 * Math.sin(root.time * 1.7 + index * 2.3))
+        }
+    }
+
+    // la orilla: una franja oscura y suave en el horizonte
+    Rectangle {
+        x: 0; width: root.width; y: root.horizon - 2 * root.u; height: 26 * root.u
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(0.08, 0.09, 0.13, 0.85) }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+
+    // ondas en el agua alrededor del nenúfar (óvalos que crecen y se apagan)
+    Repeater {
+        model: 3
+        Rectangle {
+            required property int index
+            readonly property real p: (root.time * 0.18 + index / 3) % 1
+            readonly property real w0: pad.width * (1.1 + p * 2.6)
+            x: pad.x + pad.width / 2 - w0 / 2
+            y: pad.y + pad.height / 2 - w0 / 2
+            width: w0; height: w0; radius: w0 / 2
+            color: "transparent"
+            border.color: root.cRanaClaro
+            border.width: Math.max(1, 2.5 * root.u)
+            opacity: 0.32 * (1 - p) * Math.min(1, p * 6)
+            transform: Scale { origin.x: width / 2; origin.y: height / 2; yScale: 0.26 }
+        }
+    }
+
+    // nenúfares pequeños que flotan
+    Repeater {
+        model: [{ x: 0.18, y: 0.84, s: 0.7 }, { x: 0.58, y: 0.92, s: 0.55 }, { x: 0.86, y: 0.73, s: 0.45 }]
         Rectangle {
             required property var modelData
             required property int index
-            width: root.width * modelData.r; height: width; radius: width / 2
-            x: root.width * modelData.x - width / 2 + Math.sin(root.time * modelData.s + index * 1.7) * root.width * 0.05
-            y: root.height * modelData.y - height / 2 + Math.cos(root.time * modelData.s * 0.8 + index) * root.height * 0.05
-            color: modelData.c
-            opacity: modelData.o
-            layer.enabled: true
-            layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64 }
+            width: 150 * root.u * modelData.s; height: width * 0.34; radius: height / 2
+            x: root.width * modelData.x - width / 2 + Math.sin(root.time * 0.3 + index * 2) * 6 * root.u
+            y: root.height * modelData.y + Math.sin(root.time * 0.8 + index) * 2 * root.u
+            color: root.cRanaOscuro
+            opacity: 0.85
+            Rectangle {
+                width: parent.width * 0.7; height: parent.height * 0.5; radius: height / 2
+                x: parent.width * 0.12; y: parent.height * 0.12
+                color: root.cRana; opacity: 0.35
+            }
         }
     }
 
-    // estrellas que titilan (posiciones fijas, pseudoaleatorias)
+    // el nenúfar de la rana (abajo a la derecha: el centro y arriba quedan libres para las ventanas)
+    Rectangle {
+        id: pad
+        readonly property real bob: Math.sin(root.time * 0.9) * 4 * root.u
+        width: 300 * root.u; height: width * 0.32; radius: height / 2
+        x: root.width * 0.7 - width / 2
+        y: root.height * 0.8 + bob
+        color: root.cRanaOscuro
+        Rectangle {
+            width: parent.width * 0.78; height: parent.height * 0.55; radius: height / 2
+            x: parent.width * 0.1; y: parent.height * 0.1
+            color: root.cRana; opacity: 0.4
+        }
+    }
+
+    // la rana sobre el nenúfar, con un balanceo leve
+    Image {
+        id: frog
+        width: 210 * root.u; height: width
+        x: pad.x + pad.width / 2 - width / 2
+        y: pad.y + pad.height * 0.55 - height * 0.92
+        source: Quickshell.shellDir + "/assets/marca-ranitax.svg"
+        sourceSize: Qt.size(Math.ceil(width) * 2, Math.ceil(height) * 2)
+        smooth: true
+        rotation: Math.sin(root.time * 0.45) * 1.5
+        transformOrigin: Item.Bottom
+    }
+
+    // juncos que se mecen en las orillas (siluetas en primer plano)
     Repeater {
-        model: root.lowPower ? 50 : 140
-        Rectangle {
+        model: root.lowPower ? 10 : 18
+        Item {
+            id: reed
             required property int index
-            function rnd(k: real): real { const s = Math.sin(index * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); }
-            readonly property real sz: 1 + rnd(3) * 2.2
-            x: rnd(1) * root.width
-            y: rnd(2) * root.height
-            width: sz; height: sz; radius: sz / 2
-            color: rnd(5) > 0.8 ? "#C5C0FF" : "white"
-            opacity: (0.25 + 0.55 * rnd(4)) * (0.6 + 0.4 * Math.sin(root.time * (0.6 + rnd(6) * 1.4) + index))
+            readonly property bool westBank: index % 2 === 0
+            readonly property real h0: root.height * (0.14 + root.rnd(index, 7) * 0.2)
+            width: Math.max(3, (4 + root.rnd(index, 8) * 3) * root.u); height: h0
+            x: (westBank ? root.rnd(index, 9) * 0.11 : 0.89 + root.rnd(index, 9) * 0.11) * root.width
+            y: root.height - h0 + 6 * root.u
+            transformOrigin: Item.Bottom
+            rotation: (westBank ? -3 : 3) + Math.sin(root.time * (0.5 + root.rnd(index, 10) * 0.4) + index) * 2.2
+            Rectangle { anchors.fill: parent; radius: width / 2; color: "#141622" }
+            // espiga de algunos juncos
+            Rectangle {
+                visible: root.rnd(reed.index, 11) > 0.45
+                width: reed.width * 2.6; height: 46 * root.u; radius: width / 2
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: -height * 0.3
+                color: "#2f344d"
+            }
         }
     }
 
-    // ----------------------------------------------------- el átomo de Quantum
-    Item {
-        id: atom
-        anchors.centerIn: parent
-        width: 860 * root.logoScale; height: width
-        readonly property real k: width / 256          // el logo original mide 256
-        scale: 1 + 0.015 * Math.sin(root.time * 0.5)
-        rotation: Math.sin(root.time * 0.12) * 4
-
-        // halo del núcleo
-        Rectangle {
-            anchors.centerIn: parent
-            width: 120 * atom.k; height: width; radius: width / 2
-            color: root.cIndigo
-            opacity: 0.45 + 0.12 * Math.sin(root.time * 1.2)
-            scale: 1 + 0.08 * Math.sin(root.time * 1.2)
-            layer.enabled: true
-            layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64 }
-        }
-
-        // órbitas (como en el logo: vertical y ±30°) con su electrón y estela
-        Repeater {
-            model: [90, -30, 30]
-            Item {
-                id: orb
-                required property real modelData
-                required property int index
-                anchors.fill: parent
-                rotation: modelData
-                readonly property real rx: 104 * atom.k
-                readonly property real ry: 38 * atom.k
-                readonly property real speed: [0.55, 0.42, 0.48][index]
-                readonly property real a: root.time * speed + index * 2.09
-                Shape {
-                    // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
-                    visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
-                    anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
-                    ShapePath {
-                        strokeWidth: 10 * atom.k * 0.4
-                        fillColor: "transparent"
-                        strokeColor: Qt.rgba([0.31, 0.42, 0.69][orb.index], [0.85, 0.36, 0.3][orb.index], 1, 0.5)
-                        PathAngleArc { centerX: atom.width / 2; centerY: atom.height / 2; radiusX: orb.rx; radiusY: orb.ry; startAngle: 0; sweepAngle: 360 }
-                    }
-                }
-                // estela del electrón
-                Repeater {
-                    model: root.lowPower ? 5 : 14
-                    Rectangle {
-                        required property int index
-                        readonly property real b: orb.a - index * 0.045
-                        readonly property real sz: (16 - index) * atom.k * 0.55
-                        x: atom.width / 2 + orb.rx * Math.cos(b) - sz / 2
-                        y: atom.height / 2 + orb.ry * Math.sin(b) - sz / 2
-                        width: sz; height: sz; radius: sz / 2
-                        color: [root.cCyan, root.cIndigo, root.cViolet][orb.index]
-                        opacity: index === 0 ? 1 : 0.5 * (1 - index / (root.lowPower ? 5 : 14))
-                    }
-                }
-                // electrón con brillo
-                Rectangle {
-                    readonly property real sz: 9 * atom.k
-                    x: atom.width / 2 + orb.rx * Math.cos(orb.a) - sz / 2
-                    y: atom.height / 2 + orb.ry * Math.sin(orb.a) - sz / 2
-                    width: sz; height: sz; radius: sz / 2
-                    color: "white"
-                    border.width: 2 * atom.k * 0.5
-                    border.color: [root.cCyan, root.cIndigo, root.cViolet][orb.index]
-                }
+    // luciérnagas: vagan por la mitad de abajo y laten con luz cálida
+    Repeater {
+        model: root.lowPower ? 14 : 30
+        Item {
+            id: fly
+            required property int index
+            readonly property real sz: (5 + root.rnd(index, 12) * 4) * root.u
+            readonly property real sp: 0.18 + root.rnd(index, 13) * 0.3
+            readonly property real glow: Math.pow(Math.max(0, Math.sin(root.time * (0.7 + root.rnd(index, 14)) + index * 3.1)), 2)
+            x: root.rnd(index, 15) * root.width + Math.sin(root.time * sp + index) * 50 * root.u
+            y: root.height * (0.42 + root.rnd(index, 16) * 0.5) + Math.cos(root.time * sp * 1.3 + index * 0.7) * 26 * root.u
+            width: sz; height: sz
+            readonly property color c: root.rnd(index, 17) > 0.4 ? root.cAmbar : root.cRanaClaro
+            Rectangle {
+                anchors.centerIn: parent
+                width: fly.sz * 5; height: width; radius: width / 2
+                color: fly.c
+                opacity: 0.12 * fly.glow
             }
-        }
-
-        // el cubo (núcleo), con sus tres caras y un brillo que lo recorre
-        Shape {
-            // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
-            visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
-            id: cube
-            anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
-            readonly property real k: atom.k
-            scale: 1 + 0.04 * Math.sin(root.time * 1.2)
-            component Face: ShapePath {
-                property real alpha: 1
-                strokeColor: Qt.rgba(1, 1, 1, 0.6)
-                strokeWidth: 2 * cube.k * 0.5
-                joinStyle: ShapePath.RoundJoin
-                fillGradient: LinearGradient {
-                    x1: 105 * cube.k; y1: 102 * cube.k; x2: 151 * cube.k; y2: 154 * cube.k
-                    GradientStop { position: 0; color: Qt.rgba(0.31, 0.85, 1, alpha) }
-                    GradientStop { position: 0.5; color: Qt.rgba(0.42, 0.36, 1, alpha) }
-                    GradientStop { position: 1; color: Qt.rgba(0.69, 0.3, 1, alpha) }
-                }
-            }
-            Face {
-                alpha: 1
-                startX: 128 * cube.k; startY: 102 * cube.k
-                PathLine { x: 150.6 * cube.k; y: 115 * cube.k }
-                PathLine { x: 128 * cube.k; y: 128 * cube.k }
-                PathLine { x: 105.4 * cube.k; y: 115 * cube.k }
-                PathLine { x: 128 * cube.k; y: 102 * cube.k }
-            }
-            Face {
-                alpha: 0.75
-                startX: 105.4 * cube.k; startY: 115 * cube.k
-                PathLine { x: 128 * cube.k; y: 128 * cube.k }
-                PathLine { x: 128 * cube.k; y: 154 * cube.k }
-                PathLine { x: 105.4 * cube.k; y: 141 * cube.k }
-                PathLine { x: 105.4 * cube.k; y: 115 * cube.k }
-            }
-            Face {
-                alpha: 0.55
-                startX: 128 * cube.k; startY: 128 * cube.k
-                PathLine { x: 150.6 * cube.k; y: 115 * cube.k }
-                PathLine { x: 150.6 * cube.k; y: 141 * cube.k }
-                PathLine { x: 128 * cube.k; y: 154 * cube.k }
-                PathLine { x: 128 * cube.k; y: 128 * cube.k }
+            Rectangle {
+                anchors.fill: parent; radius: width / 2
+                color: fly.c
+                opacity: 0.15 + 0.85 * fly.glow
             }
         }
     }
@@ -202,7 +275,7 @@ Item {
             GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.25) }
             GradientStop { position: 0.25; color: "transparent" }
             GradientStop { position: 0.75; color: "transparent" }
-            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.35) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.3) }
         }
     }
 }

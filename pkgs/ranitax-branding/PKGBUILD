@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-branding
 pkgver=2026.12.03
-pkgrel=2
+pkgrel=3
 pkgdesc='Identidad de RanitaxOS: fondos, logo y os-release'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -14,6 +14,7 @@ package() {
   cd "$startdir"
   [[ -d art/backgrounds ]] || { echo "Falta art/: ejecuta antes scripts/build-repo.sh o art/render.sh" >&2; return 1; }
   install -Dm644 -t "$pkgdir/usr/share/backgrounds/ranitax/" art/backgrounds/*.png
+  install -Dm644 -t "$pkgdir/usr/share/backgrounds/ranitax/thumbs/" art/backgrounds/thumbs/*.jpg
   install -Dm644 art/ranitax-logo.svg "$pkgdir/usr/share/pixmaps/ranitax-logo.svg"
   install -Dm644 art/ranitax-logo.png "$pkgdir/usr/share/pixmaps/ranitax-logo.png"
   install -Dm644 art/fastfetch-frog.png "$pkgdir/usr/share/ranitax/fastfetch-frog.png"

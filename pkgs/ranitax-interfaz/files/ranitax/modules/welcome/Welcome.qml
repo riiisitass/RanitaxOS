@@ -352,9 +352,9 @@ PanelWindow {
                     Item {
                         anchors.fill: parent
                         visible: w.modelData === "ranitax:live"
-                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: "#1B1640" } GradientStop { position: 1; color: "#06050C" } } }
+                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: "#141622" } GradientStop { position: 1; color: "#24283b" } } }
                         Image { anchors.centerIn: parent; width: 70; height: 70; source: Theme.mark; sourceSize: Qt.size(140, 140) }
-                        Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: "Fondo vivo"; color: "white"; font.pixelSize: 14; font.weight: Font.DemiBold }
+                        Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: "Charca viva"; color: "white"; font.pixelSize: 14; font.weight: Font.DemiBold }
                     }
                     MouseArea { id: wa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "wallpaper", w.modelData); } }
                 }
