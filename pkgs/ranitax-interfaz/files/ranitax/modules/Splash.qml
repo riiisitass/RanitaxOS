@@ -96,6 +96,8 @@ Scope {
 
                     // halo que respira
                     Shape {
+                        // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
+                        visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
                         anchors.fill: parent
                         opacity: 0.45 + 0.15 * Math.sin(win.time * 2.2)
                         ShapePath {
@@ -116,6 +118,8 @@ Scope {
                         anchors.fill: parent
                         rotation: atom.tilt
                         Shape {
+                            // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
+                            visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
                             anchors.fill: parent
                             ShapePath {
                                 strokeColor: Qt.rgba(0.77, 0.75, 1, 0.3)

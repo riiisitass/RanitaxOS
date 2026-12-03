@@ -138,3 +138,10 @@ exit 0'
     ! grep -rnE '"[^"]*Quantum[^"]*"' "$Q" --include=*.qml --include=*.json || false
     [ -f "$I/LICENSE" ] && [ -f "$I/CREDITOS.md" ]
 }
+
+@test "ningún Shape se dibuja con el render por software (Qt se cae: VMs y modo de respaldo)" {
+    for f in $(grep -rl "import QtQuick.Shapes" "$Q"); do
+        n=$(grep -c "^ *Shape {" "$f"); g=$(grep -c 'visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"' "$f")
+        [ "$n" -eq "$g" ] || { echo "$f: $n Shape, $g protegidos"; return 1; }
+    done
+}

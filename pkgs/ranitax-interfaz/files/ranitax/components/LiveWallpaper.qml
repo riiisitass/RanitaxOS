@@ -109,6 +109,8 @@ Item {
                 readonly property real speed: [0.55, 0.42, 0.48][index]
                 readonly property real a: root.time * speed + index * 2.09
                 Shape {
+                    // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
+                    visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
@@ -147,6 +149,8 @@ Item {
 
         // el cubo (núcleo), con sus tres caras y un brillo que lo recorre
         Shape {
+            // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
+            visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
             id: cube
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer

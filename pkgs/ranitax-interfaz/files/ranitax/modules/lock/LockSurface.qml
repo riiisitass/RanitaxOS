@@ -320,6 +320,8 @@ Item {
                                     rotation: modelData
                                     readonly property real a: root.time * (0.7 + index * 0.25) + index * 2.1
                                     Shape {
+                                        // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
+                                        visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
                                         anchors.fill: parent
                                         preferredRendererType: Shape.CurveRenderer
                                         ShapePath {
@@ -363,6 +365,8 @@ Item {
                                 }
                             }
                             Shape {
+                                // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
+                                visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
                                 anchors.fill: parent
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
