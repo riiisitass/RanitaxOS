@@ -114,7 +114,8 @@ Singleton {
         lock: { left: ["weather", "fetch", "media"], right: ["stats", "notifs"], showNotifContent: false, city: "" },
         windows: { tiling: false, corners: "soft", animations: "normal", openAnimation: "zoom", minimizeAnimation: "squeezimize", buttonsLeft: false,
                    wobbly: false, titleHeight: 34, borderSize: 1, shadows: "soft", gaps: 10, border: "glass",
-                   workspaceAnimation: "slide", dimInactive: 0 }
+                   workspaceAnimation: "slide", dimInactive: 0,
+                   titlebars: true, buttonStyle: "mac", buttonSize: "medium" }
     })
     readonly property var visualSections: ["appearance", "layout", "dock", "clock", "windows", "lock"]
 
@@ -366,6 +367,10 @@ Singleton {
                 property string border: "glass"          // glass (brillo casi invisible) | accent | animated
                 property string workspaceAnimation: "slide" // slide | slidevert | fade
                 property real dimInactive: 0             // 0 = no; hasta 0.5 = oscurece las ventanas de fondo
+                // barras de título de todas las ventanas (plugin hyprbars)
+                property bool titlebars: true
+                property string buttonStyle: "mac"       // mac (círculos de color) | modern | minimal
+                property string buttonSize: "medium"     // small | medium | large
             }
             property JsonObject keyboard: JsonObject {
                 property string layout: ""

@@ -135,3 +135,35 @@ setup() {
     grep -qF 'hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "1000 640", center = true })' "$h"
     grep -qF 'hl.window_rule({ name = "archivos-tamano", match = { class = "^(thunar)$" }, size = "1100 700", center = true })' "$h"
 }
+
+@test "barras de título de fábrica: plugin solo si coincide la versión, botones macOS a la derecha" {
+    run $TEMA apply
+    f="$S/hyprland-tema.lua"
+    grep -qF 'local v = f and f:read("l")' "$f"
+    # se pide en cada recarga: si falta en una, Hyprland lo descarga y vuelve a recargar (bucle que lo tumba)
+    grep -qF 'if v == hl.version() then pcall(hl.plugin.load, "/usr/lib/hyprland-plugins/hyprbars.so") end' "$f"
+    ! grep -q 'not hl.plugin.hyprbars' "$f"
+    grep -qF 'enabled = true, bar_height = 34,' "$f"
+    grep -qF 'bar_buttons_alignment = "right", icon_on_hover = true,' "$f"
+    # a la derecha el primero que se agrega queda en el extremo: cerrar, maximizar, minimizar
+    [ "$(grep -o 'bg_color = "rgb([0-9a-f]*)"' "$f" | tr '\n' ' ')" = 'bg_color = "rgb(ff5f57)" bg_color = "rgb(28c840)" bg_color = "rgb(febc2e)" ' ]
+    grep -qF 'size = 15, icon = "×"' "$f"
+    grep -qF "special:minimizadas" "$f"
+    # apps que ya dibujan su propia barra (libadwaita, navegadores, Steam…) no llevan otra
+    grep -qF '["hyprbars:no_bar"] = true' "$f"
+    grep -qF 'name = "barra-propia-no"' "$f"
+}
+
+@test "barras de título elegidas: estilo mínimo, grandes, a la izquierda; y apagadas" {
+    run $TEMA set windows.buttonStyle minimal
+    run $TEMA set windows.buttonSize large
+    run $TEMA set windows.buttonsLeft true
+    f="$S/hyprland-tema.lua"
+    grep -qF 'bar_buttons_alignment = "left", icon_on_hover = false,' "$f"
+    grep -qF 'bg_color = "rgba(00000000)"' "$f"
+    grep -qF 'size = 18, icon = "×"' "$f"
+    # a la izquierda: cerrar, minimizar, maximizar (orden de macOS)
+    [ "$(grep -o 'icon = "[^"]*"' "$f" | tr '\n' ' ')" = 'icon = "×" icon = "−" icon = "□" ' ]
+    run $TEMA set windows.titlebars false
+    grep -qF 'enabled = false, bar_height' "$f"
+}

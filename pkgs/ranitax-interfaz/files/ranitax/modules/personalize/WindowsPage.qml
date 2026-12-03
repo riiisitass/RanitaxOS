@@ -14,6 +14,8 @@ ColumnLayout {
         id: wa
         property real corner: 12
         property bool btnLeft: false
+        property string style: Settings.windows.buttonStyle
+        readonly property bool mac: style === "mac"
         Rectangle {
             anchors.fill: parent
             anchors.margins: 6
@@ -36,15 +38,21 @@ ColumnLayout {
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     x: wa.btnLeft ? 9 : parent.width - width - 10
-                    spacing: wa.btnLeft ? 6 : 10
+                    spacing: wa.mac ? 6 : 8
                     Repeater {
-                        model: wa.btnLeft ? ["#FF5F57", "#FEBC2E", "#28C840"] : ["remove", "crop_square", "close"]
+                        // [color de macOS, símbolo]; a la izquierda cerrar-minimizar-maximizar, a la derecha al revés
+                        model: wa.btnLeft ? [["#FF5F57", "close"], ["#FEBC2E", "remove"], ["#28C840", "crop_square"]]
+                                          : [["#FEBC2E", "remove"], ["#28C840", "crop_square"], ["#FF5F57", "close"]]
                         Item {
                             id: b
                             required property var modelData
-                            width: wa.btnLeft ? 11 : 14; height: width
-                            Rectangle { anchors.fill: parent; radius: width / 2; visible: wa.btnLeft; color: wa.btnLeft ? b.modelData : "transparent" }
-                            Icon { anchors.centerIn: parent; visible: !wa.btnLeft; text: wa.btnLeft ? "" : b.modelData; size: 14; color: Theme.fg }
+                            width: wa.mac ? 11 : 14; height: width
+                            Rectangle {
+                                anchors.fill: parent; radius: width / 2
+                                visible: wa.style !== "minimal"
+                                color: wa.mac ? b.modelData[0] : Theme.surfaceContainer
+                            }
+                            Icon { anchors.centerIn: parent; visible: !wa.mac; text: b.modelData[1]; size: 11; color: Theme.fg }
                         }
                     }
                 }
@@ -82,7 +90,7 @@ ColumnLayout {
 
     Group {
         title: "Botones de las ventanas"
-        help: "Dónde van minimizar, maximizar y cerrar. Se aplica a las ventanas que abras desde ahora."
+        help: "La barra de arriba de cada ventana, con minimizar, maximizar y cerrar. Las apps que ya traen su propia barra (como la Ribbit Store) la conservan."
         icon: "web_asset"
         RowLayout {
             Layout.fillWidth: true
@@ -102,6 +110,29 @@ ColumnLayout {
                 previewHeight: 96
                 onClicked: Settings.set("windows", "buttonsLeft", true)
                 WinArt { anchors.fill: parent; corner: 10; btnLeft: true }
+            }
+        }
+        OptionRow {
+            title: "Barra de título"
+            help: "Muestra la barra con el nombre y los botones en las ventanas."
+            Toggle { checked: Settings.windows.titlebars; onToggled: c => Settings.set("windows", "titlebars", c) }
+        }
+        OptionRow {
+            title: "Estilo de los botones"
+            enabled: Settings.windows.titlebars
+            Segmented {
+                options: [{ v: "mac", t: "Círculos de color" }, { v: "modern", t: "Moderno" }, { v: "minimal", t: "Mínimo" }]
+                value: Settings.windows.buttonStyle
+                onPicked: v => Settings.set("windows", "buttonStyle", v)
+            }
+        }
+        OptionRow {
+            title: "Tamaño de los botones"
+            enabled: Settings.windows.titlebars
+            Segmented {
+                options: [{ v: "small", t: "Pequeños" }, { v: "medium", t: "Medianos" }, { v: "large", t: "Grandes" }]
+                value: Settings.windows.buttonSize
+                onPicked: v => Settings.set("windows", "buttonSize", v)
             }
         }
     }

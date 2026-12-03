@@ -14,6 +14,7 @@ RowLayout {
     default property alias control: holder.data
 
     visible: !advanced || Settings.ui.advanced
+    opacity: enabled ? 1 : 0.45
     Layout.fillWidth: true
     spacing: 14
 
