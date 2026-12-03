@@ -25,7 +25,8 @@ Item {
 
     // reloj de animación continuo (fondo, órbitas, resplandor)
     property real time: 0
-    readonly property bool lowPower: !!Quickshell.env("QUANTUM_SOFTWARE_GL")
+    readonly property bool lowPower: Quickshell.env("QT_QUICK_BACKEND") === "software" || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
+                                     || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1" || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
     FrameAnimation {
         running: !root.still && !root.lowPower
         onTriggered: root.time += frameTime

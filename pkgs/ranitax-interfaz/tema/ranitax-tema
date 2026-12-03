@@ -86,10 +86,17 @@ def load_settings():
 
 
 def save_settings(s):
+    # Se escribe sobre el mismo archivo (no un temporal renombrado encima): la interfaz lo vigila
+    # con inotify y, si el archivo se reemplaza, se queda vigilando el viejo y ya no ve más cambios
+    # (p. ej. «ranitax-tema set appearance.wallpaper …» desde la terminal). Se sobrescribe y luego
+    # se recorta, así nunca queda vacío a medio escribir.
     SETTINGS.parent.mkdir(parents=True, exist_ok=True)
-    tmp = SETTINGS.with_suffix(".tmp")
-    tmp.write_text(json.dumps(s, indent=2, ensure_ascii=False) + "\n")
-    tmp.replace(SETTINGS)
+    data = (json.dumps(s, indent=2, ensure_ascii=False) + "\n").encode()
+    with open(SETTINGS, "ab"):      # lo crea si no existe, sin vaciarlo
+        pass
+    with open(SETTINGS, "r+b") as f:
+        f.write(data)
+        f.truncate()
 
 
 def parse_value(v):
