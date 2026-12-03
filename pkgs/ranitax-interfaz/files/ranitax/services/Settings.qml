@@ -226,6 +226,33 @@ Singleton {
         setMany(v);
     }
 
+    // RanitaxOS: cambiar de estilo sin abrir Personalizar (terminal, scripts, pruebas):
+    //   qs -c ranitax ipc call style apply quantum     (el nombre del archivo sin el número: 1-quantum.json)
+    Process {
+        id: styleReader
+        property string wanted: ""
+        command: ["sh", "-c", "for f in \"$1\"/*-\"$2\".json /usr/share/ranitax/styles/*-\"$2\".json; do [ -f \"$f\" ] && exec cat \"$f\"; done; exit 1",
+                  "sh", Quickshell.shellDir + "/styles", wanted]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.applyStyle(styleReader.wanted, JSON.parse(text).settings || {});
+                } catch (e) {
+                    console.warn("Estilo inválido o inexistente:", styleReader.wanted);
+                }
+            }
+        }
+    }
+    IpcHandler {
+        target: "style"
+        function apply(id: string): void {
+            if (!/^[a-z0-9_-]+$/.test(id)) return;
+            styleReader.wanted = id;
+            styleReader.running = true;
+        }
+        function current(): string { return adapter.ui.style; }
+    }
+
     // Vuelve todo lo visual a como viene RanitaxOS: el estilo Ranitax (incluido el fondo).
     function resetAll(): void {
         const v = _deepMerge(defaults, ranitaxStyle);

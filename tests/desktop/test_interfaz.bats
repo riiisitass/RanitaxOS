@@ -127,3 +127,9 @@ exit 0'
     done
     grep -q 'include ranitax-tema.conf' "$R/etc/skel/.config/kitty/kitty.conf"
 }
+
+@test "se puede cambiar de estilo sin abrir Personalizar (qs -c ranitax ipc call style apply <id>)" {
+    grep -q 'target: "style"' "$Q/services/Settings.qml"
+    grep -q 'function apply(id: string)' "$Q/services/Settings.qml"
+    grep -q '\^\[a-z0-9_-\]+\$' "$Q/services/Settings.qml"   # el id no puede salir de la carpeta de estilos
+}

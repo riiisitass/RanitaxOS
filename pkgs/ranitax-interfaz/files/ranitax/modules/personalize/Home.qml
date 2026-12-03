@@ -108,7 +108,7 @@ ColumnLayout {
         }
         Tile {
             key: "sounds"; title: "Sonidos"; icon: "music_note"
-            summary: Settings.sounds.enabled ? "Estilo " + Settings.sounds.pack : "Desactivados"
+            summary: Settings.sounds.enabled ? "Estilo " + ((Sounds.packs.find(p => p.id === Settings.sounds.pack) || {}).name || Settings.sounds.pack) : "Desactivados"
             Icon { anchors.centerIn: parent; text: "graphic_eq"; size: 46; color: "#6EE7A6" }
         }
         Tile {
