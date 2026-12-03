@@ -10,7 +10,7 @@ depends=(
   # Escritorio
   'hyprland' 'hyprpaper' 'swaybg' 'hypridle' 'hyprlock' 'hyprpolkitagent'
   'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk' 'xdg-utils'
-  'quickshell' 'waybar' 'rofi' 'swaync' 'libnotify' 'kitty' 'starship' 'fastfetch' 'thunar' 'librewolf'
+  'quickshell' 'qt6-declarative' 'waybar' 'rofi' 'swaync' 'libnotify' 'kitty' 'starship' 'fastfetch' 'thunar' 'librewolf'
   'network-manager-applet' 'pavucontrol' 'brightnessctl' 'grim' 'slurp' 'wl-clipboard'
   # Lo que traen las distros grandes (Ubuntu, Fedora, Mint, Pop!_OS, Manjaro): apps básicas, USB y móviles en
   # Thunar, Bluetooth, tienda, capturas con edición, portapapeles, luz nocturna, indicador de volumen…
