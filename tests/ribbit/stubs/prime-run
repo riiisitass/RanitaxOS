@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+export STUB_GLX="${STUB_PRIME_GLX:-NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2}"
+"$@"

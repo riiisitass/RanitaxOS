@@ -47,3 +47,16 @@ ribbit_as_user() {
 ribbit_has_network() {
     curl -fsSI --max-time 5 -o /dev/null https://geo.mirror.pkgbuild.com
 }
+
+# Carpeta PCI de la gráfica NVIDIA (vendor 0x10de, clase de pantalla 0x03xxxx); nunca una dirección fija.
+ribbit_dgpu() {
+    local d
+    for d in "$RIBBIT_ROOT"/sys/bus/pci/devices/*; do
+        [[ -r $d/vendor && -r $d/class ]] || continue
+        if [[ $(<"$d/vendor") == 0x10de && $(<"$d/class") == 0x03* ]]; then
+            echo "$d"
+            return 0
+        fi
+    done
+    return 1
+}

@@ -1,0 +1,113 @@
+# shellcheck shell=bash
+# ribbit doctor: una línea por comprobación; sale 1 si hay algún 🔴.
+
+_DOC_ROJOS=0
+_doc() {  # <ok|warn|err> <nombre> <detalle>
+    local e
+    case $1 in ok) e='🟢' ;; warn) e='🟡' ;; *) e='🔴'; _DOC_ROJOS=$((_DOC_ROJOS + 1)) ;; esac
+    printf '%s %s: %s\n' "$e" "$2" "$3"
+}
+
+_doc_renderer() { "$@" glxinfo -B 2>/dev/null | awk -F': ' '/OpenGL renderer string/{print $2; exit}'; }
+
+_doc_activo() {  # <unidad> <nombre>
+    if systemctl is-active --quiet "$1"; then _doc ok "$2" "activo"; else _doc err "$2" "el servicio $1 no está activo (sudo systemctl enable --now $1)"; fi
+}
+
+cmd_doctor() {
+    (($#)) && { ribbit_say err "ribbit doctor no lleva argumentos."; exit 2; }
+    local dgpu='' r
+    dgpu=$(ribbit_dgpu) || dgpu=''
+
+    # Escritorio en la Radeon.
+    if ! command -v glxinfo >/dev/null; then
+        _doc warn "GPU del escritorio" "falta glxinfo (paquete mesa-utils)"
+    else
+        r=$(_doc_renderer)
+        if [[ -z $r ]]; then _doc warn "GPU del escritorio" "sin sesión gráfica: no se puede comprobar"
+        elif [[ $r =~ AMD|Radeon ]]; then _doc ok "GPU del escritorio" "$r"
+        else _doc err "GPU del escritorio" "$r (debería ser la Radeon: gasta más batería)"
+        fi
+    fi
+
+    # RTD3 antes que PRIME: la prueba con prime-run despierta la RTX.
+    if [[ -z $dgpu ]]; then
+        _doc warn "RTD3" "no aplica (no hay NVIDIA)"
+    else
+        local st=''
+        [[ -r $dgpu/power/runtime_status ]] && st=$(<"$dgpu/power/runtime_status")
+        if [[ $st == suspended ]]; then _doc ok "RTD3" "la NVIDIA está apagada mientras no se usa"
+        else _doc warn "RTD3" "la NVIDIA ($(basename "$dgpu")) está «${st:-desconocido}»: algo la usa o RTD3 no funciona"
+        fi
+    fi
+
+    if [[ -z $dgpu ]]; then
+        _doc warn "Módulo NVIDIA" "no aplica (no hay NVIDIA)"
+        _doc warn "GPU con PRIME" "no aplica (no hay NVIDIA)"
+    else
+        if [[ -r $RIBBIT_ROOT/proc/driver/nvidia/version ]]; then _doc ok "Módulo NVIDIA" "cargado"
+        else _doc err "Módulo NVIDIA" "no está cargado (¿kernel y módulo de distinta versión? ejecuta ribbit update)"
+        fi
+        if ! command -v prime-run >/dev/null || ! command -v glxinfo >/dev/null; then
+            _doc err "GPU con PRIME" "falta prime-run (nvidia-prime) o glxinfo (mesa-utils)"
+        else
+            r=$(_doc_renderer prime-run)
+            if [[ $r == *NVIDIA* ]]; then _doc ok "GPU con PRIME" "$r"
+            else _doc err "GPU con PRIME" "prime-run no usa la NVIDIA (${r:-sin respuesta})"
+            fi
+        fi
+    fi
+
+    if [[ -e $RIBBIT_ROOT/dev/ntsync ]]; then _doc ok "ntsync" "disponible"
+    else _doc err "ntsync" "falta /dev/ntsync (módulo ntsync sin cargar)"; fi
+
+    if command -v gamemoded >/dev/null; then _doc ok "gamemode" "instalado"
+    else _doc err "gamemode" "no está instalado (sudo pacman -S gamemode lib32-gamemode)"; fi
+
+    _doc_activo scx_loader.service "scx_loader"
+
+    if grep -q '^/dev/zram' "$RIBBIT_ROOT/proc/swaps" 2>/dev/null; then _doc ok "zram + swap" "swap en zram activo"
+    else _doc err "zram + swap" "no hay swap en zram (revisa /etc/systemd/zram-generator.conf)"; fi
+
+    _doc_activo grub-btrfsd.service "grub-btrfsd"
+
+    local yo
+    yo=$(id -un)
+    if pgrep -u "$yo" -f gnome-keyring-daemon >/dev/null; then _doc ok "Keyring" "gnome-keyring en marcha"
+    else _doc warn "Keyring" "gnome-keyring no está en marcha (¿sin sesión gráfica?)"; fi
+
+    if pgrep -u "$yo" -f xdg-desktop-portal >/dev/null; then _doc ok "Portales" "xdg-desktop-portal en marcha"
+    else _doc warn "Portales" "xdg-desktop-portal no está en marcha (¿sin sesión gráfica?)"; fi
+
+    local libre
+    libre=$(df -B1 --output=avail "$RIBBIT_ROOT/" 2>/dev/null | tail -1 | tr -d ' ')
+    if [[ $libre =~ ^[0-9]+$ ]] && ((libre >= 10 * 1024 ** 3)); then _doc ok "Espacio libre" "$((libre / 1024 ** 3)) GB en /"
+    else _doc err "Espacio libre" "menos de 10 GB en / (prueba ribbit clean)"; fi
+
+    if [[ ! -d $RIBBIT_ROOT/sys/firmware/efi ]]; then
+        _doc warn "Entrada EFI" "el equipo no arrancó en modo UEFI"
+    elif efibootmgr 2>/dev/null | grep -Eq '^Boot[0-9A-Fa-f]{4}\*? RanitaxOS([[:space:]]|$)'; then
+        _doc ok "Entrada EFI" "RanitaxOS está en el firmware"
+    else
+        _doc err "Entrada EFI" "no hay entrada «RanitaxOS» (reinstala GRUB con grub-install)"
+    fi
+
+    local vendor=''
+    [[ -r $RIBBIT_ROOT/sys/class/dmi/id/sys_vendor ]] && vendor=$(<"$RIBBIT_ROOT/sys/class/dmi/id/sys_vendor")
+    if [[ $vendor == *ASUS* ]]; then _doc_activo asusd.service "ASUS (asusd)"
+    else _doc warn "ASUS (asusd)" "no aplica (no es un portátil ASUS)"; fi
+
+    local steam=${RIBBIT_STEAM:-$HOME/.local/share/Steam}
+    if [[ -z $dgpu ]]; then
+        _doc warn "Steam" "no aplica (no hay NVIDIA)"
+    elif [[ ! -d $steam/userdata ]]; then
+        _doc ok "Steam" "sin juegos de Steam que revisar"
+    else
+        local faltan
+        faltan=$(python3 "$RIBBIT_LIB/ribbit-steam-dgpu.py" "$steam" --check 2>/dev/null) || faltan='?'
+        if [[ $faltan == 0 ]]; then _doc ok "Steam" "todos los juegos usan la NVIDIA"
+        else _doc warn "Steam" "$faltan juego(s) sin la NVIDIA: cierra Steam y ejecuta ribbit steam dgpu"; fi
+    fi
+
+    ((_DOC_ROJOS == 0))
+}

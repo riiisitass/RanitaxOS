@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+if [[ "$1 $2" == "app list" ]]; then printf 'Available applications:\n  LocalSend\n  Steam-RemotePlay\n'; fi
+exit 0

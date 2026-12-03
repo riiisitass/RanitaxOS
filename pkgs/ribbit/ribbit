@@ -19,6 +19,15 @@ Uso: ribbit <subcomando> [opciones]
                               Con --from, instala el repositorio [ranitax] copiado en un USB, sin internet.
   clean                       Borra paquetes viejos de la caché, huérfanos, registros y instantáneas antiguas.
   rollback [<id>]             Vuelve a una instantánea anterior (si arrancaste desde una, a esa).
+  doctor                      Revisa el sistema: 🟢 bien, 🟡 aviso, 🔴 hay que arreglarlo.
+  gpu [hybrid|integrated]     Muestra o cambia el modo de la gráfica (integrated: el HDMI no da imagen).
+  fan [quiet|balanced|turbo]  Muestra o cambia el perfil de ventilador.
+  battery <50-100>            Limita la carga de la batería a ese porcentaje.
+  steam dgpu [--quiet]        Hace que los juegos de Steam usen la NVIDIA (con Steam cerrado).
+  boot-repair                 Vuelve a poner RanitaxOS primero en el arranque (si Windows lo cambió).
+  firewall allow <perfil>     Abre en el cortafuegos un perfil de «ufw app list».
+  anticheat <juego>           Consulta si el anticheat de un juego funciona en Linux.
+  theme reset                 Devuelve el tema de RanitaxOS (guarda antes una copia de tu ~/.config).
   help                        Muestra esta ayuda.
 AYUDA
 }
@@ -27,11 +36,16 @@ cmd=${1:-help}
 (($#)) && shift
 case $cmd in
     help | -h | --help) ribbit_help ;;
-    update | clean | rollback)
+    update | clean | rollback | doctor | gpu | fan | battery | steam | boot-repair | firewall | anticheat | theme)
         export RIBBIT_CMD=$cmd  # lo usa ribbit_need_root para volver a ejecutarse con sudo
+        case $cmd in
+            gpu | fan | battery) archivo=hw ;;
+            boot-repair) archivo=boot ;;
+            *) archivo=$cmd ;;
+        esac
         # shellcheck source=/dev/null
-        source "$RIBBIT_LIB/$cmd.sh"
-        "cmd_$cmd" "$@"
+        source "$RIBBIT_LIB/$archivo.sh"
+        "cmd_${cmd//-/_}" "$@"
         ;;
     *)
         ribbit_say err "No conozco el subcomando «$cmd»."

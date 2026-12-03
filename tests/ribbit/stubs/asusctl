@@ -1,0 +1,5 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+[[ "$1 $2" == "battery limit" && ${STUB_ASUS_BATT:-ok} != ok ]] && exit 1
+[[ "$1 $2" == "profile get" ]] && echo "Active profile: Balanced"
+exit 0

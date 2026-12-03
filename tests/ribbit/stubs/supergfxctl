@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+[[ $1 == -g ]] && echo Hybrid
+exit 0

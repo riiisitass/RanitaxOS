@@ -1,0 +1,5 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+# Procesos "en marcha": STUB_RUNNING (por defecto el keyring y los portales).
+name=${*: -1}
+[[ " ${STUB_RUNNING-gnome-keyring-daemon xdg-desktop-portal} " == *" $name "* ]]

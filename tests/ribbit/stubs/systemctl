@@ -1,0 +1,6 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+# is-active: activo salvo que esté en STUB_INACTIVE.
+[[ $1 == is-active ]] || exit 0
+unit=${*: -1}; unit=${unit%.service}
+[[ " ${STUB_INACTIVE:-} " != *" $unit "* ]]

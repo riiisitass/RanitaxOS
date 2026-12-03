@@ -14,9 +14,28 @@ setup_ribbit() {
     export PATH="$BATS_TEST_TMPDIR/stubs:$PATH"
     export RIBBIT_NO_ROOT=1
     unset HYPRLAND_INSTANCE_SIGNATURE SUDO_USER
+    unset STUB_RUNNING STUB_INACTIVE STUB_GLX STUB_EFI STUB_CURL_BODY STUB_ASUS_BATT STUB_DF_AVAIL
     unset STUB_NET STUB_QU STUB_SI STUB_INSTALLED STUB_SNAPPER_CREATE STUB_SNAPSHOTS STUB_FINDMNT STUB_ORPHANS
 }
 
 # Llamadas registradas por los stubs, en orden.
 calls() { cat "$CALLS"; }
 called() { grep -qF -- "$1" "$CALLS"; }
+
+# Sistema "sano" para doctor: AMD + NVIDIA con RTD3, zram, ntsync, EFI. Las pruebas quitan lo que necesiten.
+fixture_sistema() {
+    local r=$RIBBIT_ROOT
+    mkdir -p "$r/sys/bus/pci/devices/0000:05:00.0/power" "$r/sys/bus/pci/devices/0000:01:00.0/power"              "$r/proc/driver/nvidia" "$r/dev/dri" "$r/sys/firmware/efi" "$r/sys/class/dmi/id"
+    echo 0x1002 > "$r/sys/bus/pci/devices/0000:05:00.0/vendor"; echo 0x030000 > "$r/sys/bus/pci/devices/0000:05:00.0/class"
+    echo 0x10de > "$r/sys/bus/pci/devices/0000:01:00.0/vendor"; echo 0x030200 > "$r/sys/bus/pci/devices/0000:01:00.0/class"
+    echo suspended > "$r/sys/bus/pci/devices/0000:01:00.0/power/runtime_status"
+    echo "NVRM version: NVIDIA UNIX Open Kernel Module  580.0" > "$r/proc/driver/nvidia/version"
+    touch "$r/dev/ntsync" "$r/dev/dri/ranitax-dgpu"
+    printf 'Filename	Type	Size	Used	Priority
+/dev/zram0	partition	8000000	0	100
+' > "$r/proc/swaps"
+    echo "ASUSTeK COMPUTER INC." > "$r/sys/class/dmi/id/sys_vendor"
+}
+sin_nvidia() {
+    rm -rf "$RIBBIT_ROOT/sys/bus/pci/devices/0000:01:00.0" "$RIBBIT_ROOT/proc/driver/nvidia" "$RIBBIT_ROOT/dev/dri/ranitax-dgpu"
+}

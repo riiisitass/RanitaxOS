@@ -1,0 +1,3 @@
+[{"name": "Halo: The Master Chief Collection", "status": "Supported", "anticheats": ["Easy Anti-Cheat"], "native": false, "notes": []},
+ {"name": "Valorant", "status": "Denied", "anticheats": ["Vanguard"], "native": false, "notes": []},
+ {"name": "Halo Infinite", "status": "Broken", "anticheats": ["Easy Anti-Cheat"], "native": false, "notes": []}]

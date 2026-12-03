@@ -1,0 +1,7 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+[[ $1 == -o ]] && exit 0
+printf '%s\n' "${STUB_EFI:-BootCurrent: 0001
+BootOrder: 0001,0000
+Boot0000* Windows Boot Manager	HD(1,GPT,abc)/\EFI\Microsoft\Boot\bootmgfw.efi
+Boot0001* RanitaxOS	HD(1,GPT,abc)/\EFI\ranitax\grubx64.efi}"

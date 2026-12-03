@@ -1,0 +1,50 @@
+"UserLocalConfigStore"
+{
+	"Broadcast"
+	{
+		"Permissions"		"1"
+	}
+	"friends"
+	{
+		"PersonaName"		"rana"
+	}
+	"Software"
+	{
+		"Valve"
+		{
+			"Steam"
+			{
+				"SmallMode"		"0"
+				"apps"
+				{
+					"10"
+					{
+						"LastPlayed"		"1764720000"
+						"LaunchOptions"		""
+					}
+					"20"
+					{
+						"LaunchOptions"		"%command% -novid"
+						"Playtime"		"42"
+					}
+					"30"
+					{
+						"LaunchOptions"		"-novid"
+					}
+					"40"
+					{
+						"LaunchOptions"		"VAR=1 %command%"
+					}
+					"50"
+					{
+						"LaunchOptions"		"prime-run %command%"
+					}
+					"999"
+					{
+						"LaunchOptions"		"-desinstalado"
+					}
+				}
+			}
+		}
+	}
+}
