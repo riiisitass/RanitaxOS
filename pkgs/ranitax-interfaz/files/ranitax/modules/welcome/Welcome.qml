@@ -83,7 +83,7 @@ PanelWindow {
           desc: "El de la casa: verde rana, esquinas redondas y la charca de fondo.",
           style: "ranitax", values: Settings.ranitaxStyle },
         { id: "quantum", name: "Órbita", tag: "",
-          desc: "El original de Quantum Linux: barra flotante y los colores de tu fondo.",
+          desc: "Barra flotante, dock y los colores de tu fondo.",
           style: "quantum", values: { appearance: { dynamicColors: true, wallpaper: Settings.neutralWall } } },
         { id: "macos", name: "macOS", tag: "",
           desc: "Barra arriba y un dock centrado, limpio y elegante.",

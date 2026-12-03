@@ -133,3 +133,8 @@ exit 0'
     grep -q 'function apply(id: string)' "$Q/services/Settings.qml"
     grep -q '\^\[a-z0-9_-\]+\$' "$Q/services/Settings.qml"   # el id no puede salir de la carpeta de estilos
 }
+
+@test "Quantum no se nombra en la interfaz (solo en LICENSE y CREDITOS.md, que pide la GPL)" {
+    ! grep -rnE '"[^"]*Quantum[^"]*"' "$Q" --include=*.qml --include=*.json || false
+    [ -f "$I/LICENSE" ] && [ -f "$I/CREDITOS.md" ]
+}
