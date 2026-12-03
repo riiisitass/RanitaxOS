@@ -11,3 +11,5 @@ pkgs/ranitax-branding/art/
 fondos/
 # Vistas previas generadas de la mascota
 art/src/ranita/*.png
+art/src/ranita/maqueta/*.png
+art/src/ranita/maqueta/*.gif
