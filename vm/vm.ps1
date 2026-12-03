@@ -84,7 +84,7 @@ switch ($Action) {
         Invoke-VBox createvm --name $Name --ostype ArchLinux_64 --register --basefolder (Split-Path $VmDir)
         Invoke-VBox modifyvm $Name --firmware efi --cpus 4 --memory 6144 `
             --graphicscontroller vmsvga --accelerate3d off --vram 128 `
-            --mouse usbtablet --usbxhci on --audio-enabled off `
+            --mouse usbtablet --usbxhci on --audio-enabled on --audio-controller hda --audio-driver default --audio-out on `
             --nic1 nat --natpf1 "ssh,tcp,127.0.0.1,$Port,,22"
         Invoke-VBox storagectl $Name --name SATA --add sata --controller IntelAhci --portcount 2 --bootable on
         Set-VmPantalla
