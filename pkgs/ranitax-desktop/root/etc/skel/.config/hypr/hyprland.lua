@@ -35,6 +35,8 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+-- En VirtualBox (lo detecta ranitax-hypr-launch) las apps dibujan por software: su 3D tumba kitty, Steam y la VM.
+if os.getenv("RANITAX_APPS_GL_SOFTWARE") == "1" then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
 hl.config({
     input = {

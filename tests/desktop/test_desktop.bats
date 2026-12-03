@@ -15,9 +15,39 @@ setup() {
     for n in Hyprland start-hyprland; do
         printf '#!/bin/sh\necho "%s AQ=${AQ_DRM_DEVICES-<sin>}"\n' "$n" > "$BATS_TEST_TMPDIR/bin/$n"
     done
+    # systemd-detect-virt falso: imprime STUB_VIRT (por defecto "none", como en un equipo real, y sale 1).
+    printf '#!/bin/sh\necho "${STUB_VIRT:-none}"\n[ "${STUB_VIRT:-none}" = none ] && exit 1\nexit 0\n' \
+        > "$BATS_TEST_TMPDIR/bin/systemd-detect-virt"
     chmod +x "$BATS_TEST_TMPDIR"/bin/*
     export PATH="$BATS_TEST_TMPDIR/bin:$PATH"
-    unset AQ_DRM_DEVICES
+    unset AQ_DRM_DEVICES RANITAX_APPS_GL_SOFTWARE LIBGL_ALWAYS_SOFTWARE
+}
+
+# Stub de start-hyprland que muestra las variables de GL que recibe Hyprland.
+stub_gl() {
+    printf '#!/bin/sh\necho "SW=${RANITAX_APPS_GL_SOFTWARE-<sin>} LIBGL=${LIBGL_ALWAYS_SOFTWARE-<sin>}"\n' \
+        > "$BATS_TEST_TMPDIR/bin/start-hyprland"
+}
+
+@test "en VirtualBox pide GL por software para las apps (el 3D de VirtualBox tumba kitty y la VM)" {
+    stub_gl
+    STUB_VIRT=oracle run "$LAUNCH"
+    [ "$output" = "SW=1 LIBGL=<sin>" ]
+}
+
+@test "fuera de VirtualBox no toca el GL (equipo real, KVM, WSL)" {
+    stub_gl
+    for v in none kvm wsl vmware; do
+        STUB_VIRT=$v run "$LAUNCH"
+        [ "$output" = "SW=<sin> LIBGL=<sin>" ]
+    done
+}
+
+@test "hyprland.lua activa LIBGL_ALWAYS_SOFTWARE solo si el lanzador lo pide" {
+    grep -qxF 'if os.getenv("RANITAX_APPS_GL_SOFTWARE") == "1" then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end' \
+        $SK/hypr/hyprland.lua
+    # y nunca sin condición
+    ! grep -E '^hl\.env\("LIBGL_ALWAYS_SOFTWARE"' $SK/hypr/hyprland.lua
 }
 
 @test "ranitax-hypr-launch sin enlaces no exporta AQ_DRM_DEVICES" {
