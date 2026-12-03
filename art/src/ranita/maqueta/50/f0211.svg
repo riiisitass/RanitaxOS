@@ -4,7 +4,7 @@
       <stop offset="0" stop-color="#24283b"/><stop offset="1" stop-color="#16161e"/>
     </radialGradient>
     <linearGradient id="verde" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d6f0ae"/><stop offset="1" stop-color="#8ec45a"/>
+      <stop offset="0" stop-color="#d6f0ae"/><stop offset="1" stop-color="#6fa67b"/>
     </linearGradient>
     <filter id="difuso" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
   </defs>
@@ -18,8 +18,8 @@
   <defs>
     <style>
       .c  { fill: #4a7330; }                 /* contorno */
-      .p  { fill: #b2e07f; }                 /* piel */
-      .s  { fill: #8ec45a; }                 /* sombra / patas traseras */
+      .p  { fill: #9cc9a4; }                 /* piel */
+      .s  { fill: #6fa67b; }                 /* sombra / patas traseras */
       .z  { fill: #d6f0ae; }                 /* panza */
       .ln { fill: none; stroke: #4a7330; stroke-linecap: round; stroke-linejoin: round; }
     </style>
@@ -62,7 +62,7 @@
     <ellipse class="c" cx="414" cy="786" rx="66" ry="36"/>
     <ellipse class="c" cx="610" cy="786" rx="66" ry="36"/>
     <path d="M 352 560 C 344 640 372 712 414 770 M 672 560 C 680 640 652 712 610 770"
-          fill="none" stroke="#b2e07f" stroke-width="44" stroke-linecap="round"/>
+          fill="none" stroke="#9cc9a4" stroke-width="44" stroke-linecap="round"/>
     <ellipse class="p" cx="414" cy="784" rx="52" ry="23"/>
     <ellipse class="p" cx="610" cy="784" rx="52" ry="23"/>
     <!-- dedos: 3 bultitos por mano -->
@@ -103,7 +103,7 @@
     <path class="ln" stroke-width="14" d="M 322 350 Q 368 300 414 350"/>
   </g>
 
-  <clipPath id="ojo-i"><circle cx="368" cy="330" r="72"/></clipPath><g clip-path="url(#ojo-i)"><path d="M 292 254 L 444 254 L 444 345.4 Q 368 380.9 292 345.4 Z" fill="#b2e07f"/><rect x="292" y="349.6" width="152" height="80" fill="#b2e07f"/><path d="M 295.7 345.4 Q 368 380.9 440.3 345.4" fill="none" stroke="#4a7330" stroke-width="12" stroke-linecap="round"/></g><clipPath id="ojo-d"><circle cx="656" cy="330" r="72"/></clipPath><g clip-path="url(#ojo-d)"><path d="M 580 254 L 732 254 L 732 345.4 Q 656 380.9 580 345.4 Z" fill="#b2e07f"/><rect x="580" y="349.6" width="152" height="80" fill="#b2e07f"/><path d="M 583.7 345.4 Q 656 380.9 728.3 345.4" fill="none" stroke="#4a7330" stroke-width="12" stroke-linecap="round"/></g><g id="nariz">
+  <clipPath id="ojo-i"><circle cx="368" cy="330" r="72"/></clipPath><g clip-path="url(#ojo-i)"><path d="M 292 254 L 444 254 L 444 345.4 Q 368 380.9 292 345.4 Z" fill="#9cc9a4"/><rect x="292" y="349.6" width="152" height="80" fill="#9cc9a4"/><path d="M 295.7 345.4 Q 368 380.9 440.3 345.4" fill="none" stroke="#4a7330" stroke-width="12" stroke-linecap="round"/></g><clipPath id="ojo-d"><circle cx="656" cy="330" r="72"/></clipPath><g clip-path="url(#ojo-d)"><path d="M 580 254 L 732 254 L 732 345.4 Q 656 380.9 580 345.4 Z" fill="#9cc9a4"/><rect x="580" y="349.6" width="152" height="80" fill="#9cc9a4"/><path d="M 583.7 345.4 Q 656 380.9 728.3 345.4" fill="none" stroke="#4a7330" stroke-width="12" stroke-linecap="round"/></g><g id="nariz">
     <circle class="c" cx="492" cy="418" r="5.5"/>
     <circle class="c" cx="532" cy="418" r="5.5"/>
   </g>

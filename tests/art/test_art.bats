@@ -45,7 +45,7 @@ tam() { identify -format '%wx%h' "$1"; }
 }
 
 @test "palette-check --css: acepta la paleta (también rgba) y rechaza otros colores" {
-    printf 'a { color: #9ece6a; background: rgba(26, 27, 38, 0.8); }\n' > "$BATS_TEST_TMPDIR/ok.css"
+    printf 'a { color: #84b98e; background: rgba(26, 27, 38, 0.8); }\n' > "$BATS_TEST_TMPDIR/ok.css"
     printf 'a { color: #123456; }\n' > "$BATS_TEST_TMPDIR/mal.css"
     run python3 $PALCHECK --css "$BATS_TEST_TMPDIR/ok.css"
     [ "$status" -eq 0 ]

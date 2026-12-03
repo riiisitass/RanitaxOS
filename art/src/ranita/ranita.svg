@@ -6,8 +6,8 @@
   <defs>
     <style>
       .c  { fill: #4a7330; }                 /* contorno */
-      .p  { fill: #b2e07f; }                 /* piel */
-      .s  { fill: #8ec45a; }                 /* sombra / patas traseras */
+      .p  { fill: #9cc9a4; }                 /* piel */
+      .s  { fill: #6fa67b; }                 /* sombra / patas traseras */
       .z  { fill: #d6f0ae; }                 /* panza */
       .ln { fill: none; stroke: #4a7330; stroke-linecap: round; stroke-linejoin: round; }
     </style>
@@ -50,7 +50,7 @@
     <ellipse class="c" cx="414" cy="786" rx="66" ry="36"/>
     <ellipse class="c" cx="610" cy="786" rx="66" ry="36"/>
     <path d="M 352 560 C 344 640 372 712 414 770 M 672 560 C 680 640 652 712 610 770"
-          fill="none" stroke="#b2e07f" stroke-width="44" stroke-linecap="round"/>
+          fill="none" stroke="#9cc9a4" stroke-width="44" stroke-linecap="round"/>
     <ellipse class="p" cx="414" cy="784" rx="52" ry="23"/>
     <ellipse class="p" cx="610" cy="784" rx="52" ry="23"/>
     <!-- dedos: 3 bultitos por mano -->

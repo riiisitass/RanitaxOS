@@ -4,7 +4,7 @@
 -- Paleta rana (frogcam, base Tokyo Night). hyprlock usa la misma en colors.conf.
 local c = {
     fondo = "rgb(1a1b26)", superficie = "rgb(24283b)", borde = "rgb(2f344d)",
-    rana = "rgb(9ece6a)", azul = "rgb(7aa2f7)",
+    rana = "rgb(84b98e)", azul = "rgb(7aa2f7)",
 }
 
 local mod      = "SUPER"

@@ -49,7 +49,7 @@ Scope {
             }
             // anillos que salen del centro
             Repeater {
-                model: [[0.0, "#4FD8FF"], [0.08, "#6A5CFF"], [0.16, "#B14DFF"]]
+                model: [[0.0, Theme.brandCyan], [0.08, Theme.brandIndigo], [0.16, Theme.brandViolet]]
                 Rectangle {
                     required property var modelData
                     readonly property real k: win.ease((win.t - modelData[0]) / 0.55)
@@ -74,9 +74,9 @@ Scope {
                     implicitWidth: 132; implicitHeight: 132; radius: 66
                     scale: 0.4 + 0.6 * win.ease(win.t / 0.22) + 0.06 * Math.sin(Math.min(1, win.t / 0.3) * Math.PI)
                     gradient: Gradient {
-                        GradientStop { position: 0; color: "#4FD8FF" }
-                        GradientStop { position: 0.5; color: "#6A5CFF" }
-                        GradientStop { position: 1; color: "#B14DFF" }
+                        GradientStop { position: 0; color: Theme.brandCyan }
+                        GradientStop { position: 0.5; color: Theme.brandIndigo }
+                        GradientStop { position: 1; color: Theme.brandViolet }
                     }
                     Icon { anchors.centerIn: parent; text: "sports_esports"; size: 72; fill: 1; color: "white" }
                 }

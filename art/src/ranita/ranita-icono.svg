@@ -5,7 +5,7 @@
     <circle cx="282" cy="330" r="214"/>
     <circle cx="742" cy="330" r="214"/>
   </g>
-  <g id="cabeza" fill="#b2e07f">
+  <g id="cabeza" fill="#9cc9a4">
     <ellipse cx="512" cy="590" rx="430" ry="290"/>
     <circle cx="282" cy="330" r="174"/>
     <circle cx="742" cy="330" r="174"/>

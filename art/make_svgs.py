@@ -12,8 +12,8 @@ import sys
 
 W, H = 2560, 1440
 C = dict(fondo="#1a1b26", superficie="#24283b", borde="#2f344d", apagado="#565f89", texto="#c0caf5",
-         texto2="#a9b1d6", rana="#9ece6a", claro="#b2e07f", medio="#8ec45a", brillo="#c3e894",
-         oscuro="#5f8a39", blanco="#eef2ff", azul="#7aa2f7", ambar="#e0af68", rojo="#f7768e")
+         texto2="#a9b1d6", rana="#84b98e", claro="#9cc9a4", medio="#6fa67b", brillo="#b6dcbc",
+         oscuro="#3f6a4b", blanco="#eef2ff", azul="#7aa2f7", ambar="#e0af68", rojo="#f7768e")
 
 
 def rana_symbol(svg_mark):

@@ -2,7 +2,7 @@
 # Unifont que GRUB ya carga (unicode.pf2), así funciona en cualquier pantalla. Si algo falla, GRUB usa su menú de texto.
 title-text: "RanitaxOS"
 title-font: "Unifont Regular 16"
-title-color: "#9ece6a"
+title-color: "#84b98e"
 desktop-color: "#1a1b26"
 message-font: "Unifont Regular 16"
 message-color: "#a9b1d6"
@@ -42,7 +42,7 @@ terminal-font: "Unifont Regular 16"
     top = 86%
     width = 60%
     height = 6
-    fg_color = "#9ece6a"
+    fg_color = "#84b98e"
     bg_color = "#2f344d"
     border_color = "#2f344d"
     show_text = false

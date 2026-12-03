@@ -10,7 +10,7 @@ Rectangle {
 
     readonly property color superficie: "#24283b"
     readonly property color borde: "#2f344d"
-    readonly property color rana: "#9ece6a"
+    readonly property color rana: "#84b98e"
     readonly property color texto: "#c0caf5"
     readonly property color texto2: "#a9b1d6"
     readonly property color apagado: "#565f89"

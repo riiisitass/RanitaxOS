@@ -12,7 +12,7 @@ ColumnLayout {
 
     spacing: 16
     property var walls: []
-    readonly property var accents: ["#6A5CFF", "#4FD8FF", "#3B82F6", "#22C58B", "#8BC34A", "#FFB547", "#FF8A3D", "#FF4F7B", "#E040FB", "#9AA0A6"]
+    readonly property var accents: ["#84B98E", "#6A5CFF", "#4FD8FF", "#3B82F6", "#22C58B", "#8BC34A", "#FFB547", "#FF8A3D", "#FF4F7B", "#E040FB", "#9AA0A6"]
     readonly property string accentNow: Settings.appearance.dynamicColors ? "" : String(Settings.appearance.accent).toUpperCase()
     readonly property bool customAccent: accentNow !== "" && accents.map(a => a.toUpperCase()).indexOf(accentNow) < 0
 

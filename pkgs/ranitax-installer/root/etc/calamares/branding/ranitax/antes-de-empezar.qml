@@ -24,7 +24,7 @@ Item {
             font.pixelSize: 15
             wrapMode: Text.WordWrap
             textFormat: Text.RichText
-            text: "<h2 style='color:#9ece6a'>Antes de empezar</h2>" +
+            text: "<h2 style='color:#84b98e'>Antes de empezar</h2>" +
                   "<p>Si este PC tiene Windows, haz esto <b>desde Windows</b> antes de instalar. " +
                   "Si el disco está vacío (por ejemplo, una máquina virtual), puedes seguir.</p>" +
                   "<ol>" +

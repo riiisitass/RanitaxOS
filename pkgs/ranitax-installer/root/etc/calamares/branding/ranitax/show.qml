@@ -35,7 +35,7 @@ Presentation {
             anchors.centerIn: parent; width: parent.width * 0.8
             color: "#c0caf5"; font.pixelSize: 18; wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: "<b style='color:#9ece6a'>ribbit</b> es tu ayudante: <i>ribbit update</i> actualiza todo, " +
+            text: "<b style='color:#84b98e'>ribbit</b> es tu ayudante: <i>ribbit update</i> actualiza todo, " +
                   "<i>ribbit doctor</i> revisa el sistema y <i>ribbit rollback</i> vuelve atrás si algo se rompe."
         }
     }

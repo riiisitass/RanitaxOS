@@ -139,7 +139,7 @@ def fotograma(i):
     arco = (f'<circle cx="{CX}" cy="{CY}" r="{R_ANILLO}" fill="none" stroke="url(#verde)" '
             f'stroke-width="{ancho:.1f}" stroke-linecap="round" stroke-dasharray="{largo:.1f} {circ:.1f}" '
             f'transform="rotate(-90 {CX} {CY})" opacity="{opac:.2f}"/>')
-    halo = (f'<circle cx="{CX}" cy="{CY}" r="{R_ANILLO}" fill="none" stroke="#b2e07f" stroke-width="{18 + 30 * brillo:.1f}" '
+    halo = (f'<circle cx="{CX}" cy="{CY}" r="{R_ANILLO}" fill="none" stroke="#9cc9a4" stroke-width="{18 + 30 * brillo:.1f}" '
             f'opacity="{0.35 * brillo:.2f}" filter="url(#difuso)"/>') if fin else ""
     punta = ""
     if t > T_INICIO and not fin:
@@ -166,7 +166,7 @@ def fotograma(i):
       <stop offset="0" stop-color="#24283b"/><stop offset="1" stop-color="#16161e"/>
     </radialGradient>
     <linearGradient id="verde" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d6f0ae"/><stop offset="1" stop-color="#8ec45a"/>
+      <stop offset="0" stop-color="#d6f0ae"/><stop offset="1" stop-color="#6fa67b"/>
     </linearGradient>
     <filter id="difuso" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
   </defs>
