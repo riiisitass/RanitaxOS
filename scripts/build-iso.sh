@@ -108,6 +108,9 @@ if [[ ${RANITAX_PREPARE_ONLY:-0} == 1 ]]; then
     exit 0
 fi
 
+# Los paquetes propios se recompilan con la misma versión al cambiar su carpeta: una copia vieja en la caché de
+# pacman del anfitrión tiene otra suma y pacstrap la da por corrupta. Se borran para que bajen del repositorio.
+sudo find /var/cache/pacman/pkg -maxdepth 1 -type f \( -name 'ranitax-*' -o -name 'ribbit-*' \) -delete
 msg "Construyendo la ISO con mkarchiso (tarda)"
 sudo mkarchiso -v -r -w "$WORK/work" -o "$WORK/iso" "$P"
 iso=$(find "$WORK/iso" -maxdepth 1 -name "ranitaxos-*-x86_64.iso" | sort | tail -1)
