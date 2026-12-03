@@ -176,3 +176,14 @@ setup() {
     run $TEMA set appearance.accent '#84B98E'
     grep -q '"primary": "#84b98e"' "$S/colors.json"
 }
+
+@test "guarda settings.json en el mismo archivo (la interfaz lo vigila: si se reemplaza, deja de ver los cambios)" {
+    run $TEMA set dock.showClock false
+    f=$XDG_CONFIG_HOME/ranitax/settings.json
+    [ -f "$f" ]
+    ino=$(stat -c %i "$f")
+    run $TEMA set dock.showClock true
+    [ "$(stat -c %i "$f")" = "$ino" ]
+    python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["dock"]["showClock"] is True' "$f"
+    [ ! -e "${f%.json}.tmp" ]
+}

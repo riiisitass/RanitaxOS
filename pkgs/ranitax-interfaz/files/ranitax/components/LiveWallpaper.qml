@@ -14,8 +14,10 @@ Item {
     property real time: 0
     readonly property real u: Math.min(width, height) / 1080   // escala: a 1080 px de alto vale 1
     readonly property bool software: Quickshell.env("QT_QUICK_BACKEND") === "software"
-    // sin tarjeta gráfica (máquinas virtuales): 20 cuadros por segundo en vez de 60, y menos piezas
-    readonly property bool lowPower: software || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
+    // sin tarjeta gráfica (máquinas virtuales: Mesa dibuja con la CPU): 20 cuadros por segundo en vez
+    // de 60, y menos piezas. En VirtualBox ranitax-hypr-launch pide GL por software (LIBGL_ALWAYS_SOFTWARE).
+    readonly property bool lowPower: software || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
+                                     || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1" || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
     FrameAnimation {
         running: root.running && root.visible && !root.lowPower
         onTriggered: root.time += frameTime
@@ -45,6 +47,9 @@ Item {
         property color c
         property real o: 1
         visible: !root.software
+        // la opacidad va por fuera de la capa: si cambia (el halo de la luna late), el desenfoque
+        // no se vuelve a calcular en cada cuadro
+        opacity: o
         Item {
             width: 128; height: 128
             anchors.centerIn: parent
@@ -55,7 +60,6 @@ Item {
                 anchors.centerIn: parent
                 width: 48; height: 48; radius: 24
                 color: blob.c
-                opacity: blob.o
                 layer.enabled: blob.visible
                 layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 32 }
             }
