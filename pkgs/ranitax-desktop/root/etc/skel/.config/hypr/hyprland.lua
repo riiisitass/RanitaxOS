@@ -87,7 +87,7 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "rana"
 -- Interfaz Charca (Quickshell): desenfoque detrás de la barra, el dock y los paneles; sin animación de Hyprland
 -- en los paneles (los anima la propia interfaz) ni en el fondo.
 hl.layer_rule({ name = "blur-charca", match = { namespace = "^ranitax-(barra|dock|avisos)$" }, blur = true, ignore_alpha = 0.2 })
-hl.layer_rule({ name = "blur-paneles", match = { namespace = "^ranitax-(lanzador|centro|energia|atajos|fondos|bienvenida)$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
+hl.layer_rule({ name = "blur-paneles", match = { namespace = "^ranitax-(lanzador|centro|energia|atajos|fondos|portapapeles|bienvenida)$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
 hl.layer_rule({ name = "fondo-sin-anim", match = { namespace = "^ranitax-fondo$" }, no_anim = true })
 hl.layer_rule({ name = "blur-waybar", match = { namespace = "^waybar$" }, blur = true })
 hl.layer_rule({ name = "blur-rofi",   match = { namespace = "^rofi$" },   blur = true })
@@ -127,7 +127,7 @@ hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mod .. " + T", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + V", hl.dsp.exec_cmd("ranitax-clipboard"))
+hl.bind(mod .. " + V", hl.dsp.global("ranitax:portapapeles"))
 hl.bind(mod .. " + I", hl.dsp.global("ranitax:centro"))
 hl.bind(mod .. " + F1", hl.dsp.global("ranitax:atajos"))
 hl.bind(mod .. " + period", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"))

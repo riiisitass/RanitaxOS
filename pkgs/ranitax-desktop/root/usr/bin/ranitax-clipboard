@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 # RanitaxOS: historial del portapapeles (Super+V), como el de Windows o Pop!_OS. Lo guarda cliphist.
+# Con la interfaz Charca abierta se usa su panel; si no (interfaz clásica), el menú de Rofi de abajo.
+qs -c ranitax ipc call portapapeles alternar >/dev/null 2>&1 && exit 0
 sel=$(cliphist list | rofi -dmenu -i -p "Portapapeles" -display-columns 2) || exit 0
 cliphist decode <<<"$sel" | wl-copy

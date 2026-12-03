@@ -16,10 +16,10 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
 
 @test "la interfaz trae todas sus piezas y shell.qml las usa" {
     for f in shell Tema Estado Sistema Notifs Barra Espacios Dock Fondo Lanzador Centro Emergentes Energia \
-             Atajos Fondos Bienvenida Controles Capa Tarjeta Isla Icono Texto BotonIcono Interruptor Deslizador Aviso; do
+             Atajos Fondos Portapapeles Bienvenida Controles Capa Tarjeta Isla Icono Texto BotonIcono Interruptor Deslizador Aviso; do
         [ -f "$Q/$f.qml" ] || { echo "falta $f.qml"; return 1; }
     done
-    for c in Fondo Barra Dock Emergentes Lanzador Centro Energia Atajos Fondos Bienvenida Controles; do
+    for c in Fondo Barra Dock Emergentes Lanzador Centro Energia Atajos Fondos Portapapeles Bienvenida Controles; do
         grep -q "^ *$c {" "$Q/shell.qml" || { echo "shell.qml no usa $c"; return 1; }
     done
     grep -q 'pragma Singleton' "$Q/Tema.qml"
@@ -43,7 +43,7 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     grep -Fq 'hl.exec_cmd("ranitax-shell")' "$H"
     ! grep -Eq 'hl\.exec_cmd\("(waybar|swaync)"\)' "$H" || false
     grep -q "'quickshell'" pkgs/ranitax-desktop/PKGBUILD
-    grep -q 'namespace = "^ranitax-(lanzador|centro|energia|atajos|fondos|bienvenida)$"' "$H"
+    grep -q 'namespace = "^ranitax-(lanzador|centro|energia|atajos|fondos|portapapeles|bienvenida)$"' "$H"
 }
 
 @test "ranitax-shell: si Quickshell termina bien, sale sin abrir la interfaz clásica" {
@@ -72,7 +72,7 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
 }
 
 @test "los menús de Rofi primero intentan el panel de la interfaz" {
-    for s in ranitax-control:centro ranitax-power-menu:energia ranitax-keys:atajos ranitax-wallpaper:fondos ranitax-welcome:bienvenida; do
+    for s in ranitax-control:centro ranitax-power-menu:energia ranitax-keys:atajos ranitax-wallpaper:fondos ranitax-clipboard:portapapeles ranitax-welcome:bienvenida; do
         grep -q "qs -c ranitax ipc call ${s#*:} alternar" "$R/usr/bin/${s%%:*}" || { echo "${s%%:*} no usa la interfaz"; return 1; }
     done
 }

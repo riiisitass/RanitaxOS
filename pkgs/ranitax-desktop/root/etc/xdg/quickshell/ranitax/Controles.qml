@@ -28,6 +28,10 @@ Scope {
         function alternar(): void { Estado.alternar("fondos"); }
     }
     IpcHandler {
+        target: "portapapeles"
+        function alternar(): void { Estado.alternar("portapapeles"); }
+    }
+    IpcHandler {
         target: "bienvenida"
         function alternar(): void { Estado.alternar("bienvenida"); }
     }
@@ -41,5 +45,6 @@ Scope {
     GlobalShortcut { appid: "ranitax"; name: "centro"; description: "Centro de control"; onPressed: Estado.alternar("centro") }
     GlobalShortcut { appid: "ranitax"; name: "energia"; description: "Menú de apagado"; onPressed: Estado.alternar("energia") }
     GlobalShortcut { appid: "ranitax"; name: "atajos"; description: "Atajos de teclado"; onPressed: Estado.alternar("atajos") }
+    GlobalShortcut { appid: "ranitax"; name: "portapapeles"; description: "Historial del portapapeles"; onPressed: Estado.alternar("portapapeles") }
     GlobalShortcut { appid: "ranitax"; name: "fondos"; description: "Fondo de pantalla"; onPressed: Estado.alternar("fondos") }
 }

@@ -13,6 +13,7 @@ Singleton {
     property bool energia: false
     property bool atajos: false
     property bool fondos: false
+    property bool portapapeles: false
     property bool bienvenida: false
 
     // En el USB en vivo se muestra "Instalar RanitaxOS".
@@ -37,6 +38,7 @@ Singleton {
         energia = false;
         atajos = false;
         fondos = false;
+        portapapeles = false;
     }
 
     // Abre el panel pedido y cierra los demás; si ya estaba abierto, lo cierra.

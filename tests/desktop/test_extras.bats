@@ -44,7 +44,7 @@ stub() {  # <nombre> <cuerpo>
 
 @test "atajos: Super+I centro de control, Super+V portapapeles, Super+F1 atajos, Alt+Tab y capturas" {
     grep -Fq 'hl.bind(mod .. " + I", hl.dsp.global("ranitax:centro"))' "$H"
-    grep -Fq 'hl.bind(mod .. " + V", hl.dsp.exec_cmd("ranitax-clipboard"))' "$H"
+    grep -Fq 'hl.bind(mod .. " + V", hl.dsp.global("ranitax:portapapeles"))' "$H"
     grep -Fq 'hl.bind(mod .. " + F1", hl.dsp.global("ranitax:atajos"))' "$H"
     grep -Fq 'hl.bind("ALT + Tab"' "$H"
     grep -Fq 'hl.bind("Print", hl.dsp.exec_cmd("ranitax-screenshot zona"))' "$H"

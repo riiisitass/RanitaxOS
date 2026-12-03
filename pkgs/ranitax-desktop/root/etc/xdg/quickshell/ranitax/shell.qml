@@ -2,7 +2,7 @@
 //@ pragma IconTheme Papirus-Dark
 // RanitaxOS "Charca": la interfaz del escritorio, hecha con Quickshell. La arranca ranitax-shell.
 // Por pantalla: fondo, barra y dock. Una vez: paneles (lanzador, centro de control, apagado, atajos,
-// fondos, bienvenida), notificaciones emergentes y los atajos/IPC que los abren.
+// fondos, portapapeles, bienvenida), notificaciones emergentes y los atajos/IPC que los abren.
 import QtQuick
 import Quickshell
 
@@ -26,6 +26,7 @@ ShellRoot {
     Energia {}
     Atajos {}
     Fondos {}
+    Portapapeles {}
     Bienvenida {}
     Controles {}
 }
