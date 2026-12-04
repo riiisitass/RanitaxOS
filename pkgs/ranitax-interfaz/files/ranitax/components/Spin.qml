@@ -3,12 +3,13 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Personaje que gira como una peonza (menú de apagado y bloqueo). Si existe una imagen propia en
-// ~/.config/ranitax/gira.gif, .png o .webp, gira esa; si no, Quarki.
+// Indicador giratorio (menú de sesión y bloqueo). Si existe una imagen propia en
+// ~/.config/ranitax/gira.gif, .png o .webp, gira esa; si no, la marca del estilo.
 Item {
     id: root
 
     property bool running: visible
+    property bool showShadow: false
     implicitWidth: 120
     implicitHeight: 120
 
@@ -62,7 +63,7 @@ Item {
             // la siguiente extensión si esta no existe
             onStatusChanged: if (status === AnimatedImage.Error && root.tryIndex < root.names.length) Qt.callLater(() => root.tryIndex++)
         }
-        Image {   // RanitaxOS: la marca del estilo en vez de Quarki
+        Image {   // la marca del estilo actual
             anchors.fill: parent
             visible: !root.own
             source: Theme.mark
@@ -70,8 +71,9 @@ Item {
             fillMode: Image.PreserveAspectFit
         }
     }
-    // sombra en el piso
+    // sombra opcional en el piso (oculta sobre fondos muy oscuros como el menú de sesión)
     Rectangle {
+        visible: root.showShadow
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.bottom
         anchors.topMargin: -4
