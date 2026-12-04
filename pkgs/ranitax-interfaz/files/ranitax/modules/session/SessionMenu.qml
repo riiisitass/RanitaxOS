@@ -20,7 +20,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
-    color: Theme.alpha(Theme.scrim, 0.62 * Math.min(1, progress))
+    color: Theme.alpha(Theme.scrim, 0.34 * Math.min(1, progress))
 
     readonly property var actions: [
         { icon: "lock", label: "Bloquear", hint: "Super + L", say: "Bloquea la sesión actual.", run: () => Shell.lock() },
@@ -31,7 +31,7 @@ PanelWindow {
     ]
     property int current: 0
     // Los botones se achican en pantallas angostas
-    readonly property int buttonSize: Math.max(72, Math.min(124, Math.floor((width - 80) / actions.length) - 30))
+    readonly property int buttonSize: Math.max(68, Math.min(112, Math.floor((width - 220) / actions.length) - 34))
     readonly property string user: Quickshell.env("USER") ?? ""
 
     // abrir con rebote; cerrar rápido
@@ -60,151 +60,194 @@ PanelWindow {
         onClicked: Shell.sessionOpen = false
     }
 
-    // reloj y saludo
-    ColumnLayout {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: row.top
-        anchors.bottomMargin: Math.round(win.height * 0.09)
-        spacing: 2
-        opacity: win.stage(-1)
-        transform: Translate { y: (1 - win.stage(-1)) * -24 }
-
-        Txt {
-            Layout.alignment: Qt.AlignHCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
-            font.pixelSize: 96
-            font.weight: Font.Black
-            color: "white"
-        }
-        Txt {
-            Layout.alignment: Qt.AlignHCenter
-            readonly property int h: clock.date.getHours()
-            text: (h < 20 && h >= 6 ? "Hasta luego" : "Buenas noches") + (win.user ? ", " + win.user : "")
-            font.pixelSize: Theme.textTitle
-            font.weight: Font.DemiBold
-            color: Theme.alpha("white", 0.75)
-        }
-    }
-
-    RowLayout {
-        id: row
+    // Tarjeta flotante redondeada (sin MultiEffect ni blur para llvmpipe)
+    Rectangle {
+        id: card
         anchors.centerIn: parent
-        spacing: 26
-        focus: true
+        width: Math.min(win.width - 64, cardCol.implicitWidth + 88)
+        height: Math.min(win.height - 120, cardCol.implicitHeight + 68)
+        radius: 28
+        color: Theme.alpha(Theme.panelBase, 0.92)
+        border.width: 1
+        border.color: Theme.alpha(Theme.fg, 0.14)
+        opacity: Math.min(1, win.progress * 1.6)
+        scale: 0.94 + 0.06 * Math.min(1, win.progress)
 
-        Keys.onEscapePressed: Shell.sessionOpen = false
-        Keys.onLeftPressed: win.current = (win.current + win.actions.length - 1) % win.actions.length
-        Keys.onRightPressed: win.current = (win.current + 1) % win.actions.length
-        Keys.onReturnPressed: win.run(win.current)
-        Keys.onEnterPressed: win.run(win.current)
+        // Evita cerrar al hacer clic dentro de la tarjeta
+        MouseArea { anchors.fill: parent }
 
-        Repeater {
-            model: win.actions
+        ColumnLayout {
+            id: cardCol
+            anchors.centerIn: parent
+            spacing: 24
 
+            // Detalle superior de acento
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: 64
+                implicitHeight: 4
+                radius: 2
+                color: Theme.primary
+                opacity: 0.85 * win.stage(-1)
+            }
+
+            // Reloj y saludo dentro de la tarjeta
             ColumnLayout {
-                id: item
-                required property var modelData
-                required property int index
-                readonly property bool selected: win.current === index
-                readonly property real k: win.stage(index)
-                spacing: 14
-                opacity: k
-                transform: Translate { y: (1 - item.k) * 60 }
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 2
+                opacity: win.stage(-1)
+                transform: Translate { y: (1 - win.stage(-1)) * -14 }
 
-                Item {
+                Txt {
                     Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: win.buttonSize
-                    implicitHeight: win.buttonSize
-                    scale: (item.selected ? 1.08 : 1) * (0.7 + 0.3 * item.k)
-                    Behavior on scale { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.OutBack } }
-
-                    // halo detrás del botón elegido
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width + 22
-                        height: width
-                        radius: width / 2
-                        color: Theme.alpha(Theme.primary, 0.24)
-                        opacity: item.selected ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: Theme.anim } }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: width * 0.32
-                        color: item.selected ? Theme.primaryContainer : Theme.alpha(Theme.surface, 0.88)
-                        border.width: item.selected ? 2 : 1
-                        border.color: item.selected ? Theme.primary : Theme.alpha("white", 0.12)
-                        Behavior on color { ColorAnimation { duration: Theme.anim } }
-
-                        Icon {
-                            anchors.centerIn: parent
-                            text: item.modelData.icon
-                            size: Math.round(win.buttonSize * 0.4)
-                            fill: item.selected ? 1 : 0
-                            color: item.selected ? Theme.primaryContainerFg : Theme.fg
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: win.current = item.index
-                        onClicked: win.run(item.index)
-                    }
+                    text: Qt.formatDateTime(clock.date, "HH:mm")
+                    font.pixelSize: 78
+                    font.weight: Font.Black
+                    color: Theme.primaryContainerFg
                 }
                 Txt {
                     Layout.alignment: Qt.AlignHCenter
-                    text: item.modelData.label
-                    color: "white"
-                    font.pixelSize: Theme.textLarge
-                    font.weight: item.selected ? Font.Bold : Font.Medium
-                }
-                Txt {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: item.modelData.hint || " "
-                    color: Theme.alpha("white", 0.5)
-                    font.pixelSize: Theme.textSmall
+                    readonly property int h: clock.date.getHours()
+                    text: (h < 20 && h >= 6 ? "Hasta luego" : "Buenas noches") + (win.user ? ", " + win.user : "")
+                    font.pixelSize: Theme.textTitle
+                    font.weight: Font.DemiBold
+                    color: Theme.fgMuted
                 }
             }
-        }
-    }
 
-    // Indicador animado y descripción de la acción seleccionada
-    Column {
-        anchors.left: row.right
-        anchors.leftMargin: Math.max(30, Math.min(70, (win.width - row.width) / 2 - 190))
-        anchors.verticalCenter: row.verticalCenter
-        anchors.verticalCenterOffset: -20
-        spacing: 22
-        visible: win.width - row.width > 380
-        opacity: win.stage(5)
-        transform: Translate { x: (1 - win.stage(5)) * 40 }
-        Spin {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.round(win.buttonSize * 1.15); height: width
-            running: win.open
-        }
-        Txt {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 200
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            text: win.actions[win.current].say
-            font.pixelSize: Theme.textSmall + 1
-            font.italic: true
-            color: Theme.alpha("white", 0.7)
-        }
-    }
+            // Botones + ranita lateral
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 34
 
-    // ayuda abajo (por encima del dock para no superponerse)
-    Txt {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 96
-        text: "← → para elegir · Enter para confirmar · Esc para volver"
-        color: Theme.alpha("white", 0.55)
-        opacity: win.stage(5)
+                RowLayout {
+                    id: row
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 20
+                    focus: true
+
+                    Keys.onEscapePressed: Shell.sessionOpen = false
+                    Keys.onLeftPressed: win.current = (win.current + win.actions.length - 1) % win.actions.length
+                    Keys.onRightPressed: win.current = (win.current + 1) % win.actions.length
+                    Keys.onReturnPressed: win.run(win.current)
+                    Keys.onEnterPressed: win.run(win.current)
+
+                    Repeater {
+                        model: win.actions
+
+                        ColumnLayout {
+                            id: item
+                            required property var modelData
+                            required property int index
+                            readonly property bool selected: win.current === index
+                            readonly property real k: win.stage(index)
+                            spacing: 12
+                            opacity: k
+                            transform: Translate { y: (1 - item.k) * 32 }
+
+                            Item {
+                                Layout.alignment: Qt.AlignHCenter
+                                implicitWidth: win.buttonSize
+                                implicitHeight: win.buttonSize
+                                scale: (item.selected ? 1.06 : 1) * (0.76 + 0.24 * item.k)
+                                Behavior on scale { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.OutBack } }
+
+                                // Halo redondeado con la misma forma que el botón
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: parent.width + 16
+                                    height: width
+                                    radius: Math.round(width * 0.30)
+                                    color: Theme.alpha(Theme.primary, 0.22)
+                                    opacity: item.selected ? 1 : 0
+                                    Behavior on opacity { NumberAnimation { duration: Theme.anim } }
+                                }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Math.round(width * 0.30)
+                                    color: item.selected ? Theme.primaryContainer : Theme.alpha(Theme.surfaceContainer, 0.92)
+                                    border.width: item.selected ? 2 : 1
+                                    border.color: item.selected ? Theme.primary : Theme.alpha(Theme.fg, 0.14)
+                                    Behavior on color { ColorAnimation { duration: Theme.anim } }
+
+                                    Icon {
+                                        anchors.centerIn: parent
+                                        text: item.modelData.icon
+                                        size: Math.round(win.buttonSize * 0.40)
+                                        fill: item.selected ? 1 : 0
+                                        color: item.selected ? Theme.primaryContainerFg : Theme.fg
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onEntered: win.current = item.index
+                                    onClicked: win.run(item.index)
+                                }
+                            }
+                            Txt {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: item.modelData.label
+                                color: item.selected ? Theme.primaryContainerFg : Theme.fg
+                                font.pixelSize: Theme.textNormal + 1
+                                font.weight: item.selected ? Font.Bold : Font.Medium
+                            }
+                            Txt {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: item.modelData.hint || " "
+                                color: Theme.alpha(Theme.fgMuted, 0.72)
+                                font.pixelSize: Theme.textSmall
+                            }
+                        }
+                    }
+                }
+
+                // Separador y mascota con descripción de la acción seleccionada
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 1
+                    implicitHeight: win.buttonSize + 24
+                    color: Theme.alpha(Theme.fg, 0.12)
+                    visible: win.width >= 1040
+                    opacity: win.stage(5)
+                }
+
+                Column {
+                    id: sideFrog
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 16
+                    visible: win.width >= 1040
+                    opacity: win.stage(5)
+                    transform: Translate { x: (1 - win.stage(5)) * 22 }
+                    Spin {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.round(win.buttonSize * 1.05); height: width
+                        running: win.open
+                    }
+                    Txt {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 176
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: win.actions[win.current].say
+                        font.pixelSize: Theme.textSmall + 1
+                        font.italic: true
+                        color: Theme.fgMuted
+                    }
+                }
+            }
+
+            // Ayuda de teclado dentro de la tarjeta
+            Txt {
+                Layout.alignment: Qt.AlignHCenter
+                text: "← → para elegir · Enter para confirmar · Esc para volver"
+                color: Theme.alpha(Theme.fgMuted, 0.72)
+                font.pixelSize: Theme.textSmall
+                opacity: win.stage(5)
+            }
+        }
     }
 }
