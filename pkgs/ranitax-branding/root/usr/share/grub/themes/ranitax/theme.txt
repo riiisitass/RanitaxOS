@@ -1,16 +1,34 @@
-# RanitaxOS: tema del menú de arranque (GRUB) con la paleta rana. Sin imágenes: solo colores y la fuente
-# Unifont que GRUB ya carga (unicode.pf2), así funciona en cualquier pantalla. Si algo falla, GRUB usa su menú de texto.
-title-text: "RanitaxOS"
-title-font: "Unifont Regular 16"
-title-color: "#84b98e"
+# RanitaxOS: tema del menú de arranque (GRUB) con la paleta oficial. Sin imágenes: solo colores y
+# Unifont (unicode.pf2) para garantizar compatibilidad en cualquier firmware y resolución.
+title-text: ""
 desktop-color: "#1a1b26"
 message-font: "Unifont Regular 16"
 message-color: "#a9b1d6"
 terminal-font: "Unifont Regular 16"
 
++ label {
+    left = 20%
+    top = 11%
+    width = 60%
+    align = "center"
+    font = "Unifont Regular 16"
+    color = "#84b98e"
+    text = "RanitaxOS"
+}
+
++ label {
+    left = 20%
+    top = 16%
+    width = 60%
+    align = "center"
+    font = "Unifont Regular 16"
+    color = "#a9b1d6"
+    text = "Selecciona cómo iniciar el sistema"
+}
+
 + boot_menu {
     left = 20%
-    top = 25%
+    top = 24%
     width = 60%
     height = 50%
     item_font = "Unifont Regular 16"
@@ -18,9 +36,9 @@ terminal-font: "Unifont Regular 16"
     selected_item_font = "Unifont Regular 16"
     selected_item_color = "#1a1b26"
     selected_item_pixmap_style = "select_*.png"
-    item_height = 32
-    item_padding = 8
-    item_spacing = 6
+    item_height = 36
+    item_padding = 10
+    item_spacing = 8
     icon_width = 0
     icon_height = 0
     scrollbar = false
