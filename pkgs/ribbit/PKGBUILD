@@ -1,6 +1,6 @@
 # Mantenedor: RanitaxOS
 pkgname=ribbit
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás'
 arch=('any')
@@ -24,4 +24,5 @@ package() {
   install -Dm755 ribbit "$pkgdir/usr/bin/ribbit"
   install -Dm755 ranitax-dgpu-run "$pkgdir/usr/bin/ranitax-dgpu-run"
   install -Dm644 -t "$pkgdir/usr/lib/ribbit/" lib/*.sh lib/ribbit-steam-dgpu.py
+  install -Dm644 org.ranitax.ribbit.policy "$pkgdir/usr/share/polkit-1/actions/org.ranitax.ribbit.policy"
 }

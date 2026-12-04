@@ -51,9 +51,41 @@ setup() { setup_ribbit; fixture_sistema; export HOME="$BATS_TEST_TMPDIR/home"; m
     [[ $output == *"🟢 RTD3"* ]]
 }
 
-@test "PRIME que no da NVIDIA es rojo" {
+@test "sin --completo no prueba PRIME (no despierta la NVIDIA)" {
     export STUB_PRIME_GLX="AMD Radeon 680M"
     run "$RIBBIT" doctor
+    [ "$status" -eq 0 ]
+    [[ $output != *"GPU con PRIME"* ]]
+    ! called "prime-run" || false
+}
+
+@test "--tsv: estado, nombre y detalle separados por tabulador, sin emojis" {
+    run "$RIBBIT" doctor --tsv --completo
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [[ $output != *"🟢"* ]]
+    while IFS= read -r l; do
+        [[ -z $l || $l == "›"* ]] && continue
+        [[ $l =~ ^(ok|warn|err)$'\t'[^$'\t']+$'\t'[^$'\t']+$ ]] || { echo "mala línea: $l"; return 1; }
+    done <<<"$output"
+    [[ $output == *$'ok\tGPU con PRIME\t'* ]]
+}
+
+@test "--tsv mantiene el código de salida con errores" {
+    printf 'Filename\tType\tSize\tUsed\tPriority\n' > "$RIBBIT_ROOT/proc/swaps"
+    run "$RIBBIT" doctor --tsv
+    [ "$status" -eq 1 ]
+    [[ $output == *$'err\tzram + swap\t'* ]]
+}
+
+@test "doctor con opción desconocida es uso incorrecto" {
+    run "$RIBBIT" doctor --json
+    [ "$status" -eq 2 ]
+}
+
+@test "PRIME que no da NVIDIA es rojo" {
+    export STUB_PRIME_GLX="AMD Radeon 680M"
+    run "$RIBBIT" doctor --completo
     [ "$status" -eq 1 ]
     [[ $output == *"🔴 GPU con PRIME"* ]]
 }

@@ -1,10 +1,18 @@
 # shellcheck shell=bash
-# ribbit doctor: una línea por comprobación; sale 1 si hay algún 🔴.
+# ribbit doctor [--tsv] [--completo]: una línea por comprobación; sale 1 si hay algún error.
+# --tsv: «estado<TAB>nombre<TAB>detalle» con estado ok|warn|err (lo lee la página Salud del centro).
+# --completo: incluye la prueba con prime-run, que despierta la NVIDIA.
 
 _DOC_ROJOS=0
+_DOC_TSV=0
 _doc() {  # <ok|warn|err> <nombre> <detalle>
+    [[ $1 == err ]] && _DOC_ROJOS=$((_DOC_ROJOS + 1))
+    if ((_DOC_TSV)); then
+        printf '%s\t%s\t%s\n' "$1" "$2" "${3//$'\t'/ }"
+        return
+    fi
     local e
-    case $1 in ok) e='🟢' ;; warn) e='🟡' ;; *) e='🔴'; _DOC_ROJOS=$((_DOC_ROJOS + 1)) ;; esac
+    case $1 in ok) e='🟢' ;; warn) e='🟡' ;; *) e='🔴' ;; esac
     printf '%s %s: %s\n' "$e" "$2" "$3"
 }
 
@@ -15,8 +23,14 @@ _doc_activo() {  # <unidad> <nombre>
 }
 
 cmd_doctor() {
-    (($#)) && { ribbit_say err "ribbit doctor no lleva argumentos."; exit 2; }
-    local dgpu='' r
+    local completo=0 a dgpu='' r
+    for a in "$@"; do
+        case $a in
+            --tsv) _DOC_TSV=1 ;;
+            --completo) completo=1 ;;
+            *) ribbit_say err "Uso: ribbit doctor [--tsv] [--completo]"; exit 2 ;;
+        esac
+    done
     dgpu=$(ribbit_dgpu) || dgpu=''
 
     # Escritorio en la Radeon.
@@ -48,7 +62,10 @@ cmd_doctor() {
         if [[ -r $RIBBIT_ROOT/proc/driver/nvidia/version ]]; then _doc ok "Módulo NVIDIA" "cargado"
         else _doc err "Módulo NVIDIA" "no está cargado (¿kernel y módulo de distinta versión? ejecuta ribbit update)"
         fi
-        if ! command -v prime-run >/dev/null || ! command -v glxinfo >/dev/null; then
+        # La prueba con prime-run despierta la NVIDIA: solo con --completo.
+        if ((!completo)); then
+            true
+        elif ! command -v prime-run >/dev/null || ! command -v glxinfo >/dev/null; then
             _doc err "GPU con PRIME" "falta prime-run (nvidia-prime) o glxinfo (mesa-utils)"
         else
             r=$(_doc_renderer prime-run)
