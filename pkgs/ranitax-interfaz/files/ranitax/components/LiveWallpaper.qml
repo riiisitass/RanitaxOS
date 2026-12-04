@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower
 import QtQuick.Effects
 import qs.services
 
@@ -14,10 +15,15 @@ Item {
     property real time: 0
     readonly property real u: Math.min(width, height) / 1080   // escala: a 1080 px de alto vale 1
     readonly property bool software: Quickshell.env("QT_QUICK_BACKEND") === "software"
-    // sin tarjeta gráfica (máquinas virtuales: Mesa dibuja con la CPU): 20 cuadros por segundo en vez
-    // de 60, y menos piezas. En VirtualBox ranitax-hypr-launch pide GL por software (LIBGL_ALWAYS_SOFTWARE).
-    readonly property bool lowPower: software || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
-                                     || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1" || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
+    readonly property var battery: UPower.displayDevice
+    readonly property bool onLowBattery: (battery?.isLaptopBattery ?? false) && (battery?.percentage ?? 1) < 0.30
+                                         && battery?.state !== UPowerDeviceState.Charging
+    // sin tarjeta gráfica (VM) o batería < 30 %: 20 fps y menos piezas
+    readonly property bool lowPower: software || onLowBattery
+                                     || Quickshell.env("RANITAX_VIRTUALBOX") === "1"
+                                     || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
+                                     || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1"
+                                     || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
     FrameAnimation {
         running: root.running && root.visible && !root.lowPower
         onTriggered: root.time += frameTime

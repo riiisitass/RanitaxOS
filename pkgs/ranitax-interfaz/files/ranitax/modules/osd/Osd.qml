@@ -23,7 +23,7 @@ PanelWindow {
     readonly property string glyph: kind === "volume" ? Audio.icon
         : value < 0.34 ? "brightness_5" : value < 0.67 ? "brightness_6" : "brightness_7"
 
-    readonly property bool islandOn: !Serp.on && Settings.layout.topBar.island
+    readonly property bool islandOn: !Serp.on && Settings.layout.topBar.island && Shell.showChromeOn(Wm.screen)
     visible: !islandOn && (shown || progress > 0.001)
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay

@@ -62,12 +62,12 @@ ColumnLayout {
                 anchors.fill: parent
                 readonly property string w: Settings.appearance.wallpaper
                 source: w && w !== "ranitax:live" ? Settings.stillUrl(w) : ""
-                sourceSize: Qt.size(400, 220); fillMode: Image.PreserveAspectCrop; asynchronous: true
+                sourceSize: Qt.size(400, 220); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
             }
             Image {
                 visible: Settings.appearance.wallpaper === "ranitax:live"
                 anchors.centerIn: parent; height: parent.height * 0.8; width: height
-                source: Theme.mark; sourceSize: Qt.size(160, 160)
+                source: Theme.mark; sourceSize: Qt.size(160, 160); cache: false
             }
         }
         Tile {

@@ -105,18 +105,20 @@ PanelWindow {
     }
 
     // ---------------------------------------------------------------- fondo
-    Rectangle { anchors.fill: parent; color: "#0E0C14"; opacity: Math.min(1, win.progress * 1.4) }
+    readonly property bool lowFx: Quickshell.env("RANITAX_VIRTUALBOX") === "1"
+    Rectangle { anchors.fill: parent; color: Theme.surface; opacity: Math.min(1, win.progress * 1.4) }
     Image {
         anchors.fill: parent
-        opacity: 0.55 * Math.min(1, win.progress * 1.4)
+        opacity: (win.lowFx ? 0.35 : 0.55) * Math.min(1, win.progress * 1.4)
         fillMode: Image.PreserveAspectCrop
         source: Settings.stillUrl(Settings.appearance.wallpaper)
         sourceSize: Qt.size(960, 540)
         asynchronous: true
-        layer.enabled: true
+        cache: false
+        layer.enabled: !win.lowFx
         layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64; saturation: -0.2 }
     }
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0.06, 0.05, 0.09, 0.55); opacity: Math.min(1, win.progress * 1.4) }
+    Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.surface, win.lowFx ? 0.68 : 0.52); opacity: Math.min(1, win.progress * 1.4) }
     MouseArea { anchors.fill: parent }   // no deja tocar el escritorio de atrás
 
     // ---------------------------------------------------------------- encabezado

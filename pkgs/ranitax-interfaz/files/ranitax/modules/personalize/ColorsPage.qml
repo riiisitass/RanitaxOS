@@ -406,7 +406,7 @@ ColumnLayout {
                     onClicked: Icons.choose(modelData.id)
                     Rectangle {
                         anchors.fill: parent; color: Theme.alpha(Theme.fg, 0.04)
-                        Image { anchors.fill: parent; anchors.margins: 10; fillMode: Image.PreserveAspectFit; source: Icons.preview(icc.modelData.id); sourceSize: Qt.size(600, 150); asynchronous: true }
+                        Image { anchors.fill: parent; anchors.margins: 10; fillMode: Image.PreserveAspectFit; source: Icons.preview(icc.modelData.id); sourceSize: Qt.size(600, 150); asynchronous: true; cache: false }
                     }
                 }
             }
@@ -456,6 +456,7 @@ ColumnLayout {
                 sourceSize: Qt.size(800, 300)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                cache: false
             }
             Rectangle {
                 anchors.centerIn: parent

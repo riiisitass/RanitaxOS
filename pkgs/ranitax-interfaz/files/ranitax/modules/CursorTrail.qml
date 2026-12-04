@@ -41,15 +41,16 @@ Scope {
             color: "transparent"
             mask: Region {}
 
-            // una línea continua que se afina y se apaga (cian → índigo → violeta), con brillo
+            // línea continua que se afina y se apaga usando los colores de Theme.* (0 % CPU con mouse quieto)
             readonly property int life: 480
             property bool alive: false
             FrameAnimation {
-                running: true
+                running: root.pts.length > 1 || win.alive
                 onTriggered: {
                     root.now = Date.now();
                     const live = root.pts.length > 1 && root.now - root.pts[root.pts.length - 1].t < win.life;
                     if (live || win.alive) trail.requestPaint();
+                    if (!live && !win.alive) root.pts = [];
                     win.alive = live;
                 }
             }
@@ -65,11 +66,11 @@ Scope {
                     if (pts.length < 2) return;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
-                    ctx.shadowColor = "#7F6CFF";
-                    ctx.shadowBlur = 14;
-                    const cols = ["#C77DFF", "#8A7DFF", "#7FE3FF"];
+                    ctx.shadowColor = Theme.primary.toString();
+                    ctx.shadowBlur = 12;
+                    const cols = [Theme.brandViolet.toString(), Theme.brandIndigo.toString(), Theme.primary.toString()];
                     for (let i = 1; i < pts.length; i++) {
-                        const k = i / (pts.length - 1);                         // 0 = cola, 1 = punta
+                        const k = i / (pts.length - 1);
                         const fade = 1 - (root.now - pts[i].t) / win.life;
                         ctx.globalAlpha = Math.max(0, 0.85 * fade * k);
                         ctx.strokeStyle = cols[Math.min(2, Math.floor(k * 3))];
