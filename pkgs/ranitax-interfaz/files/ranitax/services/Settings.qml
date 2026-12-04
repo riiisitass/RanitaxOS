@@ -79,6 +79,66 @@ Singleton {
     function forgetWallpaper(p: string): void {
         set("appearance", "customWallpapers", (appearance.customWallpapers ?? []).filter(x => x !== p));
     }
+    function addWallpaperDir(dir: string): void {
+        const clean = (dir || "").replace(/\/+$/, "");
+        if (!clean) return;
+        const old = appearance.wallpaperDirs ?? [];
+        if (old.includes(clean)) return;
+        set("appearance", "wallpaperDirs", old.concat([clean]));
+    }
+    function removeWallpaperDir(dir: string): void {
+        set("appearance", "wallpaperDirs", (appearance.wallpaperDirs ?? []).filter(x => x !== dir));
+    }
+    function isGifPath(p: string): bool { return /\.gif$/i.test(p || ""); }
+    function wallIndexCommand(): var {
+        const cmd = ["ranitax-fondos-indice"];
+        if (appearance.workshopEnabled ?? true) cmd.push("--workshop");
+        const dirs = appearance.wallpaperDirs ?? [];
+        for (let i = 0; i < dirs.length; i++) if (dirs[i]) cmd.push(dirs[i]);
+        return cmd;
+    }
+    function wallPreviewUrl(item): string {
+        if (!item) return "";
+        if (item.preview) return "file://" + item.preview;
+        const p = item.path || "";
+        if (!p) return "";
+        const dir = p.substring(0, p.lastIndexOf("/"));
+        const name = p.substring(p.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "");
+        return "file://" + dir + "/thumbs/" + name + ".jpg";
+    }
+    function parseWallIndex(raw: string): var {
+        const items = [];
+        const seen = {};
+        let omitted = 0;
+        const custom = appearance.customWallpapers ?? [];
+        for (let i = 0; i < custom.length; i++) {
+            const cp = custom[i];
+            if (!cp || seen[cp]) continue;
+            seen[cp] = true;
+            items.push({ origin: "propio", path: cp, preview: "", title: cp.substring(cp.lastIndexOf("/") + 1), kind: isAnimated(cp) ? "video" : "imagen" });
+        }
+        const lines = (raw || "").split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            if (line.startsWith("#omitidos\t")) {
+                omitted = parseInt(line.split("\t")[1], 10) || 0;
+                continue;
+            }
+            if (line.startsWith("#")) continue;
+            const cols = line.split("\t");
+            if (cols.length < 2 || !cols[1] || seen[cols[1]]) continue;
+            seen[cols[1]] = true;
+            items.push({
+                origin: cols[0] || "carpeta",
+                path: cols[1],
+                preview: cols[2] || "",
+                title: cols[3] || cols[1].substring(cols[1].lastIndexOf("/") + 1),
+                kind: cols[4] || (isAnimated(cols[1]) ? "video" : "imagen")
+            });
+        }
+        return { items: items, omitted: omitted };
+    }
     Connections {
         target: root.appearance
         function onWallpaperChanged() { root.makeStill(root.appearance.wallpaper); }
@@ -337,6 +397,8 @@ Singleton {
                 property string accent: "#84B98E"   // RanitaxOS: de fábrica, el estilo Ranitax
                 property string wallpaper: root.frogWall
                 property var customWallpapers: []        // fondos propios guardados en el selector
+                property var wallpaperDirs: []           // carpetas personalizadas de fondos
+                property bool workshopEnabled: true      // autodetección de Steam Workshop (Wallpaper Engine)
                 property bool desktopIcons: true         // íconos en el escritorio (carpeta Escritorio + Papelera)
                 property string glassTint: ""            // color del vidrio de barras y paneles ("" = neutro, "accent" o #RRGGBB)
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
@@ -379,8 +441,10 @@ Singleton {
                 property string variant: ""
                 property string options: "grp:alt_shift_toggle"
             }
-            // Pantalla: luz nocturna y ajustes de imagen (los aplica quantum-display)
+            // Pantalla: monitores, luz nocturna y ajustes de imagen
             property JsonObject display: JsonObject {
+                property string primary: ""              // nombre de pantalla principal ("" = primera detectada)
+                property bool primaryOnly: false         // barra, dock e isla solo en el monitor principal
                 property bool nightLight: false
                 property string nightMode: "manual"      // manual | sunset | schedule
                 property string nightFrom: "21:00"

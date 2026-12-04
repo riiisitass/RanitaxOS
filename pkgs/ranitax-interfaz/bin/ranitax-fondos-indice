@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Índice de fondos de RanitaxOS para el selector y Personalizar.
+
+Uso: ranitax-fondos-indice [--workshop] [CARPETA...]
+
+Escribe una línea por fondo: origen<TAB>ruta<TAB>miniatura<TAB>titulo<TAB>tipo
+  origen: sistema | carpeta | workshop    tipo: imagen | video
+Al final, «#omitidos<TAB>n»: proyectos de Wallpaper Engine que no son video (scene, web...).
+El resultado se guarda en ~/.cache/ranitax/fondos.tsv y solo se recalcula si cambia la fecha
+de modificación de alguna de las carpetas revisadas.
+"""
+import json
+import os
+import re
+import sys
+
+IMAGENES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
+VIDEOS = {".mp4", ".webm", ".mkv", ".mov"}
+WORKSHOP_APP = "431960"
+VERSION_CACHE = "1"
+
+
+def limpio(texto):
+    return re.sub(r"[\t\r\n]+", " ", str(texto)).strip()
+
+
+def tipo_de(ruta):
+    ext = os.path.splitext(ruta)[1].lower()
+    if ext in VIDEOS:
+        return "video"
+    if ext in IMAGENES:
+        return "imagen"
+    return None
+
+
+def mtime(ruta):
+    try:
+        return os.stat(ruta).st_mtime_ns
+    except OSError:
+        return 0
+
+
+def mtime_proyectos(contenido):
+    """Steam crea la carpeta del proyecto antes de terminar la descarga: cuenta también sus fechas."""
+    try:
+        return max((e.stat().st_mtime_ns for e in os.scandir(contenido) if e.is_dir()), default=0)
+    except OSError:
+        return 0
+
+
+def archivos(carpeta):
+    try:
+        nombres = sorted(os.listdir(carpeta), key=str.casefold)
+    except OSError:
+        return []
+    return [os.path.join(carpeta, n) for n in nombres
+            if not n.startswith(".") and os.path.isfile(os.path.join(carpeta, n)) and tipo_de(n)]
+
+
+def miniatura_de(ruta, tipo):
+    carpeta, nombre = os.path.split(ruta)
+    mini = os.path.join(carpeta, "thumbs", os.path.splitext(nombre)[0] + ".jpg")
+    if os.path.isfile(mini):
+        return mini
+    return ruta if tipo == "imagen" else ""
+
+
+def listar(origen, carpeta):
+    filas = []
+    for ruta in archivos(carpeta):
+        tipo = tipo_de(ruta)
+        titulo = os.path.splitext(os.path.basename(ruta))[0]
+        filas.append((origen, ruta, miniatura_de(ruta, tipo), titulo, tipo))
+    return filas
+
+
+def raices_steam(home):
+    bases = [os.path.join(home, ".local/share/Steam"),
+             os.path.join(home, ".steam/steam"),
+             os.path.join(home, ".var/app/com.valvesoftware.Steam/.local/share/Steam")]
+    raices = []
+    for base in bases:
+        if os.path.isdir(base):
+            raices.append(base)
+        vdf = os.path.join(base, "steamapps/libraryfolders.vdf")
+        try:
+            with open(vdf, encoding="utf-8", errors="replace") as f:
+                raices += re.findall(r'"path"\s+"([^"]+)"', f.read())
+        except OSError:
+            pass
+    vistas, unicas = set(), []
+    for r in raices:
+        r = os.path.realpath(r)
+        if r not in vistas:
+            vistas.add(r)
+            unicas.append(r)
+    return [c for c in (os.path.join(r, "steamapps/workshop/content", WORKSHOP_APP) for r in unicas)
+            if os.path.isdir(c)]
+
+
+def listar_workshop(contenido):
+    filas, omitidos = [], 0
+    try:
+        ids = sorted(os.listdir(contenido))
+    except OSError:
+        return filas, omitidos
+    for i in ids:
+        proyecto = os.path.join(contenido, i)
+        try:
+            with open(os.path.join(proyecto, "project.json"), encoding="utf-8-sig") as f:
+                datos = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(datos, dict):
+            continue
+        if str(datos.get("type", "")).lower() != "video":
+            omitidos += 1
+            continue
+        video = os.path.join(proyecto, str(datos.get("file", "")))
+        if not datos.get("file") or not os.path.isfile(video) or tipo_de(video) != "video":
+            omitidos += 1
+            continue
+        mini = os.path.join(proyecto, str(datos.get("preview", ""))) if datos.get("preview") else ""
+        if mini and not os.path.isfile(mini):
+            mini = ""
+        titulo = limpio(datos.get("title") or i)
+        filas.append(("workshop", video, mini, titulo, "video"))
+    return filas, omitidos
+
+
+def main(argv):
+    workshop = False
+    carpetas = []
+    for a in argv:
+        if a == "--workshop":
+            workshop = True
+        elif a.startswith("-"):
+            print("Uso: ranitax-fondos-indice [--workshop] [CARPETA...]", file=sys.stderr)
+            return 2
+        else:
+            carpetas.append(os.path.abspath(os.path.expanduser(a)))
+
+    home = os.path.expanduser("~")
+    sistema = os.environ.get("RANITAX_WALLPAPERS") or "/usr/share/backgrounds/ranitax"
+    revisar = [sistema, os.path.join(sistema, "animados")] + carpetas
+    contenidos = raices_steam(home) if workshop else []
+    clave = "|".join([VERSION_CACHE, str(workshop)] + [f"{c}:{mtime(c)}" for c in revisar]
+                     + [f"{c}:{mtime(c)}:{mtime_proyectos(c)}" for c in contenidos])
+    cache_dir = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(home, ".cache"), "ranitax")
+    cache = os.path.join(cache_dir, "fondos.tsv")
+    try:
+        with open(cache, encoding="utf-8") as f:
+            primera, resto = f.readline(), f.read()
+        if primera.rstrip("\n") == "#clave\t" + clave:
+            sys.stdout.write(resto)
+            return 0
+    except OSError:
+        pass
+
+    filas = listar("sistema", sistema) + listar("sistema", os.path.join(sistema, "animados"))
+    for c in carpetas:
+        if os.path.realpath(c) != os.path.realpath(sistema):
+            filas += listar("carpeta", c)
+    omitidos = 0
+    for c in contenidos:
+        f, o = listar_workshop(c)
+        filas += f
+        omitidos += o
+
+    vistas, cuerpo = set(), []
+    for fila in filas:
+        if fila[1] in vistas:
+            continue
+        vistas.add(fila[1])
+        cuerpo.append("\t".join(limpio(x) for x in fila))
+    cuerpo.append(f"#omitidos\t{omitidos}")
+    texto = "\n".join(cuerpo) + "\n"
+    sys.stdout.write(texto)
+
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        tmp = cache + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write("#clave\t" + clave + "\n" + texto)
+        os.replace(tmp, cache)
+    except OSError:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

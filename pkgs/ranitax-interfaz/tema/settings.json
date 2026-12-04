@@ -4,6 +4,8 @@
     "dynamicColors": false,
     "accent": "#84B98E",
     "wallpaper": "/usr/share/backgrounds/ranitax/charca.png",
+    "wallpaperDirs": [],
+    "workshopEnabled": true,
     "panelOpacity": 0.88,
     "blur": true,
     "textScale": 1.0,
@@ -84,6 +86,10 @@
     "enabled": true,
     "startup": true,
     "volume": 0.6
+  },
+  "display": {
+    "primary": "",
+    "primaryOnly": false
   },
   "ui": {
     "advanced": false,
