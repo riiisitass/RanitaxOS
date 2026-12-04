@@ -105,6 +105,8 @@ paquetes() { ls "$D/root/var/lib/pacman/local" | sed -E 's/-[^-]+-[^-]+$//'; }
 @test "ranitax-install abre Calamares como root conservando la pantalla Wayland" {
     f=$P/airootfs/usr/local/bin/ranitax-install
     grep -q 'WAYLAND_DISPLAY' "$f"
+    # En VMs la sesión pide LIBGL_ALWAYS_SOFTWARE: sin pasarlo a root, Calamares cae con un error fatal de Wayland.
+    grep -q 'LIBGL_ALWAYS_SOFTWARE' "$f"
     grep -q 'calamares' "$f"
     grep -q '"/usr/local/bin/ranitax-install"\]="0:0:755"' $P/profiledef.sh
 }
@@ -162,6 +164,8 @@ paquetes() { ls "$D/root/var/lib/pacman/local" | sed -E 's/-[^-]+-[^-]+$//'; }
     # Sin duplicados (decisión del autor, Task 9): lo que el live ya instala no se copia otra vez al repositorio.
     ! ls "$w/rel/profile/airootfs/opt/ranitax/repo" | grep -q '^proton-ge-custom-bin-' || false
     ! ls "$w/rel/profile/airootfs/opt/ranitax/repo" | grep -q '^ranitax-desktop-' || false
+    # El menú BIOS usa el fondo generado por art/render.sh, no el de archiso.
+    cmp -s out/art/syslinux-splash.png "$w/rel/profile/syslinux/splash.png"
     [ "$(git status --porcelain profile)" = "$before" ]
     rm -rf "$w"
 }

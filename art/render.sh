@@ -35,5 +35,8 @@ rsvg-convert -w 256 -h 256 "$MARK" | magick - "${SIN_FECHA[@]}" "$OUT/plymouth/r
 rsvg-convert -w 256 -h 256 art/src/plymouth/rana-guino.svg | magick - "${SIN_FECHA[@]}" "$OUT/plymouth/rana-guino.png"
 rsvg-convert -w 256 -h 256 art/src/plymouth/anillo.svg | magick - "${SIN_FECHA[@]}" "$OUT/plymouth/anillo.png"
 
+# Syslinux BIOS (640x480 sin transparencia, paleta oficial; mitad inferior libre para el menú).
+rsvg-convert -w 640 -h 480 art/src/syslinux-splash.svg | magick - -background '#1a1b26' -alpha remove -alpha off "${SIN_FECHA[@]}" "$OUT/syslinux-splash.png"
+
 echo "Arte listo en $OUT:"
 find "$OUT" -name '*.png' -printf '  %P\n' | sort

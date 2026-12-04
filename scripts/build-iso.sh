@@ -66,6 +66,9 @@ rm -rf -- "$WORK/profile"
 mkdir -p "$WORK/profile"
 cp -r profile/. "$WORK/profile/"
 P=$WORK/profile
+# El fondo del menú BIOS (syslinux) sale de art/render.sh, como el resto del arte; no está en git.
+[[ -f out/art/syslinux-splash.png ]] || die "Falta out/art/syslinux-splash.png: ejecuta antes scripts/build-repo.sh"
+install -m644 out/art/syslinux-splash.png "$P/syslinux/splash.png"
 
 while read -r path arrow dest; do
     [[ -z $path || $path == \#* ]] && continue

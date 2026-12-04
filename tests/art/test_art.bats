@@ -68,6 +68,22 @@ tam() { identify -format '%wx%h' "$1"; }
     [ "$status" -eq 0 ]
 }
 
+@test "menú BIOS (syslinux): 640x480, sin transparencia y solo colores de la paleta" {
+    f=$ART/syslinux-splash.png
+    [ -f "$f" ]
+    [ "$(tam "$f")" = 640x480 ]
+    [ "$(identify -format '%[opaque]' "$f")" = True ]
+    run python3 $PALCHECK "$f"
+    echo "$output"
+    [ "$status" -eq 0 ]
+}
+
+@test "instalador: la hoja de estilos de Calamares usa solo colores de la paleta" {
+    run python3 $PALCHECK --css pkgs/ranitax-installer/root/etc/calamares/branding/ranitax/stylesheet.qss
+    echo "$output"
+    [ "$status" -eq 0 ]
+}
+
 @test "palette-check rechaza una imagen fuera de la paleta" {
     magick -size 64x64 xc:'#ff00ff' "$BATS_TEST_TMPDIR/mal.png"
     run python3 $PALCHECK "$BATS_TEST_TMPDIR/mal.png"
