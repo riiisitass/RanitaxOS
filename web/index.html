@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RanitaxOS 2.0: sistema Linux basado en Arch con Hyprland y Quickshell, bajo consumo, listo para jugar y con recuperación automática.">
+  <title>RanitaxOS 2.0 — Escritorio Linux liviano y listo para jugar</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#inicio" aria-label="RanitaxOS inicio">
+        <img src="assets/logo.svg" alt="Logo de RanitaxOS" width="32" height="32">
+        <span>Ranitax<strong>OS</strong></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-links" class="nav-links" aria-label="Navegación principal">
+        <a href="#animaciones">Animaciones</a>
+        <a href="#caracteristicas">Características</a>
+        <a href="#galeria">Galería</a>
+        <a href="#instalar">Instalar con Windows</a>
+        <a class="btn btn-sm btn-primary" href="#descarga">Descargar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">RanitaxOS 2.0 · Arch Linux · Hyprland + Quickshell</div>
+          <h1>Un escritorio Linux liviano, sobrio y listo para jugar.</h1>
+          <p class="lead">
+            Arranca en segundos, mantiene bajo consumo en reposo y batería, trae Vulkan listo para AMD, NVIDIA e Intel
+            y guarda instantáneas Btrfs antes de cada actualización.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#descarga">Descargar ISO</a>
+            <a class="btn btn-secondary" href="#animaciones">Ver animaciones</a>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>0,2 % CPU</dt>
+              <dd>Escritorio en reposo</dd>
+            </div>
+            <div>
+              <dt>AMD · NVIDIA · Intel</dt>
+              <dd>Vulkan 32 y 64 bits listo</dd>
+            </div>
+            <div>
+              <dt>Snapper + ribbit</dt>
+              <dd>Rollback sin terminal</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="hero-media">
+          <figure class="window-frame">
+            <div class="window-bar" aria-hidden="true">
+              <span class="dot dot-err"></span>
+              <span class="dot dot-warn"></span>
+              <span class="dot dot-ok"></span>
+              <span class="window-title">RanitaxOS 2.0 — Escritorio</span>
+            </div>
+            <img src="assets/escritorio.jpg" alt="Escritorio principal de RanitaxOS 2.0" width="1280" height="720">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animaciones -->
+    <section id="animaciones" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">EN MOVIMIENTO</span>
+          <h2>Transiciones fluidas sin inflar el consumo</h2>
+          <p>
+            Desde la pantalla de carga hasta el menú Ranitax, el lanzador, el selector de fondos, el menú de sesión
+            y el instalador Calamares. Los paneles se cargan bajo demanda y se descargan al cerrarse.
+          </p>
+        </div>
+        <div class="video-shell">
+          <video controls playsinline preload="metadata" poster="assets/animaciones-poster.jpg">
+            <source src="assets/animaciones.mp4" type="video/mp4">
+            Tu navegador no admite reproducción de video MP4.
+          </video>
+          <div class="video-caption">
+            <span>Secuencia grabada en máquina virtual:</span>
+            <span>Splash · Menú Ranitax · Lanzador · Fondos · Sesión · Calamares</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Características -->
+    <section id="caracteristicas" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">QUÉ INCLUYE</span>
+          <h2>Pensado para usar todos los días sin pelearte con configuraciones</h2>
+        </div>
+        <div class="cards-grid">
+          <article class="card">
+            <div class="card-badge">Juegos</div>
+            <h3>Compatibilidad lista de fábrica</h3>
+            <p>
+              Steam, Heroic, Lutris, Proton GE/CachyOS, <code>gamescope</code>, <code>mangohud</code>,
+              <code>gamemode</code>, <code>ntsync</code> y drivers Vulkan de 32 y 64 bits para AMD, NVIDIA e Intel.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-badge">Salud</div>
+            <h3>Diagnóstico y rollback gráfico</h3>
+            <p>
+              <code>ribbit doctor</code> y las instantáneas Btrfs de Snapper se consultan y restauran desde
+              <strong>Personalizar → Salud del sistema</strong>, sin demonios residentes.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-badge">Rendimiento</div>
+            <h3>Consumo mínimo de RAM y CPU</h3>
+            <p>
+              Los paneles se crean solo al abrirlos y se destruyen al cerrarlos. En portátiles, las animaciones
+              se reducen automáticamente con batería baja y el escritorio usa la gráfica integrada.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-badge">Multi-monitor</div>
+            <h3>Pantallas horizontales y verticales</h3>
+            <p>
+              Elige tu monitor principal con un clic, activa barra y dock solo en la pantalla principal y pausa
+              fondos animados en monitores secundarios para ahorrar memoria.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-badge">Personalización</div>
+            <h3>Decoración y Steam Workshop</h3>
+            <p>
+              Cuatro perfiles de decoración en un clic, carpetas personalizadas de fondos y detección automática
+              de videos de Wallpaper Engine sin saturar CPU.
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-badge">Herramientas</div>
+            <h3>Accesos rápidos en el menú Ranitax</h3>
+            <p>
+              Modo Juego, capturas de zona, historial del portapapeles, selector de color con
+              <code>hyprpicker</code> y comandos directos con <code>&gt; comando</code> en el lanzador.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galería -->
+    <section id="galeria" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">CAPTURAS REALES</span>
+          <h2>Cada pantalla con la misma identidad visual</h2>
+          <p>Haz clic en cualquier captura para verla en grande. Usa las flechas o Esc para navegar.</p>
+        </div>
+        <div class="gallery-grid" data-gallery>
+          <button class="shot" type="button" data-full="assets/escritorio.jpg" data-caption="Escritorio RanitaxOS con barra superior, isla y dock">
+            <img src="assets/escritorio.jpg" alt="Escritorio principal de RanitaxOS" loading="lazy">
+            <span>Escritorio</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/menu.jpg" data-caption="Menú superior izquierdo Ranitax con Modo Juego, Salud y utilidades">
+            <img src="assets/menu.jpg" alt="Menú superior izquierdo de RanitaxOS" loading="lazy">
+            <span>Menú Ranitax</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/lanzador.jpg" data-caption="Lanzador con filtros de categoría, calculadora y ejecución de comandos">
+            <img src="assets/lanzador.jpg" alt="Lanzador de aplicaciones de RanitaxOS" loading="lazy">
+            <span>Lanzador</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/salud.jpg" data-caption="Panel Salud del sistema con diagnóstico ribbit e instantáneas Snapper">
+            <img src="assets/salud.jpg" alt="Panel de Salud del sistema" loading="lazy">
+            <span>Salud del sistema</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/sesion.jpg" data-caption="Menú de sesión limpio y sin consumo extra en reposo">
+            <img src="assets/sesion.jpg" alt="Menú de sesión de RanitaxOS" loading="lazy">
+            <span>Menú de sesión</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/bienvenida.jpg" data-caption="Asistente de bienvenida para elegir estilo, colores y fondo al primer inicio">
+            <img src="assets/bienvenida.jpg" alt="Pantalla de bienvenida de RanitaxOS" loading="lazy">
+            <span>Bienvenida</span>
+          </button>
+          <button class="shot shot-wide" type="button" data-full="assets/instalador.jpg" data-caption="Instalador Calamares con barra lateral QML y hoja de estilos oscura RanitaxOS">
+            <img src="assets/instalador.jpg" alt="Instalador Calamares de RanitaxOS" loading="lazy">
+            <span>Instalador Calamares</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guía junto a Windows -->
+    <section id="instalar" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">INSTALACIÓN SEGURA</span>
+          <h2>Instalar junto a Windows paso a paso</h2>
+          <p>
+            Si el disco está vacío puedes instalar directo. Si compartes el equipo con Windows, prepara estos pasos
+            desde Windows antes de arrancar el USB.
+          </p>
+        </div>
+        <div class="install-layout">
+          <ol class="steps-list">
+            <li>
+              <strong>Desactiva Secure Boot en la BIOS/UEFI.</strong>
+              <span>GRUB se instala sin firmar en la versión actual; puedes volver a revisar el estado en <code>ribbit doctor</code>.</span>
+            </li>
+            <li>
+              <strong>Verifica BitLocker y guarda la clave de recuperación.</strong>
+              <div class="cmd-box">
+                <code>manage-bde -status</code>
+                <button class="copy-btn" type="button" data-copy="manage-bde -status">Copiar</button>
+              </div>
+              <span>Si está cifrado, guarda tu clave fuera del equipo o suspende BitLocker antes de continuar.</span>
+            </li>
+            <li>
+              <strong>Desactiva el Inicio rápido y la hibernación de Windows.</strong>
+              <div class="cmd-box">
+                <code>powercfg /h off</code>
+                <button class="copy-btn" type="button" data-copy="powercfg /h off">Copiar</button>
+              </div>
+            </li>
+            <li>
+              <strong>Configura el reloj del firmware en UTC</strong> (terminal de administrador):
+              <div class="cmd-box">
+                <code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f</code>
+                <button class="copy-btn" type="button" data-copy='reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f'>Copiar</button>
+              </div>
+            </li>
+            <li>
+              <strong>Haz copia de seguridad y encoge C: desde Administración de discos.</strong>
+              <span>Deja al menos <strong>60 GB</strong> de espacio <strong>sin asignar</strong>.</span>
+            </li>
+            <li>
+              <strong>En Calamares elige «Reemplazar» sobre el espacio libre.</strong>
+              <span>Haz clic en el espacio sin asignar; cuando hay Windows presente, «Borrar disco» no se ofrece.</span>
+            </li>
+          </ol>
+          <aside class="notice-card">
+            <h3>Tus particiones de Windows no se tocan</h3>
+            <p>
+              El instalador nunca redimensiona ni borra Windows, Recuperación ni particiones de fábrica.
+              La partición EFI se comparte y solo añade <code>EFI/RanitaxOS</code>.
+            </p>
+            <hr>
+            <h4>Comandos útiles tras instalar</h4>
+            <ul class="mini-cmds">
+              <li><code>ribbit update</code> — actualiza paquetes creando instantánea previa</li>
+              <li><code>ribbit doctor</code> — comprueba GPU, ntsync, zram, servicios y EFI</li>
+              <li><code>ribbit rollback</code> — vuelve a una instantánea anterior</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Descarga y verificación -->
+    <section id="descarga" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">DESCARGA</span>
+          <h2>Obtén y verifica la imagen ISO</h2>
+          <p>Imagen x86_64 (~4,7 GiB) con soporte UEFI y BIOS, verificable mediante SHA-256 y firma GPG.</p>
+        </div>
+
+        <div class="download-grid">
+          <div class="download-card" id="download-box" data-iso-url="">
+            <div class="download-meta">
+              <span class="pill">RanitaxOS 2.0 · x86_64</span>
+              <span class="meta-size">~4,7 GiB · Live + Instalador</span>
+            </div>
+            <h3>Imagen oficial de instalación</h3>
+            <p id="download-status">
+              El enlace público de descarga se habilitará en cuanto se publique el espejo oficial de la ISO.
+            </p>
+            <a id="download-btn" class="btn btn-primary btn-disabled" href="#descarga" aria-disabled="true">
+              Descarga próximamente
+            </a>
+            <ul class="req-list">
+              <li>CPU x86_64 (64 bits)</li>
+              <li>4 GB RAM mínimo (8 GB recomendados)</li>
+              <li>60 GB de espacio libre en disco</li>
+              <li>UEFI con Secure Boot desactivado (o BIOS)</li>
+            </ul>
+          </div>
+
+          <div class="verify-card">
+            <h3>Verificación de integridad y firma</h3>
+            <p>Comprueba siempre la suma SHA-256 y la firma GPG antes de grabar la ISO en un USB:</p>
+            <div class="cmd-box">
+              <code>sha256sum -c ranitaxos-2026.12.04-x86_64.iso.sha256</code>
+              <button class="copy-btn" type="button" data-copy="sha256sum -c ranitaxos-2026.12.04-x86_64.iso.sha256">Copiar</button>
+            </div>
+            <div class="cmd-box">
+              <code>gpg --verify ranitaxos-2026.12.04-x86_64.iso.sig ranitaxos-2026.12.04-x86_64.iso</code>
+              <button class="copy-btn" type="button" data-copy="gpg --verify ranitaxos-2026.12.04-x86_64.iso.sig ranitaxos-2026.12.04-x86_64.iso">Copiar</button>
+            </div>
+            <p class="verify-note">
+              La clave pública oficial y su huella se publicarán junto al enlace definitivo de la imagen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img src="assets/logo.svg" alt="" width="24" height="24" aria-hidden="true">
+        <span>Ranitax<strong>OS</strong> 2.0</span>
+      </div>
+      <p>Distribución Linux basada en Arch Linux con Hyprland y Quickshell. Software libre.</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox de galería -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Vista ampliada de captura">
+    <button class="lb-close" type="button" aria-label="Cerrar">×</button>
+    <button class="lb-nav lb-prev" type="button" aria-label="Captura anterior">‹</button>
+    <figure class="lb-figure">
+      <img id="lb-img" src="" alt="">
+      <figcaption id="lb-caption"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" type="button" aria-label="Captura siguiente">›</button>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
