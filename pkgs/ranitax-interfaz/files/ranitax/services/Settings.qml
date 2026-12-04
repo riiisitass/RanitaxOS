@@ -168,9 +168,9 @@ Singleton {
         appearance: { mode: "dark", dynamicColors: false, accent: "#6A5CFF", panelOpacity: 0.86, blur: true, textScale: 1.0, glassTint: "",
                       glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9, cursorTrail: false },
         layout: { style: "split", topBar: { floating: true, showApp: true, island: true } },
-        dock: { floating: true, align: "center", size: "medium", autohide: false, showSearch: true, showStart: true, showTray: true, showUpdates: true, showQuarki: false,
+        dock: { floating: true, align: "center", size: "medium", autohide: false, showSearch: true, showStart: true, showTray: true, showUpdates: true,
                 position: "bottom", shape: "auto", opacity: -1, showClock: true, showDesktop: false, showSysmon: false, showWeather: false,
-                order: ["start", "search", "quarki", "apps", "weather", "sysmon", "tray", "clock", "desktop"] },
+                order: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"] },
         clock: { format24h: true, showDate: true, showSeconds: false },
         lock: { left: ["weather", "fetch", "media"], right: ["stats", "notifs"], showNotifContent: false, city: "" },
         windows: { tiling: false, corners: "soft", animations: "normal", openAnimation: "zoom", minimizeAnimation: "squeezimize", buttonsLeft: false,
@@ -369,21 +369,9 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
         // En un sistema nuevo el archivo aún no existe y no se puede vigilar: se crea
-        // con los valores de fábrica para que los cambios de otros programas
-        // (quantum-theme, Centro Quantum) lleguen al shell.
+        // con los valores de fábrica para que los cambios externos lleguen al shell.
         onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter(); root.loaded = true; }
-        // Barra de tareas de fábrica de la 1.0 (con Fotón y la Store): si nadie la
-        // cambió, pasa a la nueva, más limpia. Si la personalizaste, no se toca.
         onLoaded: {
-            let pins = adapter.dock.pinned ?? [];
-            if (pins.join(",") === "org.gnome.Nautilus,firefox,foton,quantum-store,kitty,quantum-center")
-                pins = ["org.gnome.Nautilus", "firefox", "kitty", "quantum-center"];
-            // Archivos (quantum-files) reemplaza a Nautilus en la barra, una sola vez
-            if (!adapter.ui.filesPinned && pins.includes("org.gnome.Nautilus") && !pins.includes("quantum-files"))
-                pins = pins.map(p => p === "org.gnome.Nautilus" ? "quantum-files" : p);
-            if (pins.join(",") !== (adapter.dock.pinned ?? []).join(","))
-                root.setPinned(pins);
-            if (!adapter.ui.filesPinned) root.setUi("filesPinned", true);
             root.loaded = true;
             root.rememberWallpaper(adapter.appearance.wallpaper);
         }
@@ -491,7 +479,6 @@ Singleton {
                 property bool showStart: true
                 property bool showTray: true
                 property bool showUpdates: true
-                property bool showQuarki: false          // Quarki (el asistente) en la barra de tareas (se activa en Personalizar)
                 property string position: "bottom"       // bottom | top (arriba: siempre en modo «una sola barra»)
                 property string shape: "auto"            // auto (según el estilo) | floating | attached | dock
                 property real opacity: -1                // fondo de la barra 0..1 (0 = totalmente transparente); -1 = según «vidrio»
@@ -500,7 +487,7 @@ Singleton {
                 property bool showSysmon: false          // uso del procesador y la memoria
                 property bool showWeather: false         // clima
                 // orden de los elementos; los que van después de «apps» se alinean a la derecha
-                property var order: ["start", "search", "quarki", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
+                property var order: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
             }
             property JsonObject layout: JsonObject {
                 property string style: "split"           // split (barra arriba + dock) | single (una barra abajo)

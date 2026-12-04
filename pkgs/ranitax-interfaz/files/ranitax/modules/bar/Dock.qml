@@ -38,7 +38,7 @@ Variants {
 
         // Elementos y su orden: los de antes de «apps» van a la izquierda (o al centro con las apps), los de
         // después a la derecha. Los que falten en la lista guardada se agregan al final.
-        readonly property var allIds: ["start", "search", "quarki", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
+        readonly property var allIds: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
         readonly property var order: {
             const o = (Settings.dock.order ?? []).filter(id => allIds.includes(id));
             for (const id of allIds) if (!o.includes(id)) o.push(id);
@@ -48,7 +48,6 @@ Variants {
             switch (id) {
             case "start": return Settings.dock.showStart && !Serp.on;
             case "search": return Settings.dock.showSearch && !Serp.on;
-            case "quarki": return false;   // RanitaxOS: sin Quarki (mascota de Quantum) ni asistente
             case "apps": return true;
             case "tray": return single;
             case "clock": return single && (Settings.dock.showClock ?? true);
@@ -195,7 +194,7 @@ Variants {
             component Item_: Loader {
                 required property string modelData
                 Layout.alignment: Qt.AlignVCenter
-                sourceComponent: ({ start: cStart, search: cSearch, quarki: cQuarki, sep: cSep, apps: cApps, tray: cTray,
+                sourceComponent: ({ start: cStart, search: cSearch, sep: cSep, apps: cApps, tray: cTray,
                                     clock: cClock, weather: cWeather, sysmon: cSysmon, desktop: cDesktop })[modelData] ?? null
                 // la lista de apps necesita la ventana (globos, menú); aquí «dock» es la ventana
                 onLoaded: if (modelData === "apps") { item.dock = dock; dock.taskbar = item; }
@@ -225,21 +224,6 @@ Variants {
                     tip: "Buscar"
                     onClicked: Shell.toggleLauncher(false)
                     Icon { anchors.centerIn: parent; text: "search"; size: Math.round(24 * Theme.dockScale); color: Theme.fg }
-                }
-            }
-            // Quarki, el asistente: duerme aquí hasta que lo llamas
-            Component {
-                id: cQuarki
-                DockButton {
-                    id: quarkiBtn
-                    tip: "Quarki"
-                    active: Shell.aiOpen
-                    onClicked: Shell.toggleAi()
-                    Mascot {
-                        anchors.centerIn: parent
-                        width: Math.round(42 * Theme.dockScale); height: width
-                        mood: Quarki.mood === "sleep" && quarkiBtn.hovered ? "peek" : Quarki.mood
-                    }
                 }
             }
             Component {

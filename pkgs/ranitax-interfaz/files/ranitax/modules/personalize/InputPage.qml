@@ -121,7 +121,7 @@ ColumnLayout {
         title: "Touchpad"
         help: "El panel táctil de tu laptop."
         icon: "touchpad_mouse"
-        visible: page.hasTouchpad || !!Quickshell.env("QUANTUM_DEMO_TOUCHPAD")
+        visible: page.hasTouchpad || !!Quickshell.env("RANITAX_DEMO_TOUCHPAD")
 
         RowLayout {
             Layout.fillWidth: true

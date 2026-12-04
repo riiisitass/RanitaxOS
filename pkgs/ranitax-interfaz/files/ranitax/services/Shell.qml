@@ -20,7 +20,6 @@ Singleton {
     property bool wallpapersOpen: false
     property bool personalizeOpen: false
     property bool ranitaxMenuOpen: false
-    property bool aiOpen: false
     property bool gameMode: false
     // El centro de control mostrando la lista de redes Wi-Fi
     property bool wifiPage: false
@@ -29,7 +28,7 @@ Singleton {
     // La bienvenida solo se carga si falta completarla o si alguien la pide (ahorra memoria)
     property bool welcomeRequested: false
     property var welcome: null              // la bienvenida cargada (para el IPC de shell.qml)
-    // colores de la carátula de lo que suena (los pone la isla); vacío = los de Quantum
+    // colores de la carátula de lo que suena (los pone la isla); vacío = paleta del estilo
     property var musicColors: []
     function tint(i: int, fallback: color): color { return musicColors.length ? musicColors[i % musicColors.length] : fallback; }
     property bool locked: false             // lo marca Lock.qml (pausa el fondo animado)
@@ -65,7 +64,6 @@ Singleton {
         dashboardOpen = false;
         wallpapersOpen = false;
         ranitaxMenuOpen = false;
-        aiOpen = false;
         wifiPage = false;
         Serp.panel = "";
     }
@@ -100,7 +98,7 @@ Singleton {
     }
 
     function hoverDashboard(): void {
-        if (dashboardOpen || launcherOpen || controlCenterOpen || sessionOpen || wallpapersOpen || aiOpen)
+        if (dashboardOpen || launcherOpen || controlCenterOpen || sessionOpen || wallpapersOpen)
             return;
         dashboardHover = true;
         dashboardOpen = true;
@@ -127,12 +125,6 @@ Singleton {
     function lock(): void {
         closeAll();
         lockRequested();
-    }
-
-    function toggleAi(): void {
-        const opening = !aiOpen;
-        closeAll();
-        aiOpen = opening;
     }
 
     // Personalizar es una ventana normal: abrirla no cierra ni la cierran los paneles.
@@ -172,7 +164,6 @@ Singleton {
         function personalize(): void { root.personalize(); }
         function personalizePage(page: string): void { root.personalizePage(page); }
         function nightLight(): void { root.toggleNightLight(); }
-        function ai(): void { root.toggleAi(); }
         function snapLayouts(): void { root.snapRequested(); }
         function sound(name: string): void { Sounds.play(name); }
         function lock(): void { root.lock(); }

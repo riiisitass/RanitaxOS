@@ -46,34 +46,22 @@ ColumnLayout {
         }
     }
 
-    // Las dos formas de Quantum Shell: también aquí, que es donde se busca al querer cambiar la barra
+    // Forma del escritorio: también aquí, que es donde se busca al querer cambiar la barra
     Group {
         title: "Forma del escritorio"
-        help: Serp.on ? "Serpantium: barra de píldoras arriba, paneles oscuros y tonos rosados."
-            : Atomic.on ? "Atomic: todo es de Cristal Cuántico, que refracta tu fondo como un vidrio real."
-                          + (Atomic.weak ? " " + Atomic.weakWhy + ": puede ir lento, Caelestial será más fluido." : "")
-            : "Caelestial: barra arriba, dock y paneles de vidrio."
+        help: Serp.on ? "Compacto: barra superior compacta con paneles minimalistas."
+            : Atomic.on ? "Cristal: paneles translúcidos que reflejan tu fondo."
+                          + (Atomic.weak ? " " + Atomic.weakWhy + ": puede ir lento, Estándar será más fluido." : "")
+            : "Estándar: barra modular arriba, dock y paneles translúcidos."
         icon: "dashboard"
         Segmented {
-            options: [{ v: "caelestial", t: "Caelestial", i: "blur_on" }, { v: "atomic", t: "Atomic", i: "lens_blur" }, { v: "serpantium", t: "Serpantium", i: "terminal" }]
+            options: [{ v: "caelestial", t: "Estándar", i: "blur_on" }, { v: "atomic", t: "Cristal", i: "lens_blur" }, { v: "serpantium", t: "Compacto", i: "terminal" }]
             value: Settings.ui.shell
             onPicked: v => Serp.choose(v, false, false)
         }
     }
 
-    // Serpantium: dónde van las apps abiertas y fijadas
-    Group {
-        title: "Quarki"
-        visible: false   // RanitaxOS: sin Quarki
-        help: "Tu asistente: abre e instala apps, cambia ajustes y responde tus dudas. También lo llamas con Super + H."
-        icon: "auto_awesome"
-        OptionRow {
-            title: Serp.on ? "Mostrar a Quarki en la barra de arriba" : "Mostrar a Quarki en la barra de tareas"
-            help: "Si lo quitas, sigue disponible con Super + H."
-            Toggle { checked: Settings.dock.showQuarki; onToggled: c => Settings.set("dock", "showQuarki", c) }
-        }
-    }
-
+    // Modo compacto: dónde van las apps abiertas y fijadas
     Group {
         visible: Serp.on
         title: "Tus apps"

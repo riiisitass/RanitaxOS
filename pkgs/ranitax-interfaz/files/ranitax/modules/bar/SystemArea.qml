@@ -12,16 +12,37 @@ RowLayout {
     property bool compact: false
     property bool showClock: true
     property bool islandAware: false     // barra de arriba: si la isla muestra la hora, aquí solo la fecha
-    spacing: 4
+    property bool segmented: false       // barra superior: tarjetas modulares independientes RanitaxOS
+    property bool floating: true
+    spacing: segmented ? 6 : 4
 
-    Tray { window: root.window; visible: Settings.dock.showTray }
+    // Bandeja del sistema (solo visible cuando hay íconos activos)
+    Rectangle {
+        visible: trayItem.visible
+        implicitWidth: root.segmented ? trayItem.implicitWidth + 12 : trayItem.implicitWidth
+        implicitHeight: root.segmented ? 40 : 34
+        radius: 13
+        color: root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
+        border.width: root.segmented && root.floating ? 1 : 0
+        border.color: Theme.alpha(Theme.fg, 0.10)
+        Tray {
+            id: trayItem
+            anchors.centerIn: parent
+            window: root.window
+            showDivider: !root.segmented
+            visible: Settings.dock.showTray && items.length > 0
+        }
+    }
+
     // actualizaciones disponibles
     Rectangle {
         visible: Updates.count > 0 && Settings.dock.showUpdates
         implicitWidth: updRow.implicitWidth + 18
-        implicitHeight: 34
-        radius: 17
+        implicitHeight: root.segmented ? 40 : 34
+        radius: root.segmented ? 13 : 17
         color: updArea.containsMouse ? Theme.alpha(Theme.primary, 0.28) : Theme.alpha(Theme.primary, 0.16)
+        border.width: root.segmented ? 1 : 0
+        border.color: Theme.alpha(Theme.primary, 0.40)
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         RowLayout {
             id: updRow
@@ -38,13 +59,16 @@ RowLayout {
             onClicked: Updates.update()
         }
     }
+
     // «Más tarde» en el aviso de reinicio: queda este botón para reiniciar cuando quieras
     Rectangle {
         visible: Updates.rebootNeeded && !Updates.rebootAsk
         implicitWidth: rbRow.implicitWidth + 22
-        implicitHeight: 34
-        radius: 17
+        implicitHeight: root.segmented ? 40 : 34
+        radius: root.segmented ? 13 : 17
         color: rbArea.containsMouse ? Theme.alpha(Theme.primary, 0.28) : Theme.alpha(Theme.primary, 0.16)
+        border.width: root.segmented ? 1 : 0
+        border.color: Theme.alpha(Theme.primary, 0.40)
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         RowLayout {
             id: rbRow
@@ -61,14 +85,92 @@ RowLayout {
             onClicked: Updates.rebootAsk = true
         }
     }
-    Status {}
-    Clock { compact: root.compact; hideTime: root.islandAware && !!Shell.islandClock[root.window?.screen?.name ?? ""]; visible: root.showClock && (!hideTime || dateShown) }
-    IconButton {
-        icon: Notifs.count > 0 ? "notifications_unread" : Settings.notifications.dnd ? "notifications_off" : "notifications"
-        onClicked: Shell.toggleControlCenter()
+
+    // Bloque 1: Estado del sistema (Red, BT, Audio + insignia verde de batería)
+    Status { standalone: root.segmented; floating: root.floating }
+
+    // Bloque 2: Calendario + Notificaciones en su propia tarjeta modular
+    Rectangle {
+        implicitWidth: calNotifRow.implicitWidth + (root.segmented ? 10 : 0)
+        implicitHeight: root.segmented ? 40 : 34
+        radius: 13
+        color: root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
+        border.width: root.segmented && root.floating ? 1 : 0
+        border.color: Theme.alpha(Theme.fg, 0.10)
+        RowLayout {
+            id: calNotifRow
+            anchors.centerIn: parent
+            spacing: 2
+            Clock {
+                id: clk
+                compact: root.compact
+                showDateIcon: root.segmented
+                hideTime: root.islandAware && !!Shell.islandClock[root.window?.screen?.name ?? ""]
+                visible: root.showClock && (!hideTime || dateShown)
+            }
+            Rectangle {
+                visible: root.segmented && clk.visible
+                implicitWidth: 1
+                implicitHeight: 16
+                color: Theme.alpha(Theme.fg, 0.12)
+            }
+            Item {
+                implicitWidth: 32
+                implicitHeight: 32
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 9
+                    color: notifArea.containsMouse ? Theme.alpha(Theme.fg, 0.10) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                }
+                Icon {
+                    anchors.centerIn: parent
+                    size: 18
+                    text: Notifs.count > 0 ? "notifications_active" : Settings.notifications.dnd ? "notifications_off" : "notifications"
+                    color: Notifs.count > 0 ? Theme.primary : Settings.notifications.dnd ? Theme.fgMuted : Theme.fg
+                }
+                Rectangle {
+                    visible: Notifs.count > 0
+                    width: 7; height: 7; radius: 4
+                    anchors.top: parent.top; anchors.right: parent.right
+                    anchors.topMargin: 5; anchors.rightMargin: 5
+                    color: Theme.primary
+                }
+                MouseArea {
+                    id: notifArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Shell.toggleControlCenter()
+                }
+            }
+        }
     }
-    IconButton {
-        icon: "power_settings_new"
-        onClicked: Shell.toggleSession()
+
+    // Bloque 3: Botón independiente de sesión/apagado
+    Rectangle {
+        implicitWidth: root.segmented ? 40 : 34
+        implicitHeight: root.segmented ? 40 : 34
+        radius: root.segmented ? 13 : height / 2
+        color: Shell.sessionOpen || pwrArea.containsMouse
+            ? Theme.alpha(Theme.error, 0.18)
+            : (root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
+        border.width: root.segmented ? (Shell.sessionOpen || pwrArea.containsMouse || root.floating ? 1 : 0) : 0
+        border.color: Shell.sessionOpen || pwrArea.containsMouse ? Theme.alpha(Theme.error, 0.55) : Theme.alpha(Theme.fg, 0.10)
+        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+        Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
+        Icon {
+            anchors.centerIn: parent
+            size: 18
+            text: "power_settings_new"
+            color: Shell.sessionOpen || pwrArea.containsMouse ? Theme.error : Theme.fg
+        }
+        MouseArea {
+            id: pwrArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: Shell.toggleSession()
+        }
     }
 }

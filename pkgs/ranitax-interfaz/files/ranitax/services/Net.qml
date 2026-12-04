@@ -21,8 +21,8 @@ Singleton {
     readonly property bool hasDevice: wifiDevice !== null
     readonly property string connectedName: demo ? demoConnected : (wifi?.name ?? "")
 
-    // QUANTUM_DEMO_WIFI reemplaza el nombre de la red en capturas y videos
-    readonly property string demoName: Quickshell.env("QUANTUM_DEMO_WIFI") ?? ""
+    // RANITAX_DEMO_WIFI reemplaza el nombre de la red en capturas y videos
+    readonly property string demoName: Quickshell.env("RANITAX_DEMO_WIFI") ?? ""
     readonly property string label: {
         if (wired)
             return "Cable";
@@ -52,10 +52,10 @@ Singleton {
     // Lista de redes
     // ------------------------------------------------------------------
 
-    // Modo demo (solo pruebas y capturas): QUANTUM_DEMO_WIFI_LIST=<archivo> con
+    // Modo demo (solo pruebas y capturas): RANITAX_DEMO_WIFI_LIST=<archivo> con
     // una red por línea: "SSID | señal | seguridad | conectada". Con esto se
     // puede probar la lista sin tocar la red real del equipo.
-    readonly property string demoPath: Quickshell.env("QUANTUM_DEMO_WIFI_LIST") ?? ""
+    readonly property string demoPath: Quickshell.env("RANITAX_DEMO_WIFI_LIST") ?? ""
     readonly property bool demo: demoPath !== ""
     property var demoNetworks: []
     property string demoConnected: ""

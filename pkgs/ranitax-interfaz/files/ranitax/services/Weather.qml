@@ -48,9 +48,9 @@ Singleton {
     }
 
     function refresh(): void {
-        if (Quickshell.env("QUANTUM_DEMO_WEATHER")) {
+        if (Quickshell.env("RANITAX_DEMO_WEATHER")) {
             // datos de ejemplo para capturas (sin consultar la ubicación real)
-            const d = Quickshell.env("QUANTUM_DEMO_WEATHER").split(",").map(Number);
+            const d = Quickshell.env("RANITAX_DEMO_WEATHER").split(",").map(Number);
             temp = d[0]; feels = d[1]; high = d[2]; low = d[3]; code = d[4]; day = true;
             ready = true;
             return;
@@ -74,7 +74,7 @@ Singleton {
             "  lat=$(printf '%s' \"$loc\" | grep -o '\"latitude\": *[-0-9.]*' | head -1 | grep -o '[-0-9.]*$'); " +
             "  lon=$(printf '%s' \"$loc\" | grep -o '\"longitude\": *[-0-9.]*' | head -1 | grep -o '[-0-9.]*$'); " +
             "fi; [ -n \"$lat\" ] && [ -n \"$lon\" ] || exit 1; " +
-            // la luz nocturna «al atardecer» (quantum-display) usa esta ubicación
+            // la luz nocturna «al atardecer» usa esta ubicación
             "mkdir -p \"$2\" && printf '%s %s\\n' \"$lat\" \"$lon\" > \"$2/location\"; " +
             "curl -sf -m 10 \"https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
             "&current=temperature_2m,apparent_temperature,weather_code,is_day" +

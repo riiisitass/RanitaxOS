@@ -10,14 +10,13 @@ Singleton {
     id: root
 
     property int count: 0
-    property int quantumCount: 0        // de ellas, cuántas son de Quantum
-    property var list: []               // [{ name, from, to, quantum }]
+    property int ranitaxCount: 0        // de ellas, cuántas son de RanitaxOS
+    property var list: []               // [{ name, from, to, ranitax }]
     property bool checking: false
     property int notifiedFor: 0
 
-    // ---- reinicio pendiente: el hook de pacman quantum-reboot.hook anota en /run qué se
-    // actualizó (con quantum-update, la Tienda, yay o pacman). /run se borra al reiniciar.
-    readonly property string rebootFile: Quickshell.env("QUANTUM_REBOOT_FILE") || "/run/ranitax/reboot-required"
+    // ---- reinicio pendiente: el hook de pacman anota en /run qué paquetes requieren reinicio.
+    readonly property string rebootFile: Quickshell.env("RANITAX_REBOOT_FILE") || "/run/ranitax/reboot-required"
     property var rebootPackages: []
     readonly property bool rebootNeeded: rebootPackages.length > 0
     property bool rebootAsk: false          // se muestra el aviso
@@ -75,7 +74,7 @@ Singleton {
     Timer { interval: 120000; running: true; onTriggered: root.check() }
     Timer { interval: 3 * 3600 * 1000; running: true; repeat: true; onTriggered: root.check() }
 
-    // quantum-update avisa al terminar: qs -c quantum ipc call updates check
+    // ribbit/actualizador avisa al terminar: qs -c ranitax ipc call updates check
     IpcHandler {
         target: "updates"
         function check(): void { root.check(); root.checkReboot(); }
@@ -90,10 +89,10 @@ Singleton {
                   + "| awk -F'\\t' 'NF >= 2 {print \"@\" $1 \"\\t\" $2 \"\\t\" $3}'"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const quantum = {};
+                const ranitax = {};
                 const items = [];
                 for (const line of text.split("\n")) {
-                    if (line.startsWith("#")) { quantum[line.slice(1)] = true; continue; }
+                    if (line.startsWith("#")) { ranitax[line.slice(1)] = true; continue; }
                     if (line.startsWith("@")) {                    // Flatpak: nombre, id, versión nueva
                         const f = line.slice(1).split("\t");
                         items.push({ name: f[0] || f[1], from: "Flatpak", to: f[2] || "nueva", flatpak: true });
@@ -102,15 +101,15 @@ Singleton {
                     const m = line.match(/^(\S+) (\S+) -> (\S+)/);
                     if (m) items.push({ name: m[1], from: m[2], to: m[3] });
                 }
-                for (const it of items) it.quantum = !!quantum[it.name];
-                items.sort((a, b) => (b.quantum - a.quantum) || a.name.localeCompare(b.name));
+                for (const it of items) it.ranitax = !!ranitax[it.name];
+                items.sort((a, b) => (b.ranitax - a.ranitax) || a.name.localeCompare(b.name));
                 root.list = items;
                 root.count = items.length;
-                root.quantumCount = items.filter(i => i.quantum).length;
+                root.ranitaxCount = items.filter(i => i.ranitax).length;
                 root.checking = false;
                 if (root.count > 0 && root.count !== root.notifiedFor) {
                     root.notifiedFor = root.count;
-                    const extra = root.quantumCount > 0 ? ", con " + root.quantumCount + " mejoras de RanitaxOS" : "";
+                    const extra = root.ranitaxCount > 0 ? ", con " + root.ranitaxCount + " mejoras de RanitaxOS" : "";
                     Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "system-software-update",
                                              "Hay " + root.count + " actualizaciones" + extra,
                                              "Toca el ícono de actualizaciones en la barra para instalarlas."]);

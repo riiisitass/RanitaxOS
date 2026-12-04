@@ -8,9 +8,10 @@ Item {
     id: root
     property bool compact: false
     property bool hideTime: false        // la hora ya se ve en otro lado (la isla): solo la fecha
+    property bool showDateIcon: false
     readonly property bool dateShown: !compact && Settings.clock.showDate
     visible: !hideTime || dateShown
-    implicitWidth: row.implicitWidth + 20
+    implicitWidth: row.implicitWidth + 14
     implicitHeight: 34
 
     SystemClock {
@@ -21,8 +22,14 @@ Item {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 10
+        spacing: 7
 
+        Icon {
+            visible: root.showDateIcon && root.dateShown && root.hideTime
+            text: "calendar_today"
+            size: 14
+            color: Theme.primary
+        }
         Txt {
             visible: !root.hideTime
             text: Qt.formatDateTime(clock.date, (Settings.clock.format24h ? "HH:mm" : "h:mm") + (Settings.clock.showSeconds ? ":ss" : "")
@@ -33,7 +40,8 @@ Item {
         Txt {
             visible: root.dateShown
             text: clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
-            color: Theme.fgMuted
+            font.weight: root.showDateIcon ? Font.Medium : Font.Normal
+            color: root.showDateIcon ? Theme.fg : Theme.fgMuted
         }
     }
 

@@ -23,7 +23,7 @@ Item {
                                      || Quickshell.env("RANITAX_VIRTUALBOX") === "1"
                                      || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
                                      || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1"
-                                     || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
+                                     || !!Quickshell.env("RANITAX_SOFTWARE_GL")
     FrameAnimation {
         running: root.running && root.visible && !root.lowPower
         onTriggered: root.time += frameTime

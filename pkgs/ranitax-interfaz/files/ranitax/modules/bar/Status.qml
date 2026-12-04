@@ -8,14 +8,26 @@ import qs.components
 Rectangle {
     id: root
 
+    property bool standalone: false
+    property bool floating: true
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery?.isLaptopBattery ?? false
+    readonly property real batPct: battery?.percentage ?? 0
+    readonly property bool batCharging: battery?.state === UPowerDeviceState.Charging
+    readonly property color batAccent: batCharging ? Theme.tertiary : (batPct < 0.2 ? Theme.error : Theme.primary)
 
-    implicitWidth: row.implicitWidth + 20
-    implicitHeight: 34
-    radius: height / 2
-    color: area.containsMouse || Shell.controlCenterOpen ? Theme.alpha(Theme.fg, 0.10) : "transparent"
+    implicitWidth: row.implicitWidth + (standalone ? 18 : 20)
+    implicitHeight: standalone ? 40 : 34
+    radius: standalone ? 13 : height / 2
+    color: Shell.controlCenterOpen
+        ? Theme.alpha(Theme.primary, 0.20)
+        : area.containsMouse
+            ? (standalone ? Theme.surfaceHigh : Theme.alpha(Theme.fg, 0.10))
+            : (standalone && floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
+    border.width: standalone ? (Shell.controlCenterOpen || floating ? 1 : 0) : 0
+    border.color: Shell.controlCenterOpen ? Theme.primary : Theme.alpha(Theme.fg, 0.10)
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
+    Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
 
     RowLayout {
         id: row
@@ -26,7 +38,12 @@ Rectangle {
         Item {
             implicitWidth: 18
             implicitHeight: 18
-            Icon { anchors.fill: parent; text: Net.icon; size: 18 }
+            Icon {
+                anchors.fill: parent
+                text: Net.icon
+                size: 18
+                color: Shell.controlCenterOpen ? Theme.primary : Theme.fg
+            }
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -34,25 +51,39 @@ Rectangle {
                 onClicked: e => e.button === Qt.RightButton ? Shell.openWifi() : Shell.toggleControlCenter()
             }
         }
-        Icon { text: Bt.icon; size: 18; visible: Bt.enabled }
-        Icon { text: Audio.icon; size: 18 }
+        Icon { text: Bt.icon; size: 18; visible: Bt.enabled; color: Shell.controlCenterOpen ? Theme.primary : Theme.fg }
+        Icon { text: Audio.icon; size: 18; color: Audio.muted ? Theme.fgMuted : (Shell.controlCenterOpen ? Theme.primary : Theme.fg) }
         Icon { text: "sports_esports"; size: 18; color: Theme.primary; visible: Shell.gameMode; fill: 1 }
-        RowLayout {
+        // Insignia propia de batería con tinte Ranitax
+        Rectangle {
             visible: root.hasBattery
-            spacing: 2
-            Icon {
-                size: 18
-                text: {
-                    const p = root.battery?.percentage ?? 0;
-                    if (root.battery?.state === UPowerDeviceState.Charging)
-                        return "battery_charging_full";
-                    const level = Math.min(6, Math.floor(p * 7));
-                    return p > 0.95 ? "battery_full" : "battery_" + level + "_bar";
+            implicitWidth: batRow.implicitWidth + 12
+            implicitHeight: 24
+            radius: 8
+            color: Theme.alpha(root.batAccent, 0.16)
+            border.width: 1
+            border.color: Theme.alpha(root.batAccent, 0.34)
+            RowLayout {
+                id: batRow
+                anchors.centerIn: parent
+                spacing: 3
+                Icon {
+                    size: 15
+                    color: root.batAccent
+                    text: {
+                        const p = root.batPct;
+                        if (root.batCharging)
+                            return "battery_charging_full";
+                        const level = Math.min(6, Math.floor(p * 7));
+                        return p > 0.95 ? "battery_full" : "battery_" + level + "_bar";
+                    }
                 }
-            }
-            Txt {
-                text: Math.round((root.battery?.percentage ?? 0) * 100) + "%"
-                font.pixelSize: Theme.textSmall
+                Txt {
+                    text: Math.round(root.batPct * 100) + "%"
+                    font.pixelSize: Theme.textSmall
+                    font.weight: Font.DemiBold
+                    color: root.batAccent
+                }
             }
         }
     }
