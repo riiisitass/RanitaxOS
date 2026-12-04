@@ -12,15 +12,21 @@ import qs.components
 Scope {
     LazyLoader {
         active: Shell.personalizeOpen
+        onActiveChanged: if (!active) Qt.callLater(gc)
 
         FloatingWindow {
             id: win
+            Component.onDestruction: Qt.callLater(gc)
 
             title: "Personalizar"
-            // nunca más grande que la pantalla (si no, Hyprland la coloca en coordenadas negativas y se corta)
-            implicitWidth: Math.min(1180, (screen?.width ?? 1920) - 96)
-            implicitHeight: Math.min(780, (screen?.height ?? 1080) - 140)
-            minimumSize: Qt.size(Math.min(860, implicitWidth), Math.min(600, implicitHeight))
+            // nunca más grande que la pantalla activa (incluido monitor vertical 1080 px)
+            readonly property var activeScr: screen ?? Wm.screen
+            readonly property int availW: (activeScr?.width ?? 1080) - 64
+            readonly property int availH: (activeScr?.height ?? 1080) - 120
+            implicitWidth: Math.min(1180, Math.max(640, availW))
+            implicitHeight: Math.min(780, Math.max(540, availH))
+            minimumSize: Qt.size(Math.min(680, implicitWidth), Math.min(540, implicitHeight))
+            maximumSize: Qt.size(Math.max(minimumSize.width, Math.min(1400, availW)), Math.max(minimumSize.height, availH))
             color: Theme.surface
             visible: true
             onVisibleChanged: if (!visible) Shell.personalizeOpen = false
@@ -213,6 +219,7 @@ Scope {
                         Loader {
                             id: loader
                             Layout.fillWidth: true
+                            active: win.visible
                             sourceComponent: win.page ? win.page.c : homePage
                             // entrada suave al cambiar de sección
                             opacity: 0

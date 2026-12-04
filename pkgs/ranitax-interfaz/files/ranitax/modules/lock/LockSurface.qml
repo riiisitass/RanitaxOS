@@ -1,16 +1,13 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import QtQuick.Shapes
 import Quickshell
 import qs.services
 import qs.components
 import "cards"
 
-// Pantalla de bloqueo: un panel de vidrio con la hora, tu foto y la contraseña al
-// centro, y tarjetas a los lados (se eligen y ordenan en Personalizar → Bloqueo).
-// Animaciones: entrada escalonada, reloj que rueda, órbitas de Quantum alrededor de
-// la foto, puntos de contraseña que aparecen, sacudida al fallar y salida al entrar.
+// Pantalla de bloqueo: panel translúcido con hora, avatar/marca RanitaxOS y contraseña al
+// centro, más tarjetas configurables a los lados. Sin QtQuick.Shapes; efectos reducidos en VM.
 Item {
     id: root
 
@@ -23,18 +20,16 @@ Item {
     readonly property bool still: Settings.windows.animations === "none"
     readonly property real k: Theme.animMult > 0 ? Theme.animMult : 0.001
 
-    // reloj de animación continuo (fondo, órbitas, resplandor)
+    // reloj de animación continuo (solo en hardware real con animaciones activas)
     property real time: 0
-    readonly property bool lowPower: Quickshell.env("QT_QUICK_BACKEND") === "software" || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
-                                     || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1" || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
+    readonly property bool lowPower: Quickshell.env("RANITAX_VIRTUALBOX") === "1"
+                                     || Quickshell.env("QT_QUICK_BACKEND") === "software"
+                                     || Quickshell.env("LIBGL_ALWAYS_SOFTWARE") === "1"
+                                     || Quickshell.env("RANITAX_APPS_GL_SOFTWARE") === "1"
+                                     || !!Quickshell.env("QUANTUM_SOFTWARE_GL")
     FrameAnimation {
         running: !root.still && !root.lowPower
         onTriggered: root.time += frameTime
-    }
-    Timer {
-        running: !root.still && root.lowPower
-        interval: 50; repeat: true
-        onTriggered: root.time += 0.05
     }
 
     // entrada (0 → 1) y salida al desbloquear (0 → 1)
@@ -77,39 +72,42 @@ Item {
             source: visible ? Settings.stillUrl(Settings.appearance.wallpaper) : ""
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            sourceSize: Qt.size(root.width / 2, root.height / 2)
+            cache: false
+            sourceSize: Qt.size(Math.max(480, Math.round(root.width / 2)), Math.max(270, Math.round(root.height / 2)))
             opacity: status === Image.Ready ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.anim } }
-            // acercamiento lento (efecto «Ken Burns»)
-            scale: 1.12 - 0.07 * root.ease(root.appear) + 0.025 * Math.sin(root.time * 0.08)
-            layer.enabled: true
-            layer.effect: MultiEffect { blurEnabled: true; blur: 0.4 + 0.6 * root.ease(root.stage(0, 700)); blurMax: 64 }
+            scale: root.lowPower ? 1.0 : (1.08 - 0.05 * root.ease(root.appear) + 0.015 * Math.sin(root.time * 0.08))
+            layer.enabled: !root.lowPower
+            layer.effect: MultiEffect { blurEnabled: true; blur: 0.4 + 0.6 * root.ease(root.stage(0, 700)); blurMax: 48 }
         }
         LiveWallpaper {
             anchors.fill: parent
             visible: Settings.appearance.wallpaper === "ranitax:live"
-            running: visible && !root.still
-            scale: 1.12 - 0.07 * root.ease(root.appear)
+            running: visible && !root.still && !root.lowPower
+            scale: root.lowPower ? 1.0 : (1.08 - 0.05 * root.ease(root.appear))
         }
-        Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.38 * root.stage(0, 700)) }
+        Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.scrim, (root.lowPower ? 0.52 : 0.38) * root.stage(0, 700)) }
 
-        // manchas de luz de colores que flotan detrás del panel
+        // manchas de luz suaves (solo en hardware real; opacidad animada fuera del MultiEffect)
         Repeater {
-            model: [
-                { c: Theme.primary, x: 0.22, y: 0.3, r: 520, s: 0.11 },
-                { c: Theme.brandViolet, x: 0.78, y: 0.7, r: 600, s: 0.08 },
-                { c: Theme.brandCyan, x: 0.55, y: 0.18, r: 420, s: 0.13 },
+            model: root.lowPower ? [] : [
+                { c: Theme.primary, x: 0.22, y: 0.3, r: 460, s: 0.11 },
+                { c: Theme.brandViolet, x: 0.78, y: 0.7, r: 520, s: 0.08 },
+                { c: Theme.brandCyan, x: 0.55, y: 0.18, r: 380, s: 0.13 },
             ]
-            Rectangle {
+            Item {
                 required property var modelData
                 required property int index
-                width: modelData.r; height: width; radius: width / 2
-                x: root.width * modelData.x - width / 2 + Math.sin(root.time * modelData.s + index * 2) * 90
-                y: root.height * modelData.y - height / 2 + Math.cos(root.time * modelData.s * 0.8 + index) * 70
-                color: modelData.c
-                opacity: 0.22 * root.stage(0, 900)
-                layer.enabled: true
-                layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64 }
+                width: modelData.r; height: width
+                x: root.width * modelData.x - width / 2 + Math.sin(root.time * modelData.s + index * 2) * 70
+                y: root.height * modelData.y - height / 2 + Math.cos(root.time * modelData.s * 0.8 + index) * 55
+                opacity: 0.20 * root.stage(0, 900)
+                Rectangle {
+                    anchors.fill: parent; radius: width / 2
+                    color: parent.modelData.c
+                    layer.enabled: true
+                    layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 48 }
+                }
             }
         }
     }
@@ -129,11 +127,12 @@ Item {
         scale: (0.9 + 0.1 * root.back(root.stage(0, 650))) * (1 + 0.06 * root.out)
         opacity: root.stage(0, 400) * (1 - root.out)
 
-        // borde con el degradado de Quantum girando lento
+        // borde luminoso (solo en hardware real; en VM usa el borde sobrio del panel)
         Item {
+            visible: !root.lowPower
             anchors.fill: parent
-            opacity: 0.6
-            layer.enabled: true
+            opacity: 0.55
+            layer.enabled: !root.lowPower
             layer.effect: MultiEffect {
                 maskEnabled: true
                 maskSource: ringMask
@@ -285,129 +284,79 @@ Item {
 
                     Item { width: 1; height: 36 }
 
-                    // foto de perfil en hexágono, con las órbitas de Quantum girando detrás
+                    // medallón de usuario / marca RanitaxOS (sin QtQuick.Shapes, coherente con Plymouth y SDDM)
                     Item {
                         id: avatarBox
                         readonly property real e: root.stage(380, 800)
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 330; height: 230
+                        width: 220; height: 220
                         scale: root.back(e) * (1 - 0.15 * root.out)
-                        rotation: (1 - root.ease(e)) * -12
                         opacity: Math.min(1, e * 2)
 
-                        // resplandor que respira (rojo al fallar, verde al entrar)
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: 300; height: 300; radius: 150
-                            color: root.lock.error ? Theme.error : root.lock.success ? "#3DDC84" : Theme.primary
-                            Behavior on color { ColorAnimation { duration: 300 } }
-                            opacity: 0.32 + 0.1 * Math.sin(root.time * 1.6)
-                            scale: 1 + 0.06 * Math.sin(root.time * 1.6)
-                            layer.enabled: true
-                            layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64 }
-                        }
-                        // órbitas con electrones
+                        // halo sutil de estado (opacidad animada fuera del efecto)
                         Item {
                             anchors.centerIn: parent
-                            width: 490; height: 490
-                            rotation: Math.sin(root.time * 0.35) * 8
-                            Repeater {
-                                model: [-22, 0, 22]
-                                Item {
-                                    id: orb
-                                    required property real modelData
-                                    required property int index
-                                    anchors.fill: parent
-                                    rotation: modelData
-                                    readonly property real a: root.time * (0.7 + index * 0.25) + index * 2.1
-                                    Shape {
-                                        // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
-                                        visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
-                                        anchors.fill: parent
-                                        preferredRendererType: Shape.CurveRenderer
-                                        ShapePath {
-                                            strokeWidth: 2
-                                            strokeColor: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.28)
-                                            fillColor: "transparent"
-                                            PathAngleArc { centerX: 245; centerY: 245; radiusX: 235; radiusY: 58; startAngle: 0; sweepAngle: 360 }
-                                        }
-                                    }
-                                    Rectangle {
-                                        width: 12; height: 12; radius: 6
-                                        x: 245 + 235 * Math.cos(orb.a) - 6
-                                        y: 245 + 58 * Math.sin(orb.a) - 6
-                                        color: [Theme.brandCyan, Theme.brandIndigo, Theme.brandViolet][orb.index]
-                                        border.width: 2; border.color: "white"
-                                        // por detrás de la foto (mitad de arriba) queda tapado
-                                        z: Math.sin(orb.a) > 0 ? 2 : -1
-                                    }
-                                }
+                            width: 244; height: 244
+                            opacity: root.lowPower ? 0.22 : (0.26 + 0.08 * Math.sin(root.time * 1.6))
+                            Rectangle {
+                                anchors.fill: parent; radius: width / 2
+                                color: root.lock.error ? Theme.error : Theme.primary
+                                Behavior on color { ColorAnimation { duration: 300 } }
+                                layer.enabled: !root.lowPower
+                                layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 48 }
                             }
                         }
 
-                        Item {
+                        // aro exterior limpio
+                        Rectangle {
                             id: avatar
                             anchors.centerIn: parent
-                            width: 330; height: 230
+                            width: 204; height: 204; radius: 102
+                            color: Theme.surfaceHigh
+                            border.width: 3
+                            border.color: root.lock.error ? Theme.error : root.lock.success ? Theme.primary : Theme.alpha(Theme.primary, 0.7)
+                            Behavior on border.color { ColorAnimation { duration: 240 } }
+                            clip: true
+                            layer.enabled: !root.lowPower
+                            layer.effect: RoundClip { radius: 102 }
+
                             readonly property string home: Quickshell.env("HOME") ?? ""
                             readonly property var sources: ["file://" + home + "/.face", "file:///var/lib/AccountsService/icons/" + (Quickshell.env("USER") ?? "")]
                             property int si: 0
+
                             Image {
                                 id: face
-                                visible: false
+                                visible: avatar.si < avatar.sources.length && status === Image.Ready
                                 anchors.fill: parent
-                                sourceSize: Qt.size(660, 460)
+                                anchors.margins: 3
+                                sourceSize: Qt.size(256, 256)
                                 fillMode: Image.PreserveAspectCrop
+                                cache: false
                                 Component.onCompleted: source = avatar.sources[0]
-                                // si no hay foto, prueba la siguiente; al final queda el logo
                                 onStatusChanged: if (status === Image.Error) {
                                     avatar.si++;
                                     if (avatar.si < avatar.sources.length) source = avatar.sources[avatar.si];
                                 }
                             }
-                            Shape {
-                                // RanitaxOS: Qt se cae al dibujar Shapes por software (QSGSoftwareRenderableNode → rendererInterface)
-                                visible: Quickshell.env("QT_QUICK_BACKEND") !== "software"
-                                anchors.fill: parent
-                                preferredRendererType: Shape.CurveRenderer
-                                ShapePath {
-                                    strokeWidth: 3
-                                    strokeColor: root.lock.error ? Theme.error : Qt.rgba(1, 1, 1, 0.12)
-                                    fillColor: avatar.si < avatar.sources.length ? "transparent" : Theme.surfaceHigh
-                                    fillItem: avatar.si < avatar.sources.length ? face : null
-                                    startX: avatar.width * 0.22; startY: 0
-                                    PathLine { x: avatar.width * 0.78; y: 0 }
-                                    PathArc { x: avatar.width * 0.86; y: avatar.height * 0.08; radiusX: 30; radiusY: 30 }
-                                    PathLine { x: avatar.width; y: avatar.height * 0.46 }
-                                    PathArc { x: avatar.width; y: avatar.height * 0.54; radiusX: 30; radiusY: 30 }
-                                    PathLine { x: avatar.width * 0.86; y: avatar.height * 0.92 }
-                                    PathArc { x: avatar.width * 0.78; y: avatar.height; radiusX: 30; radiusY: 30 }
-                                    PathLine { x: avatar.width * 0.22; y: avatar.height }
-                                    PathArc { x: avatar.width * 0.14; y: avatar.height * 0.92; radiusX: 30; radiusY: 30 }
-                                    PathLine { x: 0; y: avatar.height * 0.54 }
-                                    PathArc { x: 0; y: avatar.height * 0.46; radiusX: 30; radiusY: 30 }
-                                    PathLine { x: avatar.width * 0.14; y: avatar.height * 0.08 }
-                                    PathArc { x: avatar.width * 0.22; y: 0; radiusX: 30; radiusY: 30 }
-                                }
-                            }
-                            // sin foto: logo de Quantum al centro, meciéndose suave
                             Image {
-                                visible: avatar.si >= avatar.sources.length
+                                visible: !face.visible
                                 anchors.centerIn: parent
-                                width: 150; height: 150
+                                width: 136; height: 136
                                 source: Theme.mark
-                                sourceSize: Qt.size(300, 300)
-                                rotation: Math.sin(root.time * 0.6) * 8
+                                sourceSize: Qt.size(256, 256)
+                                fillMode: Image.PreserveAspectFit
+                                cache: false
+                                rotation: root.lowPower ? 0 : Math.sin(root.time * 0.6) * 4
                             }
                         }
-                        // al entrar: check verde sobre la foto
+                        // al entrar: check sobre el medallón
                         Rectangle {
                             anchors.centerIn: parent
                             width: 74; height: 74; radius: 37
-                            color: "#22B573"
+                            color: Theme.primary
                             scale: root.lock.success ? 1 : 0
                             Behavior on scale { NumberAnimation { duration: 320 * root.k; easing.type: Easing.OutBack } }
-                            Icon { anchors.centerIn: parent; text: "check"; size: 44; color: "white" }
+                            Icon { anchors.centerIn: parent; text: "check"; size: 44; color: Theme.primaryFg }
                         }
                     }
 
