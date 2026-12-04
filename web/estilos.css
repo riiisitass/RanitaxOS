@@ -989,10 +989,11 @@ kbd {
   clip-path: inset(11.2% 18.0% 12.8% 18.0% round 16px);
 }
 
-/* Escena 6: Menú de sesión real a pantalla completa */
+/* Escena 6: Menú de sesión real (tarjeta flotante + scrim suave) */
 .sim-layer-sesion {
   z-index: 14;
-  transform: scale(1.03);
+  transform-origin: 50% 50%;
+  transform: scale(0.97);
 }
 
 .sim-stage[data-escena="sesion"] .sim-layer-sesion {
