@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-desktop
 pkgver=2026.12.03
-pkgrel=9
+pkgrel=10
 pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -15,7 +15,7 @@ depends=(
   # Lo que traen las distros grandes (Ubuntu, Fedora, Mint, Pop!_OS, Manjaro): apps básicas, USB y móviles en
   # Thunar, Bluetooth, tienda, capturas con edición, portapapeles, luz nocturna, indicador de volumen…
   'nm-connection-editor' 'blueman' 'gnome-software' 'gnome-disk-utility' 'baobab' 'btrfs-assistant'
-  'gvfs' 'gvfs-mtp' 'gvfs-gphoto2' 'gvfs-smb' 'udisks2' 'thunar-volman' 'thunar-archive-plugin' 'tumbler'
+  'gvfs' 'gvfs-mtp' 'gvfs-gphoto2' 'gvfs-smb' 'udisks2' 'ntfs-3g' 'fuse2' 'thunar-volman' 'thunar-archive-plugin' 'tumbler'
   'ffmpegthumbnailer' 'file-roller' 'loupe' 'celluloid' 'papers' 'gnome-text-editor' 'gnome-calculator'
   'localsend' 'satty' 'cliphist' 'hyprsunset' 'nwg-displays' 'rofi-emoji' 'playerctl'
   'pacman-contrib'
@@ -25,9 +25,10 @@ depends=(
   # Juegos
   'steam' 'steam-devices' 'heroic-games-launcher-bin' 'lutris' 'wine-staging' 'winetricks'
   'gamemode' 'lib32-gamemode' 'mangohud' 'lib32-mangohud' 'gamescope'
+  'hyprpicker'
   'proton-cachyos-slr' 'proton-ge-custom-bin'
   # Gráficas
-  'vulkan-radeon' 'lib32-vulkan-radeon' 'nvidia-utils' 'lib32-nvidia-utils' 'nvidia-prime'
+  'vulkan-radeon' 'lib32-vulkan-radeon' 'vulkan-intel' 'lib32-vulkan-intel' 'nvidia-utils' 'lib32-nvidia-utils' 'nvidia-prime'
   # RanitaxOS
   'ranitax-branding' 'ribbit'
   # ranitax-menu (gancho que ordena el menú)
