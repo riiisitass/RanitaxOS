@@ -23,11 +23,11 @@ PanelWindow {
     color: Theme.alpha(Theme.scrim, 0.62 * Math.min(1, progress))
 
     readonly property var actions: [
-        { icon: "lock", label: "Bloquear", hint: "Super + L", say: "Cuidaré tus cosas mientras no estás… supongo.", run: () => Shell.lock() },
-        { icon: "logout", label: "Cerrar sesión", hint: "", say: "Vuelve pronto… supongo.", run: () => Wm.logout() },
-        { icon: "bedtime", label: "Suspender", hint: "", say: "Una siesta cortita… supongo.", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
-        { icon: "restart_alt", label: "Reiniciar", hint: "", say: "Ahora mismo vuelvo… supongo.", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
-        { icon: "power_settings_new", label: "Apagar", hint: "", say: "Hasta luego… supongo.", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
+        { icon: "lock", label: "Bloquear", hint: "Super + L", say: "Bloquea la sesión actual.", run: () => Shell.lock() },
+        { icon: "logout", label: "Cerrar sesión", hint: "", say: "Cierra la sesión y vuelve al inicio.", run: () => Wm.logout() },
+        { icon: "bedtime", label: "Suspender", hint: "", say: "Suspende el equipo en memoria.", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
+        { icon: "restart_alt", label: "Reiniciar", hint: "", say: "Reinicia el sistema.", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+        { icon: "power_settings_new", label: "Apagar", hint: "", say: "Apaga el equipo de forma segura.", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
     ]
     property int current: 0
     // Los botones se achican en pantallas angostas
@@ -116,49 +116,31 @@ PanelWindow {
                     scale: (item.selected ? 1.08 : 1) * (0.7 + 0.3 * item.k)
                     Behavior on scale { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.OutBack } }
 
-                    // brillo detrás del botón elegido
+                    // halo detrás del botón elegido
                     Rectangle {
                         anchors.centerIn: parent
-                        width: parent.width + 26
+                        width: parent.width + 22
                         height: width
                         radius: width / 2
-                        opacity: item.selected ? 0.35 : 0
+                        color: Theme.alpha(Theme.primary, 0.24)
+                        opacity: item.selected ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: Theme.anim } }
-                        gradient: Gradient {
-                            GradientStop { position: 0; color: Theme.alpha(Theme.brandCyan, 0.5) }
-                            GradientStop { position: 1; color: Theme.alpha(Theme.brandViolet, 0.5) }
-                        }
-                        layer.enabled: true
-                        layer.smooth: true
                     }
 
                     Rectangle {
                         anchors.fill: parent
                         radius: width * 0.32
-                        color: Theme.alpha(Theme.surface, 0.88)
-                        border.width: 1
-                        border.color: Theme.alpha("white", item.selected ? 0.3 : 0.1)
-
-                        // degradado de Quantum en el elegido
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: parent.radius
-                            opacity: item.selected ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Theme.anim } }
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0; color: Theme.brandCyan }
-                                GradientStop { position: 0.5; color: Theme.brandIndigo }
-                                GradientStop { position: 1; color: Theme.brandViolet }
-                            }
-                        }
+                        color: item.selected ? Theme.primaryContainer : Theme.alpha(Theme.surface, 0.88)
+                        border.width: item.selected ? 2 : 1
+                        border.color: item.selected ? Theme.primary : Theme.alpha("white", 0.12)
+                        Behavior on color { ColorAnimation { duration: Theme.anim } }
 
                         Icon {
                             anchors.centerIn: parent
                             text: item.modelData.icon
                             size: Math.round(win.buttonSize * 0.4)
                             fill: item.selected ? 1 : 0
-                            color: "white"
+                            color: item.selected ? Theme.primaryContainerFg : Theme.fg
                         }
                     }
 
@@ -187,7 +169,7 @@ PanelWindow {
         }
     }
 
-    // el personaje que gira, a la derecha, con su frase (un guiño a Beatrice: «…supongo»)
+    // Indicador animado y descripción de la acción seleccionada
     Column {
         anchors.left: row.right
         anchors.leftMargin: Math.max(30, Math.min(70, (win.width - row.width) / 2 - 190))

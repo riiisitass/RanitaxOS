@@ -160,7 +160,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: atom.verticalCenter
                     anchors.topMargin: 190
-                    text: "Preparando tu escritorio… supongo"
+                    text: "Preparando tu escritorio…"
                     font.family: "Inter"
                     font.pixelSize: 17
                     color: "#9C95B8"
