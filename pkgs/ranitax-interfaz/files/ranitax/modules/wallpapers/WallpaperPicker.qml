@@ -26,13 +26,15 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal
     color: "transparent"
 
-    onOpenChanged: {
-        anim.to = open ? 1 : 0;
-        anim.duration = open ? 420 : 190;
-        anim.easing.type = open ? Easing.OutBack : Easing.InCubic;
+    function runOpenAnim(v: bool): void {
+        anim.to = v ? 1 : 0;
+        anim.duration = v ? 420 : 190;
+        anim.easing.type = v ? Easing.OutBack : Easing.InCubic;
         anim.restart();
-        if (open) reloadWalls();
+        if (v) reloadWalls();
     }
+    Component.onCompleted: if (open) runOpenAnim(true)
+    onOpenChanged: runOpenAnim(open)
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.15 }
 
     readonly property string current: Settings.appearance.wallpaper

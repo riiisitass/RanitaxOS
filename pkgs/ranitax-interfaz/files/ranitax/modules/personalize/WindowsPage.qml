@@ -67,6 +67,42 @@ ColumnLayout {
     }
 
     Group {
+        title: "Estilos rápidos de decoración"
+        help: "Aplica esquinas, bordes, sombras, separación y barra de título con un clic."
+        icon: "palette"
+        GridLayout {
+            Layout.fillWidth: true
+            columns: page.width > 760 ? 4 : 2
+            columnSpacing: 12; rowSpacing: 12
+            Repeater {
+                model: [
+                    { t: "Ranitax suave", h: "Redondeado, sombra suave y acento.", c: 20, b: "mac",
+                      v: { windows: { corners: "round", shadows: "soft", border: "accent", borderSize: 2, gaps: 10, dimInactive: 0, titlebars: true, buttonStyle: "mac", animations: "smooth" } } },
+                    { t: "Vidrio compacto", h: "Borde de vidrio y separación ajustada.", c: 10, b: "modern",
+                      v: { windows: { corners: "soft", shadows: "soft", border: "glass", borderSize: 1, gaps: 6, dimInactive: 0.12, titlebars: true, buttonStyle: "modern", animations: "normal" } } },
+                    { t: "Enfoque Gamer", h: "Sin distracciones, sin sombras y rápido.", c: 3, b: "minimal",
+                      v: { windows: { corners: "sharp", shadows: "none", border: "accent", borderSize: 2, gaps: 4, dimInactive: 0.2, titlebars: false, buttonStyle: "minimal", animations: "fast" } } },
+                    { t: "Minimal limpio", h: "Aireado, plano y sin recargar.", c: 18, b: "minimal",
+                      v: { windows: { corners: "round", shadows: "none", border: "glass", borderSize: 1, gaps: 14, dimInactive: 0, titlebars: true, buttonStyle: "minimal", animations: "normal" } } }
+                ]
+                ChoiceCard {
+                    id: decPreset
+                    required property var modelData
+                    title: modelData.t
+                    help: modelData.h
+                    previewHeight: 84
+                    selected: Settings.windows.corners === modelData.v.windows.corners
+                              && Settings.windows.shadows === modelData.v.windows.shadows
+                              && Settings.windows.border === modelData.v.windows.border
+                              && Settings.windows.gaps === modelData.v.windows.gaps
+                    onClicked: Settings.setMany(decPreset.modelData.v)
+                    WinArt { anchors.fill: parent; corner: decPreset.modelData.c; style: decPreset.modelData.b }
+                }
+            }
+        }
+    }
+
+    Group {
         title: "Esquinas"
         help: "Qué tan redondeados se ven los paneles, menús y tarjetas."
         icon: "rounded_corner"
@@ -133,6 +169,17 @@ ColumnLayout {
                 options: [{ v: "small", t: "Pequeños" }, { v: "medium", t: "Medianos" }, { v: "large", t: "Grandes" }]
                 value: Settings.windows.buttonSize
                 onPicked: v => Settings.set("windows", "buttonSize", v)
+            }
+        }
+        OptionRow {
+            title: "Altura de la barra de título"
+            enabled: Settings.windows.titlebars
+            Slider {
+                implicitWidth: 240
+                from: 26; to: 44; step: 2
+                value: Settings.windows.titleHeight
+                text: Math.round(_shown) + " px"
+                onMoved: v => Settings.set("windows", "titleHeight", Math.round(v))
             }
         }
     }
@@ -230,6 +277,17 @@ ColumnLayout {
                 value: Settings.windows.dimInactive
                 text: _shown < 0.025 ? "No" : Math.round(_shown * 100) + " % más oscuras"
                 onMoved: v => Settings.set("windows", "dimInactive", v < 0.025 ? 0 : Math.round(v * 100) / 100)
+            }
+        }
+        OptionRow {
+            title: "Opacidad de ventanas"
+            help: "Cuando el efecto vidrio en ventanas está activo, controla qué tan opacas se ven."
+            Slider {
+                implicitWidth: 240
+                from: 0.7; to: 1.0; step: 0.02
+                value: Settings.appearance.windowOpacity
+                text: Math.round(_shown * 100) + " %"
+                onMoved: v => Settings.set("appearance", "windowOpacity", Math.round(v * 100) / 100)
             }
         }
     }

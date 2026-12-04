@@ -5,7 +5,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=5
+pkgrel=7
 pkgdesc="Interfaz de RanitaxOS (Quickshell), adaptada de Quantum Shell"
 arch=('any')
 url="https://github.com/QuantumLinux-arch/quantum-linux"

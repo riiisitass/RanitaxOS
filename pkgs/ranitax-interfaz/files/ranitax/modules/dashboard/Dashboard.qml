@@ -27,13 +27,15 @@ PanelWindow {
     color: "transparent"
 
     // abrir con rebote suave; cerrar rápido hacia arriba
-    onOpenChanged: {
-        anim.to = open ? 1 : 0;
-        anim.duration = open ? 560 : 220;
-        anim.easing.type = open ? Easing.OutBack : Easing.InCubic;
+    function runOpenAnim(v: bool): void {
+        anim.to = v ? 1 : 0;
+        anim.duration = v ? 560 : 220;
+        anim.easing.type = v ? Easing.OutBack : Easing.InCubic;
         anim.restart();
-        if (open) cal.month = new Date();
+        if (v) cal.month = new Date();
     }
+    Component.onCompleted: if (open) runOpenAnim(true)
+    onOpenChanged: runOpenAnim(open)
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.25 }
 
     // las tarjetas entran una tras otra: 0 → 1 para la tarjeta i

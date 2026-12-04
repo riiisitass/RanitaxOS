@@ -19,6 +19,7 @@ Singleton {
     property bool dashboardZoneHovered: false
     property bool wallpapersOpen: false
     property bool personalizeOpen: false
+    property bool ranitaxMenuOpen: false
     property bool aiOpen: false
     property bool gameMode: false
     // El centro de control mostrando la lista de redes Wi-Fi
@@ -63,6 +64,7 @@ Singleton {
         sessionOpen = false;
         dashboardOpen = false;
         wallpapersOpen = false;
+        ranitaxMenuOpen = false;
         aiOpen = false;
         wifiPage = false;
         Serp.panel = "";
@@ -108,6 +110,12 @@ Singleton {
         const opening = !wallpapersOpen;
         closeAll();
         wallpapersOpen = opening;
+    }
+
+    function toggleRanitaxMenu(): void {
+        const opening = !ranitaxMenuOpen;
+        closeAll();
+        ranitaxMenuOpen = opening;
     }
 
     function toggleSession(): void {
@@ -160,6 +168,7 @@ Singleton {
         function session(): void { root.toggleSession(); }
         function dashboard(): void { root.toggleDashboard(); }
         function wallpapers(): void { root.toggleWallpapers(); }
+        function ranitaxMenu(): void { root.toggleRanitaxMenu(); }
         function personalize(): void { root.personalize(); }
         function personalizePage(page: string): void { root.personalizePage(page); }
         function nightLight(): void { root.toggleNightLight(); }
