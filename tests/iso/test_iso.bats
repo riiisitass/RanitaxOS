@@ -96,6 +96,7 @@ paquetes() { ls "$D/root/var/lib/pacman/local" | sed -E 's/-[^-]+-[^-]+$//'; }
     d=$P/airootfs
     grep -qx 'Exec=ranitax-install' "$d/usr/share/applications/ranitax-install.desktop"
     grep -qx 'Name=Instalar RanitaxOS' "$d/usr/share/applications/ranitax-install.desktop"
+    grep -qx 'StartupWMClass=io.calamares.calamares' "$d/usr/share/applications/ranitax-install.desktop"
     grep -q 'ranitax-live-welcome' "$d/etc/xdg/autostart/ranitax-welcome.desktop"
     w=pkgs/ranitax-desktop/root/etc/skel/.config/waybar/config.jsonc
     [ "$(jq -r '."custom/install"."exec-if"' "$w")" = "test -d /run/archiso" ]

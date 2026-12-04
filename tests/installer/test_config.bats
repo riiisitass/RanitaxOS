@@ -134,3 +134,13 @@ print(" ".join(g["name"] if isinstance(g, dict) else g for g in u["defaultGroups
     grep -qx 'etc/calamares/settings.conf' <<<"$output"
     grep -qx 'etc/calamares/branding/ranitax/branding.desc' <<<"$output"
 }
+
+@test "branding: la barra lateral QML existe, usa la paleta y no carga Shapes ni Effects" {
+    local b=$C/branding/ranitax
+    grep -qx 'sidebar:    qml' "$b/branding.desc"
+    [ -f "$b/calamares-sidebar.qml" ]
+    ! grep -qE 'import QtQuick\.(Shapes|Effects)' "$b/calamares-sidebar.qml"
+    run python3 tests/config/palette-check.py --css "$b/calamares-sidebar.qml"
+    echo "$output"
+    [ "$status" -eq 0 ]
+}
