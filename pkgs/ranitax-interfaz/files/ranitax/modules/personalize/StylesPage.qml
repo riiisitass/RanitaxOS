@@ -100,8 +100,10 @@ ColumnLayout {
     Group {
         title: "Forma del escritorio"
         help: Settings.ui.shell === "serpantium"
-            ? "Serpantium: barra de píldoras, paneles oscuros y tonos rosados. Inspirado en Serpantinum de ilyamiro."
-            : "Caelestial: barra arriba, dock y paneles de vidrio. Inspirado en Caelestia Shell, pero más liviano."
+            ? "Serpantium: barra de píldoras, paneles oscuros desplegables y tipografía monoespaciada."
+            : Settings.ui.shell === "atomic"
+            ? "Atomic: paneles translúcidos con efecto de cristal sobre el fondo."
+            : "Caelestial: barra superior con menú Ranitax, dock flotante y paneles translúcidos."
         icon: "dashboard"
         Segmented {
             options: [{ v: "caelestial", t: "Caelestial", i: "blur_on" }, { v: "atomic", t: "Atomic", i: "lens_blur" }, { v: "serpantium", t: "Serpantium", i: "terminal" }]
