@@ -130,7 +130,7 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
             Image { source: Theme.mark; width: 40; height: 40; sourceSize: Qt.size(80, 80) }
-            Txt { anchors.verticalCenter: parent.verticalCenter; text: "¡Bienvenido a RanitaxOS!"; color: "#C5C0FF"; font.pixelSize: 24; font.weight: Font.DemiBold }
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: "¡Bienvenido a RanitaxOS!"; color: Theme.primary; font.pixelSize: 24; font.weight: Font.DemiBold }
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter

@@ -58,12 +58,7 @@ PanelWindow {
                     height: 3
                     radius: 1.5
                     opacity: 0.8
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Theme.brandCyan }
-                        GradientStop { position: 0.5; color: Theme.brandIndigo }
-                        GradientStop { position: 1; color: Theme.brandViolet }
-                    }
+                    color: Theme.primary
                 }
 
                 // Arrastrar hacia la derecha la descarta

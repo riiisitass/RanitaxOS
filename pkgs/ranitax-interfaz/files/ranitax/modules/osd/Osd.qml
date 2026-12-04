@@ -85,24 +85,18 @@ PanelWindow {
             anchors.rightMargin: 22
             spacing: 14
 
-            // ícono en un círculo con el degradado de Quantum
             Rectangle {
                 implicitWidth: 44
                 implicitHeight: 44
                 radius: 22
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Theme.brandCyan }
-                    GradientStop { position: 0.55; color: Theme.brandIndigo }
-                    GradientStop { position: 1; color: Theme.brandViolet }
-                }
+                color: Theme.primary
                 Icon {
                     id: ic
                     anchors.centerIn: parent
                     text: win.glyph
                     size: 24
                     fill: 1
-                    color: "white"
+                    color: Theme.primaryFg
                 }
                 SequentialAnimation {
                     id: bump
@@ -140,14 +134,9 @@ PanelWindow {
                         width: Math.max(height, parent.width * win.value)
                         height: parent.height
                         radius: 5
+                        color: Theme.primary
                         opacity: win.value > 0 ? 1 : 0.3
                         Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Theme.brandCyan }
-                            GradientStop { position: 0.55; color: Theme.brandIndigo }
-                            GradientStop { position: 1; color: Theme.brandViolet }
-                        }
                         Rectangle {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
