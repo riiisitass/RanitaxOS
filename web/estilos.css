@@ -44,16 +44,16 @@ body {
   overflow-x: hidden;
 }
 
-img,
-video {
+img {
   display: block;
   max-width: 100%;
   height: auto;
 }
 
-code {
+code,
+kbd {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.88em;
+  font-size: 0.86em;
   color: var(--primary-soft);
   background-color: var(--bg);
   border: 1px solid var(--border);
@@ -66,7 +66,7 @@ code {
   margin-inline: auto;
 }
 
-/* Barra de progreso de lectura (solo transform: cero reflow) */
+/* Barra de progreso de lectura (solo transform) */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -85,7 +85,7 @@ code {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(26, 27, 38, 0.9);
+  background-color: rgba(26, 27, 38, 0.92);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
 }
@@ -155,7 +155,7 @@ code {
   border-radius: 2px;
 }
 
-/* Botones y píldoras */
+/* Botones y badges */
 .btn {
   position: relative;
   z-index: 1;
@@ -214,14 +214,13 @@ code {
   color: var(--fg-strong);
   border-color: var(--muted-border);
   box-shadow: none;
-  cursor: pointer;
 }
 
 .btn-disabled:hover {
   background-color: var(--surface-alt);
   border-color: var(--primary);
   color: var(--primary-soft);
-  box-shadow: 0 8px 20px rgba(132, 185, 142, 0.18);
+  box-shadow: 0 8px 22px rgba(132, 185, 142, 0.2);
 }
 
 .pill {
@@ -250,25 +249,69 @@ code {
   50% { opacity: 0.45; transform: scale(0.8); }
 }
 
-/* Ranita viva (parpadeo natural + guiño al interactuar) */
+/* Luciérnagas del Hero (12 puntos CSS puros) */
+.fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.firefly {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--primary-soft);
+  opacity: 0;
+  animation: ff-drift 9s ease-in-out infinite;
+}
+
+.ff-1  { left: 7%;  top: 22%; animation-delay: 0s;   animation-duration: 8.5s; }
+.ff-2  { left: 16%; top: 74%; animation-delay: 1.4s; animation-duration: 10s; background-color: var(--warn); }
+.ff-3  { left: 28%; top: 14%; animation-delay: 2.6s; animation-duration: 9.2s; }
+.ff-4  { left: 39%; top: 82%; animation-delay: 0.8s; animation-duration: 11s; }
+.ff-5  { left: 48%; top: 26%; animation-delay: 3.1s; animation-duration: 8.8s; background-color: var(--warn); }
+.ff-6  { left: 56%; top: 72%; animation-delay: 4.2s; animation-duration: 9.6s; }
+.ff-7  { left: 64%; top: 16%; animation-delay: 1.9s; animation-duration: 10.4s; }
+.ff-8  { left: 73%; top: 84%; animation-delay: 3.7s; animation-duration: 8.4s; background-color: var(--warn); }
+.ff-9  { left: 82%; top: 20%; animation-delay: 0.5s; animation-duration: 9.8s; }
+.ff-10 { left: 90%; top: 64%; animation-delay: 2.3s; animation-duration: 10.6s; }
+.ff-11 { left: 94%; top: 32%; animation-delay: 4.8s; animation-duration: 8.9s; background-color: var(--warn); }
+.ff-12 { left: 12%; top: 48%; animation-delay: 5.4s; animation-duration: 9.4s; }
+
+@keyframes ff-drift {
+  0%, 100% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.7); }
+  25%      { opacity: 0.65; }
+  55%      { opacity: 0.3; transform: translate3d(16px, -22px, 0) scale(1.15); }
+  80%      { opacity: 0.7; }
+}
+
+/* Ranita viva (ojos siguen cursor + parpadeo + salto + guiño) */
 .mini-frog {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background-color: var(--bg);
 }
 
 .frog-svg {
   display: block;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.frog-pupils {
+  transform: translate3d(var(--eye-x, 0px), var(--eye-y, 0px), 0);
+  transition: transform 0.08s linear;
 }
 
 .frog-eye {
   transform-box: fill-box;
   transform-origin: center center;
-  animation: frog-blink 5.2s ease-in-out infinite;
+  animation: frog-blink 4.8s ease-in-out infinite;
 }
 
 .frog-wink-right {
@@ -289,9 +332,28 @@ code {
   opacity: 1;
 }
 
+.is-winking .frog-svg {
+  animation: frog-hop 480ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes frog-blink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94%, 97% { transform: scaleY(0.1); }
+}
+
+@keyframes frog-hop {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  35%  { transform: translate3d(0, -7px, 0) scale(1.07); }
+  70%  { transform: translate3d(0, 2px, 0) scale(0.96); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
 .frog-medallion {
-  width: 96px;
-  height: 96px;
+  position: relative;
+  z-index: 1;
+  width: 98px;
+  height: 98px;
+  padding: 0;
   border-radius: 50%;
   background-color: var(--bg);
   border: 2px solid var(--primary);
@@ -305,7 +367,7 @@ code {
 
 .frog-medallion:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 28px rgba(132, 185, 142, 0.3);
+  box-shadow: 0 0 30px rgba(132, 185, 142, 0.34);
 }
 
 .frog-svg-lg {
@@ -313,12 +375,7 @@ code {
   z-index: 1;
 }
 
-@keyframes frog-blink {
-  0%, 91%, 100% { transform: scaleY(1); }
-  94%, 97% { transform: scaleY(0.1); }
-}
-
-/* Estrellitas desde atrás (CSSOM --dx/--dy/--delay, cero reflow) */
+/* Estrellitas y ondas de charca pre-escritas en HTML (activadas por .is-bursting) */
 .spark-wrap {
   position: relative;
   display: inline-flex;
@@ -334,38 +391,67 @@ code {
   overflow: visible;
 }
 
+.ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  margin-top: -42px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.is-bursting .rp-1 {
+  animation: pond-ripple 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.is-bursting .rp-2 {
+  border-color: var(--primary-soft);
+  animation: pond-ripple 860ms cubic-bezier(0.16, 1, 0.3, 1) 110ms forwards;
+}
+
+@keyframes pond-ripple {
+  0%   { opacity: 0.8; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+
 .spark {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   margin-left: -5px;
   margin-top: -5px;
-  border-radius: 2px;
   opacity: 0;
-  will-change: transform, opacity;
   clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
-  animation: spark-pop 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
 }
 
-.spark-c1 { background-color: var(--primary-soft); }
-.spark-c2 { background-color: var(--primary); }
-.spark-c3 { background-color: var(--warn); }
-.spark-c4 { background-color: var(--fg-strong); }
+.sp-1  { --dx: -78px; --dy: -46px; --sc: 1.2; --rot: 110deg; --delay: 0ms;   background-color: var(--primary-soft); }
+.sp-2  { --dx: -36px; --dy: -68px; --sc: 0.9; --rot: 150deg; --delay: 40ms;  background-color: var(--warn); }
+.sp-3  { --dx: 14px;  --dy: -72px; --sc: 1.3; --rot: 95deg;  --delay: 20ms;  background-color: var(--fg-strong); }
+.sp-4  { --dx: 68px;  --dy: -54px; --sc: 1.0; --rot: 170deg; --delay: 60ms;  background-color: var(--primary); }
+.sp-5  { --dx: 96px;  --dy: -12px; --sc: 1.1; --rot: 130deg; --delay: 30ms;  background-color: var(--primary-soft); }
+.sp-6  { --dx: 84px;  --dy: 38px;  --sc: 0.9; --rot: 160deg; --delay: 70ms;  background-color: var(--warn); }
+.sp-7  { --dx: 42px;  --dy: 62px;  --sc: 1.1; --rot: 120deg; --delay: 15ms;  background-color: var(--primary); }
+.sp-8  { --dx: -16px; --dy: 64px;  --sc: 0.9; --rot: 180deg; --delay: 55ms;  background-color: var(--fg-strong); }
+.sp-9  { --dx: -64px; --dy: 50px;  --sc: 1.2; --rot: 105deg; --delay: 25ms;  background-color: var(--primary-soft); }
+.sp-10 { --dx: -96px; --dy: 10px;  --sc: 1.0; --rot: 145deg; --delay: 45ms;  background-color: var(--warn); }
+.sp-11 { --dx: -54px; --dy: -74px; --sc: 0.8; --rot: 200deg; --delay: 85ms;  background-color: var(--primary); }
+.sp-12 { --dx: 54px;  --dy: -74px; --sc: 0.9; --rot: 190deg; --delay: 95ms;  background-color: var(--primary-soft); }
+
+.is-bursting .spark {
+  animation: spark-pop 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay) forwards;
+}
 
 @keyframes spark-pop {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);
-  }
-  18% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--dx, 0px), var(--dy, -48px), 0) scale(var(--sc, 1.15)) rotate(var(--rot, 120deg));
-  }
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg); }
+  18%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(var(--sc)) rotate(var(--rot)); }
 }
 
 /* Aparición suave al hacer scroll */
@@ -515,7 +601,7 @@ code {
 }
 
 .section-head {
-  max-width: 720px;
+  max-width: 740px;
   margin-bottom: 36px;
 }
 
@@ -541,6 +627,466 @@ code {
   color: var(--fg-muted);
 }
 
+.sim-disclaimer {
+  color: var(--fg-muted);
+}
+
+/* Simulador interactivo a 60 fps */
+.sim-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sim-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-scene-btn,
+.sim-pause-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.sim-scene-btn:hover,
+.sim-pause-btn:hover {
+  border-color: var(--primary);
+  color: var(--fg-strong);
+}
+
+.sim-scene-btn.is-active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
+}
+
+.sim-pause-btn[aria-pressed="true"] {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.sim-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--bg);
+  border: 1px solid var(--muted-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(26, 27, 38, 0.72);
+}
+
+.sim-bg-img,
+.sim-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+}
+
+.sim-bg-img {
+  z-index: 1;
+}
+
+/* Indicador real de Modo Juego junto a la píldora Ranitax */
+.sim-gamemode-pill {
+  position: absolute;
+  top: 0.85%;
+  left: 7.2%;
+  z-index: 9;
+  padding: 0.32% 0.9%;
+  border-radius: 999px;
+  background-color: rgba(26, 27, 38, 0.94);
+  border: 1px solid var(--primary);
+  color: var(--primary-soft);
+  font-size: clamp(0.55rem, 0.9vw, 0.78rem);
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.sim-stage[data-gamemode="on"] .sim-gamemode-pill {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Zonas clicables alineadas sobre la barra y dock reales */
+.sim-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.sim-hotspot {
+  position: absolute;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.sim-hotspot:hover {
+  border-color: var(--primary);
+  background-color: rgba(132, 185, 142, 0.16);
+}
+
+.sim-hs-ranitax { top: 0.6%; left: 0.45%; width: 6.4%; height: 4.3%; }
+.sim-hs-centro  { top: 0.6%; right: 2.8%; width: 13.8%; height: 4.3%; }
+.sim-hs-sesion  { top: 0.6%; right: 0.5%; width: 2.2%; height: 4.3%; }
+.sim-hs-tienda  { bottom: 1.5%; left: 56.4%; width: 2.4%; height: 4.6%; border-radius: 8px; }
+
+/* Capas de escenas reales animadas a 60 fps (solo transform y opacity) */
+.sim-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* Durante el Splash ninguna otra capa puede verse detrás */
+.sim-stage[data-escena="splash"] .sim-layer:not(.sim-layer-splash),
+.sim-stage[data-escena="splash"] .sim-hotspots,
+.sim-stage[data-escena="splash"] .sim-gamemode-pill {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+/* Escena 1: Splash sólido #1a1b26 */
+.sim-layer-splash {
+  z-index: 20;
+  background-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transform: scale(1.04);
+}
+
+.sim-stage[data-escena="splash"] .sim-layer-splash {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.sim-splash-core {
+  position: relative;
+  width: clamp(104px, 14vw, 154px);
+  height: clamp(104px, 14vw, 154px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 5px solid var(--surface-alt);
+  border-top-color: var(--primary);
+  border-right-color: var(--primary-soft);
+  animation: ring-spin 1.5s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sim-splash-frog-btn {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-splash-frog {
+  width: clamp(58px, 7.6vw, 86px);
+  height: auto;
+}
+
+.sim-splash-frog-btn:hover .frog-eye-right {
+  opacity: 0;
+  animation: none;
+}
+
+.sim-splash-frog-btn:hover .frog-wink-right {
+  opacity: 1;
+}
+
+.sim-splash-txt {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: clamp(0.8rem, 1.3vw, 0.98rem);
+}
+
+/* Escena 2: Menú Ranitax real (clip-path estático + spring 60 fps) */
+.sim-layer-menu {
+  z-index: 10;
+  transform-origin: 9% 5%;
+  transform: translate3d(0, -14px, 0) scale(0.94);
+}
+
+.sim-stage[data-escena="menu"] .sim-layer-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.sim-clip-ranitax-pill {
+  clip-path: inset(0.5% 93.1% 95.0% 0.4% round 999px);
+}
+
+.sim-clip-menu {
+  clip-path: inset(4.9% 81.4% 40.3% 0.4% round 16px);
+}
+
+.sim-menu-gm-hotspot {
+  position: absolute;
+  top: 16.0%;
+  left: 1.0%;
+  width: 16.4%;
+  height: 3.7%;
+  z-index: 3;
+  padding: 0 1.2%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background-color: rgba(132, 185, 142, 0.08);
+  border: 1px solid rgba(132, 185, 142, 0.55);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sim-menu-gm-hotspot:hover {
+  background-color: rgba(132, 185, 142, 0.2);
+  border-color: var(--primary);
+}
+
+.sim-menu-gm-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background-color: var(--bg);
+  color: var(--primary-soft);
+  font-size: clamp(0.45rem, 0.72vw, 0.72rem);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.sim-stage[data-gamemode="on"] .sim-menu-gm-hotspot {
+  background-color: rgba(132, 185, 142, 0.24);
+  border-color: var(--primary);
+}
+
+.sim-stage[data-gamemode="on"] .sim-menu-gm-tag {
+  opacity: 1;
+}
+
+/* Escena 3: Centro de control real */
+.sim-layer-centro {
+  z-index: 10;
+  transform-origin: 91% 5%;
+  transform: translate3d(0, -14px, 0) scale(0.94);
+}
+
+.sim-stage[data-escena="centro"] .sim-layer-centro {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.sim-clip-centro {
+  clip-path: inset(4.9% 0.3% 53.3% 80.1% round 18px);
+}
+
+/* Escena 4: Personalizar real (Estilos / Decoración) */
+.sim-layer-personalizar {
+  z-index: 10;
+  transform-origin: 50% 50%;
+  transform: translate3d(0, 14px, 0) scale(0.9);
+}
+
+.sim-stage[data-escena="personalizar"] .sim-layer-personalizar {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.sim-clip-pers-pill {
+  clip-path: inset(0.5% 85.8% 95.0% 7.0% round 999px);
+}
+
+.sim-clip-pers {
+  clip-path: inset(11.8% 18.2% 13.4% 18.2% round 16px);
+  transition: opacity 0.24s ease;
+}
+
+.sim-pers-decoracion {
+  opacity: 0;
+}
+
+.sim-stage[data-pers-vista="decoracion"] .sim-pers-estilos {
+  opacity: 0;
+}
+
+.sim-stage[data-pers-vista="decoracion"] .sim-pers-decoracion {
+  opacity: 1;
+}
+
+/* Escena 5: Ribbit Store real */
+.sim-layer-tienda {
+  z-index: 10;
+  transform-origin: 56% 92%;
+  transform: translate3d(0, 22px, 0) scale(0.88);
+}
+
+.sim-stage[data-escena="tienda"] .sim-layer-tienda {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.sim-clip-tienda-pill {
+  clip-path: inset(0.5% 85.8% 95.0% 7.0% round 999px);
+}
+
+.sim-clip-tienda {
+  clip-path: inset(11.2% 18.0% 12.8% 18.0% round 16px);
+}
+
+/* Escena 6: Menú de sesión real a pantalla completa */
+.sim-layer-sesion {
+  z-index: 14;
+  transform: scale(1.03);
+}
+
+.sim-stage[data-escena="sesion"] .sim-layer-sesion {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Escena 7: Instalador Calamares 2.0 real */
+.sim-layer-instalador {
+  z-index: 10;
+  transform-origin: 50% 50%;
+  transform: translate3d(0, 14px, 0) scale(0.9);
+}
+
+.sim-stage[data-escena="instalador"] .sim-layer-instalador {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.sim-clip-cal-pill {
+  clip-path: inset(0.5% 83.6% 95.0% 7.0% round 999px);
+}
+
+.sim-clip-cal {
+  clip-path: inset(18.4% 22.4% 20.0% 22.4% round 16px);
+}
+
+/* Barra de estado y controles bajo el simulador */
+.sim-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.sim-caption {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.9rem;
+  flex: 1 1 320px;
+}
+
+.sim-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-action-btn,
+.sim-mini-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.sim-action-btn:hover,
+.sim-mini-btn:hover {
+  border-color: var(--primary);
+  color: var(--fg-strong);
+}
+
+.sim-action-btn[aria-pressed="true"] {
+  background-color: rgba(132, 185, 142, 0.2);
+  border-color: var(--primary);
+  color: var(--primary-soft);
+}
+
+.sim-pers-switch {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.sim-pers-switch[hidden] {
+  display: none;
+}
+
+.sim-mini-btn.is-on {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
+}
+
 /* Showcase interactivo #nuevo */
 .showcase {
   display: grid;
@@ -561,7 +1107,7 @@ code {
   gap: 14px;
   width: 100%;
   padding: 13px 15px;
-  background-color: var(--bg);
+  background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--fg);
@@ -576,7 +1122,7 @@ code {
 }
 
 .tab-btn.is-active {
-  background-color: rgba(132, 185, 142, 0.12);
+  background-color: rgba(132, 185, 142, 0.14);
   border-color: var(--primary);
 }
 
@@ -588,7 +1134,7 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--surface);
+  background-color: var(--bg);
   color: var(--fg-muted);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.8rem;
@@ -617,7 +1163,7 @@ code {
 }
 
 .showcase-stage {
-  background-color: var(--bg);
+  background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -668,51 +1214,46 @@ code {
   font-size: 0.9rem;
 }
 
-/* Video */
-.video-shell {
-  background-color: var(--surface);
+/* Galería 3x2 simétrica */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.shot {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  background-color: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: var(--fg);
+  transition: border-color 0.16s ease, transform 0.18s ease;
 }
 
-.video-shell video {
+.shot:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.shot img {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
-  background-color: var(--bg);
+  object-fit: cover;
+  object-position: left top;
 }
 
-.video-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 14px 18px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  color: var(--fg-muted);
-  font-size: 0.88rem;
+.shot span {
+  padding: 12px 14px;
   font-weight: 600;
-}
-
-.video-timeline li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.video-timeline span {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background-color: var(--bg);
-  border: 1px solid var(--primary);
-  color: var(--primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--fg-strong);
 }
 
 /* Tarjetas */
@@ -723,7 +1264,7 @@ code {
 }
 
 .card {
-  background-color: var(--bg);
+  background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px;
@@ -758,54 +1299,6 @@ code {
   font-size: 0.94rem;
 }
 
-/* Galería */
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.shot {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  margin: 0;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  cursor: pointer;
-  text-align: left;
-  color: var(--fg);
-  transition: border-color 0.16s ease, transform 0.18s ease;
-}
-
-.shot:hover {
-  border-color: var(--primary);
-  transform: translateY(-3px);
-}
-
-.shot img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.shot span {
-  padding: 11px 14px;
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--fg-strong);
-}
-
-.shot-wide {
-  grid-column: span 3;
-}
-
-.shot-wide img {
-  max-height: 460px;
-}
-
 /* Guía junto a Windows */
 .install-layout {
   display: grid;
@@ -837,14 +1330,14 @@ code {
   margin-bottom: 4px;
 }
 
-.steps-list li span strong {
-  color: var(--fg-strong);
-}
-
 .steps-list li span {
   display: block;
   color: var(--fg-muted);
   font-size: 0.92rem;
+}
+
+.steps-list li span strong {
+  color: var(--fg-strong);
 }
 
 .cmd-box {
@@ -877,7 +1370,6 @@ code {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease;
 }
 
 .copy-btn:hover {
@@ -1073,6 +1565,7 @@ code {
 
 .lb-figure img {
   max-height: 80vh;
+  width: auto;
   margin-inline: auto;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
@@ -1130,10 +1623,6 @@ code {
   .gallery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .shot-wide {
-    grid-column: span 2;
-  }
 }
 
 @media (max-width: 640px) {
@@ -1165,10 +1654,6 @@ code {
   .gallery-grid {
     grid-template-columns: 1fr;
   }
-
-  .shot-wide {
-    grid-column: span 1;
-  }
 }
 
 /* Accesibilidad: movimiento reducido */
@@ -1179,8 +1664,16 @@ code {
 
   .pill-dot,
   .frog-eye,
-  .spark {
+  .firefly,
+  .spark,
+  .ripple,
+  .sim-splash-ring,
+  .is-winking .frog-svg {
     animation: none;
+  }
+
+  .fireflies {
+    display: none;
   }
 
   .js-anim .reveal {
@@ -1194,7 +1687,9 @@ code {
   .card,
   .tab-btn,
   .frog-medallion,
-  .stage-frame img {
+  .stage-frame img,
+  .sim-layer,
+  .sim-clip-pers {
     transition: none;
   }
 }

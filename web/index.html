@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; media-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="RanitaxOS 2.0: sistema Linux basado en Arch con Hyprland y Quickshell, consumo mínimo, listo para jugar y con recuperación automática.">
-  <title>RanitaxOS 2.0 — Liviano, sobrio y listo para jugar</title>
+  <meta name="description" content="RanitaxOS 2.0: distribución Linux basada en Arch con Hyprland y Quickshell, bajo consumo, lista para jugar y con recuperación automática.">
+  <title>RanitaxOS 2.0 — Escritorio Linux liviano y listo para jugar</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="estilos.css">
 </head>
@@ -23,20 +23,34 @@
         <span></span><span></span><span></span>
       </button>
       <nav id="nav-links" class="nav-links" aria-label="Navegación principal">
-        <a href="#nuevo">Qué hay de nuevo</a>
-        <a href="#animaciones">Animaciones</a>
-        <a href="#windows">Desde Windows</a>
+        <a href="#simulador">Demo interactiva</a>
+        <a href="#nuevo">Novedades</a>
         <a href="#galeria">Galería</a>
-        <a href="#instalar">Instalar</a>
+        <a href="#instalar">Instalar con Windows</a>
         <a class="btn btn-sm btn-primary" href="#descarga">Descargar</a>
       </nav>
     </div>
   </header>
 
   <main id="inicio">
-    <!-- Hero -->
+    <!-- Hero con luciérnagas y ranita interactiva -->
     <section class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
+      <div class="fireflies" aria-hidden="true">
+        <span class="firefly ff-1"></span>
+        <span class="firefly ff-2"></span>
+        <span class="firefly ff-3"></span>
+        <span class="firefly ff-4"></span>
+        <span class="firefly ff-5"></span>
+        <span class="firefly ff-6"></span>
+        <span class="firefly ff-7"></span>
+        <span class="firefly ff-8"></span>
+        <span class="firefly ff-9"></span>
+        <span class="firefly ff-10"></span>
+        <span class="firefly ff-11"></span>
+        <span class="firefly ff-12"></span>
+      </div>
+
       <div class="container hero-grid">
         <div class="hero-copy reveal">
           <div class="pill">
@@ -45,29 +59,46 @@
           </div>
           <h1>Tu escritorio Linux rápido, sobrio y listo para jugar.</h1>
           <p class="lead">
-            Diseñado desde cero para arrancar en segundos, gastar <strong>0,2 % de CPU en reposo</strong>,
-            traer Vulkan listo en AMD, NVIDIA e Intel y proteger cada actualización con instantáneas Btrfs.
+            Arranca en segundos, mantiene <strong>0,2 % de CPU en reposo</strong>, trae Vulkan listo para
+            AMD, NVIDIA e Intel y guarda instantáneas Btrfs antes de cada actualización.
           </p>
 
           <div class="hero-actions">
             <div class="spark-wrap" data-spark-host>
-              <div class="spark-layer" aria-hidden="true"></div>
+              <div class="spark-layer" aria-hidden="true">
+                <span class="ripple rp-1"></span>
+                <span class="ripple rp-2"></span>
+                <span class="spark sp-1"></span>
+                <span class="spark sp-2"></span>
+                <span class="spark sp-3"></span>
+                <span class="spark sp-4"></span>
+                <span class="spark sp-5"></span>
+                <span class="spark sp-6"></span>
+                <span class="spark sp-7"></span>
+                <span class="spark sp-8"></span>
+                <span class="spark sp-9"></span>
+                <span class="spark sp-10"></span>
+                <span class="spark sp-11"></span>
+                <span class="spark sp-12"></span>
+              </div>
               <a class="btn btn-primary btn-frog" href="#descarga" data-spark-trigger>
                 <span class="mini-frog" aria-hidden="true">
-                  <svg class="frog-svg" viewBox="0 0 256 256" width="26" height="26" focusable="false">
+                  <svg class="frog-svg" viewBox="0 0 256 256" width="28" height="28" focusable="false">
                     <path fill="#84b98e" d="M 82 54 C 58 54, 44 72, 48 96 C 30 116, 30 156, 54 182 C 76 204, 102 212, 128 212 C 154 212, 180 204, 202 182 C 226 156, 226 116, 208 96 C 212 72, 198 54, 174 54 C 156 54, 145 64, 139 74 C 132 71, 124 71, 117 74 C 111 64, 100 54, 82 54 Z"/>
                     <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
                     <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
                     <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                    <g class="frog-eye frog-eye-left">
-                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
-                      <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
-                      <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
-                    </g>
-                    <g class="frog-eye frog-eye-right">
-                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
-                      <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
-                      <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
+                    <g class="frog-pupils">
+                      <g class="frog-eye frog-eye-left">
+                        <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                        <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
+                        <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
+                      </g>
+                      <g class="frog-eye frog-eye-right">
+                        <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                        <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
+                        <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
+                      </g>
                     </g>
                     <path class="frog-wink-right" d="M 156 96 Q 174 76 192 96" fill="none" stroke="#1a1b26" stroke-width="9" stroke-linecap="round"/>
                     <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -76,7 +107,7 @@
                 <span>Descargar RanitaxOS 2.0</span>
               </a>
             </div>
-            <a class="btn btn-secondary" href="#nuevo">Explorar novedades</a>
+            <a class="btn btn-secondary" href="#simulador">Probar animaciones</a>
           </div>
 
           <dl class="metrics">
@@ -101,23 +132,169 @@
               <span class="dot dot-err"></span>
               <span class="dot dot-warn"></span>
               <span class="dot dot-ok"></span>
-              <span class="window-title">RanitaxOS 2.0 — Escritorio Hyprland</span>
+              <span class="window-title">RanitaxOS 2.0 — Escritorio real (1080p)</span>
             </div>
-            <img src="assets/escritorio.jpg" alt="Escritorio principal de RanitaxOS 2.0" width="1280" height="720">
+            <img src="assets/escritorio.jpg" alt="Escritorio real de RanitaxOS 2.0 con barra superior, isla y dock" width="1920" height="1080">
           </figure>
         </div>
       </div>
     </section>
 
+    <!-- Simulador interactivo a 60 fps (#simulador) -->
+    <section id="simulador" class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">DEMO EN VIVO A 60 FPS</span>
+          <h2>Prueba las animaciones del escritorio aquí mismo</h2>
+          <p class="sim-disclaimer">
+            Recreación interactiva. Las capturas de abajo son del sistema real. Haz clic en cada escena o toca los
+            controles dentro de la pantalla para ver cómo responde RanitaxOS.
+          </p>
+        </div>
+
+        <div class="sim-wrapper reveal">
+          <div class="sim-controls" role="toolbar" aria-label="Escenas de la recreación interactiva">
+            <div class="sim-tabs">
+              <button type="button" class="sim-scene-btn is-active" data-sim-scene="splash" data-sim-cap="Arranque continuo con anillo verde y la ranita de RanitaxOS. Haz clic en la ranita para saludarla." aria-pressed="true">1. Splash</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="menu" data-sim-cap="Menú Ranitax real desde la esquina superior izquierda. Haz clic en Modo Juego para probar el indicador de la barra." aria-pressed="false">2. Menú Ranitax</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="centro" data-sim-cap="Centro de control real de 3 columnas: Wi-Fi, Bluetooth, energía, audio y notificaciones bajo demanda." aria-pressed="false">3. Centro de control</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="personalizar" data-sim-cap="Ventana real de Personalizar con entrada suave Hyprland. Alterna entre Estilos y Decoración abajo." aria-pressed="false">4. Personalizar</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="tienda" data-sim-cap="Ribbit Store real en español con catálogo de Flathub lista desde el dock inferior." aria-pressed="false">5. Ribbit Store</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="sesion" data-sim-cap="Menú de sesión real a pantalla completa con accesos rápidos y la ranita de despedida." aria-pressed="false">6. Sesión</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="instalador" data-sim-cap="Instalador Calamares 2.0 real con barra lateral QML propia y progreso claro." aria-pressed="false">7. Calamares</button>
+            </div>
+            <button type="button" class="sim-pause-btn" data-sim-pausa aria-pressed="false">Pausar ciclo</button>
+          </div>
+
+          <div class="sim-stage" id="sim-stage" data-escena="splash" data-pers-vista="estilos" data-gamemode="off">
+            <!-- Base: escritorio real 1080p del sistema -->
+            <img class="sim-bg-img" src="assets/escritorio.jpg" alt="Escritorio real de RanitaxOS 2.0" width="1920" height="1080" loading="lazy">
+
+            <!-- Indicador activo de Modo Juego alineado con la barra superior real -->
+            <span class="sim-gamemode-pill" aria-live="polite">Modo Juego</span>
+
+            <!-- Zonas clicables alineadas sobre la barra y dock reales del escritorio -->
+            <div class="sim-hotspots">
+              <button type="button" class="sim-hotspot sim-hs-ranitax" data-sim-jump="menu" aria-label="Abrir Menú Ranitax"></button>
+              <button type="button" class="sim-hotspot sim-hs-centro" data-sim-jump="centro" aria-label="Abrir Centro de control"></button>
+              <button type="button" class="sim-hotspot sim-hs-sesion" data-sim-jump="sesion" aria-label="Abrir Menú de sesión"></button>
+              <button type="button" class="sim-hotspot sim-hs-tienda" data-sim-jump="tienda" aria-label="Abrir Ribbit Store"></button>
+            </div>
+
+            <!-- Escena 1: Splash real a 60 fps (anillo verde + ranita interactiva) -->
+            <div class="sim-layer sim-layer-splash">
+              <div class="sim-splash-core spark-wrap" data-spark-host>
+                <span class="spark-layer" aria-hidden="true">
+                  <span class="ripple rp-1"></span>
+                  <span class="ripple rp-2"></span>
+                  <span class="spark sp-1"></span>
+                  <span class="spark sp-2"></span>
+                  <span class="spark sp-3"></span>
+                  <span class="spark sp-4"></span>
+                  <span class="spark sp-5"></span>
+                  <span class="spark sp-6"></span>
+                  <span class="spark sp-7"></span>
+                  <span class="spark sp-8"></span>
+                  <span class="spark sp-9"></span>
+                  <span class="spark sp-10"></span>
+                  <span class="spark sp-11"></span>
+                  <span class="spark sp-12"></span>
+                </span>
+                <div class="sim-splash-ring" aria-hidden="true"></div>
+                <button type="button" class="sim-splash-frog-btn" data-spark-trigger aria-label="Saludar a la ranita de arranque">
+                  <svg class="frog-svg sim-splash-frog" viewBox="0 0 256 256" width="84" height="84" aria-hidden="true" focusable="false">
+                    <path fill="#84b98e" d="M 82 54 C 58 54, 44 72, 48 96 C 30 116, 30 156, 54 182 C 76 204, 102 212, 128 212 C 154 212, 180 204, 202 182 C 226 156, 226 116, 208 96 C 212 72, 198 54, 174 54 C 156 54, 145 64, 139 74 C 132 71, 124 71, 117 74 C 111 64, 100 54, 82 54 Z"/>
+                    <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
+                    <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
+                    <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
+                    <g class="frog-eye frog-eye-left">
+                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                      <g class="frog-pupils">
+                        <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
+                        <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
+                      </g>
+                    </g>
+                    <g class="frog-eye frog-eye-right">
+                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                      <g class="frog-pupils">
+                        <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
+                        <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
+                      </g>
+                    </g>
+                    <path class="frog-wink-right" d="M 157 93 Q 174 80 191 93" fill="none" stroke="#1a1b26" stroke-width="6.5" stroke-linecap="round"/>
+                    <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="sim-splash-txt">Preparando tu escritorio…</p>
+            </div>
+
+            <!-- Escena 2: Menú Ranitax real del sistema animado a 60 fps -->
+            <div class="sim-layer sim-layer-menu">
+              <img class="sim-shot sim-clip-ranitax-pill" src="assets/menu.jpg" alt="" width="1920" height="1080" loading="lazy">
+              <img class="sim-shot sim-clip-menu" src="assets/menu.jpg" alt="Menú Ranitax real abierto en el escritorio" width="1920" height="1080" loading="lazy">
+              <button type="button" class="sim-menu-gm-hotspot" data-sim-gamemode aria-pressed="false" aria-label="Alternar Modo Juego en el menú">
+                <span class="sim-menu-gm-tag">Activo</span>
+              </button>
+            </div>
+
+            <!-- Escena 3: Centro de control real del sistema animado a 60 fps -->
+            <div class="sim-layer sim-layer-centro">
+              <img class="sim-shot sim-clip-centro" src="assets/centro.jpg" alt="Centro de control real abierto desde la barra superior" width="1920" height="1080" loading="lazy">
+            </div>
+
+            <!-- Escena 4: Ventana real de Personalizar (Estilos / Decoración) -->
+            <div class="sim-layer sim-layer-personalizar">
+              <img class="sim-shot sim-clip-pers-pill" src="assets/estilos.jpg" alt="" width="1920" height="1080" loading="lazy">
+              <img class="sim-shot sim-clip-pers sim-pers-estilos" src="assets/estilos.jpg" alt="Ventana real de Estilos en Personalizar" width="1920" height="1080" loading="lazy">
+              <img class="sim-shot sim-clip-pers sim-pers-decoracion" src="assets/decoracion.jpg" alt="Ventana real de Decoración en Personalizar" width="1920" height="1080" loading="lazy">
+            </div>
+
+            <!-- Escena 5: Ventana real de Ribbit Store -->
+            <div class="sim-layer sim-layer-tienda">
+              <img class="sim-shot sim-clip-tienda-pill" src="assets/tienda.jpg" alt="" width="1920" height="1080" loading="lazy">
+              <img class="sim-shot sim-clip-tienda" src="assets/tienda.jpg" alt="Ventana real de Ribbit Store en español" width="1920" height="1080" loading="lazy">
+            </div>
+
+            <!-- Escena 6: Menú de sesión real a pantalla completa -->
+            <div class="sim-layer sim-layer-sesion">
+              <img class="sim-shot sim-clip-sesion" src="assets/sesion.jpg" alt="Menú de sesión real con botones y la ranita" width="1920" height="1080" loading="lazy">
+            </div>
+
+            <!-- Escena 7: Instalador Calamares 2.0 real -->
+            <div class="sim-layer sim-layer-instalador">
+              <img class="sim-shot sim-clip-cal-pill" src="assets/instalador.jpg" alt="" width="1920" height="1080" loading="lazy">
+              <img class="sim-shot sim-clip-cal" src="assets/instalador.jpg" alt="Ventana real del instalador Calamares 2.0" width="1920" height="1080" loading="lazy">
+            </div>
+          </div>
+
+          <div class="sim-statusbar">
+            <p class="sim-caption" id="sim-caption">
+              Arranque continuo con anillo verde y la ranita de RanitaxOS. Haz clic en la ranita para saludarla.
+            </p>
+            <div class="sim-actions">
+              <button type="button" class="sim-action-btn" id="sim-gamemode-btn" data-sim-gamemode aria-pressed="false">
+                Modo Juego: <strong id="sim-gamemode-label">Apagado</strong>
+              </button>
+              <div class="sim-pers-switch" id="sim-pers-switch" hidden>
+                <button type="button" class="sim-mini-btn is-on" data-pers-btn="estilos" aria-pressed="true">Estilos</button>
+                <button type="button" class="sim-mini-btn" data-pers-btn="decoracion" aria-pressed="false">Decoración</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Qué hay de nuevo (#nuevo) -->
-    <section id="nuevo" class="section section-alt">
+    <section id="nuevo" class="section">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">NOVEDADES EN 2.0</span>
           <h2>Qué hay de nuevo en RanitaxOS 2.0</h2>
           <p>
-            Cada parte del escritorio y del instalador fue pulida para ganar claridad, velocidad y control sin
-            tocar archivos de configuración a mano.
+            Cada pantalla del escritorio y del instalador fue pulida para ganar claridad, velocidad y control
+            real con capturas 1080p directas del sistema.
           </p>
         </div>
 
@@ -140,50 +317,50 @@
             </button>
 
             <button class="tab-btn" type="button" role="tab" aria-selected="false"
-              data-tab-img="assets/salud.jpg"
-              data-tab-alt="Panel gráfico Salud del sistema"
-              data-tab-badge="Sin terminal"
-              data-tab-title="Panel gráfico Salud del sistema"
-              data-tab-desc="Integra ribbit doctor y las instantáneas Btrfs de Snapper dentro de Personalizar para diagnosticar tu equipo o volver atrás en dos clics."
-              data-tab-p1="Revisa GPU, RTD3, ntsync, zram, EFI, Secure Boot y TPM 2.0."
-              data-tab-p2="No despierta la NVIDIA salvo que pulses Prueba completa."
-              data-tab-p3="Restauración protegida con confirmación y pkexec, sin demonios.">
+              data-tab-img="assets/centro.jpg"
+              data-tab-alt="Centro de control de 3 columnas en RanitaxOS"
+              data-tab-badge="Control inmediato"
+              data-tab-title="Centro de control editable y liviano"
+              data-tab-desc="Wi-Fi, Bluetooth, perfiles de energía, luz nocturna, Modo Juego, audio y notificaciones en un panel claro cargado bajo demanda."
+              data-tab-p1="Cuadrícula de 3 columnas personalizable con modo Editar."
+              data-tab-p2="Cambio instantáneo de perfil: Ahorro, Equilibrado y Rendimiento."
+              data-tab-p3="Cero emojis: solo íconos nítidos de Material Symbols Rounded.">
               <span class="tab-num">02</span>
               <span class="tab-text">
-                <strong>Salud y Snapper</strong>
-                <small>Diagnóstico y rollback visual</small>
+                <strong>Centro de control</strong>
+                <small>Wi-Fi, energía y ajustes rápidos</small>
               </span>
             </button>
 
             <button class="tab-btn" type="button" role="tab" aria-selected="false"
-              data-tab-img="assets/lanzador.jpg"
-              data-tab-alt="Lanzador con categorías, calculadora y comandos"
-              data-tab-badge="Productividad"
-              data-tab-title="Lanzador con filtros, cálculo y comandos"
-              data-tab-desc="Abre apps o juegos por categoría, resuelve cálculos rápidos con copia automática o ejecuta cualquier comando al instante con > comando."
-              data-tab-p1="Filtros directos: Todas, Juegos, Internet y Sistema."
-              data-tab-p2="Calculadora integrada segura (sin eval) y portapapeles con Super + V."
-              data-tab-p3="Prefijo > comando para lanzar utilidades sin abrir terminal.">
+              data-tab-img="assets/decoracion.jpg"
+              data-tab-alt="Estilos rápidos de decoración en Personalizar"
+              data-tab-badge="Decoración"
+              data-tab-title="Estilos rápidos de decoración en un clic"
+              data-tab-desc="Elige entre Ranitax suave, Vidrio compacto, Enfoque Gamer o Minimal limpio, o ajusta esquinas, sombras, bordes, separación y opacidad."
+              data-tab-p1="Vista previa en vivo sin reiniciar sesión ni editar archivos."
+              data-tab-p2="Control real de altura de barra de título y opacidad de vidrio."
+              data-tab-p3="Soporte completo de multi-monitor y carpetas Steam Workshop.">
               <span class="tab-num">03</span>
               <span class="tab-text">
-                <strong>Lanzador rápido</strong>
-                <small>Filtros, cálculo y &gt; comando</small>
+                <strong>Decoración en 1 clic</strong>
+                <small>4 perfiles + control fino</small>
               </span>
             </button>
 
             <button class="tab-btn" type="button" role="tab" aria-selected="false"
-              data-tab-img="assets/escritorio.jpg"
-              data-tab-alt="Multi-monitor, decoración y fondos Steam Workshop"
-              data-tab-badge="Personalización"
-              data-tab-title="Multi-monitor, decoración y Steam Workshop"
-              data-tab-desc="Elige tu monitor principal con un clic, oculta barra y dock en pantallas secundarias y agrega carpetas propias o fondos de video de Wallpaper Engine."
-              data-tab-p1="4 estilos rápidos de decoración en un clic + altura y opacidad."
-              data-tab-p2="Pausa fondos animados en monitores secundarios para ahorrar CPU."
-              data-tab-p3="Índice cacheado instantáneo sin saturar ffmpeg ni RAM.">
+              data-tab-img="assets/estilos.jpg"
+              data-tab-alt="Formas del escritorio: Estándar, Cristal, Compacto y Noche"
+              data-tab-badge="Identidad única"
+              data-tab-title="Formas propias: Estándar, Cristal y Compacto"
+              data-tab-desc="Cambia la forma completa del escritorio entre Estándar, Cristal o Compacto y elige entre estilos propios como Ranitax, Noche o Minimal."
+              data-tab-p1="Nombres y estética 100 % propios de RanitaxOS."
+              data-tab-p2="Fondos ilustrados 2560×1440 con miniaturas rápidas."
+              data-tab-p3="Colores dinámicos del fondo opcionales con un interruptor.">
               <span class="tab-num">04</span>
               <span class="tab-text">
-                <strong>Decoración y fondos</strong>
-                <small>Multi-monitor y Workshop</small>
+                <strong>Estilos propios</strong>
+                <small>Estándar, Cristal y Compacto</small>
               </span>
             </button>
 
@@ -191,11 +368,11 @@
               data-tab-img="assets/instalador.jpg"
               data-tab-alt="Instalador Calamares 2.0 con barra lateral QML"
               data-tab-badge="Instalación limpia"
-              data-tab-title="Instalador Calamares 2.0 y arranque unificado"
+              data-tab-title="Instalador Calamares 2.0 y arranque continuo"
               data-tab-desc="Barra lateral QML propia con progreso claro, hoja de estilos oscura RanitaxOS y arranque continuo con Plymouth (anillo verde + guiño) y SDDM."
               data-tab-p1="Limpia 142 MiB de herramientas del live automáticamente al instalar."
               data-tab-p2="Servicios afinados: NetworkManager + resolved sin conflictos."
-              data-tab-p3="Guía previa clara para convivir con Windows sin perder datos.">
+              data-tab-p3="Guía integrada para convivir con Windows sin tocar sus particiones.">
               <span class="tab-num">05</span>
               <span class="tab-text">
                 <strong>Instalador 2.0</strong>
@@ -204,25 +381,25 @@
             </button>
 
             <button class="tab-btn" type="button" role="tab" aria-selected="false"
-              data-tab-img="assets/bienvenida.jpg"
-              data-tab-alt="Asistente de bienvenida al primer inicio"
-              data-tab-badge="Primer inicio"
-              data-tab-title="Bienvenida y rendimiento bajo control"
-              data-tab-desc="Al entrar por primera vez eliges estilo, colores, fondo, sonidos e íconos con vista previa inmediata y sin gastar batería innecesaria."
-              data-tab-p1="Paneles bajo LazyPanel: menos RAM desde el primer segundo."
-              data-tab-p2="Ahorro automático en portátiles cuando la batería baja del 30 %."
-              data-tab-p3="Menú de sesión optimizado a 0,0 % CPU en reposo.">
+              data-tab-img="assets/tienda.jpg"
+              data-tab-alt="Ribbit Store en español mostrando categorías y aplicaciones de Flathub"
+              data-tab-badge="Tienda lista"
+              data-tab-title="Ribbit Store con Flathub en español"
+              data-tab-desc="Instala aplicaciones de creación, trabajo, aprendizaje y juegos en un clic desde una tienda clara integrada con el estilo oscuro de RanitaxOS."
+              data-tab-p1="Catálogo Flathub listo desde el primer arranque sin configurar repositorios."
+              data-tab-p2="Actualizaciones de aplicaciones y Flatpak desde la misma ventana."
+              data-tab-p3="Acceso directo anclado en el dock inferior y en la barra superior.">
               <span class="tab-num">06</span>
               <span class="tab-text">
-                <strong>Bienvenida y ahorro</strong>
-                <small>Fluido en portátil y escritorio</small>
+                <strong>Ribbit Store</strong>
+                <small>Tienda de aplicaciones con Flathub</small>
               </span>
             </button>
           </div>
 
           <div class="showcase-stage">
             <div class="stage-frame">
-              <img id="showcase-img" src="assets/menu.jpg" alt="Menú superior izquierdo RanitaxOS" width="1280" height="720">
+              <img id="showcase-img" src="assets/menu.jpg" alt="Menú superior izquierdo RanitaxOS" width="1920" height="1080" loading="lazy">
             </div>
             <div class="stage-info">
               <span class="card-badge" id="showcase-badge">Identidad propia</span>
@@ -242,44 +419,52 @@
       </div>
     </section>
 
-    <!-- Animaciones -->
-    <section id="animaciones" class="section">
+    <!-- Galería 3x2 simétrica en 1080p real -->
+    <section id="galeria" class="section section-alt">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">EN MOVIMIENTO</span>
-          <h2>Animaciones reales, grabadas en la VM</h2>
-          <p>
-            Mira en 28 segundos cómo fluye el escritorio real sin aceleración 3D: pantalla de carga, menú Ranitax,
-            lanzador, fondos, menú de sesión e instalador Calamares.
-          </p>
+          <span class="eyebrow">CAPTURAS REALES 1080P</span>
+          <h2>Nítido, ordenado y coherente en cada pantalla</h2>
+          <p>Seis capturas reales del sistema en 1920×1080. Haz clic en cualquiera para verla ampliada.</p>
         </div>
-
-        <div class="video-shell reveal">
-          <video controls playsinline preload="metadata" poster="assets/animaciones-poster.jpg">
-            <source src="assets/animaciones.mp4" type="video/mp4">
-            Tu navegador no admite reproducción de video MP4.
-          </video>
-          <ol class="video-timeline" aria-label="Escenas del video">
-            <li><span>1</span>Splash</li>
-            <li><span>2</span>Menú Ranitax</li>
-            <li><span>3</span>Lanzador</li>
-            <li><span>4</span>Fondos</li>
-            <li><span>5</span>Sesión</li>
-            <li><span>6</span>Calamares</li>
-          </ol>
+        <div class="gallery-grid reveal" data-gallery>
+          <button class="shot" type="button" data-full="assets/menu.jpg" data-caption="Menú superior izquierdo Ranitax con Modo Juego, Salud y utilidades">
+            <img src="assets/menu.jpg" alt="Menú superior izquierdo de RanitaxOS" width="1920" height="1080" loading="lazy">
+            <span>Menú Ranitax</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/centro.jpg" data-caption="Centro de control editable de 3 columnas con perfiles de energía">
+            <img src="assets/centro.jpg" alt="Centro de control de RanitaxOS" width="1920" height="1080" loading="lazy">
+            <span>Centro de control</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/estilos.jpg" data-caption="Selector de formas propias: Estándar, Cristal, Compacto y estilos RanitaxOS">
+            <img src="assets/estilos.jpg" alt="Estilos y formas de escritorio en Personalizar" width="1920" height="1080" loading="lazy">
+            <span>Estilos y formas</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/decoracion.jpg" data-caption="Cuatro estilos rápidos de decoración en un clic más ajustes de ventanas">
+            <img src="assets/decoracion.jpg" alt="Opciones de decoración de ventanas en RanitaxOS" width="1920" height="1080" loading="lazy">
+            <span>Decoración</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/sesion.jpg" data-caption="Menú de sesión limpio y optimizado a 0,0 % CPU en reposo">
+            <img src="assets/sesion.jpg" alt="Menú de sesión de RanitaxOS" width="1920" height="1080" loading="lazy">
+            <span>Menú de sesión</span>
+          </button>
+          <button class="shot" type="button" data-full="assets/instalador.jpg" data-caption="Instalador Calamares 2.0 con barra lateral QML y hoja de estilos oscura">
+            <img src="assets/instalador.jpg" alt="Instalador Calamares 2.0 de RanitaxOS" width="1920" height="1080" loading="lazy">
+            <span>Instalador Calamares 2.0</span>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ¿Vienes de Windows? -->
-    <section id="windows" class="section section-alt">
+    <section id="windows" class="section">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">TRANSICIÓN SIN FRICCIÓN</span>
           <h2>¿Vienes de Windows? Todo está donde lo esperas</h2>
           <p>
-            No necesitas memorizar comandos para empezar. RanitaxOS conserva la claridad de un escritorio familiar
-            y suma las ventajas de Linux moderno.
+            Conserva un escritorio claro y familiar mientras ganas velocidad, privacidad y protección automática
+            ante cualquier actualización.
           </p>
         </div>
 
@@ -288,8 +473,8 @@
             <div class="card-badge">Familiar</div>
             <h3>Barra, dock y atajos claros</h3>
             <p>
-              Menú de inicio, buscador con <code>Super</code>, portapapeles con <code>Super + V</code>, diseños de
-              ventanas tipo Snap y soporte NTFS (<code>ntfs-3g</code>) + AppImages (<code>fuse2</code>) listo.
+              Buscador con <code>Super</code>, portapapeles con <code>Super + V</code>, diseños tipo Snap y soporte
+              NTFS (<code>ntfs-3g</code>) + AppImages (<code>fuse2</code>) listo desde el primer día.
             </p>
           </article>
           <article class="card">
@@ -302,61 +487,20 @@
           </article>
           <article class="card">
             <div class="card-badge">Protección</div>
-            <h3>Si algo se rompe, vuelves atrás</h3>
+            <h3>Salud del sistema y rollback Btrfs</h3>
             <p>
-              Antes de actualizar, <code>ribbit</code> crea una instantánea Btrfs con Snapper. Si algo no te convence,
-              la restauras desde GRUB o desde <strong>Salud del sistema</strong>.
+              Antes de actualizar, <code>ribbit</code> crea una instantánea con Snapper. Si algo no te convence,
+              vuelves atrás desde GRUB o desde <strong>Personalizar → Salud del sistema</strong>.
             </p>
           </article>
           <article class="card">
             <div class="card-badge">Ligero</div>
             <h3>Sin bloat ni servicios sobrantes</h3>
             <p>
-              Al instalar, el asistente elimina automáticamente 60 paquetes del live (142 MiB) y desactiva servicios
-              de red duplicados para que el sistema arranque rápido y limpio.
+              Al instalar, el asistente elimina 60 paquetes del live (142 MiB) y desactiva servicios de red
+              duplicados para mantener RAM y disco bajo control.
             </p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Galería -->
-    <section id="galeria" class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">CAPTURAS REALES</span>
-          <h2>Cada pantalla con la misma identidad</h2>
-          <p>Haz clic en cualquier captura para ampliarla. Usa las flechas o Esc para navegar.</p>
-        </div>
-        <div class="gallery-grid reveal" data-gallery>
-          <button class="shot" type="button" data-full="assets/escritorio.jpg" data-caption="Escritorio RanitaxOS con barra superior, isla y dock">
-            <img src="assets/escritorio.jpg" alt="Escritorio principal de RanitaxOS" loading="lazy">
-            <span>Escritorio</span>
-          </button>
-          <button class="shot" type="button" data-full="assets/menu.jpg" data-caption="Menú superior izquierdo Ranitax con Modo Juego, Salud y utilidades">
-            <img src="assets/menu.jpg" alt="Menú superior izquierdo de RanitaxOS" loading="lazy">
-            <span>Menú Ranitax</span>
-          </button>
-          <button class="shot" type="button" data-full="assets/lanzador.jpg" data-caption="Lanzador con filtros de categoría, calculadora y ejecución de comandos">
-            <img src="assets/lanzador.jpg" alt="Lanzador de aplicaciones de RanitaxOS" loading="lazy">
-            <span>Lanzador</span>
-          </button>
-          <button class="shot" type="button" data-full="assets/salud.jpg" data-caption="Panel Salud del sistema con diagnóstico ribbit e instantáneas Snapper">
-            <img src="assets/salud.jpg" alt="Panel de Salud del sistema" loading="lazy">
-            <span>Salud del sistema</span>
-          </button>
-          <button class="shot" type="button" data-full="assets/sesion.jpg" data-caption="Menú de sesión limpio y a 0,0 % CPU en reposo">
-            <img src="assets/sesion.jpg" alt="Menú de sesión de RanitaxOS" loading="lazy">
-            <span>Menú de sesión</span>
-          </button>
-          <button class="shot" type="button" data-full="assets/bienvenida.jpg" data-caption="Asistente de bienvenida para elegir estilo, colores y fondo al primer inicio">
-            <img src="assets/bienvenida.jpg" alt="Pantalla de bienvenida de RanitaxOS" loading="lazy">
-            <span>Bienvenida</span>
-          </button>
-          <button class="shot shot-wide" type="button" data-full="assets/instalador.jpg" data-caption="Instalador Calamares 2.0 con barra lateral QML y hoja de estilos oscura RanitaxOS">
-            <img src="assets/instalador.jpg" alt="Instalador Calamares de RanitaxOS" loading="lazy">
-            <span>Instalador Calamares 2.0</span>
-          </button>
         </div>
       </div>
     </section>
@@ -427,7 +571,7 @@
       </div>
     </section>
 
-    <!-- Descarga, verificación y preguntas frecuentes -->
+    <!-- Descarga, ranita viva con estrellitas y verificación -->
     <section id="descarga" class="section">
       <div class="container">
         <div class="section-head reveal">
@@ -439,8 +583,23 @@
         <div class="download-grid reveal">
           <div class="download-card" id="download-box" data-iso-url="">
             <div class="download-hero">
-              <div class="frog-medallion spark-wrap" data-spark-host>
-                <div class="spark-layer" aria-hidden="true"></div>
+              <button type="button" class="frog-medallion spark-wrap" data-spark-host data-spark-trigger aria-label="Saludar a la ranita de RanitaxOS">
+                <span class="spark-layer" aria-hidden="true">
+                  <span class="ripple rp-1"></span>
+                  <span class="ripple rp-2"></span>
+                  <span class="spark sp-1"></span>
+                  <span class="spark sp-2"></span>
+                  <span class="spark sp-3"></span>
+                  <span class="spark sp-4"></span>
+                  <span class="spark sp-5"></span>
+                  <span class="spark sp-6"></span>
+                  <span class="spark sp-7"></span>
+                  <span class="spark sp-8"></span>
+                  <span class="spark sp-9"></span>
+                  <span class="spark sp-10"></span>
+                  <span class="spark sp-11"></span>
+                  <span class="spark sp-12"></span>
+                </span>
                 <svg class="frog-svg frog-svg-lg" viewBox="0 0 256 256" width="84" height="84" aria-hidden="true" focusable="false">
                   <path fill="#84b98e" d="M 82 54 C 58 54, 44 72, 48 96 C 30 116, 30 156, 54 182 C 76 204, 102 212, 128 212 C 154 212, 180 204, 202 182 C 226 156, 226 116, 208 96 C 212 72, 198 54, 174 54 C 156 54, 145 64, 139 74 C 132 71, 124 71, 117 74 C 111 64, 100 54, 82 54 Z"/>
                   <ellipse cx="82" cy="68" rx="18" ry="8" fill="#b6dcbc"/>
@@ -448,20 +607,22 @@
                   <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
                   <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
                   <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                  <g class="frog-eye frog-eye-left">
-                    <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
-                    <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
-                    <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
-                  </g>
-                  <g class="frog-eye frog-eye-right">
-                    <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
-                    <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
-                    <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
+                  <g class="frog-pupils">
+                    <g class="frog-eye frog-eye-left">
+                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                      <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
+                      <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
+                    </g>
+                    <g class="frog-eye frog-eye-right">
+                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                      <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
+                      <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
+                    </g>
                   </g>
                   <path class="frog-wink-right" d="M 156 96 Q 174 76 192 96" fill="none" stroke="#1a1b26" stroke-width="8" stroke-linecap="round"/>
                   <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-              </div>
+              </button>
               <div>
                 <div class="download-meta">
                   <span class="pill">RanitaxOS 2.0 · x86_64</span>
@@ -476,7 +637,22 @@
             </p>
 
             <div class="spark-wrap" data-spark-host>
-              <div class="spark-layer" aria-hidden="true"></div>
+              <div class="spark-layer" aria-hidden="true">
+                <span class="ripple rp-1"></span>
+                <span class="ripple rp-2"></span>
+                <span class="spark sp-1"></span>
+                <span class="spark sp-2"></span>
+                <span class="spark sp-3"></span>
+                <span class="spark sp-4"></span>
+                <span class="spark sp-5"></span>
+                <span class="spark sp-6"></span>
+                <span class="spark sp-7"></span>
+                <span class="spark sp-8"></span>
+                <span class="spark sp-9"></span>
+                <span class="spark sp-10"></span>
+                <span class="spark sp-11"></span>
+                <span class="spark sp-12"></span>
+              </div>
               <a id="download-btn" class="btn btn-primary btn-disabled" href="#descarga" aria-disabled="true" referrerpolicy="no-referrer" data-spark-trigger data-wink-target="#download-box">
                 Descarga próximamente
               </a>
@@ -513,7 +689,7 @@
               </details>
               <details>
                 <summary>¿Por qué esta página no carga fuentes ni scripts externos?</summary>
-                <p>Por privacidad, velocidad y seguridad: aplica una política CSP estricta (<code>default-src 'self'</code>), sin rastreadores ni peticiones a terceros.</p>
+                <p>Por privacidad, fluidez y seguridad: aplica CSP estricta (<code>default-src 'self'</code>), sin rastreadores ni peticiones a terceros.</p>
               </details>
               <details>
                 <summary>¿Qué pasa si una actualización falla?</summary>
@@ -541,7 +717,7 @@
     <button class="lb-close" type="button" aria-label="Cerrar">×</button>
     <button class="lb-nav lb-prev" type="button" aria-label="Captura anterior">‹</button>
     <figure class="lb-figure">
-      <img id="lb-img" src="" alt="">
+      <img id="lb-img" src="assets/escritorio.jpg" alt="Vista ampliada de captura" width="1920" height="1080">
       <figcaption>
         <span id="lb-caption"></span>
         <span id="lb-counter" class="lb-counter"></span>

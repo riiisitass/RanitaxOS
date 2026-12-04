@@ -3,7 +3,7 @@
 
 setup() {
     W=web
-    ASSETS="logo.svg animaciones.mp4 animaciones-poster.jpg escritorio.jpg menu.jpg lanzador.jpg salud.jpg sesion.jpg bienvenida.jpg instalador.jpg"
+    ASSETS="logo.svg escritorio.jpg menu.jpg centro.jpg estilos.jpg decoracion.jpg sesion.jpg instalador.jpg tienda.jpg"
 }
 
 @test "web: los colores de estilos.css son de la paleta" {
@@ -42,11 +42,13 @@ setup() {
     [ "$(grep -o 'data-iso-url' "$W/index.html" | wc -l)" -eq 1 ]
 }
 
-@test "web: el video pesa menos de 8 MB y las capturas son JPG" {
-    [ "$(stat -c %s "$W/assets/animaciones.mp4")" -lt 8388608 ]
+@test "web: sin video y capturas JPG de 1920×1080 que pesan menos de 450 KB" {
+    ! grep -nE '<video|\.mp4' "$W/index.html" "$W/app.js" || false
     local f
     for f in "$W"/assets/*.jpg; do
-        [ "$(file -b --mime-type "$f")" = image/jpeg ] || { echo "$f"; return 1; }
+        [ "$(file -b --mime-type "$f")" = image/jpeg ] || { echo "no es JPG: $f"; return 1; }
+        [ "$(identify -format '%wx%h' "$f")" = 1920x1080 ] || { echo "tamaño: $f"; return 1; }
+        [ "$(stat -c %s "$f")" -lt 460800 ] || { echo "peso: $f"; return 1; }
     done
 }
 
@@ -82,8 +84,26 @@ setup() {
     grep -q "protocol === \"https:\"\|protocol === 'https:'" "$W/app.js"
 }
 
-@test "web: respeta prefers-reduced-motion y el video carga solo metadatos" {
+@test "web: respeta prefers-reduced-motion" {
     grep -q '@media (prefers-reduced-motion: reduce)' "$W/estilos.css"
     grep -q 'prefers-reduced-motion' "$W/app.js"
-    grep -qE '<video[^>]*preload="metadata"' "$W/index.html"
+}
+
+@test "web: el simulador tiene pausa y se detiene fuera de la vista" {
+    grep -q 'id="simulador"' "$W/index.html"
+    grep -qE '<button[^>]*data-sim-pausa' "$W/index.html"
+    grep -q 'Recreación interactiva' "$W/index.html"
+    grep -q 'IntersectionObserver' "$W/app.js"
+    grep -q 'document.hidden' "$W/app.js"
+}
+
+@test "web: app.js no crea nodos" {
+    ! grep -vE '^\s*(//|/?\*)' "$W/app.js" | grep -n 'createElement' || false
+}
+
+@test "web: toda <img> declara width y height" {
+    local img
+    while read -r img; do
+        [[ $img == *' width="'* && $img == *' height="'* ]] || { echo "$img"; return 1; }
+    done < <(grep -oE '<img[^>]*>' "$W/index.html")
 }
