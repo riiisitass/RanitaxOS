@@ -30,6 +30,13 @@ LIVE_FILES=(
 )
 # Unidades del live: se borran el archivo y todos sus enlaces (*.wants/).
 LIVE_UNITS=(choose-mirror.service pacman-init.service livecd-alsa-unmuter.service etc-pacman.d-gnupg.mount)
+# Herramientas de rescate del live (profile/packages.x86_64) que sobran en el sistema instalado.
+LIVE_PKGS=(
+    bcachefs-tools bind darkhttpd ddrescue dmraid edk2-shell fsarchiver grml-zsh-config jfsutils ldns lftp
+    livecd-sounds mc mkinitcpio-archiso mkinitcpio-nfs-utils nbd ndisc6 nfs-utils nilfs-utils nmap
+    open-iscsi openconnect openpgp-card-tools openvpn partclone pptpclient screen sdparm sequoia-sq
+    sg3_utils syslinux tcpdump testdisk vpnc wvdial xl2tpd
+)
 
 # snap-pac no debe crear instantáneas de estos cambios del instalador.
 export SNAP_PAC_SKIP=y
@@ -98,11 +105,16 @@ msg "10. Servicios por defecto"
 # SYSTEMD_OFFLINE: nunca hablar con el systemd del live que ejecuta Calamares.
 SYSTEMD_OFFLINE=1 systemctl preset-all
 
-msg "11. Herramientas de VirtualBox"
+msg "11. Quitando las herramientas del live y de las máquinas virtuales que no se usan"
 virt=$(systemd-detect-virt || true)
-if [[ $virt != oracle ]]; then
-    pacman -Rns --noconfirm virtualbox-guest-utils
-fi
+quitar=("${LIVE_PKGS[@]}")
+[[ $virt == oracle ]] || quitar+=(virtualbox-guest-utils)
+[[ $virt == vmware ]] || quitar+=(open-vm-tools)
+[[ $virt == kvm || $virt == qemu ]] || quitar+=(qemu-guest-agent)
+[[ $virt == microsoft ]] || quitar+=(hyperv)
+# Solo los instalados; -u salta los que otro paquete necesita en vez de fallar.
+mapfile -t quitar < <(pacman -Qq "${quitar[@]}" 2>/dev/null || true)
+((${#quitar[@]} == 0)) || pacman -Rnsu --noconfirm "${quitar[@]}"
 
 msg "12. Quitando el instalador"
 # Es la copia del disco instalado; el Calamares que está corriendo es el del live.

@@ -11,7 +11,7 @@ setup() {
     export TARGET="$BATS_TEST_TMPDIR/root"
     export CALLS="$BATS_TEST_TMPDIR/calls"
     : > "$CALLS"
-    unset STUB_FAIL STUB_VIRT
+    unset STUB_FAIL STUB_VIRT STUB_NO_INSTALADOS
     # Copia en ext4: en /mnt/c no se puede hacer chmod.
     cp -r "$BATS_TEST_DIRNAME/stubs" "$BATS_TEST_TMPDIR/stubs"
     chmod +x "$BATS_TEST_TMPDIR"/stubs/*
@@ -58,7 +58,7 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     local prev=0 n step
     for step in "passwd -l root" "userdel -rf liveuser" "btrfs filesystem mkswapfile" "create-config" \
                 "mkinitcpio -P" "grub-mkconfig" "pacman-key --init" "pacman-key --populate" \
-                "systemctl preset-all" "pacman -Rns --noconfirm virtualbox-guest-utils" \
+                "systemctl preset-all" "pacman -Rnsu --noconfirm" \
                 "pacman -Rns --noconfirm calamares ranitax-installer cage"; do
         n=$(line_of "$step")
         (( n > prev )) || { echo "fuera de orden: $step (línea $n, anterior $prev)"; return 1; }
@@ -151,19 +151,43 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     called "systemctl preset-all [SYSTEMD_OFFLINE=1]"
 }
 
-@test "sin VirtualBox (none) quita virtualbox-guest-utils" {
+@test "sin máquina virtual (none) quita las herramientas del live y todas las de VM" {
     export STUB_VIRT=none
     run bash "$POST"
     [ "$status" -eq 0 ]
-    called "pacman -Rns --noconfirm virtualbox-guest-utils"
+    local l p
+    l=$(grep -F -- "pacman -Rnsu --noconfirm" "$CALLS")
+    for p in nmap sequoia-sq mkinitcpio-archiso syslinux virtualbox-guest-utils open-vm-tools qemu-guest-agent hyperv; do
+        [[ " $l " == *" $p "* ]] || { echo "falta $p: $l"; return 1; }
+    done
 }
 
-@test "en VirtualBox (oracle) conserva virtualbox-guest-utils" {
+@test "en VirtualBox (oracle) conserva virtualbox-guest-utils y quita las demás de VM" {
     export STUB_VIRT=oracle
     run bash "$POST"
     [ "$status" -eq 0 ]
-    ! called "virtualbox-guest-utils" || false
+    local l
+    l=$(grep -F -- "pacman -Rnsu --noconfirm" "$CALLS")
+    [[ $l != *virtualbox-guest-utils* && $l == *open-vm-tools* ]]
     called "pacman -Rns --noconfirm calamares ranitax-installer cage"
+}
+
+@test "solo pide quitar los paquetes instalados" {
+    export STUB_VIRT=none STUB_NO_INSTALADOS="nmap hyperv"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    local l
+    l=$(grep -F -- "pacman -Rnsu --noconfirm" "$CALLS")
+    [[ " $l " != *" nmap "* && " $l " != *" hyperv "* && $l == *tcpdump* ]]
+}
+
+@test "conserva lo que usa el escritorio (NetworkManager, ppp, dnsmasq, pcsclite, vim)" {
+    run bash "$POST"
+    local l p
+    l=$(grep -F -- "pacman -Rnsu --noconfirm" "$CALLS")
+    for p in networkmanager ppp dnsmasq pcsclite vim; do
+        [[ " $l " != *" $p "* ]] || { echo "no debe quitar $p"; return 1; }
+    done
 }
 
 @test "si un paso falla, post-install sale distinto de 0 y no sigue" {
