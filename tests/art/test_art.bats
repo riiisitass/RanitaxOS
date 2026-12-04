@@ -17,12 +17,13 @@ setup() { cd "$BATS_TEST_DIRNAME/../.." || exit 1; }
 
 tam() { identify -format '%wx%h' "$1"; }
 
-# Los fondos pueden ser ilustraciones (degradados, luz, niebla): de ellos solo se exige que estén
-# y que midan 2560x1440. La paleta estricta queda para el logo, la rana de fastfetch y el pixel art.
-@test "los 5 fondos de marca existen y todos los fondos miden 2560x1440" {
-    for n in charca lirios minimal noche pixel; do
+# Los fondos son ilustraciones (degradados, luz, niebla): de ellos solo se exige que estén
+# y que midan 2560x1440. La paleta estricta queda para el logo y la rana de fastfetch.
+@test "los 4 fondos principales existen y todos los fondos miden 2560x1440" {
+    for n in charca glass minimal noche; do
         [ -f "$ART/backgrounds/$n.png" ] || { echo "falta $n.png"; return 1; }
     done
+    [ "$(ls "$ART"/backgrounds/*.png | wc -l)" -eq 4 ]
     for f in $ART/backgrounds/*.png; do
         [ "$(tam "$f")" = 2560x1440 ] || { echo "$f mide $(tam "$f")"; return 1; }
     done
@@ -44,12 +45,12 @@ tam() { identify -format '%wx%h' "$1"; }
     [ "$(ls $ART/backgrounds/thumbs/*.jpg | wc -l)" -eq "$(ls $ART/backgrounds/*.png | wc -l)" ]
 }
 
-@test "logo, rana de fastfetch y pixel art usan solo colores de la paleta" {
+@test "logo y rana de fastfetch usan solo colores de la paleta" {
     # el logo y la rana tienen transparencia: se revisan sobre el fondo de la paleta
     for n in ranitax-logo fastfetch-frog; do
         magick $ART/$n.png -background '#1a1b26' -flatten "$BATS_TEST_TMPDIR/$n.png"
     done
-    run python3 $PALCHECK "$BATS_TEST_TMPDIR/ranitax-logo.png" "$BATS_TEST_TMPDIR/fastfetch-frog.png" $ART/backgrounds/pixel.png
+    run python3 $PALCHECK "$BATS_TEST_TMPDIR/ranitax-logo.png" "$BATS_TEST_TMPDIR/fastfetch-frog.png"
     echo "$output"
     [ "$status" -eq 0 ]
 }
@@ -93,8 +94,10 @@ tam() { identify -format '%wx%h' "$1"; }
     pkg=$(ls /srv/ranitax-repo/ranitax-branding-*.pkg.tar.zst | sort -V | tail -1)
     [ -n "$pkg" ]
     run bsdtar -tf "$pkg"
-    for p in usr/share/backgrounds/ranitax/charca.png usr/share/backgrounds/ranitax/pixel.png \
-             usr/share/backgrounds/ranitax/thumbs/charca.jpg usr/share/backgrounds/ranitax/thumbs/pixel.jpg \
+    for p in usr/share/backgrounds/ranitax/charca.png usr/share/backgrounds/ranitax/glass.png \
+             usr/share/backgrounds/ranitax/minimal.png usr/share/backgrounds/ranitax/noche.png \
+             usr/share/backgrounds/ranitax/thumbs/charca.jpg usr/share/backgrounds/ranitax/thumbs/glass.jpg \
+             usr/share/backgrounds/ranitax/thumbs/minimal.jpg usr/share/backgrounds/ranitax/thumbs/noche.jpg \
              usr/share/pixmaps/ranitax-logo.svg usr/share/pixmaps/ranitax-logo.png \
              usr/share/ranitax/fastfetch-frog.png usr/share/ranitax/sddm-bg.png \
              usr/share/ranitax/os-release \
