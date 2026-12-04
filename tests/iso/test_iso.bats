@@ -163,7 +163,7 @@ paquetes() { ls "$D/root/var/lib/pacman/local" | sed -E 's/-[^-]+-[^-]+$//'; }
     [ -f "$w/rel/profile/airootfs/opt/ranitax/repo/ranitax.db.tar.gz" ]
     [ -f "$w/rel/profile/airootfs/opt/ranitax/repo/ranitax.db.tar.gz.sig" ]
     # Sin duplicados (decisión del autor, Task 9): lo que el live ya instala no se copia otra vez al repositorio.
-    ! ls "$w/rel/profile/airootfs/opt/ranitax/repo" | grep -q '^proton-ge-custom-bin-' || false
+    ! ls "$w/rel/profile/airootfs/opt/ranitax/repo" | grep -q '^heroic-games-launcher-bin-' || false
     ! ls "$w/rel/profile/airootfs/opt/ranitax/repo" | grep -q '^ranitax-desktop-' || false
     # El menú BIOS usa el fondo generado por art/render.sh, no el de archiso.
     cmp -s out/art/syslinux-splash.png "$w/rel/profile/syslinux/splash.png"

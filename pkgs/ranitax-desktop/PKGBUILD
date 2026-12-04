@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-desktop
 pkgver=2026.12.03
-pkgrel=10
+pkgrel=11
 pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -26,7 +26,7 @@ depends=(
   'steam' 'steam-devices' 'heroic-games-launcher-bin' 'lutris' 'wine-staging' 'winetricks'
   'gamemode' 'lib32-gamemode' 'mangohud' 'lib32-mangohud' 'gamescope'
   'hyprpicker'
-  'proton-cachyos-slr' 'proton-ge-custom-bin'
+  'proton-cachyos-slr'
   # Gráficas
   'vulkan-radeon' 'lib32-vulkan-radeon' 'vulkan-intel' 'lib32-vulkan-intel' 'nvidia-utils' 'lib32-nvidia-utils' 'nvidia-prime'
   # RanitaxOS

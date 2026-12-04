@@ -1,5 +1,0 @@
-Dependency .* detected and not included
-ELF file .* outside of a valid path
-is not a valid SPDX license identifier
-The SPDX license statement 'zlib' should be formatted as 'Zlib'
-Insecure RUNPATH '/files/lib/x86_64-linux-gnu'

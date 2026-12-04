@@ -34,7 +34,7 @@ PKGS=(
     gamemode lib32-gamemode mangohud lib32-mangohud gamescope
     vulkan-radeon lib32-vulkan-radeon python-vdf
     # Desde AUR, vendorizados (§3.2)
-    asusctl supergfxctl rog-control-center heroic-games-launcher-bin proton-ge-custom-bin calamares paru
+    asusctl supergfxctl rog-control-center heroic-games-launcher-bin calamares paru
 )
 
 # Todo lo de profile/packages.x86_64 que no sea ranitax-* (cuando exista el perfil).
