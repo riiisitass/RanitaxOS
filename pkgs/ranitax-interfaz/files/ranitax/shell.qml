@@ -42,6 +42,24 @@ ShellRoot {
         }
     }
 
+    // Carga perezosa con animación de salida: 0 RAM cuando el panel está cerrado.
+    component LazyPanel: Scope {
+        id: lp
+        required property bool open
+        default property alias comp: ld.component
+        property bool keep: false
+        onOpenChanged: {
+            if (open) { unloadTimer.stop(); keep = true; }
+            else unloadTimer.restart();
+        }
+        Timer { id: unloadTimer; interval: 320; onTriggered: lp.keep = false }
+        LazyLoader {
+            id: ld
+            active: lp.open || lp.keep
+            onActiveChanged: if (!active) Qt.callLater(gc)
+        }
+    }
+
     LazyLoader {
         id: desktop
         activeAsync: true
@@ -66,10 +84,11 @@ ShellRoot {
             Osd {}
             Launcher {}
             ControlCenter {}
-            Dashboard {}
-            WallpaperPicker {}
+            LazyPanel { open: Shell.ranitaxMenuOpen; Component { RanitaxMenu {} } }
+            LazyPanel { open: Shell.dashboardOpen; Component { Dashboard {} } }
+            LazyPanel { open: Shell.wallpapersOpen; Component { WallpaperPicker {} } }
             Personalize {}
-            SessionMenu {}
+            LazyPanel { open: Shell.sessionOpen; Component { SessionMenu {} } }
             SnapLayouts {}
             Island {}
             GameModeFx {}

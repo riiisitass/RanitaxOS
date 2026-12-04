@@ -35,13 +35,15 @@ PanelWindow {
     readonly property string user: Quickshell.env("USER") ?? ""
 
     // abrir con rebote; cerrar rápido
-    onOpenChanged: {
-        anim.to = open ? 1 : 0;
-        anim.duration = open ? 620 : 200;
-        anim.easing.type = open ? Easing.OutCubic : Easing.InCubic;
+    function runOpenAnim(v: bool): void {
+        anim.to = v ? 1 : 0;
+        anim.duration = v ? 620 : 200;
+        anim.easing.type = v ? Easing.OutCubic : Easing.InCubic;
         anim.restart();
-        if (open) { current = 0; row.forceActiveFocus(); Sounds.play("whoosh"); }
+        if (v) { current = 0; row.forceActiveFocus(); Sounds.play("whoosh"); }
     }
+    Component.onCompleted: if (open) runOpenAnim(true)
+    onOpenChanged: runOpenAnim(open)
     NumberAnimation { id: anim; target: win; property: "progress" }
     // 0 → 1 para el elemento i (el reloj es -1, los botones 0..4)
     function stage(i: int): real { return Math.max(0, Math.min(1, (progress - 0.1 - (i + 1) * 0.08) / 0.4)); }
@@ -182,7 +184,7 @@ PanelWindow {
         Spin {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.round(win.buttonSize * 1.15); height: width
-            running: win.visible
+            running: win.open
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter

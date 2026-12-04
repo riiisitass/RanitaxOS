@@ -198,3 +198,17 @@ exit 0'
     grep -q 'component LilyPad' "$Q/components/LiveWallpaper.qml"
     python3 tests/config/palette-check.py --css "$Q/assets/nenufar.svg" "$Q/assets/loto.svg"
 }
+
+@test "Ola 2: sin Shapes en Splash ni LockSurface, Spin sin FrameAnimation y Welcome/OSD respetan VM y multi-monitor" {
+    ! grep -q 'import QtQuick.Shapes' "$Q/modules/Splash.qml"
+    ! grep -q 'import QtQuick.Shapes' "$Q/modules/lock/LockSurface.qml"
+    ! grep -q 'FrameAnimation' "$Q/modules/Splash.qml"
+    ! grep -q 'FrameAnimation' "$Q/components/Spin.qml"
+    grep -q 'RANITAX_VIRTUALBOX' "$Q/components/Spin.qml"
+    grep -q 'RANITAX_VIRTUALBOX' "$Q/modules/welcome/Welcome.qml"
+    grep -q 'Shell.showChromeOn(Wm.screen)' "$Q/modules/osd/Osd.qml"
+    ! grep -q 'butterfly' "$Q/modules/Background.qml"
+    [ -f "$Q/modules/bar/RanitaxMenu.qml" ]
+    grep -q 'function ranitaxMenu()' "$Q/services/Shell.qml"
+    grep -q 'component LazyPanel' "$Q/shell.qml"
+}

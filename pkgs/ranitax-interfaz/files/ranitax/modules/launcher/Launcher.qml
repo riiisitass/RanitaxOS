@@ -92,9 +92,10 @@ PanelWindow {
     }
 
     readonly property string calcResult: !clipMode ? evalMath(search.text) : ""
+    readonly property string runCmd: !clipMode && search.text.trim().startsWith(">") ? search.text.trim().slice(1).trim() : ""
     readonly property var results: clipMode
         ? Clipboard.entries.filter(e => Apps.normalize(e.text).includes(Apps.normalize(search.text)))
-        : Apps.search(search.text).filter(a => matchesCategory(a))
+        : (runCmd !== "" ? [] : Apps.search(search.text).filter(a => matchesCategory(a)))
 
     // clic derecho sobre una app: anclar al escritorio o fijar en la barra
     property int menuIndex: -1
@@ -107,7 +108,17 @@ PanelWindow {
         Shell.launcherOpen = false;
     }
 
+    function execRunCmd(): void {
+        if (!runCmd) return;
+        Quickshell.execDetached(["sh", "-c", runCmd]);
+        Shell.launcherOpen = false;
+    }
+
     function activate(index: int): void {
+        if (runCmd !== "") {
+            execRunCmd();
+            return;
+        }
         if (calcResult && results.length === 0) {
             copyCalc();
             return;
@@ -190,7 +201,7 @@ PanelWindow {
                         Txt {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !search.text
-                            text: win.clipMode ? "Busca en lo que copiaste…" : "Busca apps, juegos o ajustes…"
+                            text: win.clipMode ? "Busca en lo que copiaste…" : "Busca apps, juegos, cálculo o «> comando»…"
                             font.pixelSize: Theme.textLarge
                             color: Theme.fgMuted
                         }
@@ -259,6 +270,27 @@ PanelWindow {
                         }
                     }
                 }
+            }
+
+            // Ejecución rápida de comando (> comando, estilo KRunner / Spotlight)
+            Rectangle {
+                visible: win.runCmd !== ""
+                Layout.fillWidth: true
+                implicitHeight: 46
+                radius: Theme.radius
+                color: Theme.alpha(Theme.primary, 0.14)
+                border.width: 1
+                border.color: Theme.alpha(Theme.primary, 0.45)
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
+                    spacing: 10
+                    Icon { text: "terminal"; size: 18; color: Theme.primary }
+                    Txt { text: win.runCmd; font.weight: Font.Bold; elide: Text.ElideRight; Layout.fillWidth: true }
+                    Txt { text: "Enter para ejecutar"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.execRunCmd() }
             }
 
             // Resultado rápido de cálculo aritmético

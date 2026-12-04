@@ -49,39 +49,101 @@ Variants {
             }
         }
 
-        // Izquierda: la app activa (o el logo si no hay ninguna)
-        Section {
-            id: activeApp
-            readonly property var win: Wm.active && !Wm.isMin(Wm.active) ? Wm.active : null
-            visible: Settings.layout.topBar.showApp
+        // Izquierda: menú propio de RanitaxOS (rana interactiva) + indicador de Modo Juego + app activa
+        RowLayout {
             anchors.left: parent.left
             anchors.leftMargin: bar.floating ? 10 : 6
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: bar.floating ? 3 : 0
-            Item {
-                implicitWidth: 26
-                implicitHeight: 26
-                Icon {
+            spacing: 6
+
+            // Botón principal RanitaxOS (abre RanitaxMenu.qml)
+            Card {
+                id: ranitaxBtn
+                readonly property bool open: Shell.ranitaxMenuOpen
+                radius: height / 2
+                color: open ? Theme.alpha(Theme.primary, 0.22)
+                     : menuArea.containsMouse ? Theme.surfaceHigh
+                     : (bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
+                border.width: open ? 1 : (bar.floating ? 1 : 0)
+                border.color: open ? Theme.primary : Theme.alpha(Theme.fg, 0.08)
+                implicitHeight: 42
+                implicitWidth: btnRow.implicitWidth + 18
+                Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                RowLayout {
+                    id: btnRow
                     anchors.centerIn: parent
-                    visible: !activeApp.win
-                    text: "desktop_windows"
-                    size: 20
-                    color: Theme.fgMuted
+                    spacing: 6
+                    Image {
+                        Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                        source: Theme.mark
+                        sourceSize: Qt.size(48, 48)
+                        fillMode: Image.PreserveAspectFit
+                        cache: false
+                    }
+                    Txt {
+                        text: "Ranitax"
+                        font.weight: Font.Bold
+                        color: ranitaxBtn.open ? Theme.primary : Theme.fg
+                    }
+                    Icon {
+                        text: ranitaxBtn.open ? "expand_less" : "expand_more"
+                        size: 16
+                        color: ranitaxBtn.open ? Theme.primary : Theme.fgMuted
+                    }
                 }
-                AppIcon {
+                MouseArea {
+                    id: menuArea
                     anchors.fill: parent
-                    visible: !!activeApp.win
-                    size: 22
-                    name: activeApp.win ? Wm.iconFor(activeApp.win.appId) : ""
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Shell.toggleRanitaxMenu()
                 }
             }
-            Txt {
-                Layout.leftMargin: 4
-                Layout.rightMargin: 6
-                Layout.maximumWidth: Math.max(80, bar.width * 0.3 - 40)
-                text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : "Escritorio"
-                font.weight: Font.Bold
-                elide: Text.ElideRight
+
+            // Insignia activa cuando Modo Juego está encendido
+            Card {
+                visible: Shell.gameMode
+                radius: height / 2
+                color: Theme.alpha(Theme.primary, 0.18)
+                border.width: 1
+                border.color: Theme.alpha(Theme.primary, 0.5)
+                implicitHeight: 36
+                implicitWidth: gmRow.implicitWidth + 16
+                RowLayout {
+                    id: gmRow; anchors.centerIn: parent; spacing: 5
+                    Icon { text: "sports_esports"; size: 16; fill: 1; color: Theme.primary }
+                    Txt { text: "Juego"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: Theme.primary }
+                }
+                MouseArea {
+                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                    onClicked: Shell.setGameMode(false)
+                }
+            }
+
+            // App activa (solo cuando hay una ventana abierta)
+            Section {
+                id: activeApp
+                readonly property var win: Wm.active && !Wm.isMin(Wm.active) ? Wm.active : null
+                visible: Settings.layout.topBar.showApp && !!win
+                Item {
+                    implicitWidth: 22
+                    implicitHeight: 22
+                    AppIcon {
+                        anchors.fill: parent
+                        size: 20
+                        name: activeApp.win ? Wm.iconFor(activeApp.win.appId) : ""
+                    }
+                }
+                Txt {
+                    Layout.leftMargin: 2
+                    Layout.rightMargin: 6
+                    Layout.maximumWidth: Math.max(80, bar.width * 0.25 - 40)
+                    text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : ""
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
             }
         }
 
