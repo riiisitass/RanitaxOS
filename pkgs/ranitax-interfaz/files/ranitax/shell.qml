@@ -29,6 +29,10 @@ import "modules/updates"
 // Primero aparece la pantalla de carga (liviana) y el resto se carga de fondo, sin
 // bloquear; cuando está todo listo, la pantalla se desvanece y aparece el escritorio.
 ShellRoot {
+    // Sin recarga en caliente: una actualización reemplaza los QML con la interfaz abierta y,
+    // a medio reemplazo, Quickshell recargaba una configuración rota y se caía al cerrar sus ventanas.
+    settings.watchFiles: false
+
     Splash {
         desktopReady: desktop.item !== null
         onSessionStarted: {
