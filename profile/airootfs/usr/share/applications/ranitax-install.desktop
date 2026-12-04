@@ -6,3 +6,4 @@ Exec=ranitax-install
 Icon=ranitax-logo
 Terminal=false
 Categories=System;
+StartupWMClass=io.calamares.calamares
