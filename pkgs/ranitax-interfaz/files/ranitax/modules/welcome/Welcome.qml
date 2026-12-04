@@ -82,7 +82,7 @@ PanelWindow {
         { id: "ranitax", name: "Ranitax", tag: "Recomendado",
           desc: "El de la casa: verde rana, esquinas redondas y la charca de fondo.",
           style: "ranitax", values: Settings.ranitaxStyle },
-        { id: "quantum", name: "Órbita", tag: "",
+        { id: "quantum", name: "Noche", tag: "",
           desc: "Barra flotante, dock y los colores de tu fondo.",
           style: "quantum", values: { appearance: { dynamicColors: true, wallpaper: Settings.neutralWall } } },
         { id: "macos", name: "macOS", tag: "",
@@ -157,7 +157,7 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(480, 270)
             asynchronous: true
-            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/animados/thumbs/nebulosa", macos: "/animados/thumbs/aurora",
+            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/thumbs/noche", macos: "/animados/thumbs/aurora",
                                                                                    minimal: "/thumbs/minimal", windows: "/thumbs/glass" })[mini.kind] + ".jpg")
         }
         Rectangle { anchors.fill: parent; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.35) : "transparent" }
@@ -417,12 +417,12 @@ PanelWindow {
         Serp.choose(ids[Math.max(0, Math.min(ids.length - 1, i + d))], win.lookTouched, true);
     }
     readonly property var shells: [
-        { id: "caelestial", name: "Caelestial", tag: "Por defecto",
+        { id: "caelestial", name: "Estándar", tag: "Por defecto",
           desc: "Barra superior con menú Ranitax, dock flotante y paneles translúcidos con tus colores." },
-        { id: "atomic", name: "Atomic", tag: "Cristal",
+        { id: "atomic", name: "Cristal", tag: "Vidrio",
           desc: "Paneles con efecto de refracción de cristal sobre el fondo. Requiere gráfica dedicada o integrada." },
-        { id: "serpantium", name: "Serpantium", tag: "Alternativo",
-          desc: "Barra de píldoras, paneles oscuros desplegables, tipografía monoespaciada y tonos rosados." },
+        { id: "serpantium", name: "Compacto", tag: "Alternativo",
+          desc: "Barra de píldoras, paneles oscuros desplegables y tipografía monoespaciada." },
     ]
     Row {
         anchors.horizontalCenter: parent.horizontalCenter

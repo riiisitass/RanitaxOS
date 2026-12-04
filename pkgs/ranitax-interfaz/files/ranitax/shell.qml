@@ -52,7 +52,7 @@ ShellRoot {
             if (open) { unloadTimer.stop(); keep = true; }
             else unloadTimer.restart();
         }
-        Timer { id: unloadTimer; interval: 320; onTriggered: lp.keep = false }
+        Timer { id: unloadTimer; interval: 380; onTriggered: lp.keep = false }
         LazyLoader {
             id: ld
             active: lp.open || lp.keep
@@ -83,7 +83,7 @@ ShellRoot {
             Popups {}
             Osd {}
             Launcher {}
-            ControlCenter {}
+            LazyPanel { open: Shell.controlCenterOpen; Component { ControlCenter {} } }
             LazyPanel { open: Shell.ranitaxMenuOpen; Component { RanitaxMenu {} } }
             LazyPanel { open: Shell.dashboardOpen; Component { Dashboard {} } }
             LazyPanel { open: Shell.wallpapersOpen; Component { WallpaperPicker {} } }
