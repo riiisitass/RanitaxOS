@@ -122,6 +122,11 @@ ColumnLayout {
             summary: Settings.mouse.natural ? "Desplazamiento natural" : "Velocidad y clics"
             Icon { anchors.centerIn: parent; text: "mouse"; size: 46; color: "#9FB0FF" }
         }
+        Tile {
+            key: "health"; title: "Salud del sistema"; icon: "health_and_safety"
+            summary: "Diagnóstico ribbit e instantáneas"
+            Icon { anchors.centerIn: parent; text: "health_and_safety"; size: 46; fill: 1; color: Theme.primary }
+        }
     }
 
     PillButton {

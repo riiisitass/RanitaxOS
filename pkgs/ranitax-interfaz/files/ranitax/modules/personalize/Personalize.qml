@@ -33,8 +33,9 @@ Scope {
                 { id: "windows", t: "Ventanas", h: "Esquinas, botones y animaciones de las ventanas.", c: windowsPage, preview: true },
                 { id: "lock", t: "Pantalla de bloqueo", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
                 { id: "sounds", t: "Sonidos", h: "Los sonidos del sistema y su volumen.", c: soundsPage },
-                { id: "display", t: "Pantalla", h: "Luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
+                { id: "display", t: "Pantalla", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
                 { id: "input", t: "Mouse y touchpad", h: "Velocidad, aceleración, desplazamiento y clics.", c: inputPage },
+                { id: "health", t: "Salud del sistema", h: "Diagnóstico con ribbit e instantáneas de recuperación.", c: healthPage },
             ]
             // nombres viejos de páginas (IPC y ajustes guardados)
             readonly property var aliases: ({ "bar-old": "bar" })
@@ -61,8 +62,9 @@ Scope {
                 ["esquinas redondas ventanas", "windows", "Esquinas de las ventanas"], ["botones cerrar minimizar izquierda", "windows", "Botones de las ventanas"],
                 ["animaciones abrir escritorio cambiar estela", "windows", "Animaciones"], ["sombra sombras borde separación espacio gaps oscurecer atenuar decoración", "windows", "Decoración de ventanas"], ["mosaico tiling organizar", "windows", "Mosaico automático"],
                 ["bloqueo tarjetas privacidad clima ciudad", "lock", "Pantalla de bloqueo"], ["sonidos volumen inicio", "sounds", "Sonidos"],
-                ["luz nocturna brillo contraste gamma saturación", "display", "Pantalla y luz nocturna"],
+                ["monitor monitores pantalla principal luz nocturna brillo contraste gamma saturación", "display", "Monitores y pantalla"],
                 ["mouse ratón touchpad velocidad rueda zurdo puntero cursor", "input", "Mouse y touchpad"],
+                ["salud sistema doctor ribbit snapper snapshots instantáneas rollback restaurar", "health", "Salud del sistema y Snapper"],
                 ["estilo estilos shell serpantium atomic caelestial compartir exportar", "styles", "Estilos y forma del shell"]
             ]
             readonly property var results: {
@@ -72,7 +74,17 @@ Scope {
                 return index.filter(e => words.every(w => (e[0] + " " + e[2].toLowerCase()).includes(w))).slice(0, 6);
             }
 
-            Component.onCompleted: { Settings.snapshot(); Settings.setUi("advanced", false); }
+            Component.onCompleted: {
+                Settings.snapshot();
+                Settings.setUi("advanced", false);
+                if (Settings.ui.page) { win.go(Settings.ui.page); Settings.setUi("page", ""); }
+            }
+            Connections {
+                target: Settings.ui
+                function onPageChanged() {
+                    if (Settings.ui.page) { win.go(Settings.ui.page); Settings.setUi("page", ""); }
+                }
+            }
 
             Component { id: homePage; Home { onGo: id => win.go(id) } }
             Component { id: stylesPage; StylesPage {} }
@@ -84,6 +96,7 @@ Scope {
             Component { id: soundsPage; SoundsPage {} }
             Component { id: displayPage; DisplayPage {} }
             Component { id: inputPage; InputPage {} }
+            Component { id: healthPage; HealthPage {} }
 
             Shortcut { sequence: "Escape"; onActivated: { if (win.current === "home") Shell.personalizeOpen = false; else win.go("home"); } }
             Shortcut { sequence: "Alt+Left"; onActivated: win.go("home") }
