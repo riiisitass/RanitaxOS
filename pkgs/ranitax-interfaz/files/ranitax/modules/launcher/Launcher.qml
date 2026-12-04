@@ -33,22 +33,85 @@ PanelWindow {
         enterAnim.restart();
         if (!open)
             return;
+        category = "all";
         search.text = "";
         search.forceActiveFocus();
         if (clipMode)
             Clipboard.refresh();
     }
 
+    property string category: "all"
+
+    function matchesCategory(app): bool {
+        if (category === "all") return true;
+        const cats = String(app?.categories ?? "").toLowerCase();
+        if (category === "games") return /\bgame\b/.test(cats);
+        if (category === "internet") return /\b(network|webbrowser|instantmessaging|email)\b/.test(cats);
+        if (category === "system") return /\b(system|settings|utility|terminalemulator|filemanager)\b/.test(cats);
+        return true;
+    }
+
+    // Evaluador aritmético seguro (sin eval) para cálculos rápidos en el buscador.
+    function evalMath(raw: string): string {
+        const s = raw.replace(/\s+/g, "");
+        if (!/^[0-9+\-*/().]+$/.test(s) || !/[+\-*/]/.test(s)) return "";
+        let i = 0;
+        function parseExpr() {
+            let v = parseTerm();
+            while (i < s.length && (s[i] === "+" || s[i] === "-")) {
+                const op = s[i++];
+                v = op === "+" ? v + parseTerm() : v - parseTerm();
+            }
+            return v;
+        }
+        function parseTerm() {
+            let v = parseFactor();
+            while (i < s.length && (s[i] === "*" || s[i] === "/")) {
+                const op = s[i++];
+                const rhs = parseFactor();
+                v = op === "*" ? v * rhs : rhs === 0 ? NaN : v / rhs;
+            }
+            return v;
+        }
+        function parseFactor() {
+            if (s[i] === "-") { i++; return -parseFactor(); }
+            if (s[i] === "+") { i++; return parseFactor(); }
+            if (s[i] === "(") {
+                i++;
+                const v = parseExpr();
+                if (s[i++] !== ")") return NaN;
+                return v;
+            }
+            const start = i;
+            while (i < s.length && /[0-9.]/.test(s[i])) i++;
+            return i === start ? NaN : Number(s.slice(start, i));
+        }
+        const res = parseExpr();
+        if (i !== s.length || !isFinite(res)) return "";
+        return Number.isInteger(res) ? String(res) : String(Math.round(res * 1e6) / 1e6);
+    }
+
+    readonly property string calcResult: !clipMode ? evalMath(search.text) : ""
     readonly property var results: clipMode
         ? Clipboard.entries.filter(e => Apps.normalize(e.text).includes(Apps.normalize(search.text)))
-        : Apps.search(search.text)
+        : Apps.search(search.text).filter(a => matchesCategory(a))
 
     // clic derecho sobre una app: anclar al escritorio o fijar en la barra
     property int menuIndex: -1
     property point menuPos: Qt.point(0, 0)
     readonly property var menuApp: menuIndex >= 0 && !clipMode ? (results[menuIndex] ?? null) : null
 
+    function copyCalc(): void {
+        if (!calcResult) return;
+        Quickshell.execDetached(["wl-copy", calcResult]);
+        Shell.launcherOpen = false;
+    }
+
     function activate(index: int): void {
+        if (calcResult && results.length === 0) {
+            copyCalc();
+            return;
+        }
         const item = results[index];
         if (!item)
             return;
@@ -76,29 +139,14 @@ PanelWindow {
         y: fromTop ? 78 : parent.height - height - 78
         width: Math.min(720, parent.width - 40)
         height: Math.min(640, parent.height - 78 - 70)
-        color: Theme.alpha(Theme.surface, 0.94)
+        color: Theme.alpha(Theme.surface, Theme.glassOpacity("panels"))
         opacity: Math.min(1, enter * 1.3)
         scale: 0.96 + 0.04 * enter
         transformOrigin: fromTop ? Item.Top : Item.Bottom
         transform: Translate { y: (1 - card.enter) * (card.fromTop ? -40 : 40) }
         NumberAnimation { id: enterAnim; target: card; property: "enter"; easing.overshoot: 1.05 }
 
-        // línea de color de Quantum arriba
-        Rectangle {
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - 2 * parent.radius
-            height: 1
-            opacity: 0.6
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "transparent" }
-                GradientStop { position: 0.25; color: Theme.brandCyan }
-                GradientStop { position: 0.5; color: Theme.brandIndigo }
-                GradientStop { position: 0.75; color: Theme.brandViolet }
-                GradientStop { position: 1; color: "transparent" }
-            }
-        }
+        AccentLine {}
 
         MouseArea { anchors.fill: parent; onClicked: win.menuIndex = -1 }  // no cerrar al hacer clic dentro
 
@@ -173,6 +221,65 @@ PanelWindow {
                         }
                     }
                 }
+            }
+
+            // Filtros de categoría discretos
+            Row {
+                visible: !win.clipMode
+                spacing: 6
+                Repeater {
+                    model: [
+                        { id: "all", label: "Todas" },
+                        { id: "games", label: "Juegos" },
+                        { id: "internet", label: "Internet" },
+                        { id: "system", label: "Sistema" },
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool active: win.category === modelData.id
+                        implicitWidth: catTxt.implicitWidth + 22
+                        implicitHeight: 28
+                        radius: 14
+                        color: active ? Theme.primary : catArea.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        Txt {
+                            id: catTxt
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            font.pixelSize: Theme.textSmall
+                            font.weight: active ? Font.DemiBold : Font.Normal
+                            color: active ? Theme.primaryFg : Theme.fgMuted
+                        }
+                        MouseArea {
+                            id: catArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: { win.category = modelData.id; grid.currentIndex = 0; }
+                        }
+                    }
+                }
+            }
+
+            // Resultado rápido de cálculo aritmético
+            Rectangle {
+                visible: win.calcResult !== ""
+                Layout.fillWidth: true
+                implicitHeight: 44
+                radius: Theme.radius
+                color: Theme.alpha(Theme.primary, 0.14)
+                border.width: 1
+                border.color: Theme.alpha(Theme.primary, 0.45)
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
+                    spacing: 10
+                    Icon { text: "calculate"; size: 18; color: Theme.primary }
+                    Txt { text: "Resultado rápido (clic para copiar)"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.fillWidth: true }
+                    Txt { text: "= " + win.calcResult; color: Theme.primary; font.weight: Font.Bold; font.pixelSize: Theme.textLarge }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.copyCalc() }
             }
 
             // Resultados
@@ -270,8 +377,8 @@ PanelWindow {
                 // Sin resultados
                 Txt {
                     anchors.centerIn: parent
-                    visible: win.results.length === 0
-                    text: win.clipMode ? "Aún no has copiado nada" : "No encontré nada con «" + search.text + "»… supongo"
+                    visible: win.results.length === 0 && win.calcResult === ""
+                    text: win.clipMode ? "Aún no has copiado nada" : "Sin resultados para «" + search.text + "»"
                     color: Theme.fgMuted
                 }
             }
@@ -294,13 +401,8 @@ PanelWindow {
                     spacing: 10
                     Rectangle {
                         implicitWidth: 34; implicitHeight: 34; radius: 17
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: Theme.brandCyan }
-                            GradientStop { position: 0.5; color: Theme.brandIndigo }
-                            GradientStop { position: 1; color: Theme.brandViolet }
-                        }
-                        Txt { anchors.centerIn: parent; text: win.user.charAt(0).toUpperCase(); color: "white"; font.weight: Font.Bold }
+                        color: Theme.primary
+                        Txt { anchors.centerIn: parent; text: win.user.charAt(0).toUpperCase(); color: Theme.primaryFg; font.weight: Font.Bold }
                     }
                     Txt { text: win.user; font.weight: Font.DemiBold }
                     Txt {
