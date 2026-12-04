@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=RanitaxOS
+Description=La rana de RanitaxOS con el anillo verde
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ranitax
+ScriptFile=/usr/share/plymouth/themes/ranitax/ranitax.script

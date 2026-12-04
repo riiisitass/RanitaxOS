@@ -73,11 +73,15 @@ for d in "$T"/usr/lib/modules/*/; do
     install -Dm644 "$d/vmlinuz" "$T/boot/vmlinuz-$(<"$d/pkgbase")"
 done
 
-msg "7. Generando el initramfs"
+msg "7. Generando el initramfs (con el arranque gráfico de la rana)"
+# Sin el tema, Plymouth usa el suyo y el arranque sigue igual.
+[[ -f $T/usr/share/plymouth/themes/ranitax/ranitax.plymouth ]] && plymouth-set-default-theme ranitax
 mkinitcpio -P
 
 msg "8. Configurando GRUB (con os-prober para ver Windows y el tema rana)"
 sed -i -E '/^#?(GRUB_DISABLE_OS_PROBER|GRUB_THEME|GRUB_GFXMODE)=/d' "$T/etc/default/grub"
+grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*splash' "$T/etc/default/grub" ||
+    sed -i -E 's/^(GRUB_CMDLINE_LINUX_DEFAULT=")/\1splash /' "$T/etc/default/grub"
 {
     echo 'GRUB_DISABLE_OS_PROBER=false'
     # Si el tema no está o falla, GRUB usa su menú de texto: el arranque no depende de él.

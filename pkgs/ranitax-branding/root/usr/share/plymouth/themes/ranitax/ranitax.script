@@ -1,0 +1,29 @@
+# RanitaxOS: anillo verde girando alrededor de la rana; al terminar el arranque, la rana guiña.
+Window.SetBackgroundTopColor(0.102, 0.106, 0.149);
+Window.SetBackgroundBottomColor(0.102, 0.106, 0.149);
+
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+rana = Image("rana.png").Scale(160, 160);
+guino = Image("rana-guino.png").Scale(160, 160);
+anillo = Image("anillo.png");
+
+rana_sprite = Sprite(rana);
+rana_sprite.SetPosition(cx - 80, cy - 80, 1);
+anillo_sprite = Sprite(anillo);
+anillo_sprite.SetPosition(cx - anillo.GetWidth() / 2, cy - anillo.GetHeight() / 2, 2);
+
+angulo = 0;
+fun girar() {
+    angulo = angulo + 0.07;
+    rot = anillo.Rotate(angulo);
+    anillo_sprite.SetImage(rot);
+    anillo_sprite.SetPosition(cx - rot.GetWidth() / 2, cy - rot.GetHeight() / 2, 2);
+}
+Plymouth.SetRefreshFunction(girar);
+
+fun guinar() {
+    rana_sprite.SetImage(guino);
+}
+Plymouth.SetQuitFunction(guinar);
