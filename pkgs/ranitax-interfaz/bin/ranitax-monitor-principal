@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Monitor principal de RanitaxOS en Hyprland.
+
+Uso: ranitax-monitor-principal [NOMBRE]
+Sin nombre usa display.primary de ~/.config/ranitax/settings.json (se ejecuta al iniciar sesión).
+Deja el escritorio 1 por defecto en ese monitor y, si está xrandr, lo marca como principal para
+los juegos de XWayland. No mueve la posición de los monitores.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+
+def guardado():
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    try:
+        with open(os.path.join(base, "ranitax", "settings.json"), encoding="utf-8") as f:
+            return str((json.load(f).get("display") or {}).get("primary") or "")
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
+def main(argv):
+    if len(argv) > 1 or (argv and argv[0].startswith("-")):
+        print("Uso: ranitax-monitor-principal [NOMBRE]", file=sys.stderr)
+        return 2
+    nombre = argv[0] if argv else guardado()
+    if not nombre:
+        return 0
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", nombre):
+        print(f"ranitax-monitor-principal: nombre de monitor no válido: {nombre}", file=sys.stderr)
+        return 2
+    try:
+        monitores = json.loads(subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True,
+                                              text=True, check=True).stdout or "[]")
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        print("ranitax-monitor-principal: Hyprland no responde.", file=sys.stderr)
+        return 1
+    if nombre not in {m.get("name") for m in monitores}:
+        print(f"ranitax-monitor-principal: no hay ningún monitor «{nombre}» conectado.", file=sys.stderr)
+        return 1
+    subprocess.run(["hyprctl", "eval",
+                    f'hl.workspace_rule({{ workspace = "1", monitor = "{nombre}", default = true }})'],
+                   capture_output=True, check=False)
+    if shutil.which("xrandr"):
+        subprocess.run(["xrandr", "--output", nombre, "--primary"], capture_output=True, check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

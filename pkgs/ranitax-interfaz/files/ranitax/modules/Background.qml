@@ -27,7 +27,8 @@ Variants {
         readonly property var battery: UPower.displayDevice
         readonly property bool lowBattery: (battery?.isLaptopBattery ?? false) && (battery?.percentage ?? 1) < 0.2
                                            && battery?.state !== UPowerDeviceState.Charging
-        readonly property bool paused: Shell.gameMode || (Wm.active?.fullscreen ?? false) || lowBattery || Shell.locked
+        readonly property bool secondary: !Shell.isPrimaryScreen(modelData)
+        readonly property bool paused: Shell.gameMode || (Wm.active?.fullscreen ?? false) || lowBattery || Shell.locked || secondary
         // radio del círculo que revela el fondo nuevo
         property real radius: 0
         readonly property real maxRadius: Math.hypot(width, height) / 2 + 40
@@ -53,17 +54,17 @@ Variants {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: false
-            sourceSize: Qt.size(win.width, win.height)
+            sourceSize: win.width > 0 && win.height > 0 ? Qt.size(win.width, win.height) : Qt.size(1920, 1080)
         }
 
         // el fondo actual
         Wall { id: under; visible: !win.live }
 
-        // el fondo animado, encima del cuadro fijo (aparece con un fundido cuando ya corre)
+        // el fondo animado, encima del cuadro fijo (solo en monitor principal para no duplicar decodificación)
         Loader {
             id: animLayer
             anchors.fill: parent
-            active: win.anim && !win.live
+            active: win.anim && !win.live && !win.secondary
             sourceComponent: !win.anim ? null : Settings.isVideo(win.wall) ? videoC : gifC
             property bool ready: false
             opacity: ready && !win.revealing ? 1 : 0
@@ -225,7 +226,7 @@ Variants {
             LiveWallpaper {
                 parent: win.contentItem
                 anchors.fill: parent
-                running: !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !(Wm.active?.maximized ?? false)
+                running: !win.secondary && !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !(Wm.active?.maximized ?? false)
                          && Settings.windows.animations !== "none"
             }
         }

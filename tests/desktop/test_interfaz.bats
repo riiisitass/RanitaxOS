@@ -185,7 +185,9 @@ exit 0'
 }
 
 @test "un solo reloj arriba: con la isla en reposo la barra muestra solo la fecha" {
-    grep -q 'Shell.setIslandClock(modelData.name, showsClock)' "$Q/modules/island/Island.qml"
+    grep -q 'Shell.setIslandClock(screenName, showsClock)' "$Q/modules/island/Island.qml"
+    # al cerrarse o cambiar de pantalla la isla suelta el reloj (monitores secundarios)
+    grep -q 'Component.onDestruction: Shell.setIslandClock(lastScreen, false)' "$Q/modules/island/Island.qml"
     grep -q 'islandAware: true' "$Q/modules/bar/Bar.qml"
     grep -q 'hideTime: root.islandAware && !!Shell.islandClock' "$Q/modules/bar/SystemArea.qml"
     grep -q 'visible: !root.hideTime' "$Q/modules/bar/Clock.qml"
