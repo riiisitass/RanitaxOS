@@ -138,12 +138,12 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ["Elige cómo se ve tu escritorio", "Elige tus colores y tu fondo", "Elige la forma de tu escritorio",
                    "Elige cómo suena tu escritorio", "Elige tus íconos"][win.step]
-            color: "#EDE9F7"; font.pixelSize: 58; font.weight: Font.Black
+            color: Theme.fg; font.pixelSize: 58; font.weight: Font.Black
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Puedes cambiarlo cuando quieras desde Personalizar."
-            color: "#A39DB8"; font.pixelSize: 20
+            color: Theme.fgMuted; font.pixelSize: 20
         }
     }
 
@@ -158,7 +158,7 @@ PanelWindow {
             sourceSize: Qt.size(480, 270)
             asynchronous: true
             source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/animados/thumbs/nebulosa", macos: "/animados/thumbs/aurora",
-                                                                                   minimal: "/animados/thumbs/montanas", windows: "/thumbs/serpantium" })[mini.kind] + ".jpg")
+                                                                                   minimal: "/thumbs/minimal", windows: "/thumbs/glass" })[mini.kind] + ".jpg")
         }
         Rectangle { anchors.fill: parent; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.35) : "transparent" }
         Rectangle {
@@ -243,9 +243,9 @@ PanelWindow {
                 readonly property int n: win.options.length
                 width: Math.min(400, (win.width - 160 - 28 * (n - 1)) / n)
                 height: Math.max(width * 1.1, info.y + info.implicitHeight + 26); radius: 28
-                color: on ? Qt.rgba(0.2, 0.18, 0.28, 0.92) : area.containsMouse ? Qt.rgba(0.17, 0.15, 0.22, 0.9) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
+                color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : area.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
                 border.width: on ? 3 : 1
-                border.color: on ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.08)
+                border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
                 opacity: k
                 scale: area.pressed ? 0.97 : (on ? 1.03 : area.containsMouse ? 1.015 : 1)
                 transform: Translate { y: (1 - c.k) * 50 }
@@ -258,22 +258,22 @@ PanelWindow {
                     Flow {
                         width: parent.width
                         spacing: 10
-                        Txt { text: c.modelData.name; color: "#EDE9F7"; font.pixelSize: Math.max(19, Math.min(28, c.width * 0.1)); font.weight: Font.Bold }
+                        Txt { text: c.modelData.name; color: Theme.fg; font.pixelSize: Math.max(19, Math.min(28, c.width * 0.1)); font.weight: Font.Bold }
                         Rectangle {
                             visible: c.modelData.tag !== ""
                             width: tagTxt.implicitWidth + 22; height: 28; radius: 14
-                            color: c.modelData.tag === "Recomendado" ? Qt.rgba(0.77, 0.75, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                            Txt { id: tagTxt; anchors.centerIn: parent; text: c.modelData.tag; color: c.modelData.tag === "Recomendado" ? "#C5C0FF" : "#A39DB8"; font.pixelSize: 14; font.weight: Font.DemiBold }
+                            color: c.modelData.tag === "Recomendado" ? Theme.alpha(Theme.primary, 0.2) : Theme.alpha(Theme.fg, 0.08)
+                            Txt { id: tagTxt; anchors.centerIn: parent; text: c.modelData.tag; color: c.modelData.tag === "Recomendado" ? Theme.primary : Theme.fgMuted; font.pixelSize: 14; font.weight: Font.DemiBold }
                         }
                     }
-                    Txt { width: parent.width; wrapMode: Text.WordWrap; text: c.modelData.desc; color: "#A39DB8"; font.pixelSize: Math.max(13, Math.min(18, c.width * 0.065)) }
+                    Txt { width: parent.width; wrapMode: Text.WordWrap; text: c.modelData.desc; color: Theme.fgMuted; font.pixelSize: Math.max(13, Math.min(18, c.width * 0.065)) }
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 30
-                    width: 40; height: 40; radius: 20; color: "#C5C0FF"
+                    width: 40; height: 40; radius: 20; color: Theme.primary
                     scale: c.on ? 1 : 0
                     Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                    Icon { anchors.centerIn: parent; text: "check"; size: 24; color: "#2A1A9A" }
+                    Icon { anchors.centerIn: parent; text: "check"; size: 24; color: Theme.primaryFg }
                 }
                 MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(c.modelData.id) }
             }
@@ -283,7 +283,7 @@ PanelWindow {
     // ---------------------------------------------------------------- paso 2: colores y fondo
     readonly property var walls: [wallDir + "/charca.png", wallDir + "/noche.png", wallDir + "/glass.png",
                                   wallDir + "/minimal.png", wallDir + "/animados/nebulosa.mp4", wallDir + "/animados/aurora.mp4"]
-    readonly property var accents: ["#6A5CFF", "#2F7BFF", "#14B8A6", "#22C55E", "#F59E0B", "#FF6B8B", "#E5484D"]
+    readonly property var accents: ["#84B98E", "#7AA2F7", "#14B8A6", "#22C55E", "#E0AF68", "#F7768E", "#6A5CFF"]
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.33)
@@ -302,13 +302,13 @@ PanelWindow {
                     required property var modelData
                     readonly property bool on: Settings.appearance.mode === modelData.v
                     width: 230; height: 70; radius: 35
-                    color: on ? "#C5C0FF" : Qt.rgba(0.13, 0.12, 0.17, 0.86)
-                    border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
+                    color: on ? Theme.primary : Theme.alpha(Theme.surfaceContainer, 0.9)
+                    border.width: 1; border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
                     Behavior on color { ColorAnimation { duration: 150 } }
                     Row {
                         anchors.centerIn: parent; spacing: 10
-                        Icon { text: m.modelData.i; size: 24; fill: 1; color: m.on ? "#2A1A9A" : "#EDE9F7" }
-                        Txt { anchors.verticalCenter: parent.verticalCenter; text: m.modelData.n; font.pixelSize: 20; font.weight: Font.Bold; color: m.on ? "#2A1A9A" : "#EDE9F7" }
+                        Icon { text: m.modelData.i; size: 24; fill: 1; color: m.on ? Theme.primaryFg : Theme.fg }
+                        Txt { anchors.verticalCenter: parent.verticalCenter; text: m.modelData.n; font.pixelSize: 20; font.weight: Font.Bold; color: m.on ? Theme.primaryFg : Theme.fg }
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "mode", m.modelData.v); } }
                 }
@@ -326,8 +326,8 @@ PanelWindow {
                     required property string modelData
                     readonly property bool on: Settings.appearance.wallpaper === modelData
                     width: 260; height: 146; radius: 18
-                    color: "#1C1A24"
-                    border.width: on ? 3 : 1; border.color: on ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.1)
+                    color: Theme.surfaceContainer
+                    border.width: on ? 3 : 1; border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
                     scale: wa.pressed ? 0.95 : on ? 1.04 : 1
                     Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
                     clip: true
@@ -371,16 +371,16 @@ PanelWindow {
                 id: dyn
                 readonly property bool on: Settings.appearance.dynamicColors
                 width: 300; height: 62; radius: 31
-                color: on ? Qt.rgba(0.77, 0.75, 1, 0.2) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
-                border.width: 1; border.color: on ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.1)
+                color: on ? Theme.alpha(Theme.primary, 0.2) : Theme.alpha(Theme.surfaceContainer, 0.9)
+                border.width: 1; border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
                 Row {
                     anchors.centerIn: parent; spacing: 10
-                    Icon { text: "palette"; size: 22; fill: 1; color: "#EDE9F7" }
-                    Txt { anchors.verticalCenter: parent.verticalCenter; text: "Colores de tu fondo"; font.pixelSize: 18; font.weight: Font.DemiBold; color: "#EDE9F7" }
+                    Icon { text: "palette"; size: 22; fill: 1; color: Theme.fg }
+                    Txt { anchors.verticalCenter: parent.verticalCenter; text: "Colores de tu fondo"; font.pixelSize: 18; font.weight: Font.DemiBold; color: Theme.fg }
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter; width: 42; height: 24; radius: 12
-                        color: dyn.on ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.2)
-                        Rectangle { width: 18; height: 18; radius: 9; y: 3; x: dyn.on ? 21 : 3; color: dyn.on ? "#2A1A9A" : "white"; Behavior on x { NumberAnimation { duration: 150 } } }
+                        color: dyn.on ? Theme.primary : Theme.alpha(Theme.fg, 0.2)
+                        Rectangle { width: 18; height: 18; radius: 9; y: 3; x: dyn.on ? 21 : 3; color: dyn.on ? Theme.primaryFg : Theme.fg; Behavior on x { NumberAnimation { duration: 150 } } }
                     }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "dynamicColors", !dyn.on); } }
@@ -417,12 +417,12 @@ PanelWindow {
         Serp.choose(ids[Math.max(0, Math.min(ids.length - 1, i + d))], win.lookTouched, true);
     }
     readonly property var shells: [
-        { id: "caelestial", name: "Caelestial", tag: "El de siempre",
-          desc: "Inspirado en Caelestia Shell, pero más liviano: barra arriba, dock flotante y paneles de vidrio con tus colores." },
+        { id: "caelestial", name: "Caelestial", tag: "Por defecto",
+          desc: "Barra superior con menú Ranitax, dock flotante y paneles translúcidos con tus colores." },
         { id: "atomic", name: "Atomic", tag: "Cristal",
-          desc: "Todo de Cristal Cuántico: los paneles refractan tu fondo como un vidrio real. Necesita una tarjeta gráfica." },
-        { id: "serpantium", name: "Serpantium", tag: "Nuevo",
-          desc: "Inspirado en Serpantinum de ilyamiro: barra de píldoras, paneles oscuros que bajan, letra monoespaciada y tonos rosados." },
+          desc: "Paneles con efecto de refracción de cristal sobre el fondo. Requiere gráfica dedicada o integrada." },
+        { id: "serpantium", name: "Serpantium", tag: "Alternativo",
+          desc: "Barra de píldoras, paneles oscuros desplegables, tipografía monoespaciada y tonos rosados." },
     ]
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -438,9 +438,9 @@ PanelWindow {
                 readonly property bool serp: modelData.id === "serpantium"
                 readonly property bool atomic: modelData.id === "atomic"
                 width: Math.min(520, (win.width - 260) / 3); height: width * 0.92; radius: 30
-                color: on ? Qt.rgba(0.2, 0.18, 0.28, 0.92) : sa.containsMouse ? Qt.rgba(0.17, 0.15, 0.22, 0.9) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
+                color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : sa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
                 border.width: on ? 3 : 1
-                border.color: on ? (serp ? "#F4A7C9" : "#C5C0FF") : Qt.rgba(1, 1, 1, 0.08)
+                border.color: on ? (serp ? "#F4A7C9" : Theme.primary) : Theme.alpha(Theme.fg, 0.1)
                 scale: sa.pressed ? 0.97 + 0.04 * fill : on ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
 
@@ -483,8 +483,21 @@ PanelWindow {
                     clip: true
                     Image {
                         anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(480, 270)
-                        source: sc.atomic ? Quickshell.shellDir + "/assets/atomic-preview.jpg"
-                                          : "file://" + win.wallDir + (sc.serp ? "/thumbs/serpantium.jpg" : "/animados/thumbs/nebulosa.jpg")
+                        source: "file://" + win.wallDir + (sc.atomic ? "/thumbs/glass.jpg" : sc.serp ? "/thumbs/noche.jpg" : "/thumbs/charca.jpg")
+                    }
+                    // Atomic: paneles translúcidos con brillo de cristal sobre el fondo
+                    Item {
+                        anchors.fill: parent; visible: sc.atomic
+                        Rectangle { x: 8; y: 6; width: parent.width - 16; height: 16; radius: 8; color: Qt.rgba(1, 1, 1, 0.14); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35) }
+                        Rectangle {
+                            anchors.centerIn: parent; width: parent.width * 0.44; height: parent.height * 0.48; radius: 14
+                            color: Qt.rgba(1, 1, 1, 0.16); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.4)
+                            Grid { anchors.centerIn: parent; columns: 3; spacing: 8; Repeater { model: 6; Rectangle { width: 16; height: 16; radius: 5; color: Qt.rgba(1, 1, 1, 0.45) } } }
+                        }
+                        Rectangle {
+                            anchors.bottom: parent.bottom; anchors.bottomMargin: 10; anchors.horizontalCenter: parent.horizontalCenter
+                            width: 150; height: 26; radius: 13; color: Qt.rgba(1, 1, 1, 0.15); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.38)
+                        }
                     }
                     // Caelestial: barra arriba, dock flotante, panel de vidrio
                     Item {
@@ -534,22 +547,22 @@ PanelWindow {
                     x: 30; y: pv.y + pv.height + 22; width: parent.width - 60; spacing: 10
                     Row {
                         spacing: 12
-                        Txt { text: sc.modelData.name; color: "#EDE9F7"; font.pixelSize: 30; font.weight: Font.Bold; font.family: sc.serp ? "JetBrains Mono" : "Inter" }
+                        Txt { text: sc.modelData.name; color: Theme.fg; font.pixelSize: 30; font.weight: Font.Bold; font.family: sc.serp ? "JetBrains Mono" : "Inter" }
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: st.implicitWidth + 22; height: 28; radius: 14
-                            color: sc.serp ? Qt.rgba(0.96, 0.65, 0.79, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                            Txt { id: st; anchors.centerIn: parent; text: sc.modelData.tag; color: sc.serp ? "#F4A7C9" : "#A39DB8"; font.pixelSize: 14; font.weight: Font.DemiBold }
+                            color: sc.serp ? Qt.rgba(0.96, 0.65, 0.79, 0.18) : Theme.alpha(Theme.fg, 0.08)
+                            Txt { id: st; anchors.centerIn: parent; text: sc.modelData.tag; color: sc.serp ? "#F4A7C9" : Theme.fgMuted; font.pixelSize: 14; font.weight: Font.DemiBold }
                         }
                     }
-                    Txt { width: parent.width; wrapMode: Text.WordWrap; text: sc.modelData.desc; color: "#A39DB8"; font.pixelSize: 16; elide: Text.ElideNone }
+                    Txt { width: parent.width; wrapMode: Text.WordWrap; text: sc.modelData.desc; color: Theme.fgMuted; font.pixelSize: 16; elide: Text.ElideNone }
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 34
-                    width: 40; height: 40; radius: 20; color: sc.serp ? "#F4A7C9" : "#C5C0FF"
+                    width: 40; height: 40; radius: 20; color: sc.serp ? "#F4A7C9" : Theme.primary
                     scale: sc.on ? 1 : 0
                     Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                    Icon { anchors.centerIn: parent; text: "check"; size: 24; color: sc.serp ? "#3A1028" : "#2A1A9A" }
+                    Icon { anchors.centerIn: parent; text: "check"; size: 24; color: sc.serp ? "#3A1028" : Theme.primaryFg }
                 }
                 // aviso sobre la vista previa: «Mantén presionado»
                 Rectangle {
@@ -604,9 +617,9 @@ PanelWindow {
                     readonly property bool on: Settings.sounds.enabled && Settings.sounds.pack === modelData.id
                     readonly property bool playing: Sounds.previewing === modelData.id
                     width: Math.min(330, (win.width - 380) / 4); height: 178; radius: 24
-                    color: on ? Qt.rgba(0.2, 0.18, 0.28, 0.92) : spa.containsMouse ? Qt.rgba(0.17, 0.15, 0.22, 0.9) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
+                    color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : spa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
                     border.width: on ? 3 : 1
-                    border.color: on ? (Serp.on ? "#F4A7C9" : "#C5C0FF") : Qt.rgba(1, 1, 1, 0.08)
+                    border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
                     scale: spa.pressed ? 0.97 : 1
                     Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
                     MouseArea {
@@ -618,20 +631,20 @@ PanelWindow {
                     }
                     Rectangle {
                         x: 22; y: 22; width: 48; height: 48; radius: 24
-                        color: Qt.rgba(1, 1, 1, 0.08)
-                        Icon { anchors.centerIn: parent; text: sp.modelData.icon; size: 26; fill: 1; color: Serp.on ? "#F4A7C9" : "#C5C0FF" }
+                        color: Theme.alpha(Theme.fg, 0.08)
+                        Icon { anchors.centerIn: parent; text: sp.modelData.icon; size: 26; fill: 1; color: Theme.primary }
                     }
-                    Txt { x: 22; y: 84; text: sp.modelData.name; color: "#EDE9F7"; font.pixelSize: 21; font.weight: Font.Bold }
+                    Txt { x: 22; y: 84; text: sp.modelData.name; color: Theme.fg; font.pixelSize: 21; font.weight: Font.Bold }
                     Txt { x: 22; y: 114; width: parent.width - 44; wrapMode: Text.WordWrap; elide: Text.ElideNone; maximumLineCount: 2
-                          text: sp.modelData.desc; color: "#A39DB8"; font.pixelSize: 14 }
+                          text: sp.modelData.desc; color: Theme.fgMuted; font.pixelSize: 14 }
                     // botón grande para escuchar (con barritas que bailan mientras suena)
                     Rectangle {
                         anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 18
                         width: 56; height: 56; radius: 28
-                        color: sp.playing ? (Serp.on ? "#F4A7C9" : "#C5C0FF") : pa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.09)
+                        color: sp.playing ? Theme.primary : pa.containsMouse ? Theme.alpha(Theme.fg, 0.16) : Theme.alpha(Theme.fg, 0.09)
                         scale: pa.pressed ? 0.9 : 1
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
-                        Icon { visible: !sp.playing; anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; text: "play_arrow"; size: 30; fill: 1; color: "#EDE9F7" }
+                        Icon { visible: !sp.playing; anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; text: "play_arrow"; size: 30; fill: 1; color: Theme.fg }
                         Row {
                             visible: sp.playing
                             anchors.centerIn: parent; spacing: 4
@@ -641,7 +654,7 @@ PanelWindow {
                                     id: eqb
                                     required property int index
                                     width: 5; radius: 2; anchors.bottom: parent.bottom
-                                    color: "#2A1A3A"
+                                    color: Theme.primaryFg
                                     property real h: 8
                                     height: h
                                     Behavior on h { NumberAnimation { duration: 140 } }
@@ -656,10 +669,10 @@ PanelWindow {
                     }
                     Rectangle {
                         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 18
-                        width: 30; height: 30; radius: 15; color: Serp.on ? "#F4A7C9" : "#C5C0FF"
+                        width: 30; height: 30; radius: 15; color: Theme.primary
                         scale: sp.on ? 1 : 0
                         Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
-                        Icon { anchors.centerIn: parent; text: "check"; size: 19; color: Serp.on ? "#3A1028" : "#2A1A9A" }
+                        Icon { anchors.centerIn: parent; text: "check"; size: 19; color: Theme.primaryFg }
                     }
                 }
             }
@@ -668,12 +681,12 @@ PanelWindow {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: offRow.implicitWidth + 40; height: 52; radius: 26
-            color: !Settings.sounds.enabled ? Qt.rgba(0.77, 0.75, 1, 0.2) : offMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
-            border.width: 1; border.color: !Settings.sounds.enabled ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.1)
+            color: !Settings.sounds.enabled ? Theme.alpha(Theme.primary, 0.2) : offMa.containsMouse ? Theme.surfaceHigh : Theme.alpha(Theme.surfaceContainer, 0.9)
+            border.width: 1; border.color: !Settings.sounds.enabled ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
             Row {
                 id: offRow; anchors.centerIn: parent; spacing: 10
-                Icon { anchors.verticalCenter: parent.verticalCenter; text: "volume_off"; size: 22; color: "#EDE9F7" }
-                Txt { anchors.verticalCenter: parent.verticalCenter; text: Settings.sounds.enabled ? "Prefiero sin sonidos" : "Sin sonidos (puedes activarlos en Personalizar)"; color: "#EDE9F7"; font.pixelSize: 16; font.weight: Font.DemiBold }
+                Icon { anchors.verticalCenter: parent.verticalCenter; text: "volume_off"; size: 22; color: Theme.fg }
+                Txt { anchors.verticalCenter: parent.verticalCenter; text: Settings.sounds.enabled ? "Prefiero sin sonidos" : "Sin sonidos (puedes activarlos en Personalizar)"; color: Theme.fg; font.pixelSize: 16; font.weight: Font.DemiBold }
             }
             MouseArea { id: offMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { Sounds.stopPreview(); Settings.set("sounds", "enabled", !Settings.sounds.enabled); } }
@@ -697,9 +710,9 @@ PanelWindow {
                 required property var modelData
                 readonly property bool on: win.pickedIcons === modelData.id
                 width: Math.min(440, (win.width - 400) / 3); height: 230; radius: 24
-                color: on ? Qt.rgba(0.2, 0.18, 0.28, 0.92) : ica.containsMouse ? Qt.rgba(0.17, 0.15, 0.22, 0.9) : Qt.rgba(0.13, 0.12, 0.17, 0.86)
+                color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : ica.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
                 border.width: on ? 3 : 1
-                border.color: on ? (Serp.on ? "#F4A7C9" : "#C5C0FF") : Qt.rgba(1, 1, 1, 0.08)
+                border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
                 scale: ica.pressed ? 0.97 : on ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
                 // muestra: los mismos íconos de cada paquete (imagen preparada al compilar)
@@ -716,23 +729,23 @@ PanelWindow {
                 }
                 Row {
                     x: 22; y: 150; spacing: 10
-                    Txt { text: ic.modelData.name; color: "#EDE9F7"; font.pixelSize: 21; font.weight: Font.Bold }
+                    Txt { text: ic.modelData.name; color: Theme.fg; font.pixelSize: 21; font.weight: Font.Bold }
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: tagT.implicitWidth + 18; height: 24; radius: 12
-                        color: Icons.installed[ic.modelData.id] ? Qt.rgba(0.48, 0.85, 0.56, 0.16) : Qt.rgba(1, 1, 1, 0.08)
+                        color: Icons.installed[ic.modelData.id] ? Theme.alpha(Theme.primary, 0.18) : Theme.alpha(Theme.fg, 0.08)
                         Txt { id: tagT; anchors.centerIn: parent; font.pixelSize: 12; font.weight: Font.DemiBold
                               text: Icons.installed[ic.modelData.id] ? "Instalado" : "Se descarga · " + ic.modelData.size
-                              color: Icons.installed[ic.modelData.id] ? "#7BE0A4" : "#A39DB8" }
+                              color: Icons.installed[ic.modelData.id] ? Theme.primary : Theme.fgMuted }
                     }
                 }
-                Txt { x: 22; y: 184; width: parent.width - 80; text: ic.modelData.desc; color: "#A39DB8"; font.pixelSize: 15 }
+                Txt { x: 22; y: 184; width: parent.width - 80; text: ic.modelData.desc; color: Theme.fgMuted; font.pixelSize: 15 }
                 Rectangle {
                     anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 18
-                    width: 30; height: 30; radius: 15; color: Serp.on ? "#F4A7C9" : "#C5C0FF"
+                    width: 30; height: 30; radius: 15; color: Theme.primary
                     scale: ic.on ? 1 : 0
                     Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack } }
-                    Icon { anchors.centerIn: parent; text: "check"; size: 19; color: Serp.on ? "#3A1028" : "#2A1A9A" }
+                    Icon { anchors.centerIn: parent; text: "check"; size: 19; color: Theme.primaryFg }
                 }
                 MouseArea { id: ica; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pickedIcons = ic.modelData.id }
             }
@@ -743,7 +756,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.32) + 2 * 230 + 22 + 26
         text: "Las carpetas toman el color de tu escritorio. Al terminar, el escritorio se recarga un segundo."
-        color: "#A39DB8"; font.pixelSize: 15
+        color: Theme.fgMuted; font.pixelSize: 15
     }
 
     // ---------------------------------------------------------------- pie
@@ -757,7 +770,7 @@ PanelWindow {
             Rectangle {
                 required property int index
                 width: index === win.step ? 30 : 10; height: 10; radius: 5
-                color: index === win.step ? "#C5C0FF" : Qt.rgba(1, 1, 1, 0.25)
+                color: index === win.step ? Theme.primary : Theme.alpha(Theme.fg, 0.25)
                 Behavior on width { NumberAnimation { duration: 200 } }
             }
         }
@@ -768,22 +781,22 @@ PanelWindow {
         spacing: 18
         opacity: win.stage(5)
         Rectangle {
-            width: 170; height: 60; radius: 30; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.2)
+            width: 170; height: 60; radius: 30; color: "transparent"; border.width: 1; border.color: Theme.alpha(Theme.fg, 0.22)
             scale: backMa.pressed ? 0.93 : 1
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
-            Txt { anchors.centerIn: parent; text: win.step === 0 ? "Saltar" : "Atrás"; color: "#EDE9F7"; font.pixelSize: 19; font.weight: Font.DemiBold }
+            Txt { anchors.centerIn: parent; text: win.step === 0 ? "Saltar" : "Atrás"; color: Theme.fg; font.pixelSize: 19; font.weight: Font.DemiBold }
             MouseArea { id: backMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Sounds.stopPreview(); win.step === 0 ? win.finish() : win.step--; } }
         }
         Rectangle {
-            width: goRow.implicitWidth + 64; height: 60; radius: 30; color: goMa.containsMouse ? "#D6D2FF" : "#C5C0FF"
+            width: goRow.implicitWidth + 64; height: 60; radius: 30; color: goMa.containsMouse ? Theme.brandViolet : Theme.primary
             scale: goMa.pressed ? 0.93 : 1
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
             Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
             Row {
                 id: goRow
                 anchors.centerIn: parent; spacing: 8
-                Txt { text: win.step < 4 ? "Continuar" : "Empezar a usar RanitaxOS"; color: "#2A1A9A"; font.pixelSize: 19; font.weight: Font.Bold }
-                Icon { anchors.verticalCenter: parent.verticalCenter; text: win.step < 4 ? "arrow_forward" : "check"; size: 20; color: "#2A1A9A" }
+                Txt { text: win.step < 4 ? "Continuar" : "Empezar a usar RanitaxOS"; color: Theme.primaryFg; font.pixelSize: 19; font.weight: Font.Bold }
+                Icon { anchors.verticalCenter: parent.verticalCenter; text: win.step < 4 ? "arrow_forward" : "check"; size: 20; color: Theme.primaryFg }
             }
             MouseArea { id: goMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.step < 4 ? win.step++ : win.finish() }
         }

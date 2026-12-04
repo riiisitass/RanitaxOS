@@ -183,7 +183,7 @@ Variants {
             width: win.target.width
             height: win.target.height
             radius: Math.min(height / 2, 30)
-            color: Atomic.on ? "transparent" : "#0B0A12"
+            color: Atomic.on ? "transparent" : Theme.surface
             // Atomic: la isla es de Cristal Cuántico y brilla más mientras se transforma
             Loader {
                 anchors.fill: parent
@@ -515,7 +515,7 @@ Variants {
                                     required property var modelData
                                     implicitWidth: modelData.big ? 40 : 32; implicitHeight: implicitWidth; radius: implicitWidth / 2
                                     color: modelData.big ? "white" : ctlArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
-                                    Icon { anchors.centerIn: parent; text: ctl.modelData.i; size: ctl.modelData.big ? 24 : 22; fill: 1; color: ctl.modelData.big ? "#0B0A12" : "white" }
+                                    Icon { anchors.centerIn: parent; text: ctl.modelData.i; size: ctl.modelData.big ? 24 : 22; fill: 1; color: ctl.modelData.big ? Theme.surface : "white" }
                                     MouseArea { id: ctlArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ctl.modelData.f() }
                                 }
                             }

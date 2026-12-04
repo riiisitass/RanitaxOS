@@ -212,3 +212,26 @@ exit 0'
     grep -q 'function ranitaxMenu()' "$Q/services/Shell.qml"
     grep -q 'component LazyPanel' "$Q/shell.qml"
 }
+
+@test "Ola 4: assets y miniaturas referenciadas en QML existen y sin paleta morada en Welcome ni Island" {
+    # Cada assets/<archivo> literal referenciado en QML existe en el paquete
+    while IFS= read -r rel; do
+        [ -f "$Q/$rel" ] || { echo "asset faltante en QML: $rel"; return 1; }
+    done < <(grep -rohE 'assets/[a-zA-Z0-9._-]+\.(svg|png|jpg|jpeg|webp)' "$Q" --include='*.qml' | sort -u)
+
+    # Cada /thumbs/<nombre>.jpg literal corresponde a un fondo real en art/ o fondos/
+    while IFS= read -r thumb; do
+        name=${thumb#/thumbs/}
+        base=${name%.jpg}
+        [ -f "art/src/backgrounds/$base.png" ] || [ -f "$I/fondos/thumbs/$name" ] || { echo "miniatura faltante: $thumb"; return 1; }
+    done < <(grep -rohE '/thumbs/[a-zA-Z0-9._-]+\.jpg' "$Q" --include='*.qml' | sort -u)
+
+    # Cada /animados/thumbs/<nombre>.jpg literal existe en fondos/animados/thumbs/
+    while IFS= read -r athumb; do
+        name=${athumb#/animados/thumbs/}
+        [ -f "$I/fondos/animados/thumbs/$name" ] || { echo "miniatura animada faltante: $athumb"; return 1; }
+    done < <(grep -rohE '/animados/thumbs/[a-zA-Z0-9._-]+\.jpg' "$Q" --include='*.qml' | sort -u)
+
+    ! grep -qE '#C5C0FF|#2A1A9A|montanas|serpantium\.jpg' "$Q/modules/welcome/Welcome.qml"
+    ! grep -q '#0B0A12' "$Q/modules/island/Island.qml"
+}

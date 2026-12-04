@@ -110,17 +110,17 @@ ColumnLayout {
         Tile {
             key: "sounds"; title: "Sonidos"; icon: "music_note"
             summary: Settings.sounds.enabled ? "Estilo " + ((Sounds.packs.find(p => p.id === Settings.sounds.pack) || {}).name || Settings.sounds.pack) : "Desactivados"
-            Icon { anchors.centerIn: parent; text: "graphic_eq"; size: 46; color: "#6EE7A6" }
+            Icon { anchors.centerIn: parent; text: "graphic_eq"; size: 46; color: Theme.primary }
         }
         Tile {
             key: "display"; title: "Pantalla"; icon: "brightness_6"
             summary: Settings.display.nightLight ? "Luz nocturna activada" : "Luz nocturna apagada"
-            Icon { anchors.centerIn: parent; text: "nights_stay"; size: 46; fill: 1; color: "#FFB35C" }
+            Icon { anchors.centerIn: parent; text: "nights_stay"; size: 46; fill: 1; color: Theme.tertiary }
         }
         Tile {
             key: "input"; title: "Mouse y touchpad"; icon: "mouse"
             summary: Settings.mouse.natural ? "Desplazamiento natural" : "Velocidad y clics"
-            Icon { anchors.centerIn: parent; text: "mouse"; size: 46; color: "#9FB0FF" }
+            Icon { anchors.centerIn: parent; text: "mouse"; size: 46; color: Theme.brandIndigo }
         }
         Tile {
             key: "health"; title: "Salud del sistema"; icon: "health_and_safety"
