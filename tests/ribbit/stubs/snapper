@@ -1,7 +1,10 @@
 #!/bin/bash
 echo "$(basename "$0") $*" >> "$CALLS"
 case " $* " in
-    *" create "*) [[ ${STUB_SNAPPER_CREATE:-ok} == ok ]] || { echo "snapper: falló" >&2; exit 1; }; echo 43 ;;
+    *" create "*) [[ ${STUB_SNAPPER_CREATE:-ok} == ok ]] || { echo "snapper: fallÃ³" >&2; exit 1; }; echo 43 ;;
+    *" --separator "*" list "*)
+        printf 'number\tdate\ttype\tdescription\n0\t\tsingle\tcurrent\n'
+        for n in ${STUB_SNAPSHOTS:-}; do printf '%s\t2026-12-0%s 10:00:00\tpre\tpacman -Syu (%s)\n' "$n" "$((n % 9 + 1))" "$n"; done ;;
     *" --csvout list "*)
         echo "number,date,description"
         for n in ${STUB_SNAPSHOTS:-}; do echo "$n,2026-12-0$((n % 9 + 1)) 10:00,pacman -Syu ($n)"; done ;;

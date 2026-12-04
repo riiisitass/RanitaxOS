@@ -34,6 +34,19 @@ setup() { setup_ribbit; export STUB_SNAPSHOTS="1 2 42"; }
     ! called "grub-mkconfig" || false
 }
 
+@test "snapshots --tsv: id, fecha sin segundos, tipo y descripción; sin la 0" {
+    run "$RIBBIT" snapshots --tsv
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = $'1\t2026-12-02 10:00\tpre\tpacman -Syu (1)' ]
+    [ "${#lines[@]}" -eq 3 ]
+    [[ $output != *"current"* ]]
+}
+
+@test "snapshots con opción desconocida es uso incorrecto" {
+    run "$RIBBIT" snapshots --json
+    [ "$status" -eq 2 ]
+}
+
 @test "sin argumentos y eligiendo 2 hace la vuelta atrás a la 2" {
     run bash -c "echo 2 | '$RIBBIT' rollback"
     [ "$status" -eq 0 ]

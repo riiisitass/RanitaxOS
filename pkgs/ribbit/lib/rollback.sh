@@ -25,6 +25,26 @@ _rollback_do() {  # <id> (vacío = la instantánea arrancada)
         ribbit_die "La vuelta atrás está hecha, pero no se pudo regenerar GRUB: ejecuta grub-mkconfig -o /boot/grub/grub.cfg"
 }
 
+# ribbit snapshots [--tsv]: «id<TAB>fecha<TAB>tipo<TAB>descripcion», sin la 0 (el sistema en marcha).
+cmd_snapshots() {
+    local tsv=0
+    case ${1:-} in
+        '') ;;
+        --tsv) tsv=1 ;;
+        *) ribbit_say err "Uso: ribbit snapshots [--tsv]"; exit 2 ;;
+    esac
+    local lista
+    lista=$(snapper -c root --iso --csvout --separator $'\t' list --columns number,date,type,description) ||
+        ribbit_die "snapper no pudo listar las instantáneas."
+    lista=$(tail -n +2 <<<"$lista" | awk -F'\t' -v OFS='\t' '$1 != 0 {print $1, substr($2, 1, 16), $3, $4}')
+    if ((tsv)); then
+        [[ -z $lista ]] || printf '%s\n' "$lista"
+    else
+        [[ -n $lista ]] || { ribbit_say info "No hay instantáneas."; return 0; }
+        awk -F'\t' '{printf "  %5s  %s  %-6s  %s\n", $1, $2, $3, $4}' <<<"$lista"
+    fi
+}
+
 cmd_rollback() {
     local id=${1:-}
     if [[ -n $id && ! $id =~ ^[0-9]+$ ]]; then
