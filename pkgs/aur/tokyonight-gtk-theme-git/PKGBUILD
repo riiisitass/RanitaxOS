@@ -3,7 +3,7 @@
 pkgname='tokyonight-gtk-theme-git'
 _reponame='Tokyo-Night-GTK-Theme'
 pkgver=r96.6c340e05
-pkgrel=2
+pkgrel=3
 pkgdesc='A GTK theme based on the Tokyo Night colour palette.'
 arch=("any")
 url="https://github.com/Fausto-Korpsvart/${_reponame}"
@@ -27,17 +27,9 @@ package() {
     install -D -m0644 -t "${pkgdir}/usr/share/doc/${pkgname}" README.md
     install -D -m0644 -t "${pkgdir}/usr/share/licenses/${pkgname}" LICENSE
 
-    # themes
+    # themes (solo variante oscura; sin el paquete de íconos duplicado que pesaba ~180 MiB)
     dist="${pkgdir}/usr/share/themes"
     mkdir -p "${dist}"
     cd themes
-    ./install.sh --dest "${dist}"
-
-    # icons
-    dist="${pkgdir}/usr/share/icons"
-    mkdir -p "${dist}"
-    cd ../icons
-    for icontheme in */; do
-        cp -r "$icontheme" "${dist}/$icontheme"
-    done
+    ./install.sh --dest "${dist}" -c dark
 }
