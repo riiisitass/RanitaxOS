@@ -62,14 +62,10 @@ PanelWindow {
             // ícono que gira despacio
             Rectangle {
                 width: 72; height: 72; radius: 36
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: win.serp ? "#F4A7C9" : Theme.brandCyan }
-                    GradientStop { position: 1; color: win.serp ? "#E07BAA" : Theme.brandViolet }
-                }
+                color: win.serp ? "#F4A7C9" : Theme.primary
                 Icon {
                     anchors.centerIn: parent; text: "restart_alt"; size: 38; fill: 1
-                    color: win.serp ? Serp.pinkFg : "white"
+                    color: win.serp ? Serp.pinkFg : Theme.primaryFg
                     RotationAnimation on rotation { running: win.open; from: 0; to: -360; duration: 3200; loops: Animation.Infinite }
                 }
             }

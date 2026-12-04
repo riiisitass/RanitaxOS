@@ -137,7 +137,7 @@ RowLayout {
                 Behavior on scale { NumberAnimation { duration: Theme.animFast } }
             }
 
-            // Indicador: punto si está abierta, raya con degradado si está activa
+            // Indicador de app abierta o en foco
             Rectangle {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 2
@@ -146,16 +146,9 @@ RowLayout {
                 width: btn.focused ? 18 : btn.g.wins.length > 1 ? 10 : 6
                 height: 3
                 radius: 1.5
-                color: Theme.fgMuted
-                gradient: btn.focused ? brand : null
+                color: btn.focused ? Theme.primary : Theme.fgMuted
                 Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
-                Gradient {
-                    id: brand
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Theme.brandCyan }
-                    GradientStop { position: 0.5; color: Theme.brandIndigo }
-                    GradientStop { position: 1; color: Theme.brandViolet }
-                }
+                Behavior on color { ColorAnimation { duration: Theme.animFast } }
             }
         }
     }

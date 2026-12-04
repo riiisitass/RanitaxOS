@@ -182,22 +182,11 @@ Variants {
                 color: Theme.alpha(Theme.fg, 0.08)
             }
 
-            // brillo superior con los colores del estilo (verde rana → azul de charca)
-            Rectangle {
+            AccentLine {
                 visible: dock.floating && !dock.clear
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - 2 * parent.radius
-                height: 1
+                accent: Shell.tint(0, Theme.primary)
                 opacity: 0.55
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: "transparent" }
-                    GradientStop { position: 0.25; color: Shell.tint(0, Theme.brandCyan); Behavior on color { ColorAnimation { duration: 900 } } }
-                    GradientStop { position: 0.5; color: Shell.tint(1, Theme.brandIndigo); Behavior on color { ColorAnimation { duration: 900 } } }
-                    GradientStop { position: 0.75; color: Shell.tint(2, Theme.brandViolet); Behavior on color { ColorAnimation { duration: 900 } } }
-                    GradientStop { position: 1; color: "transparent" }
-                }
+                Behavior on accent { ColorAnimation { duration: 900 } }
             }
 
             // Cada elemento de la barra (en el orden de Personalizar)
