@@ -25,12 +25,13 @@ called() { grep -qF -- "$1" "$CALLS"; }
 # Sistema "sano" para doctor: AMD + NVIDIA con RTD3, zram, ntsync, EFI. Las pruebas quitan lo que necesiten.
 fixture_sistema() {
     local r=$RIBBIT_ROOT
-    mkdir -p "$r/sys/bus/pci/devices/0000:05:00.0/power" "$r/sys/bus/pci/devices/0000:01:00.0/power"              "$r/proc/driver/nvidia" "$r/dev/dri" "$r/sys/firmware/efi" "$r/sys/class/dmi/id"
+    mkdir -p "$r/sys/bus/pci/devices/0000:05:00.0/power" "$r/sys/bus/pci/devices/0000:01:00.0/power" "$r/proc/driver/nvidia" "$r/dev/dri" "$r/sys/firmware/efi/efivars" "$r/sys/class/dmi/id"
     echo 0x1002 > "$r/sys/bus/pci/devices/0000:05:00.0/vendor"; echo 0x030000 > "$r/sys/bus/pci/devices/0000:05:00.0/class"
     echo 0x10de > "$r/sys/bus/pci/devices/0000:01:00.0/vendor"; echo 0x030200 > "$r/sys/bus/pci/devices/0000:01:00.0/class"
     echo suspended > "$r/sys/bus/pci/devices/0000:01:00.0/power/runtime_status"
     echo "NVRM version: NVIDIA UNIX Open Kernel Module  580.0" > "$r/proc/driver/nvidia/version"
-    touch "$r/dev/ntsync" "$r/dev/dri/ranitax-dgpu"
+    touch "$r/dev/ntsync" "$r/dev/dri/ranitax-dgpu" "$r/dev/tpmrm0"
+    printf '\0\0\0\0\1' > "$r/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
     printf 'Filename	Type	Size	Used	Priority
 /dev/zram0	partition	8000000	0	100
 ' > "$r/proc/swaps"
