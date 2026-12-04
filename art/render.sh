@@ -29,5 +29,11 @@ cp "$MARK" "$OUT/ranitax-logo.svg"
 rsvg-convert -w 512 -h 512 "$MARK" | magick - "${SIN_FECHA[@]}" "$OUT/ranitax-logo.png"
 rsvg-convert -w 256 -h 256 "$MARK" | magick - "${SIN_FECHA[@]}" "$OUT/fastfetch-frog.png"
 
+# Plymouth (256x256 con transparencia; el fondo #1a1b26 lo pinta el tema).
+mkdir -p "$OUT/plymouth"
+rsvg-convert -w 256 -h 256 "$MARK" | magick - "${SIN_FECHA[@]}" "$OUT/plymouth/rana.png"
+rsvg-convert -w 256 -h 256 art/src/plymouth/rana-guino.svg | magick - "${SIN_FECHA[@]}" "$OUT/plymouth/rana-guino.png"
+rsvg-convert -w 256 -h 256 art/src/plymouth/anillo.svg | magick - "${SIN_FECHA[@]}" "$OUT/plymouth/anillo.png"
+
 echo "Arte listo en $OUT:"
 find "$OUT" -name '*.png' -printf '  %P\n' | sort
