@@ -35,10 +35,26 @@ Singleton {
     // pantallas donde la isla muestra la hora ahora (en reposo): ahí la barra no la repite
     property var islandClock: ({})
     function setIslandClock(screen: string, on: bool): void {
+        if (!screen) return;
         if (!!islandClock[screen] === on) return;
         const m = Object.assign({}, islandClock);
-        m[screen] = on;
+        if (on) m[screen] = true;
+        else delete m[screen];
         islandClock = m;
+    }
+
+    // Monitor principal (settings.json display.primary; si está vacío o desconectado, la primera pantalla)
+    readonly property string primaryScreenName: {
+        const want = Settings.display?.primary ?? "";
+        const list = Quickshell.screens;
+        if (want && list.some(s => s.name === want)) return want;
+        return list.length ? list[0].name : "";
+    }
+    function isPrimaryScreen(scr): bool {
+        return !!scr && scr.name === primaryScreenName;
+    }
+    function showChromeOn(scr): bool {
+        return !(Settings.display?.primaryOnly ?? false) || isPrimaryScreen(scr);
     }
 
     function closeAll(): void {
@@ -145,6 +161,7 @@ Singleton {
         function dashboard(): void { root.toggleDashboard(); }
         function wallpapers(): void { root.toggleWallpapers(); }
         function personalize(): void { root.personalize(); }
+        function personalizePage(page: string): void { root.personalizePage(page); }
         function nightLight(): void { root.toggleNightLight(); }
         function ai(): void { root.toggleAi(); }
         function snapLayouts(): void { root.snapRequested(); }

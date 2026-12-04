@@ -17,13 +17,14 @@ Variants {
         required property ShellScreen modelData
 
         readonly property bool floating: Atomic.on || Settings.layout.topBar.floating
+        readonly property bool allowed: Shell.showChromeOn(modelData)
 
         screen: modelData
-        visible: Settings.layout.style !== "single" && Settings.dock.position !== "top"
+        visible: allowed && Settings.layout.style !== "single" && Settings.dock.position !== "top"
         WlrLayershell.namespace: "ranitax-bar"
         anchors { top: true; left: true; right: true }
         implicitHeight: floating ? 54 : 46
-        exclusiveZone: implicitHeight
+        exclusiveZone: visible ? implicitHeight : 0
         color: "transparent"
 
         // franja completa (modo pegada)
@@ -77,7 +78,7 @@ Variants {
             Txt {
                 Layout.leftMargin: 4
                 Layout.rightMargin: 6
-                Layout.maximumWidth: bar.width * 0.3 - 40
+                Layout.maximumWidth: Math.max(80, bar.width * 0.3 - 40)
                 text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : "Escritorio"
                 font.weight: Font.Bold
                 elide: Text.ElideRight

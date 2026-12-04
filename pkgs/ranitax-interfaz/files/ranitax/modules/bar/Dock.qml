@@ -82,8 +82,10 @@ Variants {
         function scheduleHide(): void { hideTimer.restart(); }
         function cancelHide(): void { hideTimer.stop(); }
 
+        readonly property bool allowed: Shell.showChromeOn(modelData)
+
         screen: modelData
-        visible: shown || card.opacity > 0.01
+        visible: allowed && (shown || card.opacity > 0.01)
         WlrLayershell.namespace: "ranitax-dock"
         WlrLayershell.layer: WlrLayer.Top
         anchors { bottom: !dock.top; top: dock.top; left: true; right: true }
@@ -93,7 +95,7 @@ Variants {
         // y el menú.
         readonly property bool popup: (hoverGroup !== null && hoverItem !== null) || menuGroup !== null
         implicitHeight: 360
-        exclusiveZone: shown && !autohide ? barH + gap + (floating ? 4 : 0) : 0
+        exclusiveZone: allowed && shown && !autohide ? barH + gap + (floating ? 4 : 0) : 0
         color: "transparent"
         mask: Region {
             item: dock.menuGroup !== null ? catcher : dock.revealed ? cardArea : peek
@@ -131,7 +133,7 @@ Variants {
         // Para probar sin mouse: qs ipc call dock hover|menu <n>
         IpcHandler {
             target: "dock"
-            enabled: dock.modelData === Quickshell.screens[0]
+            enabled: Shell.isPrimaryScreen(dock.modelData)
             function hover(i: int): void { const b = dock.taskbar?.buttonAt(i); dock.hoverItem = b; dock.hoverGroup = b?.g ?? null; }
             function menu(i: int): void { const b = dock.taskbar?.buttonAt(i); dock.menuItem = b; dock.menuGroup = b?.g ?? null; }
             function click(i: int): void { dock.taskbar?.buttonAt(i)?.clicked(); }

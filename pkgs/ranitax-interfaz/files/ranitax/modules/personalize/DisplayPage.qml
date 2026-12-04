@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import Quickshell
 import qs.services
 import qs.components
 
@@ -60,6 +61,94 @@ ColumnLayout {
         }
         // la luz nocturna quita azul: un velo naranja que se nota más mientras más cálida
         Rectangle { anchors.fill: parent; color: Qt.rgba(1, sc.tint.g * 0.62, sc.tint.b * 0.25, 1); opacity: sc.warm * 0.55 }
+    }
+
+    // ---------------------------------------------------------------- monitores
+    Group {
+        title: "Monitores"
+        help: "Elige qué pantalla es la principal con un clic. En monitores secundarios puedes ocultar la barra y el dock."
+        icon: "monitor"
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 12
+            Repeater {
+                model: Quickshell.screens
+                Rectangle {
+                    id: monCard
+                    required property ShellScreen modelData
+                    readonly property bool isPrimary: Shell.isPrimaryScreen(modelData)
+                    readonly property bool vertical: modelData.height > modelData.width
+                    width: Math.max(210, Math.min(280, Math.floor((page.width - 64) / 2)))
+                    height: 92
+                    radius: Theme.radius
+                    color: isPrimary ? Theme.alpha(Theme.primary, 0.14) : (monArea.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh)
+                    border.width: isPrimary ? 2 : 1
+                    border.color: isPrimary ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                    RowLayout {
+                        anchors.fill: parent; anchors.margins: 14
+                        spacing: 12
+                        Rectangle {
+                            implicitWidth: monCard.vertical ? 26 : 38
+                            implicitHeight: monCard.vertical ? 38 : 26
+                            radius: 6
+                            color: Theme.alpha(monCard.isPrimary ? Theme.primary : Theme.fg, 0.16)
+                            border.width: 2
+                            border.color: monCard.isPrimary ? Theme.primary : Theme.fgMuted
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: monCard.isPrimary
+                                text: "star"
+                                size: 14; fill: 1
+                                color: Theme.primary
+                            }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            RowLayout {
+                                spacing: 6
+                                Txt { text: monCard.modelData.name; font.weight: Font.Bold }
+                                Rectangle {
+                                    visible: monCard.isPrimary
+                                    implicitWidth: pLbl.implicitWidth + 12; implicitHeight: 20; radius: 10
+                                    color: Theme.primary
+                                    Txt { id: pLbl; anchors.centerIn: parent; text: "Principal"; font.pixelSize: 10; font.weight: Font.Bold; color: Theme.primaryFg }
+                                }
+                            }
+                            Txt {
+                                text: monCard.modelData.width + "×" + monCard.modelData.height + " · " + (monCard.vertical ? "Vertical" : "Horizontal")
+                                color: Theme.fgMuted
+                                font.pixelSize: Theme.textSmall
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: monArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Settings.set("display", "primary", monCard.modelData.name);
+                            Quickshell.execDetached(["ranitax-monitor-principal", monCard.modelData.name]);
+                        }
+                    }
+                }
+            }
+        }
+
+        OptionRow {
+            title: "Barra y dock solo en monitor principal"
+            help: "Mantiene la barra superior, el dock y la isla únicamente en la pantalla principal."
+            icon: "dock_to_bottom"
+            Toggle {
+                checked: !!(page.d?.primaryOnly)
+                onToggled: v => Settings.set("display", "primaryOnly", v)
+            }
+        }
     }
 
     // ---------------------------------------------------------------- luz nocturna

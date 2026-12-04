@@ -46,7 +46,7 @@ Variants {
         required property ShellScreen modelData
         screen: modelData
 
-        readonly property bool enabled_: !Serp.on && Settings.layout.topBar.island
+        readonly property bool enabled_: !Serp.on && Settings.layout.topBar.island && Shell.showChromeOn(modelData)
         visible: enabled_ && !(Wm.active?.fullscreen ?? false)
         // sobre la barra de arriba (si no, la barra se queda con el mouse)
         WlrLayershell.layer: WlrLayer.Overlay
@@ -58,7 +58,7 @@ Variants {
         readonly property bool dockAttached: Settings.dock.shape === "attached" || (Settings.dock.shape === "auto" && !Settings.dock.floating && !Atomic.on)
         margins.top: dockTop ? Math.round(56 * Theme.dockScale) + (dockAttached ? 0 : 10) + 8
                    : Settings.layout.style === "single" ? 8 : (Settings.layout.topBar.floating ? 9 : 5)
-        implicitWidth: 640
+        implicitWidth: Math.min(640, (modelData?.width ?? 640))
         implicitHeight: 190
         color: "transparent"
         // solo la píldora recibe el mouse (lo transparente deja pasar los clics)
@@ -91,10 +91,17 @@ Variants {
         }
 
         // en reposo la isla es el reloj: la barra de arriba deja solo la fecha (sin dos relojes a la vez)
+        property string lastScreen: ""
+        readonly property string screenName: modelData?.name ?? ""
         readonly property bool showsClock: visible && mode === "idle"
-        onShowsClockChanged: Shell.setIslandClock(modelData.name, showsClock)
-        Component.onCompleted: Shell.setIslandClock(modelData.name, showsClock)
-        Component.onDestruction: Shell.setIslandClock(modelData.name, false)
+        onScreenNameChanged: {
+            if (lastScreen && lastScreen !== screenName) Shell.setIslandClock(lastScreen, false);
+            lastScreen = screenName;
+            if (screenName) Shell.setIslandClock(screenName, showsClock);
+        }
+        onShowsClockChanged: Shell.setIslandClock(screenName, showsClock)
+        Component.onCompleted: { lastScreen = screenName; Shell.setIslandClock(screenName, showsClock); }
+        Component.onDestruction: Shell.setIslandClock(lastScreen, false)
 
         readonly property string mode: flash !== "" ? flash
             : notif ? "notif"

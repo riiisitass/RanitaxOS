@@ -25,6 +25,8 @@ hl.on("hyprland.start", function()
     -- Interfaz (Quickshell, copia adaptada de Quantum Shell): barra, dock, fondo, paneles, notificaciones,
     -- indicador de volumen y brillo, y bienvenida del primer inicio. Si falla, pasa a Waybar.
     hl.exec_cmd("ranitax-shell")
+    -- Monitor principal elegido en Personalizar → Pantalla (display.primary).
+    hl.exec_cmd("ranitax-monitor-principal")
     -- Historial del portapapeles (Super+V).
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
