@@ -102,6 +102,8 @@ setup() {
     grep -qx 'NUMBER_LIMIT="10"' "$f"
     grep -qx 'TIMELINE_CREATE="no"' "$f"
     grep -qx 'FSTYPE="btrfs"' "$f"
+    # el grupo wheel lista las instantáneas sin root (página Salud del centro)
+    grep -qx 'ALLOW_GROUPS="wheel"' "$f"
 }
 
 @test "hook de locale: activa es_CL.UTF-8 y en_US.UTF-8 una sola vez y no toca las demás" {
