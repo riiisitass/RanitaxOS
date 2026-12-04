@@ -6,7 +6,7 @@
 #   fakewin           crea (en WSL) el disco de 40 GB con un Windows falso y lo conecta como disco de la VM
 #   pantalla          deja la VM a 1920x1080, escala 1 y pantalla completa (como el portátil real)
 #   boot [iso]        mete la ISO (por defecto la más nueva out\ranitaxos-*-test-x86_64.iso) y arranca la VM
-#   shot <nombre>     captura de pantalla en out\shots\<nombre>.png
+#   shot <nombre>     captura de pantalla en out\shots\<AAAA-MM-DD>\<nombre>.png (una carpeta por día)
 #   ssh "<cmd>"       ejecuta un comando en la VM (usuario: liveuser o, con -User, el del sistema instalado)
 #   push <archivo>    copia un archivo al HOME del usuario en la VM
 #   eject             saca la ISO (para arrancar el sistema instalado)
@@ -123,7 +123,7 @@ switch ($Action) {
     }
     'shot' {
         if (-not $Arg) { throw "Uso: vm.ps1 shot <nombre>" }
-        $dir = Join-Path $Repo 'out\shots'
+        $dir = Join-Path $Repo ('out\shots\' + (Get-Date -Format 'yyyy-MM-dd'))
         New-Item -ItemType Directory -Force $dir | Out-Null
         Invoke-VBox controlvm $Name screenshotpng (Join-Path $dir "$Arg.png")
         Write-Host (Join-Path $dir "$Arg.png")
