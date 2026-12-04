@@ -12,7 +12,6 @@ Item {
     readonly property var info: ({
         start: { t: "Inicio", i: "grid_view", f: "showStart" },
         search: { t: "Buscar", i: "search", f: "showSearch" },
-        quarki: { t: "Quarki", i: "smart_toy", f: "showQuarki" },
         apps: { t: "Tus apps", i: "apps", f: "" },
         weather: { t: "Clima", i: "partly_cloudy_day", f: "showWeather" },
         sysmon: { t: "Uso del PC", i: "memory", f: "showSysmon" },
@@ -20,7 +19,7 @@ Item {
         clock: { t: "Reloj", i: "schedule", f: "showClock", single: true },
         desktop: { t: "Ver escritorio", i: "select_window_2", f: "showDesktop" }
     })
-    readonly property var allIds: ["start", "search", "quarki", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
+    readonly property var allIds: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
     readonly property var order: {
         const o = (Settings.dock.order ?? []).filter(id => allIds.includes(id));
         for (const id of allIds) if (!o.includes(id)) o.push(id);

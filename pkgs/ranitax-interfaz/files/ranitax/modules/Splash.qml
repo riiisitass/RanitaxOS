@@ -24,7 +24,7 @@ Scope {
         running: true
         command: ["sh", "-c", "[ -e \"$1\" ]", "sh", root.marker]
         onExited: code => {
-            root.needed = code !== 0 && !Quickshell.env("QUANTUM_NO_SPLASH");
+            root.needed = code !== 0 && !Quickshell.env("RANITAX_NO_SPLASH");
             root.checked = true;
         }
     }

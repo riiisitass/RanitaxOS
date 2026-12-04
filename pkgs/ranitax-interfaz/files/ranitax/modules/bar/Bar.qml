@@ -36,10 +36,11 @@ Variants {
         }
 
         component Section: Card {
-            radius: height / 2
+            radius: 13
             color: bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
             border.width: bar.floating ? 1 : 0
-            implicitHeight: 42
+            border.color: Theme.alpha(Theme.fg, 0.10)
+            implicitHeight: 40
             implicitWidth: row.implicitWidth + 12
             default property alias content: row.data
             RowLayout {
@@ -61,13 +62,13 @@ Variants {
             Card {
                 id: ranitaxBtn
                 readonly property bool open: Shell.ranitaxMenuOpen
-                radius: height / 2
+                radius: 13
                 color: open ? Theme.alpha(Theme.primary, 0.22)
                      : menuArea.containsMouse ? Theme.surfaceHigh
                      : (bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
                 border.width: open ? 1 : (bar.floating ? 1 : 0)
-                border.color: open ? Theme.primary : Theme.alpha(Theme.fg, 0.08)
-                implicitHeight: 42
+                border.color: open ? Theme.primary : Theme.alpha(Theme.fg, 0.10)
+                implicitHeight: 40
                 implicitWidth: btnRow.implicitWidth + 18
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -147,13 +148,17 @@ Variants {
             }
         }
 
-        // Derecha: bandeja, estado, hora, notificaciones y apagado
-        Section {
+        // Derecha: tarjetas modulares RanitaxOS (bandeja, estado + insignia batería, fecha + notificaciones, botón de sesión)
+        SystemArea {
             anchors.right: parent.right
             anchors.rightMargin: bar.floating ? 10 : 6
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: bar.floating ? 3 : 0
-            SystemArea { window: bar; compact: bar.width < 1300; islandAware: true }
+            window: bar
+            compact: bar.width < 1300
+            islandAware: true
+            segmented: true
+            floating: bar.floating
         }
     }
 }

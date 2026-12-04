@@ -57,8 +57,8 @@ Singleton {
             "awk '/^MemTotal:/ { if ($2 < 3800000) print \"poca-memoria\" }' /proc/meminfo"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const t = (text.trim() + " " + (Quickshell.env("QUANTUM_ATOMIC_WEAK") ? "sin-grafica" : "")).trim();   // QUANTUM_ATOMIC_WEAK=1: simular un PC débil
-                root.weak = t !== "" && !Quickshell.env("QUANTUM_ATOMIC_FORCE");
+                const t = (text.trim() + " " + (Quickshell.env("RANITAX_ATOMIC_WEAK") ? "sin-grafica" : "")).trim();
+                root.weak = t !== "" && !Quickshell.env("RANITAX_ATOMIC_FORCE");
                 root.weakWhy = /sin-grafica/.test(t) ? "Este PC no tiene aceleración gráfica" : /poca-memoria/.test(t) ? "Este PC tiene poca memoria" : "";
                 if (root.weak) avisoProc.running = true;
             }

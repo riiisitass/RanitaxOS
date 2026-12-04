@@ -9,7 +9,7 @@ import qs.services
 import qs.components
 
 // Isla dinámica (Caelestial): una píldora arriba al centro que cambia de forma según lo que pasa.
-// Prioridad: volumen o brillo > modo juego > lo que instala Quarki > la música que suena.
+// Prioridad: volumen o brillo > modo juego > notificaciones > la música que suena.
 // Con la música, al pasar el mouse se agranda con el título y los controles.
 Scope {
     id: island
@@ -105,13 +105,12 @@ Variants {
 
         readonly property string mode: flash !== "" ? flash
             : notif ? "notif"
-            : Quarki.working ? "job"
             : player ? (hovered ? "musicBig" : "music")
             : "idle"
         // tamaño de cada forma
         readonly property size target: ({
             idle: Qt.size(118, 34), music: Qt.size(250, 38), musicBig: Qt.size(430, 112),
-            volume: Qt.size(320, 46), brightness: Qt.size(320, 46), game: Qt.size(300, 46), job: Qt.size(340, 46),
+            volume: Qt.size(320, 46), brightness: Qt.size(320, 46), game: Qt.size(300, 46),
             notif: Qt.size(440, (notif?.actions ?? []).filter(a => a.identifier !== "default").length ? 118 : 78)
         })[mode] ?? Qt.size(118, 34)
 
@@ -389,41 +388,6 @@ Variants {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Shell.gameMode ? "Modo juego activado" : "Modo juego desactivado"
                         color: "white"; font.weight: Font.Bold
-                    }
-                }
-            }
-
-            // -------------------------------------------- Quarki instalando algo
-            Face {
-                when: "job"
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8; anchors.rightMargin: 18
-                    spacing: 8
-                    Mascot { Layout.preferredWidth: 38; Layout.preferredHeight: 38; mood: "work"; showZ: false }
-                    Txt {
-                        Layout.fillWidth: true
-                        text: (Quarki.jobKind === "remove" ? "Desinstalando " : "Instalando ") + Quarki.jobName
-                        color: "white"; font.weight: Font.DemiBold; elide: Text.ElideRight
-                    }
-                    // puntitos que avanzan
-                    Row {
-                        spacing: 4
-                        Repeater {
-                            model: 3
-                            Rectangle {
-                                required property int index
-                                width: 6; height: 6; radius: 3; color: "#7FE3FF"
-                                SequentialAnimation on opacity {
-                                    loops: Animation.Infinite
-                                    running: win.mode === "job"        // si no, redibuja la isla sin parar
-                                    PauseAnimation { duration: index * 160 }
-                                    NumberAnimation { from: 0.25; to: 1; duration: 320 }
-                                    NumberAnimation { from: 1; to: 0.25; duration: 320 }
-                                    PauseAnimation { duration: (2 - index) * 160 }
-                                }
-                            }
-                        }
                     }
                 }
             }

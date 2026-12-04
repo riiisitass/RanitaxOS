@@ -10,6 +10,7 @@ RowLayout {
     id: root
 
     required property var window
+    property bool showDivider: true
     // blueman-applet solo está para aprobar las conexiones Bluetooth (agente): su ícono
     // repetiría el Bluetooth que ya está en la barra y en el Centro de control
     function hidden(i): bool { return [i.id, i.title, i.icon].some(s => String(s ?? "").toLowerCase().includes("blueman")); }
@@ -54,6 +55,7 @@ RowLayout {
     }
 
     Rectangle {
+        visible: root.showDivider && root.items.length > 0
         Layout.leftMargin: 4
         Layout.rightMargin: 2
         implicitWidth: 1
