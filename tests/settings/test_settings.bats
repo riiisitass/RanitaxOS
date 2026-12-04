@@ -124,3 +124,12 @@ setup() {
     grep -qx 'Target = glibc' $R/usr/share/libalpm/hooks/ranitax-locale.hook
 }
 
+
+@test "el preset deja la red a NetworkManager y resolved (sin systemd-networkd ni homed)" {
+    grep -qx 'enable NetworkManager.service' "$PRESET"
+    grep -qx 'enable systemd-resolved.service' "$PRESET"
+    local u
+    for u in systemd-networkd.service systemd-networkd-wait-online.service systemd-homed.service; do
+        grep -qx "disable $u" "$PRESET" || { echo "falta disable $u"; return 1; }
+    done
+}
