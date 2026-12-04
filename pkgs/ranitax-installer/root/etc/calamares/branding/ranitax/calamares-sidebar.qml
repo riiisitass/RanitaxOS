@@ -6,7 +6,7 @@ import io.calamares.ui
 
 Item {
     id: root
-    implicitWidth: 236
+    implicitWidth: 248
     implicitHeight: 640
 
     readonly property int stepCount: Math.max(1, stepList.count)
@@ -27,11 +27,11 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
-        anchors.topMargin: 20
-        anchors.bottomMargin: 16
-        spacing: 14
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        anchors.topMargin: 18
+        anchors.bottomMargin: 14
+        spacing: 12
 
         // Cabecera: medallón de la rana + nombre + versión
         RowLayout {
@@ -39,17 +39,17 @@ Item {
             spacing: 12
 
             Rectangle {
-                Layout.preferredWidth: 48
-                Layout.preferredHeight: 48
-                radius: 24
+                Layout.preferredWidth: 46
+                Layout.preferredHeight: 46
+                radius: 23
                 color: "#24283b"
                 border.width: 2
                 border.color: "#84b98e"
 
                 Image {
                     anchors.centerIn: parent
-                    width: 32
-                    height: 32
+                    width: 30
+                    height: 30
                     source: "file:///usr/share/pixmaps/ranitax-logo.png"
                     fillMode: Image.PreserveAspectFit
                     smooth: true
@@ -131,7 +131,7 @@ Item {
             color: "#2f344d"
         }
 
-        // Lista vertical de pasos desde ViewManager
+        // Lista vertical de pasos desde ViewManager (altura adaptable para textos de hasta 2 líneas)
         ListView {
             id: stepList
             Layout.fillWidth: true
@@ -151,15 +151,15 @@ Item {
                 readonly property bool last: index === stepList.count - 1
 
                 width: stepList.width
-                height: 40
+                height: Math.max(44, labelTxt.implicitHeight + 18)
 
-                // Línea conectora entre pasos
+                // Línea conectora entre círculos (ajustada a la altura dinámica del ítem)
                 Rectangle {
                     visible: !rowItem.last
                     x: 20
-                    y: 31
+                    y: rowItem.height / 2 + 11
                     width: 2
-                    height: 15
+                    height: Math.max(4, rowItem.height / 2 - 11 + stepList.spacing + 12)
                     color: rowItem.done ? "#3f6a4b" : "#2f344d"
                 }
 
@@ -171,14 +171,13 @@ Item {
                     border.width: rowItem.active ? 1 : 0
                     border.color: "#84b98e"
 
-                    // Acento izquierdo en el paso activo
                     Rectangle {
                         visible: rowItem.active
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 3
                         width: 3
-                        height: 20
+                        height: Math.min(22, parent.height - 14)
                         radius: 2
                         color: "#84b98e"
                     }
@@ -193,6 +192,7 @@ Item {
                         Rectangle {
                             Layout.preferredWidth: 22
                             Layout.preferredHeight: 22
+                            Layout.alignment: Qt.AlignVCenter
                             radius: 11
                             color: rowItem.active ? "#84b98e"
                                  : rowItem.done ? "#3f6a4b"
@@ -212,21 +212,25 @@ Item {
                         }
 
                         Text {
+                            id: labelTxt
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
                             text: rowItem.display
                             color: rowItem.active ? "#eef2ff"
                                  : rowItem.done ? "#b6dcbc"
                                  : "#a9b1d6"
-                            font.pixelSize: 13
+                            font.pixelSize: 12
                             font.bold: rowItem.active
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
                             elide: Text.ElideRight
+                            lineHeight: 1.15
                         }
                     }
                 }
             }
         }
 
-        // Pie discreto
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
