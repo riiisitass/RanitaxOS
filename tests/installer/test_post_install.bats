@@ -191,3 +191,28 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     grep -qx 'GRUB_THEME="/usr/share/grub/themes/ranitax/theme.txt"' "$TARGET/etc/default/grub"
     [ "$(grep -c '^GRUB_THEME=' "$TARGET/etc/default/grub")" -eq 1 ]
 }
+
+@test "arranque gráfico: tema ranitax antes del initramfs y splash en la línea del kernel, una sola vez" {
+    mkdir -p "$TARGET/usr/share/plymouth/themes/ranitax"
+    touch "$TARGET/usr/share/plymouth/themes/ranitax/ranitax.plymouth"
+    printf 'GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet"\n' >> "$TARGET/etc/default/grub"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    [ "$(grep -n -m1 '^plymouth-set-default-theme ranitax$' "$CALLS" | cut -d: -f1)" -lt \
+      "$(grep -n -m1 '^mkinitcpio -P' "$CALLS" | cut -d: -f1)" ]
+    grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="splash loglevel=3 quiet"' "$TARGET/etc/default/grub"
+}
+
+@test "si la línea del kernel ya tiene splash no se repite" {
+    printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+' >> "$TARGET/etc/default/grub"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    [ "$(grep -o splash "$TARGET/etc/default/grub" | wc -l)" -eq 1 ]
+}
+
+@test "sin el tema de la rana no se cambia el de Plymouth" {
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    ! called "plymouth-set-default-theme" || false
+}

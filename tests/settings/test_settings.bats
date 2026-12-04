@@ -55,6 +55,8 @@ setup() {
 @test "mkinitcpio: hooks busybox con grub-btrfs-overlayfs al final y sin systemd" {
     f=$R/etc/mkinitcpio.conf.d/ranitax.conf
     grep -Eq 'HOOKS=\(base udev .*filesystems fsck grub-btrfs-overlayfs\)' "$f"
+    # arranque gráfico: plymouth justo después de kms (necesita el modo gráfico del kernel)
+    grep -q 'modconf kms plymouth keyboard' "$f"
     ! grep -q systemd "$f" || false
 }
 

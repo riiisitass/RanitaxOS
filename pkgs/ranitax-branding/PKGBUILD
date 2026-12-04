@@ -1,13 +1,13 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-branding
 pkgver=2026.12.03
-pkgrel=4
-pkgdesc='Identidad de RanitaxOS: fondos, logo y os-release'
+pkgrel=5
+pkgdesc='Identidad de RanitaxOS: fondos, logo, arranque gráfico y os-release'
 arch=('any')
 url='https://ranitaxos.invalid'
 # Código: GPL-3.0-or-later. Arte: la rana de frogcam, del autor (licencia del arte pendiente, ver §9 del diseño).
 license=('GPL-3.0-or-later')
-depends=('filesystem')
+depends=('filesystem' 'plymouth')
 
 # art/ es la salida de art/render.sh; build-repo.sh la copia aquí antes de compilar (no está en git).
 package() {
@@ -26,4 +26,8 @@ package() {
     "$pkgdir/usr/share/libalpm/scripts/ranitax-os-release"
   # Tema del menú de arranque (lo activa el instalador con GRUB_THEME).
   install -Dm644 -t "$pkgdir/usr/share/grub/themes/ranitax/" root/usr/share/grub/themes/ranitax/*
+  # Arranque gráfico (lo activa el instalador con plymouth-set-default-theme).
+  local p="$pkgdir/usr/share/plymouth/themes/ranitax"
+  install -Dm644 -t "$p" root/usr/share/plymouth/themes/ranitax/ranitax.{plymouth,script}
+  install -Dm644 -t "$p" art/plymouth/{rana,rana-guino,anillo}.png
 }
