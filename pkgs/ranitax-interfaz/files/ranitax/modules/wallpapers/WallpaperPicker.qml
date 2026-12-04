@@ -15,6 +15,7 @@ PanelWindow {
     readonly property bool open: Shell.wallpapersOpen
     property real progress: 0
     property var walls: []
+    property int omittedCount: 0
 
     visible: open || progress > 0.001
     screen: Wm.screen
@@ -30,32 +31,57 @@ PanelWindow {
         anim.duration = open ? 420 : 190;
         anim.easing.type = open ? Easing.OutBack : Easing.InCubic;
         anim.restart();
-        if (open) lister.running = true;
+        if (open) reloadWalls();
     }
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.15 }
 
     readonly property string current: Settings.appearance.wallpaper
     readonly property string sysDir: "/usr/share/backgrounds/ranitax"
     readonly property var custom: Settings.appearance.customWallpapers ?? []
-    onCustomChanged: if (open) lister.running = true
+    readonly property var dirs: Settings.appearance.wallpaperDirs ?? []
+    readonly property bool workshopOn: Settings.appearance.workshopEnabled ?? true
+    onCustomChanged: if (open) reloadWalls()
+    onDirsChanged: if (open) reloadWalls()
+    onWorkshopOnChanged: if (open) reloadWalls()
 
-    // fondos del sistema + ~/Imágenes/Fondos (si existe) + los propios que elegiste (quedan guardados)
-    Process {
-        id: lister
-        // primero tus fondos propios, después los de Quantum
-        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(win.custom).concat([win.sysDir, Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax",
-                  (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/animados",
-                  Quickshell.env("HOME") + "/Imágenes/Fondos", Quickshell.env("HOME") + "/Pictures/Wallpapers"])
-        stdout: StdioCollector {
-            onStreamFinished: win.walls = text.trim().split("\n").filter(s => s.length)
-        }
+    function reloadWalls(): void {
+        lister.command = Settings.wallIndexCommand();
+        lister.running = true;
     }
 
-    function thumb(path: string): string {
-        // miniatura pre-generada si existe (thumbs/<nombre>.jpg), si no la imagen misma
-        const dir = path.substring(0, path.lastIndexOf("/"));
-        const name = path.substring(path.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "");
-        return "file://" + dir + "/thumbs/" + name + ".jpg";
+    // Índice unificado (ranitax-fondos-indice: sistema + carpetas + Steam Workshop video)
+    Process {
+        id: lister
+        property string buf: ""
+        stdout: StdioCollector { onStreamFinished: lister.buf = text }
+        onExited: (code) => {
+            if (code === 0) {
+                const parsed = Settings.parseWallIndex(buf);
+                win.walls = parsed.items;
+                win.omittedCount = parsed.omitted;
+            } else {
+                fallbackLister.running = true;
+            }
+        }
+    }
+    // Respaldo si ranitax-fondos-indice aún no está instalado en el sistema
+    Process {
+        id: fallbackLister
+        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(win.custom).concat(win.dirs).concat([
+            win.sysDir, Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax",
+            (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/animados",
+            Quickshell.env("HOME") + "/Imágenes/Fondos", Quickshell.env("HOME") + "/Pictures/Wallpapers"
+        ])
+        stdout: StdioCollector {
+            onStreamFinished: {
+                win.walls = text.trim().split("\n").filter(s => s.length).map(p => ({
+                    origin: win.custom.indexOf(p) >= 0 ? "propio" : "sistema",
+                    path: p, preview: "", title: p.substring(p.lastIndexOf("/") + 1),
+                    kind: Settings.isAnimated(p) ? "video" : "imagen"
+                }));
+                win.omittedCount = 0;
+            }
+        }
     }
 
     MouseArea {
@@ -91,6 +117,12 @@ PanelWindow {
                 spacing: 10
                 Icon { text: "wallpaper"; size: 22; fill: 1; color: Theme.primary }
                 Txt { text: "Fondo de pantalla"; font.weight: Font.Bold; font.pixelSize: Theme.textLarge }
+                Txt {
+                    visible: win.omittedCount > 0
+                    text: "· " + win.omittedCount + " escena/web omitidos"
+                    color: Theme.fgMuted
+                    font.pixelSize: Theme.textSmall
+                }
                 Item { Layout.fillWidth: true }
                 // claro / oscuro
                 Rectangle {
@@ -179,9 +211,12 @@ PanelWindow {
                         model: win.walls
                         Rectangle {
                             id: tile
-                            required property string modelData
+                            required property var modelData
                             required property int index
-                            readonly property bool on: modelData === win.current
+                            readonly property string wallPath: modelData.path
+                            readonly property bool on: wallPath === win.current
+                            readonly property string previewUrl: Settings.wallPreviewUrl(modelData)
+                            readonly property bool gifPreview: Settings.isGifPath(modelData.preview || "")
                             width: 240; height: 140; radius: 18
                             color: Theme.surfaceHigh
                             border.width: on ? 3 : 0
@@ -195,17 +230,41 @@ PanelWindow {
                                 id: th
                                 anchors.fill: parent
                                 anchors.margins: tile.on ? 3 : 0
-                                source: win.thumb(tile.modelData)
-                                sourceSize: Qt.size(480, 280)
+                                source: tile.previewUrl
+                                sourceSize: Qt.size(480, 270)
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
-                                onStatusChanged: if (status === Image.Error) source = Settings.wallThumbFallback(tile.modelData)
+                                cache: false
+                                onStatusChanged: if (status === Image.Error) source = Settings.wallThumbFallback(tile.wallPath)
+                            }
+                            // GIF de Workshop solo se anima en hover para no disparar la CPU
+                            Loader {
+                                anchors.fill: parent
+                                anchors.margins: tile.on ? 3 : 0
+                                active: tile.gifPreview && tileArea.containsMouse && win.open
+                                sourceComponent: AnimatedImage {
+                                    source: tile.previewUrl
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    cache: false
+                                    playing: true
+                                }
                             }
                             Rectangle {
-                                visible: Settings.isAnimated(tile.modelData)
+                                visible: tile.modelData.kind === "video" || Settings.isAnimated(tile.wallPath)
                                 anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 10
-                                width: 30; height: 30; radius: 15; color: Qt.rgba(0, 0, 0, 0.55)
-                                Icon { anchors.centerIn: parent; text: "play_circle"; size: 20; fill: 1; color: "white" }
+                                width: badgeRow.implicitWidth + 14; height: 26; radius: 13; color: Qt.rgba(0, 0, 0, 0.58)
+                                Row {
+                                    id: badgeRow; anchors.centerIn: parent; spacing: 4
+                                    Icon { anchors.verticalCenter: parent.verticalCenter; text: "play_circle"; size: 16; fill: 1; color: "white" }
+                                    Txt {
+                                        visible: tile.modelData.origin === "workshop"
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: tile.modelData.title || "Workshop"
+                                        font.pixelSize: Theme.textSmall - 1; font.weight: Font.Bold; color: "white"
+                                        elide: Text.ElideRight; width: Math.min(implicitWidth, 140)
+                                    }
+                                }
                             }
                             Rectangle {
                                 visible: tile.on
@@ -218,11 +277,11 @@ PanelWindow {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Settings.set("appearance", "wallpaper", tile.modelData)
+                                onClicked: Settings.set("appearance", "wallpaper", tile.wallPath)
                             }
                             // los fondos propios se pueden quitar de la lista (el archivo no se borra)
                             Rectangle {
-                                readonly property bool mine: win.custom.indexOf(tile.modelData) >= 0
+                                readonly property bool mine: win.custom.indexOf(tile.wallPath) >= 0
                                 visible: mine && !tile.on && (tileArea.containsMouse || rmArea.containsMouse)
                                 anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10
                                 width: 30; height: 30; radius: 15
@@ -231,7 +290,7 @@ PanelWindow {
                                 MouseArea {
                                     id: rmArea
                                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                    onClicked: Settings.forgetWallpaper(tile.modelData)
+                                    onClicked: Settings.forgetWallpaper(tile.wallPath)
                                 }
                             }
                         }

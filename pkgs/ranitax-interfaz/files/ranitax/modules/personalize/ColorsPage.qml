@@ -12,24 +12,54 @@ ColumnLayout {
 
     spacing: 16
     property var walls: []
+    property int omittedCount: 0
+    readonly property var wallDirs: Settings.appearance.wallpaperDirs ?? []
+    readonly property bool workshopOn: Settings.appearance.workshopEnabled ?? true
     readonly property var accents: ["#84B98E", "#6A5CFF", "#4FD8FF", "#3B82F6", "#22C58B", "#8BC34A", "#FFB547", "#FF8A3D", "#FF4F7B", "#E040FB", "#9AA0A6"]
     readonly property string accentNow: Settings.appearance.dynamicColors ? "" : String(Settings.appearance.accent).toUpperCase()
     readonly property bool customAccent: accentNow !== "" && accents.map(a => a.toUpperCase()).indexOf(accentNow) < 0
 
-    Component.onCompleted: lister.running = true
-    Process {
-        id: lister
-        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(Settings.appearance.customWallpapers ?? []).concat([Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax",
-                  (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/animados",
-                  Quickshell.env("HOME") + "/Imágenes/Fondos", Quickshell.env("HOME") + "/Pictures/Wallpapers"])
-        stdout: StdioCollector { onStreamFinished: page.walls = text.trim().split("\n").filter(s => s.length) }
+    function reloadWalls(): void {
+        lister.command = Settings.wallIndexCommand();
+        lister.running = true;
     }
 
-    function thumb(path: string): string {
-        const dir = path.substring(0, path.lastIndexOf("/"));
-        const name = path.substring(path.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "");
-        return "file://" + dir + "/thumbs/" + name + ".jpg";
+    onWallDirsChanged: reloadWalls()
+    onWorkshopOnChanged: reloadWalls()
+    Component.onCompleted: reloadWalls()
+
+    Process {
+        id: lister
+        property string buf: ""
+        stdout: StdioCollector { onStreamFinished: lister.buf = text }
+        onExited: (code) => {
+            if (code === 0) {
+                const parsed = Settings.parseWallIndex(buf);
+                page.walls = parsed.items;
+                page.omittedCount = parsed.omitted;
+            } else {
+                fallbackLister.running = true;
+            }
+        }
     }
+    Process {
+        id: fallbackLister
+        command: ["bash", "-c", Settings.wallListScript, "bash"].concat(Settings.appearance.customWallpapers ?? []).concat(page.wallDirs).concat([
+            Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax",
+            (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/animados",
+            Quickshell.env("HOME") + "/Imágenes/Fondos", Quickshell.env("HOME") + "/Pictures/Wallpapers"
+        ])
+        stdout: StdioCollector {
+            onStreamFinished: {
+                page.walls = text.trim().split("\n").filter(s => s.length).map(p => ({
+                    origin: "sistema", path: p, preview: "", title: p.substring(p.lastIndexOf("/") + 1),
+                    kind: Settings.isAnimated(p) ? "video" : "imagen"
+                }));
+                page.omittedCount = 0;
+            }
+        }
+    }
+
     // Se guarda desde el shell (al instante) y quantum-theme recalcula los colores.
     function setWallpaper(path: string): void {
         Settings.set("appearance", "wallpaper", path);
@@ -219,8 +249,11 @@ ColumnLayout {
                 model: page.walls
                 Rectangle {
                     id: tile
-                    required property string modelData
-                    readonly property bool on: modelData === Settings.appearance.wallpaper
+                    required property var modelData
+                    readonly property string wallPath: modelData.path
+                    readonly property bool on: wallPath === Settings.appearance.wallpaper
+                    readonly property string previewUrl: Settings.wallPreviewUrl(modelData)
+                    readonly property bool gifPreview: Settings.isGifPath(modelData.preview || "")
                     Layout.fillWidth: true
                     Layout.preferredHeight: width * 9 / 16
                     radius: Theme.radius
@@ -234,22 +267,40 @@ ColumnLayout {
                     Image {
                         anchors.fill: parent
                         anchors.margins: tile.on ? 3 : 0
-                        source: page.thumb(tile.modelData)
-                        sourceSize: Qt.size(400, 225)
+                        source: tile.previewUrl
+                        sourceSize: Qt.size(480, 270)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
-                        onStatusChanged: if (status === Image.Error) source = Settings.wallThumbFallback(tile.modelData)
+                        cache: false
+                        onStatusChanged: if (status === Image.Error) source = Settings.wallThumbFallback(tile.wallPath)
                     }
-                    // los fondos animados (video o GIF) llevan su etiqueta
+                    Loader {
+                        anchors.fill: parent
+                        anchors.margins: tile.on ? 3 : 0
+                        active: tile.gifPreview && wArea.containsMouse
+                        sourceComponent: AnimatedImage {
+                            source: tile.previewUrl
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: false
+                            playing: true
+                        }
+                    }
+                    // los fondos animados (video, GIF o Workshop) llevan su etiqueta
                     Rectangle {
-                        visible: Settings.isAnimated(tile.modelData)
+                        visible: tile.modelData.kind === "video" || Settings.isAnimated(tile.wallPath)
                         anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 8
                         width: animRow.implicitWidth + 16; height: 24; radius: 12
                         color: Qt.rgba(0, 0, 0, 0.55)
                         Row {
                             id: animRow; anchors.centerIn: parent; spacing: 4
                             Icon { anchors.verticalCenter: parent.verticalCenter; text: "play_circle"; size: 15; fill: 1; color: "white" }
-                            Txt { anchors.verticalCenter: parent.verticalCenter; text: "Animado"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white" }
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: tile.modelData.origin === "workshop" ? (tile.modelData.title || "Workshop") : "Animado"
+                                font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white"
+                                elide: Text.ElideRight; width: Math.min(implicitWidth, 120)
+                            }
                         }
                     }
                     Rectangle {
@@ -263,15 +314,59 @@ ColumnLayout {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: page.setWallpaper(tile.modelData)
+                        onClicked: page.setWallpaper(tile.wallPath)
                     }
                 }
             }
         }
         RowLayout {
+            Layout.fillWidth: true
             spacing: 10
             PillButton { text: "Elegir imagen o video…"; icon: "add_photo_alternate"; onClicked: wallDialog.open() }
+            PillButton { text: "Añadir carpeta…"; icon: "create_new_folder"; onClicked: dirDialog.open() }
+            Item { Layout.fillWidth: true }
             Txt { text: "También puedes usar Super + W"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+        }
+
+        // Carpetas personalizadas
+        Flow {
+            visible: page.wallDirs.length > 0
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: page.wallDirs
+                Rectangle {
+                    required property string modelData
+                    implicitWidth: dirRow.implicitWidth + 18
+                    implicitHeight: 32
+                    radius: 16
+                    color: Theme.surfaceHigh
+                    border.width: 1; border.color: Theme.alpha(Theme.fg, 0.1)
+                    RowLayout {
+                        id: dirRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Icon { text: "folder"; size: 16; color: Theme.primary }
+                        Txt { text: modelData; font.pixelSize: Theme.textSmall; elide: Text.ElideMiddle; Layout.maximumWidth: 260 }
+                        IconButton {
+                            icon: "close"; width: 22; height: 22; iconSize: 14
+                            onClicked: Settings.removeWallpaperDir(modelData)
+                        }
+                    }
+                }
+            }
+        }
+
+        OptionRow {
+            title: "Steam Workshop (Wallpaper Engine)"
+            help: page.omittedCount > 0
+                ? "Se muestran fondos de video. Se omitieron " + page.omittedCount + " de tipo escena o web no reproducibles."
+                : "Detecta automáticamente fondos de video en ~/.local/share/Steam/steamapps/workshop/content/431960/."
+            icon: "movie"
+            Toggle {
+                checked: page.workshopOn
+                onToggled: v => Settings.set("appearance", "workshopEnabled", v)
+            }
         }
     }
     FileDialog {
@@ -280,8 +375,13 @@ ColumnLayout {
         nameFilters: ["Imágenes y fondos animados (*.png *.jpg *.jpeg *.webp *.gif *.mp4 *.webm *.mkv *.mov *.m4v)"]
         onAccepted: {
             page.setWallpaper(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")));
-            lister.running = true;
+            page.reloadWalls();
         }
+    }
+    FolderDialog {
+        id: dirDialog
+        title: "Añadir carpeta de fondos"
+        onAccepted: Settings.addWallpaperDir(decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, "")))
     }
 
     // ------------------------------------------------------ íconos
