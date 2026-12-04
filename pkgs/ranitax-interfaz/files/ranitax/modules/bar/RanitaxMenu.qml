@@ -53,7 +53,9 @@ PanelWindow {
         width: Math.min(336, parent.width - 20)
         implicitHeight: col.implicitHeight + 28
         radius: Theme.radiusLarge
-        color: Theme.alpha(Theme.surface, Theme.glassOpacity("panels"))
+        color: Theme.alpha(Theme.surface, Math.max(0.95, Theme.glassOpacity("panels")))
+        border.width: 1
+        border.color: Theme.alpha(Theme.fg, 0.1)
         opacity: win.progress
         scale: 0.96 + 0.04 * win.progress
         transformOrigin: Item.TopLeft
