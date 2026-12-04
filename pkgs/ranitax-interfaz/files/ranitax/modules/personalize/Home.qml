@@ -11,7 +11,7 @@ ColumnLayout {
     spacing: 18
     signal go(string id)
 
-    readonly property var styleNames: ({ quantum: "Órbita", ranitax: "Ranitax", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
+    readonly property var styleNames: ({ quantum: "Noche", ranitax: "Ranitax", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
                                          gamer: "Gamer", minimal: "Minimal", custom: "Tu propio estilo" })
     readonly property string shapeNow: Settings.dock.shape && Settings.dock.shape !== "auto" ? Settings.dock.shape
         : !Settings.dock.floating && !Atomic.on ? "attached"
@@ -38,7 +38,7 @@ ColumnLayout {
             spacing: 6
             Txt { text: "TU ESTILO ACTUAL"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; font.letterSpacing: 1.2; color: Theme.primary }
             Txt { Layout.fillWidth: true; text: home.styleNames[Settings.ui.style] ?? Settings.ui.style; font.pixelSize: 32; font.weight: Font.Black; elide: Text.ElideRight }
-            Txt { Layout.fillWidth: true; text: Serp.on ? "Con la forma Serpantium." : Atomic.on ? "Con la forma Atomic (cristal)." : "Con la forma Caelestial."
+            Txt { Layout.fillWidth: true; text: Serp.on ? "Con la forma Compacto." : Atomic.on ? "Con la forma Cristal." : "Con la forma Estándar."
                   color: Theme.fgMuted }
             RowLayout {
                 Layout.topMargin: 10

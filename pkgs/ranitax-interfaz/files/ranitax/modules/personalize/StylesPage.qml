@@ -100,13 +100,13 @@ ColumnLayout {
     Group {
         title: "Forma del escritorio"
         help: Settings.ui.shell === "serpantium"
-            ? "Serpantium: barra de píldoras, paneles oscuros desplegables y tipografía monoespaciada."
+            ? "Compacto: barra de píldoras, paneles oscuros desplegables y tipografía monoespaciada."
             : Settings.ui.shell === "atomic"
-            ? "Atomic: paneles translúcidos con efecto de cristal sobre el fondo."
-            : "Caelestial: barra superior con menú Ranitax, dock flotante y paneles translúcidos."
+            ? "Cristal: paneles translúcidos con efecto de vidrio sobre el fondo."
+            : "Estándar: barra superior con menú Ranitax, dock flotante y paneles translúcidos."
         icon: "dashboard"
         Segmented {
-            options: [{ v: "caelestial", t: "Caelestial", i: "blur_on" }, { v: "atomic", t: "Atomic", i: "lens_blur" }, { v: "serpantium", t: "Serpantium", i: "terminal" }]
+            options: [{ v: "caelestial", t: "Estándar", i: "blur_on" }, { v: "atomic", t: "Cristal", i: "lens_blur" }, { v: "serpantium", t: "Compacto", i: "terminal" }]
             value: Settings.ui.shell
             onPicked: v => Serp.choose(v, false, false)
         }

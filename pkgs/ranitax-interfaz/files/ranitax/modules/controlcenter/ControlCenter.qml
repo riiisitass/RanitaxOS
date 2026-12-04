@@ -16,13 +16,15 @@ PanelWindow {
     readonly property bool open: Shell.controlCenterOpen
     property real progress: 0
     visible: open || progress > 0.001
-    onOpenChanged: {
-        anim.to = open ? 1 : 0;
-        anim.duration = open ? 380 : 180;
-        anim.easing.type = open ? Easing.OutBack : Easing.InCubic;
+    function runOpenAnim(v: bool): void {
+        anim.to = v ? 1 : 0;
+        anim.duration = v ? 380 : 180;
+        anim.easing.type = v ? Easing.OutBack : Easing.InCubic;
         anim.restart();
-        if (!open) win.editing = false;
+        if (!v) win.editing = false;
     }
+    Component.onCompleted: if (open) runOpenAnim(true)
+    onOpenChanged: runOpenAnim(open)
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.1 }
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
