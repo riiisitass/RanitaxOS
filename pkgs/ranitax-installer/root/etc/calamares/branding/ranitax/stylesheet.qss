@@ -1,0 +1,194 @@
+/* RanitaxOS: hoja de estilos Qt 6 para Calamares (paleta oficial). */
+
+QWidget, QMainWindow, QDialog {
+    background-color: #1a1b26;
+    color: #c0caf5;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+}
+
+QFrame, QStackedWidget, QScrollArea {
+    background-color: #1a1b26;
+    border: none;
+}
+
+QLabel {
+    background-color: transparent;
+    color: #c0caf5;
+}
+
+QGroupBox {
+    background-color: #24283b;
+    border: 1px solid #2f344d;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding: 12px 10px 10px 10px;
+    font-weight: bold;
+    color: #c0caf5;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 12px;
+    padding: 0 6px;
+    color: #84b98e;
+}
+
+QPushButton {
+    background-color: #24283b;
+    color: #c0caf5;
+    border: 1px solid #2f344d;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-weight: 600;
+    min-height: 22px;
+}
+
+QPushButton:hover {
+    background-color: #2f344d;
+    border-color: #84b98e;
+}
+
+QPushButton:pressed {
+    background-color: #3f6a4b;
+    color: #eef2ff;
+}
+
+QPushButton:default, QPushButton[default="true"] {
+    background-color: #84b98e;
+    color: #1a1b26;
+    border: 1px solid #84b98e;
+}
+
+QPushButton:default:hover, QPushButton[default="true"]:hover {
+    background-color: #9cc9a4;
+    border-color: #9cc9a4;
+}
+
+QPushButton:disabled {
+    background-color: #24283b;
+    color: #565f89;
+    border-color: #24283b;
+}
+
+QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox {
+    background-color: #24283b;
+    color: #c0caf5;
+    border: 1px solid #2f344d;
+    border-radius: 8px;
+    padding: 6px 10px;
+    selection-background-color: #84b98e;
+    selection-color: #1a1b26;
+}
+
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus {
+    border: 1px solid #84b98e;
+}
+
+QComboBox {
+    background-color: #24283b;
+    color: #c0caf5;
+    border: 1px solid #2f344d;
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+QComboBox:hover, QComboBox:focus {
+    border-color: #84b98e;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #24283b;
+    color: #c0caf5;
+    border: 1px solid #2f344d;
+    selection-background-color: rgba(132, 185, 142, 0.35);
+    selection-color: #eef2ff;
+    outline: none;
+}
+
+QListView, QTreeView, QTableView {
+    background-color: #24283b;
+    alternate-background-color: #24283b;
+    color: #c0caf5;
+    border: 1px solid #2f344d;
+    border-radius: 8px;
+    padding: 4px;
+    outline: none;
+}
+
+QListView::item, QTreeView::item {
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+QListView::item:hover, QTreeView::item:hover {
+    background-color: #2f344d;
+}
+
+QListView::item:selected, QTreeView::item:selected {
+    background-color: rgba(132, 185, 142, 0.35);
+    color: #eef2ff;
+}
+
+QCheckBox, QRadioButton {
+    spacing: 8px;
+    color: #c0caf5;
+    background-color: transparent;
+}
+
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    background-color: #24283b;
+    border: 2px solid #565f89;
+}
+
+QCheckBox::indicator {
+    border-radius: 4px;
+}
+
+QRadioButton::indicator {
+    border-radius: 9px;
+}
+
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+    background-color: #84b98e;
+    border-color: #84b98e;
+}
+
+QProgressBar {
+    background-color: #24283b;
+    color: #c0caf5;
+    border: 1px solid #2f344d;
+    border-radius: 7px;
+    text-align: center;
+    min-height: 14px;
+}
+
+QProgressBar::chunk {
+    background-color: #84b98e;
+    border-radius: 6px;
+}
+
+QScrollBar:vertical {
+    background-color: #1a1b26;
+    width: 8px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #2f344d;
+    border-radius: 4px;
+    min-height: 28px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #565f89;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+    height: 0px;
+}

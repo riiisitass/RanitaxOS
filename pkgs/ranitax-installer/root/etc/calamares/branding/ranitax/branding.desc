@@ -13,7 +13,7 @@ navigation: widget
 strings:
     productName:         "RanitaxOS"
     shortProductName:    "RanitaxOS"
-    version:             "fase 1"
+    version:             "2.0"
     shortVersion:        "fase 1"
     versionedName:       "RanitaxOS"
     shortVersionedName:  "RanitaxOS"
