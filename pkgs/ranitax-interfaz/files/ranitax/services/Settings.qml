@@ -91,9 +91,9 @@ Singleton {
     readonly property string frogWall: sysWalls + "/charca.png"
     // Fondo que va con cada estilo (el mismo de su vista previa en la bienvenida); los demás, la nebulosa.
     readonly property var styleWalls: ({
-        minimal: sysWalls + "/animados/montanas.mp4",
+        minimal: sysWalls + "/minimal.png",
         muelle: sysWalls + "/animados/aurora.mp4",
-        clasico: sysWalls + "/serpantium.jpg"
+        clasico: sysWalls + "/glass.png"
     })
 
     // Valores de fábrica de todo lo visual (= estilo «Órbita», el original de Quantum). Los estilos se

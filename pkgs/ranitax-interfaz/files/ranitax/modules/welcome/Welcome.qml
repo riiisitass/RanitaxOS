@@ -279,8 +279,8 @@ PanelWindow {
     }
 
     // ---------------------------------------------------------------- paso 2: colores y fondo
-    readonly property var walls: [wallDir + "/charca.png", wallDir + "/animados/nebulosa.mp4", wallDir + "/animados/montanas.mp4",
-                                  wallDir + "/biblioteca.jpg", wallDir + "/lirios.png", wallDir + "/animados/aurora.mp4"]
+    readonly property var walls: [wallDir + "/charca.png", wallDir + "/noche.png", wallDir + "/glass.png",
+                                  wallDir + "/minimal.png", wallDir + "/animados/nebulosa.mp4", wallDir + "/animados/aurora.mp4"]
     readonly property var accents: ["#6A5CFF", "#2F7BFF", "#14B8A6", "#22C55E", "#F59E0B", "#FF6B8B", "#E5484D"]
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
