@@ -1,13 +1,14 @@
-// RanitaxOS 2.0 — Interacciones seguras y fluidas (sin innerHTML, sin eval, CSP estricto).
+// RanitaxOS 2.0 — Interacciones seguras y simulador interactivo a 60 fps (CSP estricto).
 (function () {
   "use strict";
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
   function prefersReducedMotion() {
     return reducedMotionQuery.matches;
   }
 
-  // Barra de progreso de lectura (CSSOM --scroll-ratio, sin reflow)
+  // Barra de progreso de lectura (CSSOM --scroll-ratio)
   const progressBar = document.getElementById("scroll-progress");
   if (progressBar) {
     let ticking = false;
@@ -46,51 +47,66 @@
   const reveals = Array.from(document.querySelectorAll(".reveal"));
   if (!prefersReducedMotion() && "IntersectionObserver" in window && reveals.length) {
     document.documentElement.classList.add("js-anim");
-    const obs = new IntersectionObserver((entries) => {
+    const revealObs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-visible");
-          obs.unobserve(entry.target);
+          revealObs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
-    reveals.forEach((el) => obs.observe(el));
+    }, { threshold: 0.1 });
+    reveals.forEach((el) => revealObs.observe(el));
   }
 
-  // Estrellitas desde atrás + guiño de la ranita (CSSOM setProperty, máx. 16 partículas)
-  const SPARK_CLASSES = ["spark-c1", "spark-c2", "spark-c3", "spark-c4"];
-  function burstSparks(host, count) {
+  // Ojos de la ranita siguiendo suavemente al cursor (solo puntero fino, 1 rAF por cuadro)
+  const trackedFrogs = Array.from(document.querySelectorAll(".frog-svg")).filter(
+    (svg) => svg.querySelector(".frog-pupils")
+  );
+  if (trackedFrogs.length && finePointerQuery.matches && !prefersReducedMotion()) {
+    let ptrX = 0;
+    let ptrY = 0;
+    let eyePending = false;
+    const updateEyes = () => {
+      eyePending = false;
+      trackedFrogs.forEach((svg) => {
+        const rect = svg.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const angle = Math.atan2(ptrY - cy, ptrX - cx);
+        const dist = Math.min(1, Math.hypot(ptrX - cx, ptrY - cy) / 260);
+        const ex = (Math.cos(angle) * 4.5 * dist).toFixed(2);
+        const ey = (Math.sin(angle) * 4.0 * dist).toFixed(2);
+        svg.style.setProperty("--eye-x", ex + "px");
+        svg.style.setProperty("--eye-y", ey + "px");
+      });
+    };
+    window.addEventListener("pointermove", (ev) => {
+      ptrX = ev.clientX;
+      ptrY = ev.clientY;
+      if (!eyePending) {
+        eyePending = true;
+        window.requestAnimationFrame(updateEyes);
+      }
+    }, { passive: true });
+  }
+
+  // Estrellitas + ondas + guiño de la ranita (solo clases CSS sobre nodos pre-escritos)
+  function triggerBurst(host) {
     if (prefersReducedMotion() || !host) return;
-    const layer = host.querySelector(".spark-layer");
-    if (!layer) return;
-    const total = Math.min(16, count);
-    const rect = host.getBoundingClientRect();
-    const rx = Math.max(46, rect.width * 0.45);
-    const ry = Math.max(36, rect.height * 0.85);
-    for (let i = 0; i < total; i++) {
-      const sp = document.createElement("span");
-      sp.className = "spark " + SPARK_CLASSES[i % SPARK_CLASSES.length];
-      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
-      const dist = 0.72 + Math.random() * 0.58;
-      const dx = Math.round(Math.cos(angle) * rx * dist);
-      const dy = Math.round(Math.sin(angle) * ry * dist - 14);
-      const rot = Math.round(60 + Math.random() * 160);
-      const scale = (0.75 + Math.random() * 0.7).toFixed(2);
-      const delay = Math.round(Math.random() * 140);
-      sp.style.setProperty("--dx", dx + "px");
-      sp.style.setProperty("--dy", dy + "px");
-      sp.style.setProperty("--rot", rot + "deg");
-      sp.style.setProperty("--sc", scale);
-      sp.style.setProperty("--delay", delay + "ms");
-      sp.addEventListener("animationend", () => sp.remove(), { once: true });
-      layer.appendChild(sp);
-    }
+    host.classList.remove("is-bursting");
+    window.requestAnimationFrame(() => {
+      host.classList.add("is-bursting");
+    });
+    window.clearTimeout(host._burstTimer);
+    host._burstTimer = window.setTimeout(() => host.classList.remove("is-bursting"), 980);
   }
 
   function triggerWink(container) {
     if (prefersReducedMotion() || !container) return;
     container.classList.add("is-winking");
-    window.setTimeout(() => container.classList.remove("is-winking"), 520);
+    window.clearTimeout(container._winkTimer);
+    container._winkTimer = window.setTimeout(() => container.classList.remove("is-winking"), 560);
   }
 
   document.querySelectorAll("[data-spark-trigger]").forEach((trigger) => {
@@ -99,35 +115,146 @@
     const winkTarget = winkSelector ? document.querySelector(winkSelector) : host;
     let lastHover = 0;
 
-    trigger.addEventListener("mouseenter", () => {
-      const now = Date.now();
-      if (now - lastHover > 450) {
-        lastHover = now;
-        burstSparks(host, 10);
-        if (winkTarget && winkTarget !== host) {
-          const med = winkTarget.querySelector(".frog-medallion");
-          if (med) burstSparks(med, 8);
-        }
-        triggerWink(winkTarget);
-      }
-    });
-
-    trigger.addEventListener("click", () => {
-      burstSparks(host, 16);
+    const fire = () => {
+      triggerBurst(host);
       if (winkTarget && winkTarget !== host) {
         const med = winkTarget.querySelector(".frog-medallion");
-        if (med) burstSparks(med, 12);
+        if (med) triggerBurst(med);
       }
       triggerWink(winkTarget);
+    };
+
+    trigger.addEventListener("mouseenter", () => {
+      const now = Date.now();
+      if (now - lastHover > 550) {
+        lastHover = now;
+        fire();
+      }
     });
+
+    trigger.addEventListener("click", fire);
   });
 
-  document.querySelectorAll(".frog-medallion").forEach((med) => {
-    med.addEventListener("click", () => {
-      burstSparks(med, 14);
-      triggerWink(med);
+  // Simulador interactivo a 60 fps (#simulador)
+  const simSection = document.getElementById("simulador");
+  const simStage = document.getElementById("sim-stage");
+  const simBtns = Array.from(document.querySelectorAll("[data-sim-scene]"));
+  const simPauseBtn = document.querySelector("[data-sim-pausa]");
+  const simCaption = document.getElementById("sim-caption");
+  const simGameBtns = Array.from(document.querySelectorAll("[data-sim-gamemode]"));
+  const simGameLbl = document.getElementById("sim-gamemode-label");
+  const simPersSwitch = document.getElementById("sim-pers-switch");
+  const simPersBtns = Array.from(document.querySelectorAll("[data-pers-btn]"));
+
+  if (simStage && simBtns.length) {
+    const scenes = simBtns.map((b) => b.getAttribute("data-sim-scene"));
+    let sceneIdx = 0;
+    let userPaused = prefersReducedMotion();
+    let inView = false;
+    let simTimer = 0;
+
+    function setScene(name) {
+      const i = scenes.indexOf(name);
+      if (i >= 0) sceneIdx = i;
+      const currentName = scenes[sceneIdx];
+      simStage.setAttribute("data-escena", currentName);
+      simBtns.forEach((b, idx) => {
+        const active = idx === sceneIdx;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      if (simCaption) {
+        const cap = simBtns[sceneIdx].getAttribute("data-sim-cap") || "";
+        if (cap) simCaption.textContent = cap;
+      }
+      if (simPersSwitch) {
+        simPersSwitch.hidden = currentName !== "personalizar";
+      }
+    }
+
+    function updatePauseLabel() {
+      if (!simPauseBtn) return;
+      simPauseBtn.setAttribute("aria-pressed", String(userPaused));
+      simPauseBtn.textContent = userPaused ? "Reanudar ciclo" : "Pausar ciclo";
+    }
+
+    function stopCycle() {
+      if (simTimer) {
+        window.clearInterval(simTimer);
+        simTimer = 0;
+      }
+    }
+
+    function syncCycle() {
+      stopCycle();
+      if (userPaused || !inView || document.hidden || prefersReducedMotion()) return;
+      simTimer = window.setInterval(() => {
+        setScene(scenes[(sceneIdx + 1) % scenes.length]);
+      }, 4500);
+    }
+
+    simBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setScene(btn.getAttribute("data-sim-scene"));
+        syncCycle();
+      });
     });
-  });
+
+    document.querySelectorAll("[data-sim-jump]").forEach((el) => {
+      el.addEventListener("click", () => {
+        setScene(el.getAttribute("data-sim-jump"));
+        syncCycle();
+      });
+    });
+
+    if (simPauseBtn) {
+      updatePauseLabel();
+      simPauseBtn.addEventListener("click", () => {
+        userPaused = !userPaused;
+        updatePauseLabel();
+        syncCycle();
+      });
+    }
+
+    simGameBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextOn = simStage.getAttribute("data-gamemode") !== "on";
+        simStage.setAttribute("data-gamemode", nextOn ? "on" : "off");
+        simGameBtns.forEach((b) => b.setAttribute("aria-pressed", String(nextOn)));
+        if (simGameLbl) simGameLbl.textContent = nextOn ? "Activo" : "Apagado";
+        if (simStage.getAttribute("data-escena") === "splash") {
+          setScene("menu");
+          syncCycle();
+        }
+      });
+    });
+
+    simPersBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vista = btn.getAttribute("data-pers-btn") || "estilos";
+        simStage.setAttribute("data-pers-vista", vista);
+        simPersBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      });
+    });
+
+    if (simSection && "IntersectionObserver" in window) {
+      const simObs = new IntersectionObserver((entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        syncCycle();
+      }, { threshold: 0.25 });
+      simObs.observe(simSection);
+    } else {
+      inView = true;
+      syncCycle();
+    }
+
+    document.addEventListener("visibilitychange", syncCycle);
+    setScene(prefersReducedMotion() ? "menu" : "splash");
+  }
 
   // Showcase interactivo (#nuevo)
   const tabs = Array.from(document.querySelectorAll("[data-showcase] .tab-btn"));
