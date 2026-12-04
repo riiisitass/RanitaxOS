@@ -196,13 +196,13 @@ PanelWindow {
         }
     }
 
-    // ayuda abajo
+    // ayuda abajo (por encima del dock para no superponerse)
     Txt {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 40
+        anchors.bottomMargin: 96
         text: "← → para elegir · Enter para confirmar · Esc para volver"
-        color: Theme.alpha("white", 0.45)
+        color: Theme.alpha("white", 0.55)
         opacity: win.stage(5)
     }
 }
