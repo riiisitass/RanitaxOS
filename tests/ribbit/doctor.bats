@@ -115,6 +115,16 @@ Boot0000* Windows Boot Manager	HD()"
     [[ $output == *"🟡 Steam"*"ribbit steam dgpu"* ]]
 }
 
+@test "Secure Boot desactivado y sin TPM dan amarillo y salen 0" {
+    printf '\0\0\0\0\0' > "$RIBBIT_ROOT/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+    rm -f "$RIBBIT_ROOT/dev/tpmrm0"
+    run "$RIBBIT" doctor --tsv
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [[ $output == *$'warn\tSecure Boot\t'* ]]
+    [[ $output == *$'warn\tTPM 2.0\t'* ]]
+}
+
 @test "cada línea tiene el formato emoji nombre: detalle" {
     run "$RIBBIT" doctor
     while IFS= read -r l; do

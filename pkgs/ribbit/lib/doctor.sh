@@ -109,6 +109,30 @@ cmd_doctor() {
         _doc err "Entrada EFI" "no hay entrada «RanitaxOS» (reinstala GRUB con grub-install)"
     fi
 
+    # Seguridad de arranque (informativo: nunca bloquea ni devuelve error).
+    if [[ ! -d $RIBBIT_ROOT/sys/firmware/efi ]]; then
+        _doc warn "Secure Boot" "no aplica (sin UEFI)"
+    else
+        local sb sb_file='' sb_val=''
+        for sb in "$RIBBIT_ROOT"/sys/firmware/efi/efivars/SecureBoot-*; do
+            [[ -r $sb ]] && { sb_file=$sb; break; }
+        done
+        if [[ -n $sb_file ]]; then
+            sb_val=$(od -An -tx1 -j4 -N1 "$sb_file" 2>/dev/null | tr -d ' \n')
+        fi
+        if [[ $sb_val == 01 ]]; then
+            _doc ok "Secure Boot" "activo"
+        else
+            _doc warn "Secure Boot" "desactivado (informativo; requerido para algunos anticheat)"
+        fi
+    fi
+
+    if [[ -e $RIBBIT_ROOT/dev/tpmrm0 || -d $RIBBIT_ROOT/sys/class/tpm/tpm0 ]]; then
+        _doc ok "TPM 2.0" "disponible"
+    else
+        _doc warn "TPM 2.0" "no detectado (/dev/tpmrm0 ausente)"
+    fi
+
     local vendor=''
     [[ -r $RIBBIT_ROOT/sys/class/dmi/id/sys_vendor ]] && vendor=$(<"$RIBBIT_ROOT/sys/class/dmi/id/sys_vendor")
     if [[ $vendor == *ASUS* ]]; then _doc_activo asusd.service "ASUS (asusd)"
