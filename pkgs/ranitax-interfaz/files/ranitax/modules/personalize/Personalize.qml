@@ -53,7 +53,7 @@ Scope {
                 ["flotante pegada dock forma barra", "bar", "Forma de la barra"], ["reloj hora fecha segundos 24", "bar", "Reloj"],
                 ["clima tiempo temperatura", "bar", "Clima en la barra"], ["uso pc cpu ram memoria procesador", "bar", "Uso del PC en la barra"],
                 ["mostrar escritorio minimizar todo", "bar", "Botón «Mostrar escritorio»"], ["ocultar automáticamente esconder", "bar", "Ocultar la barra"],
-                ["inicio buscar quarki botones elementos orden", "bar", "Qué aparece en la barra"], ["isla dinámica", "bar", "Isla dinámica"],
+                ["inicio buscar botones elementos orden", "bar", "Qué aparece en la barra"], ["isla dinámica", "bar", "Isla dinámica"],
                 ["fondo pantalla wallpaper imagen video", "colors", "Fondo de pantalla"], ["oscuro claro modo", "colors", "Modo claro u oscuro"],
                 ["acento color", "colors", "Color de acento"], ["íconos iconos tema carpetas", "colors", "Tema de íconos"],
                 ["vidrio desenfoque blur opacidad cristal tinte", "colors", "Efecto vidrio"], ["texto tamaño letra fuente", "colors", "Tamaño del texto"],
