@@ -110,7 +110,7 @@ PanelWindow {
              : on ? Theme.primaryContainer
              : ga.containsMouse && !win.editing ? Theme.surfaceHighest : Theme.surfaceHigh
         border.width: adding ? 1 : 0
-        border.color: Theme.alpha(Theme.fg, 0.22)
+        border.color: Theme.alpha(Theme.fg, 0.28)
         Behavior on color { ColorAnimation { duration: Theme.anim } }
 
         ColumnLayout {
@@ -122,7 +122,7 @@ PanelWindow {
                 text: gt.info.icon
                 size: 22
                 fill: gt.on ? 1 : 0
-                color: gt.on ? Theme.primaryContainerFg : gt.adding ? Theme.fgMuted : Theme.fg
+                color: gt.on ? Theme.primaryContainerFg : gt.adding ? Theme.alpha(Theme.fg, 0.85) : Theme.fg
             }
             Txt {
                 Layout.fillWidth: true
@@ -131,7 +131,7 @@ PanelWindow {
                 elide: Text.ElideRight
                 font.pixelSize: Theme.textSmall
                 font.weight: Font.DemiBold
-                color: gt.on ? Theme.primaryContainerFg : gt.adding ? Theme.fgMuted : Theme.fg
+                color: gt.on ? Theme.primaryContainerFg : gt.adding ? Theme.alpha(Theme.fg, 0.85) : Theme.fg
             }
         }
 
@@ -153,8 +153,8 @@ PanelWindow {
         // acceso a los ajustes del botón (luz nocturna → Pantalla)
         IconButton {
             visible: !!gt.info.more && !win.editing && !gt.adding
-            anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 2
-            implicitWidth: 24; implicitHeight: 24
+            anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 6
+            implicitWidth: 22; implicitHeight: 22
             icon: "chevron_right"; iconSize: 16
             iconColor: gt.on ? Theme.primaryContainerFg : Theme.fgMuted
             onClicked: win.tileMore(gt.tileId)
