@@ -45,12 +45,25 @@ tam() { identify -format '%wx%h' "$1"; }
     [ "$(ls $ART/backgrounds/thumbs/*.jpg | wc -l)" -eq "$(ls $ART/backgrounds/*.png | wc -l)" ]
 }
 
-@test "logo y rana de fastfetch usan solo colores de la paleta" {
-    # el logo y la rana tienen transparencia: se revisan sobre el fondo de la paleta
-    for n in ranitax-logo fastfetch-frog; do
-        magick $ART/$n.png -background '#1a1b26' -flatten "$BATS_TEST_TMPDIR/$n.png"
+@test "Plymouth: rana, guiño y anillo a 256x256 con transparencia" {
+    for n in rana rana-guino anillo; do
+        f=$ART/plymouth/$n.png
+        [ -f "$f" ] || { echo "falta $n.png"; return 1; }
+        [ "$(tam "$f")" = 256x256 ] || { echo "$n mide $(tam "$f")"; return 1; }
+        [ "$(identify -format '%[opaque]' "$f")" = False ] || { echo "$n no tiene transparencia"; return 1; }
     done
-    run python3 $PALCHECK "$BATS_TEST_TMPDIR/ranitax-logo.png" "$BATS_TEST_TMPDIR/fastfetch-frog.png"
+}
+
+@test "logo, fastfetch y Plymouth usan solo colores de la paleta" {
+    # tienen transparencia: se revisan sobre el fondo de la paleta
+    for n in ranitax-logo fastfetch-frog; do
+        magick "$ART/$n.png" -background '#1a1b26' -flatten "$BATS_TEST_TMPDIR/$n.png"
+    done
+    for n in rana rana-guino anillo; do
+        magick "$ART/plymouth/$n.png" -background '#1a1b26' -flatten "$BATS_TEST_TMPDIR/ply-$n.png"
+    done
+    run python3 $PALCHECK "$BATS_TEST_TMPDIR/ranitax-logo.png" "$BATS_TEST_TMPDIR/fastfetch-frog.png" \
+        "$BATS_TEST_TMPDIR/ply-rana.png" "$BATS_TEST_TMPDIR/ply-rana-guino.png" "$BATS_TEST_TMPDIR/ply-anillo.png"
     echo "$output"
     [ "$status" -eq 0 ]
 }
@@ -101,6 +114,8 @@ tam() { identify -format '%wx%h' "$1"; }
              usr/share/pixmaps/ranitax-logo.svg usr/share/pixmaps/ranitax-logo.png \
              usr/share/ranitax/fastfetch-frog.png usr/share/ranitax/sddm-bg.png \
              usr/share/ranitax/os-release \
+             usr/share/plymouth/themes/ranitax/ranitax.plymouth usr/share/plymouth/themes/ranitax/ranitax.script \
+             usr/share/plymouth/themes/ranitax/rana.png usr/share/plymouth/themes/ranitax/rana-guino.png usr/share/plymouth/themes/ranitax/anillo.png \
              usr/share/libalpm/hooks/ranitax-os-release.hook usr/share/libalpm/scripts/ranitax-os-release; do
         grep -qx "$p" <<<"$output" || { echo "falta $p"; return 1; }
     done
