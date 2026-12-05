@@ -42,7 +42,7 @@ stub() {  # <nombre> <cuerpo>
 
 @test "los programas que lanzan los menús están en depends" {
     deps=$(sed -n '/^depends=(/,/^)/p' pkgs/ranitax-desktop/PKGBUILD)
-    for p in nm-connection-editor blueman gnome-software gnome-disk-utility baobab btrfs-assistant satty cliphist \
+    for p in nm-connection-editor blueman gnome-disk-utility baobab btrfs-assistant satty cliphist \
              hyprsunset nwg-displays rofi-emoji playerctl pacman-contrib gvfs loupe celluloid papers \
              gnome-text-editor gnome-calculator file-roller; do
         grep -q "'$p'" <<<"$deps" || { echo "falta en depends: $p"; return 1; }

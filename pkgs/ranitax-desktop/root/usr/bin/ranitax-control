@@ -26,7 +26,7 @@ case $op in
     *Pantallas)         exec nwg-displays ;;
     *"Luz nocturna")    exec ranitax-nightlight toggle ;;
     *Fondo*)            exec ranitax-wallpaper ;;
-    *Tienda*)           exec gnome-software ;;
+    *Tienda*)           exec ranitax-store ;;
     *Actualizar*)       term "Actualizar RanitaxOS" "ribbit update" ;;
     *restauración)      exec btrfs-assistant ;;
     *"Uso del disco")   exec baobab ;;

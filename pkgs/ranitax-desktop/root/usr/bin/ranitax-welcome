@@ -21,7 +21,7 @@ while true; do
              -mesg "Tu escritorio está listo. Elige un primer paso o ciérralo con Esc.") || exit 0
     case $op in
         *Actualizar*)   kitty --title "Actualizar RanitaxOS" -e bash -c "ribbit update; read -rp 'Enter para cerrar…'" ;;
-        *Tienda*)       gnome-software & ;;
+        *Tienda*)       ranitax-store & ;;
         *Centro*)       ranitax-control ;;
         *atajos*)       ranitax-keys ;;
         *Bluetooth)     ranitax-bluetooth & ;;
