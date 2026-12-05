@@ -99,7 +99,7 @@ stub_gl() {
 }
 
 @test "Lutris y Heroic usan la gráfica dedicada con las claves verificadas" {
-    run python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["defaultSettings"]; assert d["nvidiaPrime"] is True and d["winePrefix"]' $SK/heroic/config.json
+    run python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["defaultSettings"]; assert d["nvidiaPrime"] is True and d["winePrefix"]; w=d["wineVersion"]; assert w["type"] == "proton" and w["bin"].endswith("/proton-cachyos-slr/proton")' $SK/heroic/config.json
     [ "$status" -eq 0 ]
     grep -A1 '^system:' $SK/lutris/system.yml | grep -q 'prefix_command: ranitax-dgpu-run'
 }
