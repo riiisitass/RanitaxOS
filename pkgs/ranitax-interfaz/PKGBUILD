@@ -5,7 +5,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=14
+pkgrel=15
 pkgdesc="Interfaz de RanitaxOS (Quickshell), adaptada de Quantum Shell"
 arch=('any')
 url="https://github.com/QuantumLinux-arch/quantum-linux"
@@ -41,11 +41,13 @@ package() {
   install -Dm755 tema/ranitax-tema "$pkgdir/usr/bin/ranitax-tema"
   install -Dm755 bin/ranitax-wm "$pkgdir/usr/bin/ranitax-wm"
   install -Dm755 bin/ranitax-centro "$pkgdir/usr/bin/ranitax-centro"
+  install -Dm755 bin/ranitax-store "$pkgdir/usr/bin/ranitax-store"
   install -Dm755 bin/ranitax-fondos-indice "$pkgdir/usr/bin/ranitax-fondos-indice"
   install -Dm755 bin/ranitax-monitor-principal "$pkgdir/usr/bin/ranitax-monitor-principal"
-  # Personalizar en el menú de apps
+  # Personalizar y Ranitax Store en el menú de apps
   install -Dm644 files/ranitax/assets/ranitax-personalize.desktop "$pkgdir/usr/share/applications/ranitax-personalize.desktop"
   install -Dm644 files/ranitax/assets/ranitax-personalize.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/ranitax-personalize.svg"
+  install -Dm644 files/ranitax/assets/ranitax-store.desktop "$pkgdir/usr/share/applications/ranitax-store.desktop"
   # Fondos de Quantum hechos con sus propios scripts (CC-BY-SA-4.0 / GPL), junto a los de RanitaxOS
   local f="$pkgdir/usr/share/backgrounds/ranitax"
   install -Dm644 -t "$f" fondos/*.jpg

@@ -158,8 +158,11 @@ ColumnLayout {
     }
 
     function sbGuide(key: string): string {
-        if (key === "desactivado")
+        if (key === "desactivado") {
+            if (page.sbText.toLowerCase().includes("ya están enroladas"))
+                return "Las llaves de RanitaxOS y Microsoft ya están enroladas. Solo falta reiniciar, entrar a la BIOS/UEFI y activar Secure Boot.";
             return "Para mantener Secure Boot encendido en dual boot con Windows: entra a la BIOS/UEFI, borra las llaves de fábrica para activar el Modo de configuración (Setup Mode) y vuelve aquí para enrolar las llaves de RanitaxOS conservando las de Microsoft.";
+        }
         if (key === "modo-setup")
             return "El firmware está en Setup Mode. Al activar se enrolan las llaves de RanitaxOS junto con las de Microsoft (sbctl enroll-keys -m) para que Windows y el firmware del equipo sigan arrancando.";
         if (key === "activo-propio")
@@ -556,7 +559,7 @@ ColumnLayout {
                 Txt {
                     Layout.fillWidth: true
                     visible: page.sbText !== ""
-                    text: page.sbText
+                    text: page.sbText ? page.sbText.charAt(0).toUpperCase() + page.sbText.slice(1) : ""
                     font.weight: Font.DemiBold
                     wrapMode: Text.WordWrap
                 }

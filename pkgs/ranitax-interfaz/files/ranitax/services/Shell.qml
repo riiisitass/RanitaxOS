@@ -19,6 +19,7 @@ Singleton {
     property bool dashboardZoneHovered: false
     property bool wallpapersOpen: false
     property bool personalizeOpen: false
+    property bool storeOpen: false
     property bool ranitaxMenuOpen: false
     property bool gameMode: false
     // El centro de control mostrando la lista de redes Wi-Fi
@@ -127,10 +128,15 @@ Singleton {
         lockRequested();
     }
 
-    // Personalizar es una ventana normal: abrirla no cierra ni la cierran los paneles.
+    // Personalizar y Ranitax Store son ventanas normales: abrirlas no cierra ni las cierran los paneles.
     function personalize(): void {
         closeAll();
         personalizeOpen = !personalizeOpen;
+    }
+
+    function store(): void {
+        closeAll();
+        storeOpen = !storeOpen;
     }
 
     // Abre Personalizar directo en una página (ej. «display» desde la luz nocturna)
@@ -163,6 +169,7 @@ Singleton {
         function ranitaxMenu(): void { root.toggleRanitaxMenu(); }
         function personalize(): void { root.personalize(); }
         function personalizePage(page: string): void { root.personalizePage(page); }
+        function store(): void { root.store(); }
         function nightLight(): void { root.toggleNightLight(); }
         function snapLayouts(): void { root.snapRequested(); }
         function sound(name: string): void { Sounds.play(name); }
