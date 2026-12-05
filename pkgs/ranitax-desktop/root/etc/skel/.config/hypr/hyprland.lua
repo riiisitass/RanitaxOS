@@ -20,8 +20,14 @@ local function escala(m)
     return 1
 end
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- Monitores que se recuerdan: lo que elegiste (resolución, posición, escala) lo guarda ranitax-monitores y manda
+-- sobre la escala automática. Para volver a lo automático: ranitax-monitores olvidar
+local okm, guardados = pcall(dofile, (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/ranitax/monitores.lua")
+if not okm or type(guardados) ~= "table" then guardados = {} end
+for _, g in pairs(guardados) do pcall(hl.monitor, g) end
 local function escalar(m)
     local e = escala(m)
+    if m and m.name and guardados[m.name] then return end
     if m and m.name and e ~= 1 and m.scale ~= e then
         pcall(hl.monitor, { output = m.name, mode = "preferred", position = "auto", scale = e })
     end
@@ -191,6 +197,10 @@ hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })
 hl.bind("XF86MonBrightnessUp",   shell("brightnessUp"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", shell("brightnessDown"), { locked = true, repeating = true })
+-- Luz del teclado (portátiles con «*::kbd_backlight», como los ROG): la interfaz la sube, la baja y lo recuerda.
+hl.bind("XF86KbdBrightnessUp",   hl.dsp.exec_cmd("qs -c ranitax ipc call kbdlight up"),    { locked = true })
+hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd("qs -c ranitax ipc call kbdlight down"),  { locked = true })
+hl.bind("XF86KbdLightOnOff",     hl.dsp.exec_cmd("qs -c ranitax ipc call kbdlight cycle"), { locked = true })
 -- Música y vídeo (Spotify, navegador, Celluloid…).
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
