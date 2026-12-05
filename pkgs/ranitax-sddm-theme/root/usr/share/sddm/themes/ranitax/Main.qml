@@ -131,14 +131,14 @@ Rectangle {
         // Reloj y fecha grandes arriba.
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 4
+            spacing: 6
 
             Text {
                 id: reloj
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.texto
                 font.family: "Inter"
-                font.pixelSize: 68
+                font.pixelSize: 96
                 font.weight: Font.Light
                 text: Qt.formatTime(root.ahora, root.formatoHora)
             }
@@ -147,26 +147,26 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 16
+                font.pixelSize: 20
                 text: root.capitalizar(Qt.locale("es_CL").toString(root.ahora, "dddd, d 'de' MMMM"))
             }
         }
 
-        Item { width: 1; height: 14 }
+        Item { width: 1; height: 18 }
 
         // Avatar circular (foto real del usuario o ranita de RanitaxOS por defecto) con pulso suave.
         Item {
             id: avatarWrap
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 88
-            height: 88
+            width: 116
+            height: 116
 
             Rectangle {
                 id: halo
                 anchors.centerIn: parent
-                width: 96
-                height: 96
-                radius: 48
+                width: 126
+                height: 126
+                radius: 63
                 color: "transparent"
                 border.color: root.rana
                 border.width: 2
@@ -182,7 +182,7 @@ Rectangle {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 44
+                radius: 58
                 color: Qt.rgba(0.14, 0.16, 0.23, 0.90)
                 border.color: root.rana
                 border.width: 2
@@ -191,7 +191,7 @@ Rectangle {
                 Image {
                     id: fotoUsuario
                     anchors.fill: parent
-                    anchors.margins: 2
+                    anchors.margins: 3
                     readonly property bool esGenerico: root.iconoActual.indexOf("/faces/.face.icon") >= 0
                     source: root.iconoActual !== "" && !esGenerico ? root.iconoActual : ""
                     fillMode: Image.PreserveAspectCrop
@@ -201,8 +201,8 @@ Rectangle {
 
                 Image {
                     anchors.centerIn: parent
-                    width: 56
-                    height: 56
+                    width: 76
+                    height: 76
                     source: "avatar.png"
                     fillMode: Image.PreserveAspectFit
                     visible: !fotoUsuario.visible
@@ -214,7 +214,7 @@ Rectangle {
         // Nombre del usuario (con selector si hay más de uno).
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 12
+            spacing: 14
             visible: !root.editandoUsuario
 
             Text {
@@ -223,7 +223,7 @@ Rectangle {
                 text: "‹"
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 22
+                font.pixelSize: 24
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -236,7 +236,7 @@ Rectangle {
                 text: root.usuarioActual || "Usuario"
                 color: root.texto
                 font.family: "Inter"
-                font.pixelSize: 20
+                font.pixelSize: 24
                 font.weight: Font.DemiBold
             }
 
@@ -246,7 +246,7 @@ Rectangle {
                 text: "›"
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 22
+                font.pixelSize: 24
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -260,18 +260,18 @@ Rectangle {
             id: usuarioCampo
             visible: root.editandoUsuario
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 290
-            height: 42
+            width: 350
+            height: 50
             text: userModel.lastUser
             placeholderText: "Usuario"
             color: root.texto
             placeholderTextColor: root.apagado
             font.family: "Inter"
-            font.pixelSize: 15
-            leftPadding: 18
-            rightPadding: 18
+            font.pixelSize: 16
+            leftPadding: 20
+            rightPadding: 20
             background: Rectangle {
-                radius: 21
+                radius: 25
                 color: Qt.rgba(0.10, 0.11, 0.16, 0.76)
                 border.color: usuarioCampo.activeFocus ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.25)
                 border.width: usuarioCampo.activeFocus ? 2 : 1
@@ -284,8 +284,8 @@ Rectangle {
         Item {
             id: pildoraWrap
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 290
-            height: 44
+            width: 350
+            height: 52
 
             property real offsetX: 0
             SequentialAnimation {
@@ -307,12 +307,12 @@ Rectangle {
                 color: root.texto
                 placeholderTextColor: root.apagado
                 font.family: "Inter"
-                font.pixelSize: 15
-                leftPadding: 18
-                rightPadding: 48
+                font.pixelSize: 16
+                leftPadding: 20
+                rightPadding: 56
                 focus: true
                 background: Rectangle {
-                    radius: 22
+                    radius: 26
                     color: Qt.rgba(0.10, 0.11, 0.16, 0.78)
                     border.color: clave.activeFocus ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.25)
                     border.width: clave.activeFocus ? 2 : 1
@@ -324,13 +324,13 @@ Rectangle {
                 Button {
                     id: enviarBtn
                     anchors.right: parent.right
-                    anchors.rightMargin: 5
+                    anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 34
-                    height: 34
+                    width: 40
+                    height: 40
                     hoverEnabled: true
                     background: Rectangle {
-                        radius: 17
+                        radius: 20
                         color: root.rana
                         opacity: enviarBtn.pressed ? 0.78 : (enviarBtn.hovered ? 1.0 : 0.90)
                     }
@@ -338,7 +338,7 @@ Rectangle {
                         text: "→"
                         color: root.fondo
                         font.family: "Inter"
-                        font.pixelSize: 16
+                        font.pixelSize: 18
                         font.weight: Font.Bold
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -354,7 +354,7 @@ Rectangle {
             text: root.editandoUsuario ? "Volver a la cuenta" : "Cambiar de usuario"
             color: cambioArea.containsMouse ? root.rana : root.texto2
             font.family: "Inter"
-            font.pixelSize: 13
+            font.pixelSize: 15
             MouseArea {
                 id: cambioArea
                 anchors.fill: parent
