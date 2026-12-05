@@ -148,10 +148,14 @@ PanelWindow {
         // Se abre desde la barra de tareas, como el menú Inicio de Windows 11 (arriba si la barra está arriba)
         property real enter: 0
         readonly property bool fromTop: !Serp.on && Settings.dock.position === "top"
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: fromTop ? 78 : parent.height - height - 78
-        width: Math.min(720, parent.width - 40)
-        height: Math.min(640, parent.height - 78 - 70)
+        // Personalizar → Menú Inicio: center (tarjeta sobre la barra) · corner (desde la esquina, como Windows 10)
+        // · full (pantalla completa). En el portapapeles (Super + V) siempre la tarjeta.
+        readonly property string style: win.clipMode ? "center" : (Settings.layout.launcher || "center")
+        readonly property bool full: style === "full"
+        x: full ? 40 : style === "corner" ? 12 : Math.round((parent.width - width) / 2)
+        y: full ? (fromTop ? 78 : 40) : fromTop ? 78 : parent.height - height - 78
+        width: full ? parent.width - 80 : style === "corner" ? Math.min(560, parent.width - 24) : Math.min(720, parent.width - 40)
+        height: full ? parent.height - 78 - 40 - (fromTop ? 0 : 38) : Math.min(640, parent.height - 78 - 70)
         color: Theme.alpha(Theme.surface, Theme.glassOpacity("panels"))
         opacity: Math.min(1, enter * 1.3)
         scale: 0.96 + 0.04 * enter
@@ -493,6 +497,8 @@ PanelWindow {
                           f: () => { Desktop.pinApp(win.menuApp.id); Shell.launcherOpen = false; } },
                         { i: appMenu.pinned ? "keep_off" : "keep", t: appMenu.pinned ? "Quitar de la barra" : "Fijar en la barra",
                           f: () => Wm.togglePin(win.menuApp.id) },
+                        { i: "visibility_off", t: "Quitar del menú",
+                          f: () => Apps.hide(win.menuApp.id) },
                     ]
                     Rectangle {
                         id: amRow
@@ -500,7 +506,7 @@ PanelWindow {
                         width: amCol.width; height: 38; radius: Theme.radiusSmall
                         color: amArea.containsMouse ? Theme.surfaceHigh : "transparent"
                         Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; text: amRow.modelData.i; size: 19; color: Theme.fgMuted }
-                        Txt { x: 42; anchors.verticalCenter: parent.verticalCenter; text: amRow.modelData.t }
+                        Txt { x: 42; width: parent.width - 50; anchors.verticalCenter: parent.verticalCenter; text: amRow.modelData.t; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
                         MouseArea {
                             id: amArea
                             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

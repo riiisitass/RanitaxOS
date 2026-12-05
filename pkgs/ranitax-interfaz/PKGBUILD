@@ -5,7 +5,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=18
+pkgrel=19
 pkgdesc="Interfaz de RanitaxOS (Quickshell), adaptada de Quantum Shell"
 arch=('any')
 url="https://github.com/QuantumLinux-arch/quantum-linux"
@@ -14,6 +14,7 @@ depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimed
          'hyprland' 'python' 'pacman-contrib' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
          'networkmanager' 'bluez' 'upower' 'power-profiles-daemon' 'pipewire' 'wireplumber'
          'brightnessctl' 'cliphist' 'wl-clipboard' 'pam' 'kitty' 'thunar' 'mission-center'
+         'udisks2' 'xdg-user-dirs' 'flatpak' 'util-linux'
          'adw-gtk-theme' 'hicolor-icon-theme' 'papirus-icon-theme' 'whitesur-icon-theme' 'bibata-cursor-theme-bin')
 optdepends=('matugen: colores tomados del fondo de pantalla'
             'xorg-xrandr: monitor principal también para los juegos de XWayland')
@@ -44,10 +45,17 @@ package() {
   install -Dm755 bin/ranitax-store "$pkgdir/usr/bin/ranitax-store"
   install -Dm755 bin/ranitax-fondos-indice "$pkgdir/usr/bin/ranitax-fondos-indice"
   install -Dm755 bin/ranitax-monitor-principal "$pkgdir/usr/bin/ranitax-monitor-principal"
+  # Ideas de Quantum Linux 2.0: monitores que se recuerdan, perfiles, apps elegidas al instalar y Pasar desde Windows
+  install -Dm755 bin/ranitax-monitores "$pkgdir/usr/bin/ranitax-monitores"
+  install -Dm755 bin/ranitax-perfil "$pkgdir/usr/bin/ranitax-perfil"
+  install -Dm755 bin/ranitax-apps-pendientes "$pkgdir/usr/bin/ranitax-apps-pendientes"
+  install -Dm755 bin/ranitax-migrar "$pkgdir/usr/bin/ranitax-migrar"
+  install -Dm644 autostart/ranitax-apps-pendientes.desktop "$pkgdir/etc/xdg/autostart/ranitax-apps-pendientes.desktop"
   # Personalizar y Ranitax Store en el menú de apps
   install -Dm644 files/ranitax/assets/ranitax-personalize.desktop "$pkgdir/usr/share/applications/ranitax-personalize.desktop"
   install -Dm644 files/ranitax/assets/ranitax-personalize.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/ranitax-personalize.svg"
   install -Dm644 files/ranitax/assets/ranitax-store.desktop "$pkgdir/usr/share/applications/ranitax-store.desktop"
+  install -Dm644 files/ranitax/assets/ranitax-migrar.desktop "$pkgdir/usr/share/applications/ranitax-migrar.desktop"
   # Fuente de íconos, licencias y créditos
   install -Dm644 "$srcdir/MaterialSymbolsRounded.ttf" "$pkgdir/usr/share/fonts/ranitax/MaterialSymbolsRounded.ttf"
   install -Dm644 "$srcdir/MaterialSymbols-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/MaterialSymbols-LICENSE"

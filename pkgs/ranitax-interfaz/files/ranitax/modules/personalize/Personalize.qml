@@ -33,24 +33,28 @@ Scope {
             onVisibleChanged: if (!visible) Shell.personalizeOpen = false
 
             readonly property var pages: [
+                { id: "profile", t: "Perfil", i: "person", h: "¿Para qué usas tu PC? Trabajo y estudio, Gaming o Completo.", c: profilePage },
                 { id: "styles", t: "Estilos", i: "auto_awesome", h: "Cambia todo el escritorio con un clic.", c: stylesPage },
                 { id: "colors", t: "Fondo y colores", i: "wallpaper", h: "Fondo de pantalla, modo claro u oscuro, acento, íconos y efecto vidrio.", c: colorsPage, preview: true },
                 { id: "bar", t: "Barra de tareas", i: "dock_to_bottom", h: "Dónde va, cómo se ve y qué aparece en ella.", c: taskbarPage, preview: true },
+                { id: "launcher", t: "Menú Inicio", i: "apps", h: "Cómo sale el menú de apps y qué apps muestra.", c: launcherPage },
                 { id: "desktop", t: "Escritorio", i: "desktop_windows", h: "Íconos de archivos y apps sobre el fondo, como en Windows.", c: desktopPage },
                 { id: "windows", t: "Ventanas", i: "web_asset", h: "Esquinas, botones y animaciones de las ventanas.", c: windowsPage, preview: true },
                 { id: "lock", t: "Pantalla de bloqueo", i: "lock", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
+                { id: "modes", t: "Modos", i: "self_improvement", h: "Relajación, Concentración, Noche o los tuyos: cambian varias cosas a la vez.", c: modesPage },
                 { id: "sounds", t: "Sonidos", i: "music_note", h: "Los sonidos del sistema y su volumen.", c: soundsPage },
                 { id: "display", t: "Pantalla", i: "brightness_6", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
                 { id: "input", t: "Teclado y mouse", i: "keyboard", h: "Distribución del teclado, velocidad del mouse, desplazamiento y clics.", c: inputPage },
+                { id: "migrate", t: "Pasar desde Windows", i: "move_to_inbox", h: "Trae tus documentos, fotos, música y favoritos desde la partición de Windows.", c: migratePage },
                 { id: "health", t: "Salud del sistema", i: "health_and_safety", h: "Diagnóstico con ribbit e instantáneas de recuperación.", c: healthPage },
             ]
             // Menú lateral: tres grupos con nombres cortos (n) en vez de once entradas sueltas
             readonly property var navGroups: [
-                { t: "Apariencia", ids: ["styles", "colors", "windows", "lock"] },
-                { t: "Escritorio", ids: ["bar", "desktop", "sounds"] },
-                { t: "Sistema", ids: ["display", "input", "health"] },
+                { t: "Apariencia", ids: ["profile", "styles", "colors", "windows", "lock"] },
+                { t: "Escritorio", ids: ["bar", "launcher", "desktop", "modes", "sounds"] },
+                { t: "Sistema", ids: ["display", "input", "migrate", "health"] },
             ]
-            readonly property var navShort: ({ colors: "Fondo y colores", bar: "Barra de tareas", lock: "Bloqueo", input: "Teclado y mouse", health: "Salud" })
+            readonly property var navShort: ({ colors: "Fondo y colores", bar: "Barra de tareas", lock: "Bloqueo", input: "Teclado y mouse", health: "Salud", migrate: "Desde Windows" })
             readonly property var navModel: {
                 const out = [{ id: "home", t: "Resumen", i: "home" }];
                 for (const g of navGroups) {
@@ -122,6 +126,10 @@ Scope {
             Component { id: displayPage; DisplayPage {} }
             Component { id: inputPage; InputPage {} }
             Component { id: healthPage; HealthPage {} }
+            Component { id: profilePage; ProfilePage {} }
+            Component { id: modesPage; ModesPage {} }
+            Component { id: launcherPage; LauncherPage {} }
+            Component { id: migratePage; MigratePage {} }
 
             Shortcut { sequence: "Escape"; onActivated: { if (win.current === "home") Shell.personalizeOpen = false; else win.go("home"); } }
             Shortcut { sequence: "Alt+Left"; onActivated: win.go("home") }

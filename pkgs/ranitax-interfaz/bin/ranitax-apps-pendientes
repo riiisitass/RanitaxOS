@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Primer inicio: instala las apps de Flathub que se eligieron en el instalador («Tus apps») y quedaron para después
+# (~/.local/state/ranitax/apps-pendientes, «id<TAB>nombre» por línea; lo escribe el job ranitaxapps de Calamares).
+# Usa ribbit tienda (Flatpak del sistema; polkit autoriza a wheel). Espera a que haya internet, avisa al empezar y al
+# terminar, y deja en la lista solo lo que falló (se reintenta en el próximo inicio). Lo lanza /etc/xdg/autostart.
+# Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
+set -u
+estado="${XDG_STATE_HOME:-$HOME/.local/state}/ranitax"
+lista="$estado/apps-pendientes"
+[[ -s $lista ]] || exit 0
+exec 9>"$estado/apps-pendientes.lock"
+flock -n 9 || exit 0
+avisar() { notify-send -a RanitaxOS -i system-software-install -h string:x-ranitax-icon:download "$@" 2>/dev/null || true; }
+
+# hasta 10 minutos esperando la red
+for _ in $(seq 1 60); do
+    [[ $(nmcli -t networking connectivity 2>/dev/null) == full ]] && break
+    sleep "${RANITAX_ESPERA:-10}"
+done
+
+ids=() nombres=()
+while IFS=$'\t' read -r id nombre; do
+    [[ $id =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || continue
+    ids+=("$id") nombres+=("${nombre:-$id}")
+done < "$lista"
+((${#ids[@]})) || { rm -f "$lista"; exit 0; }
+
+avisar "Instalando tus apps" "${#ids[@]} apps que elegiste al instalar RanitaxOS. Puedes seguir usando el PC."
+fallas=()
+for i in "${!ids[@]}"; do
+    if ribbit tienda instalar flatpak "${ids[$i]}" >/dev/null 2>&1; then
+        :
+    else
+        fallas+=("${ids[$i]}"$'\t'"${nombres[$i]}")
+    fi
+done
+if ((${#fallas[@]})); then
+    printf '%s\n' "${fallas[@]}" > "$lista"
+    avisar "Algunas apps no se pudieron instalar" "Se reintentará en el próximo inicio. También puedes buscarlas en Ranitax Store."
+else
+    rm -f "$lista"
+    avisar "Tus apps están listas" "Las encuentras en el menú Inicio."
+fi
+# que aparezcan en el menú y el dock sin reiniciar la interfaz
+qs -c ranitax ipc call apps reload >/dev/null 2>&1 || true
+exit 0

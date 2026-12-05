@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Monitores que se recuerdan en RanitaxOS (Hyprland).
+
+Uso: ranitax-monitores guardar   guarda la resolución, frecuencia, posición, escala y giro actuales
+     ranitax-monitores olvidar   vuelve a la configuración automática
+
+Hyprland solo cambia los monitores mientras dura la sesión (nwg-displays, hyprctl…). La interfaz llama a
+«guardar» unos segundos después de cada cambio y hyprland.lua carga el archivo al iniciar, antes de elegir la
+escala automática: así lo que elegiste se mantiene al reiniciar.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "ranitax"
+FILE = STATE / "monitores.lua"
+NOMBRE = re.compile(r"[A-Za-z0-9._-]+")
+
+
+def monitores():
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True, check=True).stdout
+        data = json.loads(out or "[]")
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return None
+    return data if isinstance(data, list) else None
+
+
+def lua(m):
+    nombre = str(m.get("name", ""))
+    if not NOMBRE.fullmatch(nombre) or m.get("disabled"):
+        return None
+    try:
+        w, h = int(m["width"]), int(m["height"])
+        hz = float(m.get("refreshRate") or 60)
+        x, y = int(m.get("x", 0)), int(m.get("y", 0))
+        escala = round(float(m.get("scale") or 1), 4)
+        giro = int(m.get("transform") or 0)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if w <= 0 or h <= 0 or escala <= 0:
+        return None
+    return (f'    ["{nombre}"] = {{ output = "{nombre}", mode = "{w}x{h}@{hz:.2f}", '
+            f'position = "{x}x{y}", scale = {escala:g}, transform = {giro} }},')
+
+
+def guardar():
+    data = monitores()
+    if data is None:
+        print("ranitax-monitores: Hyprland no responde.", file=sys.stderr)
+        return 1
+    filas = [f for f in (lua(m) for m in data) if f]
+    if not filas:
+        print("ranitax-monitores: no hay monitores para guardar.", file=sys.stderr)
+        return 1
+    STATE.mkdir(parents=True, exist_ok=True)
+    tmp = FILE.with_suffix(".tmp")
+    tmp.write_text("-- Generado por ranitax-monitores: lo carga hyprland.lua al iniciar.\n"
+                   "-- Para volver a lo automático: ranitax-monitores olvidar\nreturn {\n"
+                   + "\n".join(filas) + "\n}\n", encoding="utf-8")
+    tmp.replace(FILE)
+    return 0
+
+
+def olvidar():
+    FILE.unlink(missing_ok=True)
+    return 0
+
+
+def main(argv):
+    if argv == ["guardar"]:
+        return guardar()
+    if argv == ["olvidar"]:
+        return olvidar()
+    print(__doc__.strip(), file=sys.stderr if argv not in (["-h"], ["--help"]) else sys.stdout)
+    return 0 if argv in (["-h"], ["--help"]) else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

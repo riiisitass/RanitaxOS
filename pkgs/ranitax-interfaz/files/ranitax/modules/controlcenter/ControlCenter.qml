@@ -58,13 +58,17 @@ PanelWindow {
         dnd: { icon: "do_not_disturb_on", title: "No molestar" },
         night: { icon: "nightlight", title: "Luz nocturna", more: true },
         game: { icon: "sports_esports", title: "Modo juego" },
+        mode: { icon: "self_improvement", title: "Modos", more: true },
+        kbd: { icon: "keyboard", title: "Luz del teclado" },
         tiling: { icon: "grid_view", title: "Mosaico" },
         dynamic: { icon: "palette", title: "Tema dinámico" },
         screenshot: { icon: "screenshot_region", title: "Captura", action: true },
         clipboard: { icon: "content_paste", title: "Portapapeles", action: true },
         wallpapers: { icon: "wallpaper", title: "Fondos", action: true },
     })
-    readonly property var allTiles: ["dark", "dnd", "night", "game", "tiling", "dynamic", "screenshot", "clipboard", "wallpapers"]
+    // «Luz del teclado» solo existe si el portátil la tiene (KbdLight.available)
+    readonly property var allTiles: ["dark", "dnd", "night", "game", "mode", "tiling", "dynamic", "kbd", "screenshot", "clipboard", "wallpapers"]
+        .filter(t => t !== "kbd" || KbdLight.available)
     readonly property var tiles: Array.from(Settings.controlCenter.tiles ?? []).filter(t => allTiles.includes(t))
     readonly property var missing: allTiles.filter(t => !tiles.includes(t))
 
@@ -74,6 +78,8 @@ PanelWindow {
         case "dnd": return Settings.notifications.dnd;
         case "night": return Settings.display.nightLight;
         case "game": return Shell.gameMode;
+        case "mode": return Modes.activeId !== "";
+        case "kbd": return KbdLight.level > 0;
         case "tiling": return Settings.windows.tiling;
         case "dynamic": return Settings.appearance.dynamicColors;
         }
@@ -85,6 +91,8 @@ PanelWindow {
         case "dnd": Settings.set("notifications", "dnd", !Settings.notifications.dnd); break;
         case "night": Shell.toggleNightLight(); break;
         case "game": Shell.setGameMode(!Shell.gameMode); break;
+        case "mode": Modes.quickToggle(); break;
+        case "kbd": KbdLight.cycle(); break;
         case "tiling": Settings.set("windows", "tiling", !Settings.windows.tiling); break;
         case "dynamic": Settings.set("appearance", "dynamicColors", !Settings.appearance.dynamicColors); break;
         // la captura de zona espera a que el panel se cierre, para no salir en la foto
@@ -95,6 +103,7 @@ PanelWindow {
     }
     function tileMore(id: string): void {
         if (id === "night") Shell.personalizePage("display");
+        if (id === "mode") Shell.personalizePage("modes");
     }
     function removeTile(id: string): void { Settings.set("controlCenter", "tiles", tiles.filter(t => t !== id)); }
     function addTile(id: string): void { Settings.set("controlCenter", "tiles", tiles.concat([id])); }
@@ -122,7 +131,8 @@ PanelWindow {
             spacing: 4
             Icon {
                 Layout.alignment: Qt.AlignHCenter
-                text: gt.info.icon
+                // el modo activo muestra su propio ícono y nombre
+                text: gt.tileId === "mode" && gt.on && Modes.active ? Modes.active.icon : gt.info.icon
                 size: 22
                 fill: gt.on ? 1 : 0
                 color: gt.on ? Theme.primaryContainerFg : gt.adding ? Theme.alpha(Theme.fg, 0.85) : Theme.fg
@@ -130,7 +140,7 @@ PanelWindow {
             Txt {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: gt.info.title
+                text: gt.tileId === "mode" && gt.on && Modes.active ? Modes.active.name : gt.info.title
                 elide: Text.ElideRight
                 font.pixelSize: Theme.textSmall
                 font.weight: Font.DemiBold

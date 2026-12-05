@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Lista de apps y búsqueda tolerante (sin tildes, por nombre, descripción y palabras clave).
 Singleton {
@@ -14,6 +15,13 @@ Singleton {
         .filter(a => !a.noDisplay)
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name, "es"))
+    // lo que muestra el menú de apps: sin las que se quitaron con clic derecho → «Quitar del menú» (siguen instaladas)
+    readonly property var hidden: Settings.ui.hiddenApps ?? []
+    readonly property var menu: hidden.length ? all.filter(a => hidden.indexOf(a.id) < 0) : all
+    function hide(id: string): void {
+        if (id && hidden.indexOf(id) < 0) Settings.setUi("hiddenApps", hidden.concat([id]));
+    }
+    function unhideAll(): void { Settings.setUi("hiddenApps", []); }
 
     function normalize(s: string): string {
         return (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -22,10 +30,10 @@ Singleton {
     function search(query: string): var {
         const q = normalize(query.trim());
         if (!q)
-            return all;
+            return menu;
         const scored = [];
-        for (let i = 0; i < all.length; i++) {
-            const app = all[i];
+        for (let i = 0; i < menu.length; i++) {
+            const app = menu[i];
             const name = normalize(app.name);
             let score = -1;
             if (name.startsWith(q))
@@ -84,5 +92,11 @@ Singleton {
                     Quickshell.execDetached(app.exec.split(/\s+/));
             }
         }
+    }
+
+    // ranitax-apps-pendientes: al terminar de instalar, que aparezcan en el menú y el dock
+    IpcHandler {
+        target: "apps"
+        function reload(): void { root.reload(); }
     }
 }

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=RanitaxOS: apps elegidas al instalar
+Comment=Instala al primer inicio las apps de «Tus apps» que quedaron pendientes
+Exec=/usr/bin/ranitax-apps-pendientes
+NoDisplay=true
+OnlyShowIn=Hyprland;
