@@ -4,7 +4,7 @@
 _pkgname="calamares"
 pkgname="$_pkgname"
 pkgver=3.4.2
-pkgrel=2.2  # RanitaxOS: dependencias añadidas y parche de particiones (ver VENDORED.md)
+pkgrel=2.3  # RanitaxOS: dependencias, parche de particiones y español completo (ver VENDORED.md)
 pkgdesc="Distribution-independent installer framework"
 url="https://codeberg.org/Calamares/calamares"
 license=("GPL-3.0-or-later")
@@ -39,6 +39,11 @@ sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc'
 prepare() {
   cd "$srcdir/$_pkgname-$pkgver"
   patch -Np1 -i "$srcdir/ranitax-particiones.patch"
+  # es_MX está traducido a medias y no recurre a es: se usa la traducción completa de es.
+  sed -i 's|<translation>minombredeusuario</translation>|<translation>nombre de usuario</translation>|' lang/calamares_es.ts
+  cp lang/calamares_es.ts lang/calamares_es_MX.ts
+  sed -i 's|language="es"|language="es_MX"|' lang/calamares_es_MX.ts
+  cp lang/python/es/LC_MESSAGES/python.po lang/python/es_MX/LC_MESSAGES/python.po
 }
 
 build() {
