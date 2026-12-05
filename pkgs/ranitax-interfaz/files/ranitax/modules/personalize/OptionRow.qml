@@ -16,17 +16,17 @@ RowLayout {
     visible: !advanced || Settings.ui.advanced
     opacity: enabled ? 1 : 0.45
     Layout.fillWidth: true
-    spacing: 14
+    spacing: 16
 
     Rectangle {
         visible: root.icon !== ""
-        implicitWidth: 38; implicitHeight: 38; radius: 12
+        implicitWidth: 40; implicitHeight: 40; radius: 12
         color: Theme.alpha(Theme.primary, 0.12)
         Icon { anchors.centerIn: parent; text: root.icon; size: 20; color: Theme.primary }
     }
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 1
+        spacing: 4
         Txt { Layout.fillWidth: true; text: root.title; font.weight: Font.DemiBold }
         Txt {
             visible: root.help !== ""
@@ -35,7 +35,9 @@ RowLayout {
             color: Theme.fgMuted
             font.pixelSize: Theme.textSmall
             wrapMode: Text.WordWrap
-            elide: Text.ElideNone
+            lineHeight: 1.25
+            maximumLineCount: 3
+            elide: Text.ElideRight
         }
     }
     Item {

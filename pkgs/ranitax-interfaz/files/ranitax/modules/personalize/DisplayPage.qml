@@ -37,20 +37,20 @@ ColumnLayout {
             Rectangle {
                 anchors.fill: parent
                 gradient: Gradient {
-                    GradientStop { position: 0; color: "#4FD8FF" }
-                    GradientStop { position: 0.55; color: "#6A5CFF" }
-                    GradientStop { position: 1; color: "#B14DFF" }
+                    GradientStop { position: 0; color: Theme.brandIndigo }
+                    GradientStop { position: 0.55; color: Theme.primaryContainer }
+                    GradientStop { position: 1; color: Theme.surfaceHighest }
                 }
             }
-            Rectangle { x: parent.width * 0.68; y: parent.height * 0.16; width: parent.height * 0.26; height: width; radius: width / 2; color: "#FFE37A" }
+            Rectangle { x: parent.width * 0.68; y: parent.height * 0.16; width: parent.height * 0.26; height: width; radius: width / 2; color: Theme.tertiary }
             Rectangle {
                 y: parent.height * 0.62; width: parent.width; height: parent.height * 0.38
-                gradient: Gradient { GradientStop { position: 0; color: "#2ECC8F" } GradientStop { position: 1; color: "#147A5A" } }
+                gradient: Gradient { GradientStop { position: 0; color: Theme.primary } GradientStop { position: 1; color: Theme.primaryContainer } }
             }
             Row {
-                x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; spacing: 6
-                Repeater { model: ["#FF5C5C", "#FFB547", "#FFE37A", "#4ADE80", "#38BDF8", "#A78BFA", "#FFFFFF", "#000000"]
-                    Rectangle { required property string modelData; width: 18; height: 18; radius: 5; color: modelData; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3) } }
+                x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; spacing: 8
+                Repeater { model: [Theme.error, Theme.tertiary, Theme.brandViolet, Theme.primary, Theme.brandIndigo, Theme.fg, Theme.surface]
+                    Rectangle { required property color modelData; width: 18; height: 18; radius: 4; color: modelData; border.width: 1; border.color: Theme.alpha(Theme.fg, 0.3) } }
             }
         }
         MultiEffect {

@@ -26,6 +26,22 @@ ColumnLayout {
     property string rollbackMsg: ""
     property bool rollbackError: false
 
+    // ---- Steam con gráfica dedicada (ribbit steam dgpu)
+    property bool steamConfirm: false
+    property bool steamBusy: false
+    property string steamMsg: ""
+    property bool steamErr: false
+
+    function runSteamDgpu(): void {
+        if (steamBusy) return;
+        steamConfirm = false;
+        steamBusy = true;
+        steamMsg = "";
+        steamErr = false;
+        steamProc._out = "";
+        steamProc.running = true;
+    }
+
     // ---- Secure Boot (sbctl): ribbit secureboot --tsv y activar --progreso
     property bool sbBusy: false
     property string sbKey: ""           // sin-uefi | desactivado | modo-setup | activo-propio | activo-ajeno
@@ -825,6 +841,76 @@ ColumnLayout {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // ---- Juegos y gráfica dedicada (ribbit steam dgpu)
+    Process {
+        id: steamProc
+        property string _out: ""
+        command: ["ribbit", "steam", "dgpu"]
+        stdout: StdioCollector { onStreamFinished: steamProc._out += text }
+        stderr: StdioCollector { onStreamFinished: steamProc._out += (steamProc._out ? "\n" : "") + text }
+        onExited: (code) => {
+            page.steamBusy = false;
+            page.steamErr = code !== 0;
+            const clean = steamProc._out.replace(/\x1b\[[0-9;]*m/g, "").trim();
+            page.steamMsg = clean.split(/\r?\n/).find(l => l.trim().length > 0) || (code === 0 ? "Steam configurado para usar la gráfica dedicada." : "No se pudo aplicar en este equipo.");
+        }
+    }
+
+    Group {
+        title: "Juegos y gráfica dedicada"
+        help: "Configura el lanzador de Steam para usar la GPU dedicada automáticamente en portátiles híbridos (ribbit steam dgpu)."
+        icon: "sports_esports"
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            Txt {
+                Layout.fillWidth: true
+                text: page.steamConfirm ? "¿Confirmas aplicar el perfil de gráfica dedicada a Steam?" : "Aplica las variables de PRIME/dGPU al acceso directo de Steam."
+                color: page.steamConfirm ? Theme.tertiary : Theme.fgMuted
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+            }
+            PillButton {
+                visible: !page.steamConfirm
+                icon: "memory"
+                text: page.steamBusy ? "Aplicando…" : "Configurar Steam dGPU"
+                enabled_: !page.steamBusy
+                onClicked: page.steamConfirm = true
+            }
+            PillButton {
+                visible: page.steamConfirm
+                icon: "check"
+                text: "Confirmar"
+                primary: true
+                enabled_: !page.steamBusy
+                onClicked: page.runSteamDgpu()
+            }
+            PillButton {
+                visible: page.steamConfirm
+                icon: "close"
+                text: "Cancelar"
+                onClicked: page.steamConfirm = false
+            }
+        }
+
+        Rectangle {
+            visible: page.steamMsg !== ""
+            Layout.fillWidth: true
+            implicitHeight: steamMsgTxt.implicitHeight + 20
+            radius: Theme.radiusSmall
+            color: Theme.alpha(page.steamErr ? Theme.error : Theme.primary, 0.12)
+            border.width: 1; border.color: Theme.alpha(page.steamErr ? Theme.error : Theme.primary, 0.35)
+            Txt {
+                id: steamMsgTxt
+                anchors.fill: parent; anchors.margins: 10
+                text: page.steamMsg
+                wrapMode: Text.WordWrap
+                maximumLineCount: 3
             }
         }
     }

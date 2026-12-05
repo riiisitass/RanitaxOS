@@ -8,7 +8,7 @@ import qs.components
 // dibujo y un resumen de cómo la tienes. Al tocar una tarjeta se abre esa sección.
 ColumnLayout {
     id: home
-    spacing: 18
+    spacing: 16
     signal go(string id)
 
     readonly property var styleNames: ({ quantum: "Noche", ranitax: "Ranitax", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
@@ -53,7 +53,7 @@ ColumnLayout {
     GridLayout {
         Layout.fillWidth: true
         columns: home.width > 900 ? 4 : home.width > 640 ? 3 : 2
-        columnSpacing: 14; rowSpacing: 14
+        columnSpacing: 16; rowSpacing: 16
 
         Tile {
             key: "colors"; title: "Fondo y colores"; icon: "wallpaper"
@@ -89,7 +89,7 @@ ColumnLayout {
             summary: (Settings.appearance.desktopIcons ?? true) ? "Con íconos" : "Sin íconos"
             Grid {
                 x: 14; y: 14; columns: 2; spacing: 10
-                Repeater { model: ["#4FD8FF", "#FFB04F", "#B14DFF"]; Rectangle { required property string modelData; width: 26; height: 26; radius: 7; color: Theme.alpha(modelData, 0.6) } }
+                Repeater { model: [Theme.primary, Theme.tertiary, Theme.brandIndigo]; Rectangle { required property color modelData; width: 26; height: 26; radius: 7; color: Theme.alpha(modelData, 0.65) } }
             }
         }
         Tile {
@@ -175,14 +175,15 @@ ColumnLayout {
         }
         ColumnLayout {
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: artBox.bottom
-            anchors.margins: 14; anchors.topMargin: 12
-            spacing: 3
+            anchors.margins: 12; anchors.topMargin: 12
+            spacing: 4
             RowLayout {
+                Layout.fillWidth: true
                 spacing: 8
                 Icon { text: tile.icon; size: 19; color: Theme.primary }
-                Txt { text: tile.title; font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 1 }
+                Txt { Layout.fillWidth: true; text: tile.title; font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 1 }
             }
-            Txt { Layout.fillWidth: true; text: tile.summary; color: Theme.fgMuted; font.pixelSize: Theme.textSmall + 1; elide: Text.ElideRight }
+            Txt { Layout.fillWidth: true; text: tile.summary; color: Theme.fgMuted; font.pixelSize: Theme.textSmall + 1; maximumLineCount: 1; elide: Text.ElideRight }
         }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: home.go(tile.key) }
     }
