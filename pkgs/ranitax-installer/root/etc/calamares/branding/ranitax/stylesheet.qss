@@ -15,6 +15,12 @@ QFrame, QStackedWidget, QScrollArea {
 QLabel {
     background-color: transparent;
     color: #c0caf5;
+    padding: 2px 0px;
+}
+
+QDialog QLabel, QMessageBox QLabel {
+    qproperty-wordWrap: true;
+    padding: 4px 0px;
 }
 
 QGroupBox {
@@ -48,9 +54,9 @@ QPushButton {
     color: #c0caf5;
     border: 1px solid #2f344d;
     border-radius: 8px;
-    padding: 7px 16px;
+    padding: 8px 18px;
     font-weight: 600;
-    min-height: 22px;
+    min-height: 36px;
 }
 
 QPushButton:hover {
@@ -85,7 +91,8 @@ QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox {
     color: #c0caf5;
     border: 1px solid #2f344d;
     border-radius: 8px;
-    padding: 6px 10px;
+    padding: 6px 12px;
+    min-height: 24px;
     selection-background-color: #84b98e;
     selection-color: #1a1b26;
 }
@@ -99,7 +106,8 @@ QComboBox {
     color: #c0caf5;
     border: 1px solid #2f344d;
     border-radius: 8px;
-    padding: 6px 10px;
+    padding: 6px 12px;
+    min-height: 24px;
 }
 
 QComboBox:hover, QComboBox:focus {

@@ -31,15 +31,21 @@ Item {
                 spacing: 14
 
                 Text {
+                    width: parent.width
                     color: "#84b98e"
                     font.pixelSize: 13
                     font.bold: true
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
                     text: "PREPARACIÓN PREVIA"
                 }
                 Text {
+                    width: parent.width
                     color: "#c0caf5"
                     font.pixelSize: 26
                     font.bold: true
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
                     text: "Antes de empezar"
                 }
                 Text {
