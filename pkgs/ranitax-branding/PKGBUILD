@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-branding
 pkgver=2026.12.03
-pkgrel=7
+pkgrel=8
 pkgdesc='Identidad de RanitaxOS: fondos, logo, arranque gráfico y os-release'
 arch=('any')
 url='https://ranitaxos.invalid'
