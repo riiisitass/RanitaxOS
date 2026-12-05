@@ -37,8 +37,8 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: art.bottom
         anchors.margins: 12
-        anchors.topMargin: 10
-        spacing: 1
+        anchors.topMargin: 12
+        spacing: 4
         Txt { Layout.fillWidth: true; text: root.title; font.weight: Font.Bold }
         Txt {
             visible: root.help !== ""
@@ -47,7 +47,8 @@ Rectangle {
             color: Theme.fgMuted
             font.pixelSize: Theme.textSmall
             wrapMode: Text.WordWrap
-            elide: Text.ElideNone
+            lineHeight: 1.25
+            elide: Text.ElideRight
             maximumLineCount: 2
         }
     }

@@ -471,7 +471,7 @@ Singleton {
             }
             property JsonObject dock: JsonObject {
                 // apps fijadas en la barra de tareas (ids de .desktop)
-                property var pinned: ["librewolf", "thunar", "kitty", "steam", "org.gnome.Software"]
+                property var pinned: ["librewolf", "thunar", "kitty", "steam", "ranitax-store"]
                 property bool floating: true
                 property string align: "center"          // center | left
                 property string size: "medium"           // small | medium | large

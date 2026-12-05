@@ -32,16 +32,16 @@ Scope {
             onVisibleChanged: if (!visible) Shell.personalizeOpen = false
 
             readonly property var pages: [
-                { id: "styles", t: "Estilos", h: "Cambia todo el escritorio con un clic.", c: stylesPage },
-                { id: "colors", t: "Fondo y colores", h: "Fondo de pantalla, modo claro u oscuro, acento, íconos y efecto vidrio.", c: colorsPage, preview: true },
-                { id: "bar", t: "Barra de tareas", h: "Dónde va, cómo se ve y qué aparece en ella.", c: taskbarPage, preview: true },
-                { id: "desktop", t: "Escritorio", h: "Íconos de archivos y apps sobre el fondo, como en Windows.", c: desktopPage },
-                { id: "windows", t: "Ventanas", h: "Esquinas, botones y animaciones de las ventanas.", c: windowsPage, preview: true },
-                { id: "lock", t: "Pantalla de bloqueo", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
-                { id: "sounds", t: "Sonidos", h: "Los sonidos del sistema y su volumen.", c: soundsPage },
-                { id: "display", t: "Pantalla", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
-                { id: "input", t: "Mouse y touchpad", h: "Velocidad, aceleración, desplazamiento y clics.", c: inputPage },
-                { id: "health", t: "Salud del sistema", h: "Diagnóstico con ribbit e instantáneas de recuperación.", c: healthPage },
+                { id: "styles", t: "Estilos", i: "auto_awesome", h: "Cambia todo el escritorio con un clic.", c: stylesPage },
+                { id: "colors", t: "Fondo y colores", i: "wallpaper", h: "Fondo de pantalla, modo claro u oscuro, acento, íconos y efecto vidrio.", c: colorsPage, preview: true },
+                { id: "bar", t: "Barra de tareas", i: "dock_to_bottom", h: "Dónde va, cómo se ve y qué aparece en ella.", c: taskbarPage, preview: true },
+                { id: "desktop", t: "Escritorio", i: "desktop_windows", h: "Íconos de archivos y apps sobre el fondo, como en Windows.", c: desktopPage },
+                { id: "windows", t: "Ventanas", i: "web_asset", h: "Esquinas, botones y animaciones de las ventanas.", c: windowsPage, preview: true },
+                { id: "lock", t: "Pantalla de bloqueo", i: "lock", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
+                { id: "sounds", t: "Sonidos", i: "music_note", h: "Los sonidos del sistema y su volumen.", c: soundsPage },
+                { id: "display", t: "Pantalla", i: "brightness_6", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
+                { id: "input", t: "Mouse y touchpad", i: "mouse", h: "Velocidad, aceleración, desplazamiento y clics.", c: inputPage },
+                { id: "health", t: "Salud del sistema", i: "health_and_safety", h: "Diagnóstico con ribbit e instantáneas de recuperación.", c: healthPage },
             ]
             // nombres viejos de páginas (IPC y ajustes guardados)
             readonly property var aliases: ({ "bar-old": "bar" })
@@ -106,6 +106,7 @@ Scope {
 
             Shortcut { sequence: "Escape"; onActivated: { if (win.current === "home") Shell.personalizeOpen = false; else win.go("home"); } }
             Shortcut { sequence: "Alt+Left"; onActivated: win.go("home") }
+            Shortcut { sequence: "Ctrl+F"; onActivated: { if (win.page) win.go("home"); search.forceActiveFocus(); } }
 
             // Para probar sin mouse: qs ipc call personalize page bar
             IpcHandler {
@@ -124,8 +125,8 @@ Scope {
                 RowLayout {
                     z: 10
                     Layout.fillWidth: true
-                    Layout.leftMargin: 30; Layout.rightMargin: 30; Layout.topMargin: 22; Layout.bottomMargin: 14
-                    spacing: 14
+                    Layout.leftMargin: 24; Layout.rightMargin: 24; Layout.topMargin: 20; Layout.bottomMargin: 12
+                    spacing: 12
 
                     // cerrar / minimizar / maximizar (a la izquierda o a la derecha, según Personalizar → Ventanas)
                     WindowControls {
@@ -151,10 +152,10 @@ Scope {
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 1
-                        Txt { visible: !!win.page; text: "Personalizar"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
-                        Txt { text: win.page ? win.page.t : "Personalizar"; font.pixelSize: Theme.textTitle + 6; font.weight: Font.Black }
-                        Txt { Layout.fillWidth: true; text: win.page ? win.page.h : "Elige qué quieres cambiar"; color: Theme.fgMuted; elide: Text.ElideRight }
+                        spacing: 4
+                        Txt { visible: !!win.page; Layout.fillWidth: true; text: "Personalizar"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                        Txt { Layout.fillWidth: true; text: win.page ? win.page.t : "Personalizar"; font.pixelSize: Theme.textTitle + 6; font.weight: Font.Black }
+                        Txt { Layout.fillWidth: true; text: win.page ? win.page.h : "Elige qué quieres cambiar"; color: Theme.fgMuted }
                     }
 
                     // buscador (en la portada)
@@ -176,7 +177,7 @@ Scope {
                                 selectionColor: Theme.alpha(Theme.primary, 0.4)
                                 clip: true
                                 onAccepted: if (win.results.length) win.go(win.results[0][1])
-                                Txt { visible: !search.text; anchors.verticalCenter: parent.verticalCenter
+                                Txt { visible: !search.text; width: parent.width; anchors.verticalCenter: parent.verticalCenter
                                       text: "Buscar: «transparente», «reloj», «fondo»…"; color: Theme.fgMuted }
                             }
                         }
@@ -194,50 +195,122 @@ Scope {
                     }
                 }
 
-                // ---------------------------------------------------- contenido
-                Flickable {
-                    id: flick
+                // ---------------------------------------------------- cuerpo (barra lateral + contenido)
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    contentHeight: body.implicitHeight + 40
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
+                    spacing: 0
 
-                    ColumnLayout {
-                        id: body
-                        x: 30
-                        width: flick.width - 60
-                        spacing: 18
-
-                        // vista previa en vivo, arriba de las secciones visuales
-                        MiniDesktop {
-                            visible: !!win.page && !!win.page.preview
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: visible ? 170 : 0
-                            v: Settings.visualState()
+                    // Barra lateral persistente de categorías (visible en ventanas >= 840px)
+                    Rectangle {
+                        visible: win.width >= 840
+                        Layout.preferredWidth: 216
+                        Layout.fillHeight: true
+                        color: Theme.surfaceLow
+                        Rectangle {
+                            anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
+                            width: 1; color: Theme.alpha(Theme.fg, 0.06)
                         }
-                        Loader {
-                            id: loader
-                            Layout.fillWidth: true
-                            active: win.visible
-                            sourceComponent: win.page ? win.page.c : homePage
-                            // entrada suave al cambiar de sección
-                            opacity: 0
-                            onLoaded: { flick.contentY = 0; fade.restart(); }
-                            NumberAnimation on opacity { id: fade; from: 0; to: 1; duration: Theme.anim; easing.type: Easing.OutCubic }
-                            transform: Translate { y: (1 - loader.opacity) * 14 }
+                        Flickable {
+                            anchors.fill: parent
+                            anchors.margins: 12
+                            contentHeight: navCol.implicitHeight
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+
+                            ColumnLayout {
+                                id: navCol
+                                width: parent.width
+                                spacing: 4
+
+                                Repeater {
+                                    model: [{ id: "home", t: "Resumen", i: "home" }].concat(win.pages)
+                                    Rectangle {
+                                        id: navItem
+                                        required property var modelData
+                                        readonly property bool active: win.current === modelData.id
+                                        Layout.fillWidth: true
+                                        implicitHeight: 38
+                                        radius: Theme.radiusSmall
+                                        color: active ? Theme.alpha(Theme.primary, 0.16) : (navMa.containsMouse ? Theme.surfaceHigh : "transparent")
+                                        border.width: active ? 1 : 0
+                                        border.color: Theme.alpha(Theme.primary, 0.35)
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 12; anchors.rightMargin: 12
+                                            spacing: 10
+                                            Icon {
+                                                text: navItem.modelData.i
+                                                size: 18
+                                                fill: navItem.active ? 1 : 0
+                                                color: navItem.active ? Theme.primary : Theme.fgMuted
+                                            }
+                                            Txt {
+                                                Layout.fillWidth: true
+                                                text: navItem.modelData.t
+                                                font.weight: navItem.active ? Font.Bold : Font.Medium
+                                                color: navItem.active ? Theme.fg : Theme.fgMuted
+                                            }
+                                        }
+                                        MouseArea {
+                                            id: navMa
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: win.go(navItem.modelData.id)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    // barra de desplazamiento fina
-                    Rectangle {
-                        visible: flick.contentHeight > flick.height
-                        x: flick.width - 8
-                        y: flick.contentY + flick.visibleArea.yPosition * flick.height
-                        width: 4
-                        height: flick.visibleArea.heightRatio * flick.height
-                        radius: 2
-                        color: Theme.alpha(Theme.fg, 0.25)
+                    Flickable {
+                        id: flick
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        contentHeight: body.implicitHeight + 40
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        ColumnLayout {
+                            id: body
+                            x: 24
+                            width: flick.width - 48
+                            spacing: 16
+
+                            // vista previa en vivo, arriba de las secciones visuales
+                            MiniDesktop {
+                                visible: !!win.page && !!win.page.preview
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: visible ? 170 : 0
+                                v: Settings.visualState()
+                            }
+                            Loader {
+                                id: loader
+                                Layout.fillWidth: true
+                                active: win.visible
+                                sourceComponent: win.page ? win.page.c : homePage
+                                // entrada suave al cambiar de sección
+                                opacity: 0
+                                onLoaded: { flick.contentY = 0; fade.restart(); }
+                                NumberAnimation on opacity { id: fade; from: 0; to: 1; duration: Theme.anim; easing.type: Easing.OutCubic }
+                                transform: Translate { y: (1 - loader.opacity) * 14 }
+                            }
+                        }
+
+                        // barra de desplazamiento fina
+                        Rectangle {
+                            visible: flick.contentHeight > flick.height
+                            x: flick.width - 8
+                            y: flick.contentY + flick.visibleArea.yPosition * flick.height
+                            width: 4
+                            height: flick.visibleArea.heightRatio * flick.height
+                            radius: 2
+                            color: Theme.alpha(Theme.fg, 0.25)
+                        }
                     }
                 }
             }
@@ -266,9 +339,9 @@ Scope {
                             width: resCol.width; height: 44; radius: 10
                             color: resArea.containsMouse ? Theme.surfaceHighest : "transparent"
                             Column {
-                                anchors.verticalCenter: parent.verticalCenter; x: 12
-                                Txt { text: res.modelData[2]; font.weight: Font.DemiBold }
-                                Txt { text: (win.pages.find(p => p.id === res.modelData[1])?.t ?? ""); color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                                anchors.verticalCenter: parent.verticalCenter; x: 12; width: parent.width - 24; spacing: 2
+                                Txt { width: parent.width; text: res.modelData[2]; font.weight: Font.DemiBold }
+                                Txt { width: parent.width; text: (win.pages.find(p => p.id === res.modelData[1])?.t ?? ""); color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
                             }
                             MouseArea { id: resArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: win.go(res.modelData[1]) }

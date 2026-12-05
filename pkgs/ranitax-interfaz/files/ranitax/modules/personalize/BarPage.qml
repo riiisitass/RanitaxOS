@@ -93,13 +93,13 @@ ColumnLayout {
         id: sa
         property bool dock: false
         radius: Theme.radius
-        color: "#B86A97"
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: parent.height * 0.45; radius: Theme.radius; color: "#5C2550" }
+        color: Theme.alpha(Theme.primary, 0.28)
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: parent.height * 0.45; radius: Theme.radius; color: Theme.surfaceHighest }
         Row {
             x: 8; y: 8; spacing: 4
-            Repeater { model: sa.dock ? [14, 14] : [14, 14, 46]; Rectangle { required property var modelData; width: modelData; height: 12; radius: 4; color: "#1F171D" } }
+            Repeater { model: sa.dock ? [14, 14] : [14, 14, 46]; Rectangle { required property var modelData; width: modelData; height: 12; radius: 4; color: Serp.card } }
         }
-        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 40; height: 12; radius: 4; color: "#1F171D" }
+        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 40; height: 12; radius: 4; color: Serp.card }
         Row {
             anchors.right: parent.right; anchors.rightMargin: 8; y: 8; spacing: 4
             Repeater { model: [24, 18, 12]; Rectangle { required property var modelData; width: modelData; height: 12; radius: 4; color: Serp.card } }

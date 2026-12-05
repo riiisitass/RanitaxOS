@@ -77,7 +77,7 @@ PanelWindow {
     readonly property var options: [
         { id: "windows", name: "Windows", tag: "Lo de siempre",
           desc: "Barra pegada abajo con los íconos a la izquierda. Como siempre.",
-          style: "clasico", values: { appearance: { accent: "#2F7BFF", panelOpacity: 0.95 }, layout: { style: "single" },
+          style: "clasico", values: { appearance: { panelOpacity: 0.95 }, layout: { style: "single" },
                                       dock: { floating: false, align: "left" }, windows: { corners: "sharp", animations: "fast" } } },
         { id: "ranitax", name: "Ranitax", tag: "Recomendado",
           desc: "El de la casa: verde rana, esquinas redondas y la charca de fondo.",
@@ -87,12 +87,12 @@ PanelWindow {
           style: "quantum", values: { appearance: { dynamicColors: true, wallpaper: Settings.neutralWall } } },
         { id: "macos", name: "macOS", tag: "",
           desc: "Barra arriba y un dock centrado, limpio y elegante.",
-          style: "muelle", values: { appearance: { accent: "#FF6B8B" }, layout: { style: "split", topBar: { floating: false, showApp: true } },
+          style: "muelle", values: { layout: { style: "split", topBar: { floating: false, showApp: true } },
                                      dock: { floating: true, align: "center", size: "large", showSearch: false },
                                      windows: { corners: "round", buttonsLeft: true, animations: "smooth" } } },
         { id: "minimal", name: "Minimal", tag: "",
           desc: "Claro y limpio: el dock se esconde solo.",
-          style: "minimal", values: { appearance: { mode: "light", accent: "#5B5BD6", panelOpacity: 0.92 },
+          style: "minimal", values: { appearance: { mode: "light", panelOpacity: 0.92 },
                                       layout: { topBar: { floating: true, showApp: false } },
                                       dock: { autohide: true, showSearch: false },
                                       windows: { corners: "round", animations: "smooth", openAnimation: "fade" } } },
@@ -174,7 +174,7 @@ PanelWindow {
                     Rectangle {
                         required property int index
                         width: mini.kind === "macos" ? 8 : 9; height: mini.kind === "macos" ? 8 : 3; radius: mini.kind === "macos" ? 4 : 1
-                        color: mini.kind === "macos" ? ["#FF5F57", "#FEBC2E", "#28C840"][index] : mini.kind === "minimal" ? "#9A98A8" : Qt.rgba(1, 1, 1, 0.55)
+                        color: mini.kind === "macos" ? [Theme.error, Theme.tertiary, Theme.primary][index] : mini.kind === "minimal" ? Theme.outline : Theme.alpha(Theme.fg, 0.55)
                     }
                 }
             }
@@ -182,45 +182,45 @@ PanelWindow {
                 x: 12; y: 24; spacing: 7
                 Repeater {
                     model: 3
-                    Rectangle { required property int index; width: [110, 80, 95][index]; height: 6; radius: 3; color: mini.kind === "minimal" ? "#D9D7E3" : Qt.rgba(1, 1, 1, 0.16) }
+                    Rectangle { required property int index; width: [110, 80, 95][index]; height: 6; radius: 3; color: mini.kind === "minimal" ? Theme.outlineVariant : Theme.alpha(Theme.fg, 0.16) }
                 }
             }
         }
         Rectangle {   // barra superior
             visible: mini.kind === "ranitax" || mini.kind === "quantum" || mini.kind === "macos" || mini.kind === "minimal"
             width: parent.width; height: 14; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(0.06, 0.06, 0.08, mini.kind === "macos" ? 0.55 : 0.7)
-            Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 6; radius: 3; color: mini.kind === "minimal" ? "#8E8BA0" : Qt.rgba(1, 1, 1, 0.5) }
-            Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 6; radius: 3; color: mini.kind === "minimal" ? "#8E8BA0" : Qt.rgba(1, 1, 1, 0.5) }
+            Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 6; radius: 3; color: mini.kind === "minimal" ? Theme.outline : Theme.alpha(Theme.fg, 0.5) }
+            Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 6; radius: 3; color: mini.kind === "minimal" ? Theme.outline : Theme.alpha(Theme.fg, 0.5) }
         }
         Rectangle {   // Windows: barra pegada abajo
             visible: mini.kind === "windows"
             anchors.bottom: parent.bottom; width: parent.width; height: 24; color: Qt.rgba(0.08, 0.08, 0.1, 0.94)
             Row {
                 x: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-                Rectangle { width: 14; height: 14; radius: 3; color: "#4FB6FF" }
-                Rectangle { width: 46; height: 12; radius: 6; color: Qt.rgba(1, 1, 1, 0.14) }
-                Repeater { model: 4; Rectangle { required property int index; width: 14; height: 14; radius: 3; color: ["#FF9F43", "#F7D046", "#7BD88F", "#B39DFF"][index] } }
+                Rectangle { width: 14; height: 14; radius: 3; color: Theme.primary }
+                Rectangle { width: 46; height: 12; radius: 6; color: Theme.alpha(Theme.fg, 0.14) }
+                Repeater { model: 4; Rectangle { required property int index; width: 14; height: 14; radius: 3; color: [Theme.tertiary, Theme.brandViolet, Theme.primary, Theme.brandIndigo][index] } }
             }
-            Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 8; radius: 4; color: Qt.rgba(1, 1, 1, 0.45) }
+            Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 8; radius: 4; color: Theme.alpha(Theme.fg, 0.45) }
         }
         Rectangle {   // Quantum y macOS: barra flotante centrada (Minimal: escondida)
             visible: mini.kind === "ranitax" || mini.kind === "quantum" || mini.kind === "macos"
             anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
             width: dockRow.width + 14; height: mini.kind === "macos" ? 28 : 24; radius: 9
             color: Qt.rgba(0.12, 0.1, 0.15, mini.kind === "macos" ? 0.55 : 0.85)
-            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+            border.width: 1; border.color: Theme.alpha(Theme.fg, 0.14)
             Row {
                 id: dockRow; anchors.centerIn: parent; spacing: 5
                 Repeater {
                     model: mini.kind === "macos" ? 6 : 5
-                    Rectangle { required property int index; width: mini.kind === "macos" ? 18 : 15; height: width; radius: 4; color: ["#C5C0FF", "#FF9F43", "#F7D046", "#7BD88F", "#FF8A5B", "#60A5FA"][index] }
+                    Rectangle { required property int index; width: mini.kind === "macos" ? 18 : 15; height: width; radius: 4; color: [Theme.primary, Theme.tertiary, Theme.brandViolet, Theme.brandIndigo, Theme.error, Theme.fgMuted][index] }
                 }
             }
         }
         Rectangle {   // Minimal: una rayita donde aparece la barra
             visible: mini.kind === "minimal"
             anchors.bottom: parent.bottom; anchors.bottomMargin: 5; anchors.horizontalCenter: parent.horizontalCenter
-            width: 60; height: 4; radius: 2; color: "#8E8BA0"
+            width: 60; height: 4; radius: 2; color: Theme.outline
         }
     }
 
@@ -354,7 +354,7 @@ PanelWindow {
                     Item {
                         anchors.fill: parent
                         visible: w.modelData === "ranitax:live"
-                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: "#141622" } GradientStop { position: 1; color: "#24283b" } } }
+                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: Theme.surface } GradientStop { position: 1; color: Theme.surfaceContainer } } }
                         Image { anchors.centerIn: parent; width: 70; height: 70; source: Theme.mark; sourceSize: Qt.size(140, 140) }
                         Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: "Charca viva"; color: "white"; font.pixelSize: 14; font.weight: Font.DemiBold }
                     }
@@ -511,7 +511,7 @@ PanelWindow {
                         Rectangle {
                             anchors.bottom: parent.bottom; anchors.bottomMargin: 10; anchors.horizontalCenter: parent.horizontalCenter
                             width: 170; height: 30; radius: 12; color: Qt.rgba(0.1, 0.09, 0.15, 0.85); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
-                            Row { anchors.centerIn: parent; spacing: 6; Repeater { model: 6; Rectangle { width: 18; height: 18; radius: 5; color: [Theme.primary, "#73DACA", "#7AA2F7", "#84B98E", "#E0AF68", "#F7768E"][index] } } }
+                            Row { anchors.centerIn: parent; spacing: 6; Repeater { model: 6; Rectangle { width: 18; height: 18; radius: 5; color: [Theme.primary, Theme.brandViolet, Theme.brandIndigo, Theme.primary, Theme.tertiary, Theme.error][index] } } }
                         }
                     }
                     // Compacto: píldoras arriba y un panel oscuro que baja
@@ -523,7 +523,7 @@ PanelWindow {
                         }
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 6; spacing: 4
-                            Rectangle { width: 48; height: 14; radius: 4; color: Serp.card; Text { anchors.centerIn: parent; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 8; color: Serp.fg } }
+                            Rectangle { width: 48; height: 14; radius: 4; color: Serp.card; Txt { anchors.centerIn: parent; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 8; color: Serp.fg } }
                             Rectangle { width: 30; height: 14; radius: 4; color: Serp.card }
                         }
                         Row {
@@ -533,12 +533,12 @@ PanelWindow {
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 26; width: parent.width * 0.55; height: parent.height * 0.5; radius: 10
                             color: Serp.bg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
-                            Text { x: parent.width * 0.38; anchors.verticalCenter: parent.verticalCenter; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 26; font.bold: true; color: Serp.fg }
+                            Txt { x: parent.width * 0.38; anchors.verticalCenter: parent.verticalCenter; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 26; font.bold: true; color: Serp.fg }
                             Grid {
                                 x: 10; y: 12; columns: 7; spacing: 3
                                 Repeater { model: 28; Rectangle { width: 7; height: 7; radius: 2; color: index === 17 ? Theme.primary : Qt.rgba(1, 1, 1, 0.14) } }
                             }
-                            Text { anchors.right: parent.right; anchors.rightMargin: 10; y: 10; text: "12°"; font.family: "JetBrains Mono"; font.pixelSize: 18; font.bold: true; color: Serp.fg }
+                            Txt { anchors.right: parent.right; anchors.rightMargin: 10; y: 10; text: "12°"; font.family: "JetBrains Mono"; font.pixelSize: 18; font.bold: true; color: Serp.fg }
                         }
                     }
                 }
@@ -577,7 +577,7 @@ PanelWindow {
                         id: holdRow
                         anchors.centerIn: parent; spacing: 8
                         Icon { anchors.verticalCenter: parent.verticalCenter; text: "touch_app"; size: 18; fill: 1; color: sc.fill > 0 ? Theme.primaryFg : Theme.primary }
-                        Text {
+                        Txt {
                             anchors.verticalCenter: parent.verticalCenter
                             text: sc.fill > 0 ? "Sigue presionando…" : "Mantén presionado para elegir"
                             font.family: "JetBrains Mono"; font.pixelSize: 14; font.bold: true
@@ -822,7 +822,7 @@ PanelWindow {
         readonly property real band: win.width * 1.6
         readonly property real trail: win.width * 0.4
         readonly property real x0: -band + win.wipe * (win.width + band + trail)
-        Rectangle { x: parent.x0 - parent.trail; width: parent.trail; height: parent.height; color: "#2E2A2C" }
+        Rectangle { x: parent.x0 - parent.trail; width: parent.trail; height: parent.height; color: Theme.surfaceHighest }
         Rectangle { x: parent.x0; width: parent.band; height: parent.height; color: Theme.primary }
         MouseArea { anchors.fill: parent }       // mientras pasa, no se toca nada
     }

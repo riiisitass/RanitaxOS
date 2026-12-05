@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
+import Quickshell.Io
 import qs.services
 import qs.components
 import "../notifications"
@@ -402,6 +403,157 @@ PanelWindow {
                     color: Theme.fgMuted
                     font.pixelSize: Theme.textSmall
                     wrapMode: Text.WordWrap
+                    maximumLineCount: 2
+                }
+
+                // Controles rápidos de hardware vía ribbit (asíncronos)
+                Rectangle {
+                    id: hwCard
+                    Layout.fillWidth: true
+                    property bool expanded: false
+                    property bool busy: false
+                    property string statusMsg: ""
+                    property bool statusErr: false
+                    property string gpuMode: ""
+                    property string fanMode: ""
+                    property int batLimit: 0
+                    implicitHeight: hwCol.implicitHeight + 16
+                    radius: Theme.radius
+                    color: Theme.surfaceHigh
+
+                    function runHw(args: var, tag: string, val: var): void {
+                        if (busy) return;
+                        busy = true;
+                        statusMsg = "Aplicando…";
+                        statusErr = false;
+                        hwProc._tag = tag;
+                        hwProc._val = val;
+                        hwProc._out = "";
+                        hwProc.command = ["ribbit"].concat(args);
+                        hwProc.running = true;
+                    }
+
+                    Process {
+                        id: hwProc
+                        property string _tag: ""
+                        property var _val: ""
+                        property string _out: ""
+                        stdout: StdioCollector { onStreamFinished: hwProc._out += text }
+                        stderr: StdioCollector { onStreamFinished: hwProc._out += (hwProc._out ? "\n" : "") + text }
+                        onExited: (code) => {
+                            hwCard.busy = false;
+                            hwCard.statusErr = code !== 0;
+                            const clean = hwProc._out.replace(/\x1b\[[0-9;]*m/g, "").trim();
+                            const firstLine = clean.split(/\r?\n/).find(l => l.trim().length > 0) || "";
+                            hwCard.statusMsg = firstLine || (code === 0 ? "Listo." : "No disponible en este equipo.");
+                            if (code === 0) {
+                                if (hwProc._tag === "gpu") hwCard.gpuMode = String(hwProc._val);
+                                else if (hwProc._tag === "fan") hwCard.fanMode = String(hwProc._val);
+                                else if (hwProc._tag === "bat") hwCard.batLimit = Number(hwProc._val);
+                            }
+                        }
+                    }
+
+                    ColumnLayout {
+                        id: hwCol
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 8
+                        spacing: 8
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 36
+                            radius: Theme.radiusSmall
+                            color: hwHdrMa.containsMouse ? Theme.surfaceHighest : "transparent"
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 8; anchors.rightMargin: 8
+                                spacing: 8
+                                Icon { text: "memory"; size: 18; color: Theme.primary }
+                                Txt { Layout.fillWidth: true; text: "Hardware (GPU, ventilador y batería)"; font.weight: Font.DemiBold; font.pixelSize: Theme.textSmall + 1 }
+                                Icon { text: hwCard.expanded ? "expand_less" : "expand_more"; size: 18; color: Theme.fgMuted }
+                            }
+                            MouseArea {
+                                id: hwHdrMa
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { Sounds.play("click"); hwCard.expanded = !hwCard.expanded; }
+                            }
+                        }
+
+                        ColumnLayout {
+                            visible: hwCard.expanded
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            // Modo GPU
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Txt { text: "GPU"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.preferredWidth: 68 }
+                                Repeater {
+                                    model: [{ v: "hybrid", t: "Híbrida" }, { v: "integrated", t: "Integrada" }]
+                                    Rectangle {
+                                        required property var modelData
+                                        readonly property bool on: hwCard.gpuMode === modelData.v
+                                        Layout.fillWidth: true; implicitHeight: 36; radius: Theme.radiusSmall
+                                        color: on ? Theme.primary : (gMa.containsMouse ? Theme.surfaceHighest : Theme.surfaceContainer)
+                                        opacity: hwCard.busy ? 0.55 : 1
+                                        Txt { anchors.centerIn: parent; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; text: parent.modelData.t; font.pixelSize: Theme.textSmall; font.weight: parent.on ? Font.Bold : Font.Medium; color: parent.on ? Theme.primaryFg : Theme.fg }
+                                        MouseArea { id: gMa; anchors.fill: parent; hoverEnabled: true; enabled: !hwCard.busy; cursorShape: Qt.PointingHandCursor; onClicked: { Sounds.play("click"); hwCard.runHw(["gpu", parent.modelData.v], "gpu", parent.modelData.v); } }
+                                    }
+                                }
+                            }
+
+                            // Ventilador
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Txt { text: "Ventilador"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.preferredWidth: 68 }
+                                Repeater {
+                                    model: [{ v: "quiet", t: "Silencio" }, { v: "balanced", t: "Equilib." }, { v: "turbo", t: "Turbo" }]
+                                    Rectangle {
+                                        required property var modelData
+                                        readonly property bool on: hwCard.fanMode === modelData.v
+                                        Layout.fillWidth: true; implicitHeight: 36; radius: Theme.radiusSmall
+                                        color: on ? Theme.primary : (fMa.containsMouse ? Theme.surfaceHighest : Theme.surfaceContainer)
+                                        opacity: hwCard.busy ? 0.55 : 1
+                                        Txt { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; text: parent.modelData.t; font.pixelSize: Theme.textSmall; font.weight: parent.on ? Font.Bold : Font.Medium; color: parent.on ? Theme.primaryFg : Theme.fg }
+                                        MouseArea { id: fMa; anchors.fill: parent; hoverEnabled: true; enabled: !hwCard.busy; cursorShape: Qt.PointingHandCursor; onClicked: { Sounds.play("click"); hwCard.runHw(["fan", parent.modelData.v], "fan", parent.modelData.v); } }
+                                    }
+                                }
+                            }
+
+                            // Límite de batería
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Txt { text: "Batería"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.preferredWidth: 68 }
+                                Repeater {
+                                    model: [60, 80, 100]
+                                    Rectangle {
+                                        required property int modelData
+                                        readonly property bool on: hwCard.batLimit === modelData
+                                        Layout.fillWidth: true; implicitHeight: 36; radius: Theme.radiusSmall
+                                        color: on ? Theme.primary : (bMa.containsMouse ? Theme.surfaceHighest : Theme.surfaceContainer)
+                                        opacity: hwCard.busy ? 0.55 : 1
+                                        Txt { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; text: parent.modelData + " %"; font.pixelSize: Theme.textSmall; font.weight: parent.on ? Font.Bold : Font.Medium; color: parent.on ? Theme.primaryFg : Theme.fg }
+                                        MouseArea { id: bMa; anchors.fill: parent; hoverEnabled: true; enabled: !hwCard.busy; cursorShape: Qt.PointingHandCursor; onClicked: { Sounds.play("click"); hwCard.runHw(["battery", String(parent.modelData)], "bat", parent.modelData); } }
+                                    }
+                                }
+                            }
+
+                            Txt {
+                                visible: hwCard.statusMsg !== ""
+                                Layout.fillWidth: true
+                                text: hwCard.statusMsg
+                                color: hwCard.statusErr ? Theme.error : Theme.primary
+                                font.pixelSize: Theme.textSmall
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
+                            }
+                        }
+                    }
                 }
                 QSlider {
                     Layout.fillWidth: true

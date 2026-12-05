@@ -60,7 +60,23 @@ ColumnLayout {
         }
     }
 
-    // Se guarda desde el shell (al instante) y quantum-theme recalcula los colores.
+    readonly property var carouselWalls: [{ origin: "vivo", path: "ranitax:live", preview: "", title: "Charca viva", kind: "vivo" }].concat(page.walls)
+    property int carouselIdx: 0
+    readonly property var focusedWall: carouselWalls.length > 0 ? carouselWalls[Math.max(0, Math.min(carouselIdx, carouselWalls.length - 1))] : null
+
+    function syncCarouselToCurrent(): void {
+        const cur = Settings.appearance.wallpaper;
+        for (let i = 0; i < carouselWalls.length; i++) {
+            if (carouselWalls[i].path === cur) {
+                carouselIdx = i;
+                return;
+            }
+        }
+    }
+
+    onWallsChanged: syncCarouselToCurrent()
+
+    // Se guarda desde el shell (al instante) y ranitax-tema recalcula los colores de forma asíncrona.
     function setWallpaper(path: string): void {
         Settings.set("appearance", "wallpaper", path);
     }
@@ -197,131 +213,272 @@ ColumnLayout {
         }
     }
 
-    // ---------------------------------------------------------- fondos
+    // ---------------------------------------------------------- fondos (carrusel horizontal)
     Group {
         title: "Fondo de pantalla"
-        help: "Elige uno de RanitaxOS o una imagen tuya."
+        help: "Desliza o usa las flechas para explorar tus fondos. Al aplicarlo, la paleta se actualiza sin congelar la interfaz."
         icon: "wallpaper"
 
-        GridLayout {
+        // Indicadores de paginación arriba del carrusel
+        RowLayout {
             Layout.fillWidth: true
-            columns: Math.max(2, Math.floor((page.width - 36) / 190))
-            columnSpacing: 12
-            rowSpacing: 12
-            // Fondo vivo: la charca de noche animada (LiveWallpaper)
-            Rectangle {
-                id: liveTile
-                readonly property bool on: Settings.appearance.wallpaper === "ranitax:live"
-                Layout.fillWidth: true
-                Layout.preferredHeight: width * 9 / 16
-                radius: Theme.radius
-                color: "#1a1b26"
-                border.width: on ? 3 : 0
-                border.color: Theme.primary
-                clip: true
-                layer.enabled: true; layer.effect: RoundClip { radius: Theme.radius }
-                LiveWallpaper {
-                    anchors.fill: parent
-                    anchors.margins: liveTile.on ? 3 : 0
-                    running: liveArea.containsMouse || liveTile.on
-                }
-                Rectangle {
-                    anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 8
-                    width: liveT.implicitWidth + 16; height: 24; radius: 12
-                    color: Qt.rgba(0, 0, 0, 0.55)
-                    Txt { id: liveT; anchors.centerIn: parent; text: "Charca viva"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white" }
-                }
-                Rectangle {
-                    visible: liveTile.on
-                    anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
-                    width: 26; height: 26; radius: 13; color: Theme.primary
-                    Icon { anchors.centerIn: parent; text: "check"; size: 18; color: Theme.primaryFg }
-                }
-                MouseArea {
-                    id: liveArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: page.setWallpaper("ranitax:live")
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Row {
+                spacing: 6
+                visible: page.carouselWalls.length > 1 && page.carouselWalls.length <= 18
+                Repeater {
+                    model: page.carouselWalls.length
+                    Rectangle {
+                        id: pgDot
+                        required property int index
+                        readonly property bool active: index === wallCarousel.currentIndex
+                        width: active ? 22 : 8
+                        height: 8
+                        radius: 4
+                        color: active ? Theme.primary : Theme.surfaceHighest
+                        Behavior on width { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: wallCarousel.currentIndex = pgDot.index
+                        }
+                    }
                 }
             }
-            Repeater {
-                model: page.walls
-                Rectangle {
-                    id: tile
-                    required property var modelData
-                    readonly property string wallPath: modelData.path
-                    readonly property bool on: wallPath === Settings.appearance.wallpaper
-                    readonly property string previewUrl: Settings.wallPreviewUrl(modelData)
-                    readonly property bool gifPreview: Settings.isGifPath(modelData.preview || "")
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: width * 9 / 16
-                    radius: Theme.radius
-                    color: Theme.surfaceHigh
-                    border.width: on ? 3 : 0
-                    border.color: Theme.primary
-                    clip: true
-                    layer.enabled: true; layer.effect: RoundClip { radius: Theme.radius }
-                    scale: wArea.containsMouse ? 1.03 : 1
-                    Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-                    Image {
-                        anchors.fill: parent
-                        anchors.margins: tile.on ? 3 : 0
-                        source: tile.previewUrl
-                        sourceSize: Qt.size(480, 270)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        cache: false
-                        onStatusChanged: if (status === Image.Error) source = Settings.wallThumbFallback(tile.wallPath)
+            Txt {
+                visible: page.carouselWalls.length > 18
+                text: (wallCarousel.currentIndex + 1) + " / " + page.carouselWalls.length
+                color: Theme.fgMuted
+                font.pixelSize: Theme.textSmall
+                font.weight: Font.DemiBold
+            }
+            Item { Layout.fillWidth: true }
+        }
+
+        // Carrusel horizontal centrado con tarjeta central destacada
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: 224
+
+            ListView {
+                id: wallCarousel
+                anchors.fill: parent
+                orientation: ListView.Horizontal
+                clip: true
+                spacing: 12
+                model: page.carouselWalls
+                currentIndex: page.carouselIdx
+                onCurrentIndexChanged: if (currentIndex >= 0) page.carouselIdx = currentIndex
+                snapMode: ListView.SnapToItem
+                highlightRangeMode: ListView.StrictlyEnforceRange
+                preferredHighlightBegin: Math.max(0, (width - 336) / 2)
+                preferredHighlightEnd: preferredHighlightBegin + 336
+                highlightMoveDuration: Theme.anim
+
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: (ev) => {
+                        if (ev.angleDelta.y < 0 || ev.angleDelta.x < 0)
+                            wallCarousel.currentIndex = Math.min(page.carouselWalls.length - 1, wallCarousel.currentIndex + 1);
+                        else if (ev.angleDelta.y > 0 || ev.angleDelta.x > 0)
+                            wallCarousel.currentIndex = Math.max(0, wallCarousel.currentIndex - 1);
                     }
-                    Loader {
-                        anchors.fill: parent
-                        anchors.margins: tile.on ? 3 : 0
-                        active: tile.gifPreview && wArea.containsMouse
-                        sourceComponent: AnimatedImage {
-                            source: tile.previewUrl
+                }
+
+                Keys.onLeftPressed: currentIndex = Math.max(0, currentIndex - 1)
+                Keys.onRightPressed: currentIndex = Math.min(count - 1, currentIndex + 1)
+                Keys.onReturnPressed: if (page.focusedWall) page.setWallpaper(page.focusedWall.path)
+
+                delegate: Item {
+                    id: slot
+                    required property var modelData
+                    required property int index
+                    readonly property bool isCurrent: ListView.isCurrentItem
+                    readonly property bool isLive: modelData.path === "ranitax:live"
+                    readonly property bool isApplied: modelData.path === Settings.appearance.wallpaper
+                    readonly property string previewUrl: isLive ? "" : Settings.wallPreviewUrl(modelData)
+                    readonly property bool gifPreview: !isLive && Settings.isGifPath(modelData.preview || "")
+                    width: 336
+                    height: 212
+                    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+
+                    Rectangle {
+                        id: card
+                        anchors.centerIn: parent
+                        width: 320
+                        height: 184
+                        scale: slot.isCurrent ? 1.0 : 0.86
+                        opacity: slot.isCurrent ? 1.0 : 0.64
+                        radius: Theme.radiusLarge
+                        color: Theme.surface
+                        border.width: slot.isApplied || slot.isCurrent ? 3 : 1
+                        border.color: slot.isApplied || slot.isCurrent ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
+                        clip: true
+                        layer.enabled: true
+                        layer.effect: RoundClip { radius: Theme.radiusLarge }
+
+                        Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+
+                        LiveWallpaper {
+                            visible: slot.isLive
+                            anchors.fill: parent
+                            anchors.margins: 3
+                            running: slot.isLive && (slot.isCurrent || slot.isApplied)
+                        }
+
+                        Image {
+                            id: thumbImg
+                            visible: !slot.isLive
+                            anchors.fill: parent
+                            anchors.margins: slot.isApplied || slot.isCurrent ? 3 : 0
+                            source: slot.previewUrl
+                            sourceSize: Qt.size(480, 270)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: false
-                            playing: true
+                            onStatusChanged: if (status === Image.Error && !slot.isLive) source = Settings.wallThumbFallback(slot.modelData.path)
                         }
-                    }
-                    // los fondos animados (video, GIF o Workshop) llevan su etiqueta
-                    Rectangle {
-                        visible: tile.modelData.kind === "video" || Settings.isAnimated(tile.wallPath)
-                        anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 8
-                        width: animRow.implicitWidth + 16; height: 24; radius: 12
-                        color: Qt.rgba(0, 0, 0, 0.55)
-                        Row {
-                            id: animRow; anchors.centerIn: parent; spacing: 4
-                            Icon { anchors.verticalCenter: parent.verticalCenter; text: "play_circle"; size: 15; fill: 1; color: "white" }
-                            Txt {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: tile.modelData.origin === "workshop" ? (tile.modelData.title || "Workshop") : "Animado"
-                                font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: "white"
-                                elide: Text.ElideRight; width: Math.min(implicitWidth, 120)
+
+                        Loader {
+                            anchors.fill: parent
+                            anchors.margins: 3
+                            active: slot.gifPreview && slot.isCurrent
+                            sourceComponent: AnimatedImage {
+                                source: slot.previewUrl
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                cache: false
+                                playing: true
+                            }
+                        }
+
+                        // Etiqueta de tipo (Charca viva / Animado / Workshop)
+                        Rectangle {
+                            visible: slot.isLive || slot.modelData.kind === "video" || Settings.isAnimated(slot.modelData.path)
+                            anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 12
+                            width: badgeRow.implicitWidth + 16; height: 24; radius: 12
+                            color: Theme.alpha(Theme.surface, 0.78)
+                            Row {
+                                id: badgeRow
+                                anchors.centerIn: parent
+                                spacing: 4
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: slot.isLive ? "water_drop" : "play_circle"
+                                    size: 14; fill: 1; color: Theme.primary
+                                }
+                                Txt {
+                                    visible: slot.isLive
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "Charca viva"
+                                    font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: Theme.fg
+                                }
+                                Txt {
+                                    visible: !slot.isLive
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: slot.modelData.origin === "workshop" ? "Workshop" : "Animado"
+                                    font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: Theme.fg
+                                    width: Math.min(implicitWidth, 120)
+                                }
+                            }
+                        }
+
+                        // Marca de fondo activo
+                        Rectangle {
+                            visible: slot.isApplied
+                            anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
+                            width: 28; height: 28; radius: 14
+                            color: Theme.primary
+                            Icon { anchors.centerIn: parent; text: "check"; size: 18; color: Theme.primaryFg }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (slot.isCurrent)
+                                    page.setWallpaper(slot.modelData.path);
+                                else
+                                    wallCarousel.currentIndex = slot.index;
                             }
                         }
                     }
-                    Rectangle {
-                        visible: tile.on
-                        anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
-                        width: 26; height: 26; radius: 13; color: Theme.primary
-                        Icon { anchors.centerIn: parent; text: "check"; size: 18; color: Theme.primaryFg }
-                    }
-                    MouseArea {
-                        id: wArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: page.setWallpaper(tile.wallPath)
-                    }
+                }
+            }
+
+            // Flechas izquierda / derecha para navegar cómodamente
+            Rectangle {
+                visible: wallCarousel.currentIndex > 0
+                anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+                width: 40; height: 40; radius: 20
+                color: prevArea.containsMouse ? Theme.surfaceHighest : Theme.alpha(Theme.surfaceContainer, 0.92)
+                border.width: 1; border.color: Theme.alpha(Theme.fg, 0.14)
+                Icon { anchors.centerIn: parent; text: "chevron_left"; size: 22; color: Theme.fg }
+                MouseArea {
+                    id: prevArea
+                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: wallCarousel.currentIndex = Math.max(0, wallCarousel.currentIndex - 1)
+                }
+            }
+            Rectangle {
+                visible: wallCarousel.currentIndex < page.carouselWalls.length - 1
+                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                width: 40; height: 40; radius: 20
+                color: nextArea.containsMouse ? Theme.surfaceHighest : Theme.alpha(Theme.surfaceContainer, 0.92)
+                border.width: 1; border.color: Theme.alpha(Theme.fg, 0.14)
+                Icon { anchors.centerIn: parent; text: "chevron_right"; size: 22; color: Theme.fg }
+                MouseArea {
+                    id: nextArea
+                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: wallCarousel.currentIndex = Math.min(page.carouselWalls.length - 1, wallCarousel.currentIndex + 1)
                 }
             }
         }
+
+        // Nombre, resolución/tipo y botón de aplicar del fondo enfocado
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 12
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                Txt {
+                    Layout.fillWidth: true
+                    text: page.focusedWall ? (page.focusedWall.title || "Fondo") : ""
+                    font.weight: Font.Bold
+                    font.pixelSize: Theme.textNormal + 1
+                }
+                Txt {
+                    Layout.fillWidth: true
+                    color: Theme.fgMuted
+                    font.pixelSize: Theme.textSmall
+                    text: {
+                        const w = page.focusedWall;
+                        if (!w) return "";
+                        if (w.path === "ranitax:live") return "Escena interactiva · 2560×1440";
+                        const kindTxt = (w.kind === "video" || Settings.isAnimated(w.path)) ? "Fondo animado" : "2560×1440 · Imagen";
+                        return kindTxt + (w.origin === "sistema" ? " · RanitaxOS" : " · " + w.origin);
+                    }
+                }
+            }
+            PillButton {
+                readonly property bool isApplied: !!page.focusedWall && page.focusedWall.path === Settings.appearance.wallpaper
+                text: isApplied ? "Aplicado" : "Aplicar fondo"
+                icon: isApplied ? "check_circle" : "wallpaper"
+                primary: !isApplied
+                enabled_: !isApplied && !!page.focusedWall
+                onClicked: if (page.focusedWall) page.setWallpaper(page.focusedWall.path)
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
             PillButton { text: "Elegir imagen o video…"; icon: "add_photo_alternate"; onClicked: wallDialog.open() }
             PillButton { text: "Añadir carpeta…"; icon: "create_new_folder"; onClicked: dirDialog.open() }
             Item { Layout.fillWidth: true }
@@ -439,9 +596,9 @@ ColumnLayout {
             readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
             Gradient {
                 id: liveGradient
-                GradientStop { position: 0; color: "#141622" }
-                GradientStop { position: 0.6; color: "#1a1b26" }
-                GradientStop { position: 1; color: "#24283b" }
+                GradientStop { position: 0; color: Theme.surface }
+                GradientStop { position: 0.6; color: Theme.surfaceLow }
+                GradientStop { position: 1; color: Theme.surfaceContainer }
             }
             Rectangle {
                 anchors.fill: parent

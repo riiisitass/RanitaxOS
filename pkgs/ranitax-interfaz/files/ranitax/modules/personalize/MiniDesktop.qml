@@ -44,8 +44,8 @@ Rectangle {
     layer.enabled: true; layer.effect: RoundClip { radius: 10 * root.k }
     gradient: Gradient {
         orientation: Gradient.Horizontal
-        GradientStop { position: 0; color: root.light ? "#C9C4F2" : "#140F2E" }
-        GradientStop { position: 1; color: root.light ? "#F1D9F7" : "#3B2C9A" }
+        GradientStop { position: 0; color: root.light ? Theme.surfaceHigh : Theme.surface }
+        GradientStop { position: 1; color: root.light ? Theme.primaryContainer : Theme.surfaceHighest }
     }
 
     // fondo vivo (Charca viva): la rana quieta en miniatura
