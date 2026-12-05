@@ -27,8 +27,8 @@
   },
   "dock": {
     "pinned": [
-      "thunar",
       "librewolf",
+      "thunar",
       "kitty",
       "steam",
       "org.gnome.Software"
