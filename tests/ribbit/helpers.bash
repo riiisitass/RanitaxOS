@@ -15,7 +15,7 @@ setup_ribbit() {
     export RIBBIT_NO_ROOT=1
     unset HYPRLAND_INSTANCE_SIGNATURE SUDO_USER
     unset STUB_RUNNING STUB_INACTIVE STUB_GLX STUB_EFI STUB_CURL_BODY STUB_ASUS_BATT STUB_DF_AVAIL
-    unset STUB_SY_OUT STUB_NET STUB_QU STUB_SI STUB_INSTALLED STUB_SNAPPER_CREATE STUB_SNAPSHOTS STUB_FINDMNT STUB_ORPHANS
+    unset STUB_SY_OUT STUB_NET STUB_QU STUB_SI STUB_INSTALLED STUB_SNAPPER_CREATE STUB_SNAPSHOTS STUB_FINDMNT STUB_ORPHANS STUB_SBCTL_FAIL
 }
 
 # Llamadas registradas por los stubs, en orden.
@@ -36,6 +36,13 @@ fixture_sistema() {
 /dev/zram0	partition	8000000	0	100
 ' > "$r/proc/swaps"
     echo "ASUSTeK COMPUTER INC." > "$r/sys/class/dmi/id/sys_vendor"
+}
+# Llaves de sbctl creadas y su PK enrolado (dueño = /var/lib/sbctl/GUID, en orden mixto tras 32 bytes).
+pk_propio() {
+    mkdir -p "$RIBBIT_ROOT/var/lib/sbctl" "$RIBBIT_ROOT/sys/firmware/efi/efivars"
+    printf '77196db1-c09e-4f8a-84bd-d14b21b0d5b3' > "$RIBBIT_ROOT/var/lib/sbctl/GUID"
+    { head -c 32 /dev/zero; printf '\xb1\x6d\x19\x77\x9e\xc0\x8a\x4f\x84\xbd\xd1\x4b\x21\xb0\xd5\xb3'; head -c 64 /dev/zero; } \
+        > "$RIBBIT_ROOT/sys/firmware/efi/efivars/PK-8be4df61-93ca-11d2-aa0d-00e098032b8c"
 }
 sin_nvidia() {
     rm -rf "$RIBBIT_ROOT/sys/bus/pci/devices/0000:01:00.0" "$RIBBIT_ROOT/proc/driver/nvidia" "$RIBBIT_ROOT/dev/dri/ranitax-dgpu"

@@ -1,13 +1,13 @@
 # Mantenedor: RanitaxOS
 pkgname=ribbit
 pkgver=0.3.0
-pkgrel=3
+pkgrel=4
 pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')
 depends=('bash' 'pacman-contrib' 'snapper' 'curl' 'grub' 'util-linux' 'sudo' 'procps-ng'
-         'mesa-utils' 'python' 'python-vdf' 'efibootmgr')
+         'mesa-utils' 'python' 'python-vdf' 'efibootmgr' 'sbctl' 'e2fsprogs')
 optdepends=(
   'nvidia-prime: ejecutar juegos en la NVIDIA (ranitax-dgpu-run, ribbit doctor)'
   'asusctl: ribbit fan y ribbit battery en portátiles ASUS'
@@ -23,6 +23,7 @@ package() {
   cd "$startdir"
   install -Dm755 ribbit "$pkgdir/usr/bin/ribbit"
   install -Dm755 ranitax-dgpu-run "$pkgdir/usr/bin/ranitax-dgpu-run"
+  install -Dm755 ranitax-grub-install "$pkgdir/usr/bin/ranitax-grub-install"
   install -Dm644 -t "$pkgdir/usr/lib/ribbit/" lib/*.sh lib/ribbit-steam-dgpu.py
   install -Dm644 org.ranitax.ribbit.policy "$pkgdir/usr/share/polkit-1/actions/org.ranitax.ribbit.policy"
 }

@@ -28,6 +28,9 @@ Uso: ribbit <subcomando> [opciones]
   battery <50-100>            Limita la carga de la batería a ese porcentaje.
   steam dgpu [--quiet]        Hace que los juegos de Steam usen la NVIDIA (con Steam cerrado).
   boot-repair                 Vuelve a poner RanitaxOS primero en el arranque (si Windows lo cambió).
+  secureboot [--tsv]          Muestra el estado de Secure Boot y de las firmas de GRUB y los kernels.
+  secureboot activar [--progreso]
+                              En modo Setup, enrola las llaves de RanitaxOS (con las de Microsoft) y firma el arranque.
   firewall allow <perfil>     Abre en el cortafuegos un perfil de «ufw app list».
   anticheat <juego>           Consulta si el anticheat de un juego funciona en Linux.
   theme reset                 Devuelve el tema de RanitaxOS (guarda antes una copia de tu ~/.config).
@@ -39,7 +42,7 @@ cmd=${1:-help}
 (($#)) && shift
 case $cmd in
     help | -h | --help) ribbit_help ;;
-    update | clean | rollback | snapshots | doctor | gpu | fan | battery | steam | boot-repair | firewall | anticheat | theme)
+    update | clean | rollback | snapshots | doctor | gpu | fan | battery | steam | boot-repair | secureboot | firewall | anticheat | theme)
         export RIBBIT_CMD=$cmd  # lo usa ribbit_need_root para volver a ejecutarse con sudo
         case $cmd in
             gpu | fan | battery) archivo=hw ;;

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# grub-install para RanitaxOS. En UEFI mete en grubx64.efi todos los módulos que usa el arranque: con
+# Secure Boot activo, GRUB entra en lockdown y no carga módulos del disco. Sin shim (llaves propias de sbctl),
+# --disable-shim-lock. En BIOS es un grub-install normal.
+set -euo pipefail
+
+MODULOS=(
+    all_video bli boot btrfs cat chain configfile echo efifwsetup efinet ext2 fat font gettext gfxmenu gfxterm
+    gfxterm_background gzio halt help iso9660 jpeg keystatus loadenv loopback linux ls lsefi minicmd normal
+    ntfs part_gpt part_msdos password_pbkdf2 png probe reboot regexp search search_fs_file search_fs_uuid
+    search_label serial sleep smbios squash4 test true video xfs zstd cryptodisk luks luks2 gcry_rijndael
+    gcry_sha256 gcry_sha512 pbkdf2
+)
+
+for a in "$@"; do
+    if [[ $a == --target=x86_64-efi ]]; then
+        exec grub-install --disable-shim-lock --modules="${MODULOS[*]}" "$@"
+    fi
+done
+exec grub-install "$@"
