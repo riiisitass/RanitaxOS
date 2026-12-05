@@ -102,13 +102,13 @@ ColumnLayout {
         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 8; width: 40; height: 12; radius: 4; color: "#1F171D" }
         Row {
             anchors.right: parent.right; anchors.rightMargin: 8; y: 8; spacing: 4
-            Repeater { model: [24, 18, 12]; Rectangle { required property var modelData; width: modelData; height: 12; radius: 4; color: "#1F171D" } }
+            Repeater { model: [24, 18, 12]; Rectangle { required property var modelData; width: modelData; height: 12; radius: 4; color: Serp.card } }
         }
         Rectangle {
             visible: sa.dock
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
-            width: 110; height: 22; radius: 8; color: "#1F171D"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
-            Row { anchors.centerIn: parent; spacing: 5; Repeater { model: 5; Rectangle { width: 14; height: 14; radius: 4; color: index === 0 ? "#F4A7C9" : Qt.rgba(1, 1, 1, 0.35) } } }
+            width: 110; height: 22; radius: 8; color: Serp.card; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.1)
+            Row { anchors.centerIn: parent; spacing: 5; Repeater { model: 5; Rectangle { width: 14; height: 14; radius: 4; color: index === 0 ? Theme.primary : Qt.rgba(1, 1, 1, 0.35) } } }
         }
     }
 

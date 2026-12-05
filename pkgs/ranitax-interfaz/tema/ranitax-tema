@@ -44,8 +44,9 @@ FALLBACK_SETTINGS = {
     "appearance": {
         "mode": "dark",
         "dynamicColors": False,
-        "accent": BRAND_ACCENT,
+        "accent": RANITAX_ACCENT,
         "wallpaper": "/usr/share/backgrounds/ranitax/charca.png",
+        "iconTheme": "whitesur",
         "blur": True,
         "glass": {"bar": True, "dock": True, "panels": True, "windows": False},
         "windowOpacity": 0.9,
@@ -514,15 +515,15 @@ ICON_PACKAGES = {"papirus": "papirus-icon-theme", "tela": "tela-icon-theme", "fl
 
 
 def icon_theme(s, mode):
-    fam = s["appearance"].get("iconTheme", "papirus")
+    fam = s["appearance"].get("iconTheme", "whitesur")
     dark = mode == "dark"
-    color = "pink" if s.get("ui", {}).get("shell") == "serpantium" else "purple"
+    color = "green"
     names = {
         "papirus": ["Papirus-Dark" if dark else "Papirus"],
         "tela": [f"Tela-{color}-dark" if dark else f"Tela-{color}-light", "Tela-dark" if dark else "Tela-light"],
         "fluent": [f"Fluent-{color}-dark" if dark else f"Fluent-{color}-light", "Fluent-dark" if dark else "Fluent-light"],
-        "whitesur": ((["WhiteSur-green-dark" if dark else "WhiteSur-green-light"] if s.get("ui", {}).get("style") == "ranitax" else [])
-                     + ["WhiteSur-dark" if dark else "WhiteSur-light", "WhiteSur"]),
+        "whitesur": ["WhiteSur-green-dark" if dark else "WhiteSur-green-light",
+                     "WhiteSur-dark" if dark else "WhiteSur-light", "WhiteSur"],
         "colloid": [f"Colloid-{color.capitalize()}-Dark" if dark else f"Colloid-{color.capitalize()}-Light",
                     f"Colloid-{color}-dark" if dark else f"Colloid-{color}-light", "Colloid-Dark" if dark else "Colloid-Light", "Colloid"],
         "candy": ["candy-icons"],

@@ -440,7 +440,7 @@ PanelWindow {
                 width: Math.min(520, (win.width - 260) / 3); height: width * 0.92; radius: 30
                 color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : sa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
                 border.width: on ? 3 : 1
-                border.color: on ? (serp ? "#F4A7C9" : Theme.primary) : Theme.alpha(Theme.fg, 0.1)
+                border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
                 scale: sa.pressed ? 0.97 + 0.04 * fill : on ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
 
@@ -467,12 +467,12 @@ PanelWindow {
                     z: 1
                     Rectangle {
                         width: sc.width; height: sc.height; radius: sc.radius
-                        color: Qt.rgba(0.96, 0.65, 0.79, 0.30)
+                        color: Theme.alpha(Theme.primary, 0.30)
                     }
                     Rectangle {    // el borde que avanza, más brillante
                         anchors.right: parent.right; width: 3; height: parent.height
                         visible: sc.fill > 0.02 && sc.fill < 0.99
-                        color: "#F4A7C9"
+                        color: Theme.primary
                     }
                 }
 
@@ -506,39 +506,39 @@ PanelWindow {
                         Rectangle {
                             anchors.right: parent.right; anchors.rightMargin: 14; y: 30; width: parent.width * 0.3; height: parent.height * 0.55; radius: 12
                             color: Qt.rgba(0.12, 0.1, 0.2, 0.75); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.12)
-                            Grid { x: 10; y: 10; columns: 2; spacing: 6; Repeater { model: 4; Rectangle { width: (pv.width * 0.3 - 26) / 2; height: 20; radius: 8; color: index === 0 ? "#6A5CFF" : Qt.rgba(1, 1, 1, 0.12) } } }
+                            Grid { x: 10; y: 10; columns: 2; spacing: 6; Repeater { model: 4; Rectangle { width: (pv.width * 0.3 - 26) / 2; height: 20; radius: 8; color: index === 0 ? Theme.primary : Qt.rgba(1, 1, 1, 0.12) } } }
                         }
                         Rectangle {
                             anchors.bottom: parent.bottom; anchors.bottomMargin: 10; anchors.horizontalCenter: parent.horizontalCenter
                             width: 170; height: 30; radius: 12; color: Qt.rgba(0.1, 0.09, 0.15, 0.85); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
-                            Row { anchors.centerIn: parent; spacing: 6; Repeater { model: 6; Rectangle { width: 18; height: 18; radius: 5; color: ["#4FD8FF", "#6A5CFF", "#B14DFF", "#7BD88F", "#FF9F43", "#F7D046"][index] } } }
+                            Row { anchors.centerIn: parent; spacing: 6; Repeater { model: 6; Rectangle { width: 18; height: 18; radius: 5; color: [Theme.primary, "#73DACA", "#7AA2F7", "#84B98E", "#E0AF68", "#F7768E"][index] } } }
                         }
                     }
-                    // Serpantium: píldoras arriba y un panel oscuro que baja
+                    // Compacto: píldoras arriba y un panel oscuro que baja
                     Item {
                         anchors.fill: parent; visible: sc.serp
                         Row {
                             x: 6; y: 6; spacing: 4
-                            Repeater { model: [14, 14, 44, 70]; Rectangle { required property var modelData; width: modelData; height: 14; radius: 4; color: "#1F171D" } }
+                            Repeater { model: [14, 14, 44, 70]; Rectangle { required property var modelData; width: modelData; height: 14; radius: 4; color: Serp.card } }
                         }
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 6; spacing: 4
-                            Rectangle { width: 48; height: 14; radius: 4; color: "#1F171D"; Text { anchors.centerIn: parent; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 8; color: "#F3E7ED" } }
-                            Rectangle { width: 30; height: 14; radius: 4; color: "#1F171D" }
+                            Rectangle { width: 48; height: 14; radius: 4; color: Serp.card; Text { anchors.centerIn: parent; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 8; color: Serp.fg } }
+                            Rectangle { width: 30; height: 14; radius: 4; color: Serp.card }
                         }
                         Row {
                             anchors.right: parent.right; anchors.rightMargin: 6; y: 6; spacing: 4
-                            Repeater { model: [40, 30, 26, 26, 14]; Rectangle { required property var modelData; required property int index; width: modelData; height: 14; radius: 4; color: index === 4 ? "#F4A7C9" : "#1F171D" } }
+                            Repeater { model: [40, 30, 26, 26, 14]; Rectangle { required property var modelData; required property int index; width: modelData; height: 14; radius: 4; color: index === 4 ? Theme.primary : Serp.card } }
                         }
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 26; width: parent.width * 0.55; height: parent.height * 0.5; radius: 10
-                            color: "#17111A"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
-                            Text { x: parent.width * 0.38; anchors.verticalCenter: parent.verticalCenter; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 26; font.bold: true; color: "#F3E7ED" }
+                            color: Serp.bg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
+                            Text { x: parent.width * 0.38; anchors.verticalCenter: parent.verticalCenter; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 26; font.bold: true; color: Serp.fg }
                             Grid {
                                 x: 10; y: 12; columns: 7; spacing: 3
-                                Repeater { model: 28; Rectangle { width: 7; height: 7; radius: 2; color: index === 17 ? "#F4A7C9" : Qt.rgba(1, 1, 1, 0.14) } }
+                                Repeater { model: 28; Rectangle { width: 7; height: 7; radius: 2; color: index === 17 ? Theme.primary : Qt.rgba(1, 1, 1, 0.14) } }
                             }
-                            Text { anchors.right: parent.right; anchors.rightMargin: 10; y: 10; text: "12°"; font.family: "JetBrains Mono"; font.pixelSize: 18; font.bold: true; color: "#F3E7ED" }
+                            Text { anchors.right: parent.right; anchors.rightMargin: 10; y: 10; text: "12°"; font.family: "JetBrains Mono"; font.pixelSize: 18; font.bold: true; color: Serp.fg }
                         }
                     }
                 }
@@ -551,18 +551,18 @@ PanelWindow {
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: st.implicitWidth + 22; height: 28; radius: 14
-                            color: sc.serp ? Qt.rgba(0.96, 0.65, 0.79, 0.18) : Theme.alpha(Theme.fg, 0.08)
-                            Txt { id: st; anchors.centerIn: parent; text: sc.modelData.tag; color: sc.serp ? "#F4A7C9" : Theme.fgMuted; font.pixelSize: 14; font.weight: Font.DemiBold }
+                            color: sc.serp ? Theme.alpha(Theme.primary, 0.18) : Theme.alpha(Theme.fg, 0.08)
+                            Txt { id: st; anchors.centerIn: parent; text: sc.modelData.tag; color: sc.serp ? Theme.primary : Theme.fgMuted; font.pixelSize: 14; font.weight: Font.DemiBold }
                         }
                     }
                     Txt { width: parent.width; wrapMode: Text.WordWrap; text: sc.modelData.desc; color: Theme.fgMuted; font.pixelSize: 16; elide: Text.ElideNone }
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 34
-                    width: 40; height: 40; radius: 20; color: sc.serp ? "#F4A7C9" : Theme.primary
+                    width: 40; height: 40; radius: 20; color: Theme.primary
                     scale: sc.on ? 1 : 0
                     Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
-                    Icon { anchors.centerIn: parent; text: "check"; size: 24; color: sc.serp ? "#3A1028" : Theme.primaryFg }
+                    Icon { anchors.centerIn: parent; text: "check"; size: 24; color: Theme.primaryFg }
                 }
                 // aviso sobre la vista previa: «Mantén presionado»
                 Rectangle {
@@ -570,18 +570,18 @@ PanelWindow {
                     visible: sc.needsHold
                     anchors.horizontalCenter: pv.horizontalCenter; y: pv.y + pv.height - height - 14
                     width: holdRow.implicitWidth + 28; height: 38; radius: 19
-                    color: sc.fill > 0 ? "#F4A7C9" : Qt.rgba(0.09, 0.07, 0.09, 0.85)
-                    border.width: 1; border.color: Qt.rgba(0.96, 0.65, 0.79, 0.6)
+                    color: sc.fill > 0 ? Theme.primary : Theme.alpha(Theme.surface, 0.88)
+                    border.width: 1; border.color: Theme.alpha(Theme.primary, 0.6)
                     Behavior on color { ColorAnimation { duration: 150 } }
                     Row {
                         id: holdRow
                         anchors.centerIn: parent; spacing: 8
-                        Icon { anchors.verticalCenter: parent.verticalCenter; text: "touch_app"; size: 18; fill: 1; color: sc.fill > 0 ? "#3A1028" : "#F4A7C9" }
+                        Icon { anchors.verticalCenter: parent.verticalCenter; text: "touch_app"; size: 18; fill: 1; color: sc.fill > 0 ? Theme.primaryFg : Theme.primary }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             text: sc.fill > 0 ? "Sigue presionando…" : "Mantén presionado para elegir"
                             font.family: "JetBrains Mono"; font.pixelSize: 14; font.bold: true
-                            color: sc.fill > 0 ? "#3A1028" : "#F3E7ED"
+                            color: sc.fill > 0 ? Theme.primaryFg : Theme.fg
                         }
                     }
                 }
@@ -823,7 +823,7 @@ PanelWindow {
         readonly property real trail: win.width * 0.4
         readonly property real x0: -band + win.wipe * (win.width + band + trail)
         Rectangle { x: parent.x0 - parent.trail; width: parent.trail; height: parent.height; color: "#2E2A2C" }
-        Rectangle { x: parent.x0; width: parent.band; height: parent.height; color: "#F4A7C9" }
+        Rectangle { x: parent.x0; width: parent.band; height: parent.height; color: Theme.primary }
         MouseArea { anchors.fill: parent }       // mientras pasa, no se toca nada
     }
 

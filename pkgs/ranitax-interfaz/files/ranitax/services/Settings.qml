@@ -145,27 +145,30 @@ Singleton {
     }
     Component.onCompleted: makeStill(appearance.wallpaper)
 
-    // RanitaxOS: la rana es solo del estilo Ranitax. Fondo neutro de los demás estilos.
+    // Fondos oficiales de RanitaxOS por estilo.
     readonly property string sysWalls: Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax"
-    readonly property string neutralWall: sysWalls + "/animados/nebulosa.mp4"
+    readonly property string neutralWall: sysWalls + "/noche.png"
     readonly property string frogWall: sysWalls + "/charca.png"
-    // Fondo que va con cada estilo (el mismo de su vista previa en la bienvenida); los demás, la nebulosa.
     readonly property var styleWalls: ({
-        minimal: sysWalls + "/minimal.png",
-        muelle: sysWalls + "/animados/aurora.mp4",
-        clasico: sysWalls + "/glass.png"
+        ranitax: sysWalls + "/charca.png",
+        quantum: sysWalls + "/noche.png",
+        clasico: sysWalls + "/glass.png",
+        moderno: sysWalls + "/charca.png",
+        muelle: sysWalls + "/charca.png",
+        gamer: sysWalls + "/noche.png",
+        minimal: sysWalls + "/minimal.png"
     })
 
-    // Valores de fábrica de todo lo visual (= estilo «Órbita», el original de Quantum). Los estilos se
-    // aplican encima de esto, así un estilo siempre se ve igual.
-    // Estilo de fábrica de RanitaxOS (igual a styles/0-ranitax.json).
+    // Valores de fábrica de todo lo visual en RanitaxOS. Los estilos se
+    // aplican encima de esto manteniendo identidad, íconos y colores de RanitaxOS.
     readonly property var ranitaxStyle: ({
         appearance: { mode: "dark", dynamicColors: false, accent: "#84B98E", panelOpacity: 0.88, wallpaper: frogWall, iconTheme: "whitesur" },
         windows: { corners: "round", animations: "smooth" }
     })
 
     readonly property var defaults: ({
-        appearance: { mode: "dark", dynamicColors: false, accent: "#6A5CFF", panelOpacity: 0.86, blur: true, textScale: 1.0, glassTint: "",
+        appearance: { mode: "dark", dynamicColors: false, accent: "#84B98E", panelOpacity: 0.88, blur: true, textScale: 1.0, glassTint: "",
+                      iconTheme: "whitesur",
                       glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9, cursorTrail: false },
         layout: { style: "split", topBar: { floating: true, showApp: true, island: true } },
         dock: { floating: true, align: "center", size: "medium", autohide: false, showSearch: true, showStart: true, showTray: true, showUpdates: true,
@@ -285,15 +288,13 @@ Singleton {
     // salvo que el estilo traiga uno.
     function applyStyle(id: string, values: var): void {
         const v = _deepMerge(defaults, values || {});
-        // RanitaxOS: cada estilo trae el fondo que le va, pero solo si el actual es uno de los del
-        // sistema (un fondo propio se respeta). La rana queda solo en el estilo Ranitax.
-        if (id !== "ranitax" && values?.appearance?.wallpaper === undefined
+        // Conserva el tema de íconos actual salvo que el estilo defina uno explícito.
+        if (values?.appearance?.iconTheme === undefined)
+            v.appearance.iconTheme = adapter.appearance.iconTheme || "whitesur";
+        // Cada estilo trae un fondo de RanitaxOS solo si el actual es uno del sistema (un fondo propio se respeta).
+        if (values?.appearance?.wallpaper === undefined
                 && String(adapter.appearance.wallpaper).indexOf(sysWalls + "/") === 0)
             v.appearance.wallpaper = styleWalls[id] || neutralWall;
-        if (id !== "ranitax" && adapter.ui.style === "ranitax") {
-            if (values?.appearance?.iconTheme === undefined && adapter.appearance.iconTheme === "whitesur")
-                v.appearance.iconTheme = "papirus";
-        }
         v.ui = { style: id };
         setMany(v);
     }
