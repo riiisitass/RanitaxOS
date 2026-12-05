@@ -579,8 +579,40 @@ def write_gtk(mode, c, s):
 @define-color destructive_bg_color {c['error']};
 @define-color destructive_fg_color {c['on_error']};
 """
-    for d in ("gtk-3.0", "gtk-4.0"):
-        write_if_ours(CONFIG / d / "gtk.css", css)
+    win_ctrl_gtk4 = ""
+    if s.get("windows", {}).get("buttonStyle", "mac") == "mac":
+        win_ctrl_gtk4 = """
+/* Botones de ventana CSD (libadwaita / Ribbit Store) alineados con hyprbars */
+windowcontrols button {
+    min-width: 14px;
+    min-height: 14px;
+    padding: 0;
+    margin: 0 4px;
+    border-radius: 9999px;
+    background: none;
+    box-shadow: none;
+}
+windowcontrols button > image {
+    min-width: 14px;
+    min-height: 14px;
+    padding: 0;
+    border-radius: 9999px;
+    background-image: none;
+    color: transparent;
+    -gtk-icon-size: 10px;
+}
+windowcontrols button.close > image { background-color: #f7768e; }
+windowcontrols button.minimize > image { background-color: #e0af68; }
+windowcontrols button.maximize > image { background-color: #84b98e; }
+windowcontrols button:hover > image,
+windowcontrols:hover button > image { color: #1a1b26; }
+windowcontrols button:backdrop > image {
+    background-color: #2f344d;
+    color: transparent;
+}
+"""
+    write_if_ours(CONFIG / "gtk-3.0" / "gtk.css", css)
+    write_if_ours(CONFIG / "gtk-4.0" / "gtk.css", css + win_ctrl_gtk4)
 
     dark = mode == "dark"
     gsettings = [

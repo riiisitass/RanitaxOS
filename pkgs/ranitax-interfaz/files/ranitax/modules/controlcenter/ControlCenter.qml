@@ -386,12 +386,22 @@ PanelWindow {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     enabled: seg.usable && !seg.sel
-                                    cursorShape: Qt.PointingHandCursor
+                                    cursorShape: seg.usable && !seg.sel ? Qt.PointingHandCursor : Qt.ArrowCursor
                                     onClicked: { Sounds.play("click"); PowerProfiles.profile = power.profiles[seg.index]; }
                                 }
                             }
                         }
                     }
+                }
+                Txt {
+                    visible: power.current >= 0 && !PowerProfiles.hasPerformanceProfile
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 6
+                    Layout.topMargin: -4
+                    text: "Este equipo no ofrece perfil de rendimiento."
+                    color: Theme.fgMuted
+                    font.pixelSize: Theme.textSmall
+                    wrapMode: Text.WordWrap
                 }
                 QSlider {
                     Layout.fillWidth: true

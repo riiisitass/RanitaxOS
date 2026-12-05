@@ -15,6 +15,76 @@ Singleton {
     property bool checking: false
     property int notifiedFor: 0
 
+    // ---- actualizador gráfico (contrato TSV: pkexec ribbit update --progreso)
+    property bool dialogOpen: false
+    property bool updating: false
+    property string updateStatus: "idle"    // idle | running | ok | err | cancelled
+    property string stepKey: ""             // buscar | instantanea | paquetes | flatpak | firmware | fin
+    property string stepText: ""
+    property string finalText: ""
+    property var warnings: []
+    property var logs: []
+
+    readonly property real stepProgress: {
+        if (updateStatus === "ok" || stepKey === "fin") return 1.0;
+        const map = { buscar: 0.12, instantanea: 0.28, paquetes: 0.56, flatpak: 0.78, firmware: 0.92 };
+        return map[stepKey] ?? (updating ? 0.08 : 0.0);
+    }
+
+    function appendLog(line: string): void {
+        const next = logs.concat([line]);
+        logs = next.length > 400 ? next.slice(next.length - 400) : next;
+    }
+
+    function handleProgressLine(raw: string): void {
+        const line = (raw || "").replace(/\r$/, "");
+        if (!line) return;
+        const parts = line.split("\t");
+        const kind = parts[0];
+        if (kind === "paso") {
+            stepKey = parts[1] ?? "";
+            stepText = parts.slice(2).join("\t") || stepKey;
+            appendLog("› " + stepText);
+        } else if (kind === "log") {
+            const msg = parts.slice(1).join("\t");
+            if (msg) appendLog(msg);
+        } else if (kind === "aviso") {
+            const msg = parts.slice(1).join("\t");
+            if (msg) {
+                warnings = warnings.concat([msg]);
+                appendLog("Aviso: " + msg);
+            }
+        } else if (kind === "fin") {
+            const res = parts[1] === "ok" ? "ok" : "err";
+            const msg = parts.slice(2).join("\t");
+            updateStatus = res;
+            stepKey = "fin";
+            if (msg) {
+                stepText = msg;
+                finalText = msg;
+                appendLog(msg);
+            }
+        } else {
+            appendLog(line);
+        }
+    }
+
+    function startUpdate(): void {
+        if (updateProc.running) return;
+        warnings = [];
+        logs = [];
+        stepKey = "buscar";
+        stepText = "Solicitando autorización…";
+        finalText = "";
+        updateStatus = "running";
+        updating = true;
+        updateProc.running = true;
+    }
+
+    function openTerminalUpdate(): void {
+        Quickshell.execDetached(["ranitax-centro", "actualizar"]);
+    }
+
     // ---- reinicio pendiente: el hook de pacman anota en /run qué paquetes requieren reinicio.
     readonly property string rebootFile: Quickshell.env("RANITAX_REBOOT_FILE") || "/run/ranitax/reboot-required"
     property var rebootPackages: []
@@ -65,9 +135,10 @@ Singleton {
         }
     }
 
-    // Abre una terminal que actualiza todo (con instantánea previa gracias a snap-pac)
+    // Abre el actualizador con registro de progreso en vivo (pkexec ribbit update --progreso)
     function update(): void {
-        Quickshell.execDetached(["ranitax-centro", "actualizar"]);
+        dialogOpen = true;
+        if (!updating) startUpdate();
     }
 
     // primera revisión 2 min después de iniciar sesión, luego cada 3 horas
@@ -79,6 +150,43 @@ Singleton {
         target: "updates"
         function check(): void { root.check(); root.checkReboot(); }
         function rebootPrompt(): void { root.rebootAsk = true; }
+        function openDialog(): void { root.dialogOpen = true; }
+        function runUpdate(): void { root.update(); }
+    }
+
+    Process {
+        id: updateProc
+        command: ["pkexec", "ribbit", "update", "--progreso"]
+        stdout: SplitParser {
+            onRead: line => root.handleProgressLine(line)
+        }
+        stderr: SplitParser {
+            onRead: line => {
+                const t = (line || "").trim();
+                if (t) root.appendLog(t);
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root.updating = false;
+            if (exitCode === 126 || exitCode === 127) {
+                root.updateStatus = "cancelled";
+                root.stepText = "Autorización cancelada";
+                root.finalText = "Cancelado: no se aplicaron cambios.";
+            } else if (root.updateStatus === "running") {
+                if (exitCode === 0) {
+                    root.updateStatus = "ok";
+                    root.stepKey = "fin";
+                    root.stepText = "Sistema actualizado";
+                    root.finalText = "La actualización terminó correctamente.";
+                } else {
+                    root.updateStatus = "err";
+                    root.stepText = "Error al actualizar";
+                    root.finalText = "La actualización terminó con errores (código " + exitCode + ").";
+                }
+            }
+            root.check();
+            root.checkReboot();
+        }
     }
 
     Process {
