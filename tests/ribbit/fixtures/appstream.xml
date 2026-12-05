@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components version="0.14" origin="flathub">
+  <component type="desktop-application">
+    <id>com.spotify.Client</id>
+    <name>Spotify</name>
+    <summary>Online music streaming service</summary>
+    <summary xml:lang="es">Servicio de música en línea</summary>
+    <description>
+      <p>Escucha música.</p>
+      <ul><li>Listas</li><li>Podcasts</li></ul>
+    </description>
+    <description xml:lang="es">
+      <p>Escucha música	en línea.</p>
+      <ul><li>Listas</li><li>Podcasts</li></ul>
+    </description>
+    <icon type="cached" width="128" height="128">com.spotify.Client.png</icon>
+    <categories><category>Audio</category><category>AudioVideo</category></categories>
+    <project_license>LicenseRef-proprietary</project_license>
+    <url type="homepage">https://www.spotify.com</url>
+    <developer_name>Spotify</developer_name>
+    <releases><release version="1.2.50" timestamp="1700000000"/></releases>
+    <bundle type="flatpak">app/com.spotify.Client/x86_64/stable</bundle>
+  </component>
+  <component type="desktop-application">
+    <id>net.veloren.airshipper.desktop</id>
+    <name>Airshipper</name>
+    <summary>Launcher for Veloren</summary>
+    <categories><category>Game</category></categories>
+    <bundle type="flatpak">app/net.veloren.airshipper/x86_64/stable</bundle>
+  </component>
+  <component type="runtime">
+    <id>org.freedesktop.Platform</id>
+    <name>Freedesktop Platform</name>
+    <bundle type="flatpak">runtime/org.freedesktop.Platform/x86_64/24.08</bundle>
+  </component>
+</components>

@@ -1,0 +1,38 @@
+# Ranitax Store: apps del repositorio que se ofrecen y destacadas (Inicio).
+# origen	id	destacada	categoria	nombre	resumen	icono
+# En las filas de Flathub basta con el id: nombre, resumen e ícono salen del AppStream local.
+# «ocultar<TAB>paquete»: herramientas instaladas que no son apps para la sección Instaladas.
+repo	steam	1	juegos	Steam	Tienda y biblioteca de juegos de Valve	steam
+repo	heroic-games-launcher-bin	1	juegos	Heroic Games Launcher	Juegos de Epic, GOG y Amazon	heroic
+repo	lutris	1	juegos	Lutris	Biblioteca de juegos de cualquier origen	lutris
+repo	prismlauncher	0	juegos	Prism Launcher	Instancias de Minecraft con mods	org.prismlauncher.PrismLauncher
+repo	retroarch	0	juegos	RetroArch	Emuladores de consolas clásicas	retroarch
+repo	obs-studio	1	multimedia	OBS Studio	Graba y transmite la pantalla	com.obsproject.Studio
+repo	gimp	1	multimedia	GIMP	Editor de imágenes	gimp
+repo	krita	0	multimedia	Krita	Pintura y dibujo digital	krita
+repo	inkscape	0	multimedia	Inkscape	Gráficos vectoriales	org.inkscape.Inkscape
+repo	kdenlive	0	multimedia	Kdenlive	Editor de video	org.kde.kdenlive
+repo	blender	0	multimedia	Blender	Modelado, animación y render 3D	blender
+repo	audacity	0	multimedia	Audacity	Graba y edita audio	audacity
+repo	vlc	0	multimedia	VLC	Reproductor de video y música	vlc
+repo	discord	1	internet	Discord	Chat de voz y texto para comunidades	discord
+repo	telegram-desktop	0	internet	Telegram	Mensajería	org.telegram.desktop
+repo	thunderbird	0	internet	Thunderbird	Correo y calendario	thunderbird
+repo	qbittorrent	0	internet	qBittorrent	Descargas por BitTorrent	qbittorrent
+repo	libreoffice-fresh	1	trabajo	LibreOffice	Documentos, hojas de cálculo y presentaciones	libreoffice-main
+repo	code	0	trabajo	Code - OSS	Editor de código	com.visualstudio.code.oss
+repo	gparted	0	sistema	GParted	Editor de particiones	gparted
+flatpak	com.spotify.Client	1
+flatpak	com.usebottles.bottles	1
+flatpak	net.davidotek.pupgui2	1
+flatpak	com.github.tchx84.Flatseal	1
+ocultar	calamares
+ocultar	gpsd
+ocultar	hwloc
+ocultar	stoken
+ocultar	v4l-utils
+ocultar	qt5ct
+ocultar	qt6ct
+ocultar	kvantum
+ocultar	avahi
+ocultar	cmake
