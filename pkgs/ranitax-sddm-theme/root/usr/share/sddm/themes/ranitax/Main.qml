@@ -5,9 +5,12 @@ import QtQuick.Controls.Basic
 
 Rectangle {
     id: root
-    width: 1920
-    height: 1080
+    implicitWidth: 1920
+    implicitHeight: 1080
     color: "#1a1b26"
+
+    readonly property real uiScale: Math.max(0.72, Math.min(1.35, Math.min(width / 1920, height / 1080)))
+    function sc(px) { return Math.round(px * uiScale) }
 
     readonly property color fondo: "#1a1b26"
     readonly property color superficie: "#24283b"
@@ -121,9 +124,9 @@ Rectangle {
         id: bloque
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: root.listo ? -28 : -8
+        anchors.verticalCenterOffset: root.listo ? -root.sc(28) : -root.sc(8)
         opacity: root.listo ? 1.0 : 0.0
-        spacing: 14
+        spacing: root.sc(14)
 
         Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
         Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 480; easing.type: Easing.OutCubic } }
@@ -131,14 +134,14 @@ Rectangle {
         // Reloj y fecha grandes arriba.
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 6
+            spacing: root.sc(6)
 
             Text {
                 id: reloj
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.texto
                 font.family: "Inter"
-                font.pixelSize: 96
+                font.pixelSize: root.sc(96)
                 font.weight: Font.Light
                 text: Qt.formatTime(root.ahora, root.formatoHora)
             }
@@ -147,26 +150,26 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 20
+                font.pixelSize: root.sc(20)
                 text: root.capitalizar(Qt.locale("es_CL").toString(root.ahora, "dddd, d 'de' MMMM"))
             }
         }
 
-        Item { width: 1; height: 18 }
+        Item { width: 1; height: root.sc(18) }
 
         // Avatar circular (foto real del usuario o ranita de RanitaxOS por defecto) con pulso suave.
         Item {
             id: avatarWrap
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 116
-            height: 116
+            width: root.sc(116)
+            height: width
 
             Rectangle {
                 id: halo
                 anchors.centerIn: parent
-                width: 126
-                height: 126
-                radius: 63
+                width: root.sc(126)
+                height: width
+                radius: width / 2
                 color: "transparent"
                 border.color: root.rana
                 border.width: 2
@@ -182,7 +185,7 @@ Rectangle {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 58
+                radius: width / 2
                 color: Qt.rgba(0.14, 0.16, 0.23, 0.90)
                 border.color: root.rana
                 border.width: 2
@@ -201,8 +204,8 @@ Rectangle {
 
                 Image {
                     anchors.centerIn: parent
-                    width: 76
-                    height: 76
+                    width: root.sc(76)
+                    height: width
                     source: "avatar.png"
                     fillMode: Image.PreserveAspectFit
                     visible: !fotoUsuario.visible
@@ -214,7 +217,7 @@ Rectangle {
         // Nombre del usuario (con selector si hay más de uno).
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 14
+            spacing: root.sc(14)
             visible: !root.editandoUsuario
 
             Text {
@@ -223,7 +226,7 @@ Rectangle {
                 text: "‹"
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 24
+                font.pixelSize: root.sc(24)
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -236,7 +239,7 @@ Rectangle {
                 text: root.usuarioActual || "Usuario"
                 color: root.texto
                 font.family: "Inter"
-                font.pixelSize: 24
+                font.pixelSize: root.sc(24)
                 font.weight: Font.DemiBold
             }
 
@@ -246,7 +249,7 @@ Rectangle {
                 text: "›"
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 24
+                font.pixelSize: root.sc(24)
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -260,18 +263,18 @@ Rectangle {
             id: usuarioCampo
             visible: root.editandoUsuario
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 350
-            height: 50
+            width: Math.min(root.width - 48, root.sc(350))
+            height: root.sc(50)
             text: userModel.lastUser
             placeholderText: "Usuario"
             color: root.texto
             placeholderTextColor: root.apagado
             font.family: "Inter"
-            font.pixelSize: 16
-            leftPadding: 20
-            rightPadding: 20
+            font.pixelSize: root.sc(16)
+            leftPadding: root.sc(20)
+            rightPadding: root.sc(20)
             background: Rectangle {
-                radius: 25
+                radius: height / 2
                 color: Qt.rgba(0.10, 0.11, 0.16, 0.76)
                 border.color: usuarioCampo.activeFocus ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.25)
                 border.width: usuarioCampo.activeFocus ? 2 : 1
@@ -284,8 +287,8 @@ Rectangle {
         Item {
             id: pildoraWrap
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 350
-            height: 52
+            width: Math.min(root.width - 48, root.sc(350))
+            height: root.sc(52)
 
             property real offsetX: 0
             SequentialAnimation {
@@ -307,12 +310,12 @@ Rectangle {
                 color: root.texto
                 placeholderTextColor: root.apagado
                 font.family: "Inter"
-                font.pixelSize: 16
-                leftPadding: 20
-                rightPadding: 56
+                font.pixelSize: root.sc(16)
+                leftPadding: root.sc(20)
+                rightPadding: root.sc(56)
                 focus: true
                 background: Rectangle {
-                    radius: 26
+                    radius: height / 2
                     color: Qt.rgba(0.10, 0.11, 0.16, 0.78)
                     border.color: clave.activeFocus ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.25)
                     border.width: clave.activeFocus ? 2 : 1
@@ -326,11 +329,11 @@ Rectangle {
                     anchors.right: parent.right
                     anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 40
-                    height: 40
+                    width: root.sc(40)
+                    height: width
                     hoverEnabled: true
                     background: Rectangle {
-                        radius: 20
+                        radius: width / 2
                         color: root.rana
                         opacity: enviarBtn.pressed ? 0.78 : (enviarBtn.hovered ? 1.0 : 0.90)
                     }
@@ -338,7 +341,7 @@ Rectangle {
                         text: "→"
                         color: root.fondo
                         font.family: "Inter"
-                        font.pixelSize: 18
+                        font.pixelSize: root.sc(18)
                         font.weight: Font.Bold
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -354,7 +357,7 @@ Rectangle {
             text: root.editandoUsuario ? "Volver a la cuenta" : "Cambiar de usuario"
             color: cambioArea.containsMouse ? root.rana : root.texto2
             font.family: "Inter"
-            font.pixelSize: 15
+            font.pixelSize: root.sc(15)
             MouseArea {
                 id: cambioArea
                 anchors.fill: parent
@@ -390,8 +393,8 @@ Rectangle {
 
         ComboBox {
             id: sesion
-            width: 240
-            height: 46
+            width: root.sc(240)
+            height: root.sc(46)
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex
@@ -399,14 +402,14 @@ Rectangle {
             font.pixelSize: 15
             font.weight: Font.DemiBold
             contentItem: Text {
-                leftPadding: 18
+                leftPadding: root.sc(18)
                 text: sesion.displayText
                 color: root.texto
                 font: sesion.font
                 verticalAlignment: Text.AlignVCenter
             }
             background: Rectangle {
-                radius: 23
+                radius: height / 2
                 color: Qt.rgba(0.10, 0.11, 0.16, 0.72)
                 border.color: sesion.activeFocus || sesion.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                 border.width: 1
@@ -430,8 +433,8 @@ Rectangle {
                 id: boton
                 required property var modelData
                 visible: modelData.visible
-                width: 46
-                height: 46
+                width: root.sc(46)
+                height: width
                 hoverEnabled: true
                 ToolTip.visible: hovered
                 ToolTip.text: boton.modelData.etiqueta
@@ -439,12 +442,12 @@ Rectangle {
                     text: boton.modelData.simbolo
                     color: boton.hovered ? root.rana : root.texto
                     font.family: "Inter"
-                    font.pixelSize: 19
+                    font.pixelSize: root.sc(19)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    radius: 23
+                    radius: width / 2
                     color: Qt.rgba(0.10, 0.11, 0.16, 0.74)
                     border.color: boton.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                     border.width: 1
