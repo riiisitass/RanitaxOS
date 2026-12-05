@@ -1,0 +1,6 @@
+# RanitaxOS: instala las apps elegidas en «Tus apps» (o las deja para el primer inicio)
+---
+type:       "job"
+name:       "ranitaxapps"
+interface:  "python"
+script:     "main.py"
