@@ -116,3 +116,38 @@ setup() { setup_ribbit; }
     run "$RIBBIT" update --from
     [ "$status" -eq 2 ]
 }
+
+@test "--progreso: solo líneas TSV conocidas y termina en «fin ok»" {
+    export STUB_QU="foo 1-1 -> 1-2"
+    run "$RIBBIT" update --progreso
+    [ "$status" -eq 0 ]
+    run bash -c "printf '%s\n' \"\$1\" | grep -vE \$'^(paso\t(buscar|instantanea|paquetes|flatpak|firmware|fin)\t.+|log\t.*|aviso\t.+|fin\t(ok|err)\t.+)\$'" _ "$output"
+    [ -z "$output" ]
+    run "$RIBBIT" update --progreso
+    [ "${lines[-1]}" = $'fin\tok\tSistema actualizado.' ]
+    [[ $output == *$'paso\tinstantanea\t'* ]]
+    [[ $output == *$'aviso\tLos paquetes de AUR se actualizan desde la terminal'* ]]
+    ! called "paru" || false
+}
+
+@test "--progreso: un error termina en «fin err» con código 1" {
+    export STUB_NET=fail
+    run "$RIBBIT" update --progreso
+    [ "$status" -eq 1 ]
+    [ "${lines[-1]}" = $'fin\terr\tNo hay internet.' ]
+}
+
+@test "--progreso: la salida de pacman sale como «log»" {
+    export STUB_SY_OUT="sincronizando core"
+    run "$RIBBIT" update --progreso
+    [[ $output == *$'log\tsincronizando core'* ]]
+}
+
+@test "en la sesión en vivo no crea instantánea y avisa" {
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+    ! called "snapper" || false
+    called "pacman -Su --noconfirm"
+    [[ $output == *"Sesión en vivo: sin instantánea."* ]]
+}
