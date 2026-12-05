@@ -192,19 +192,20 @@ Rectangle {
                     id: fotoUsuario
                     anchors.fill: parent
                     anchors.margins: 2
-                    source: root.iconoActual !== "" ? root.iconoActual : ""
+                    readonly property bool esGenerico: root.iconoActual.indexOf("/faces/.face.icon") >= 0
+                    source: root.iconoActual !== "" && !esGenerico ? root.iconoActual : ""
                     fillMode: Image.PreserveAspectCrop
-                    visible: status === Image.Ready
+                    visible: !esGenerico && status === Image.Ready
                     smooth: true
                 }
 
                 Image {
                     anchors.centerIn: parent
-                    width: 54
-                    height: 54
+                    width: 56
+                    height: 56
                     source: "avatar.png"
                     fillMode: Image.PreserveAspectFit
-                    visible: fotoUsuario.status !== Image.Ready
+                    visible: !fotoUsuario.visible
                     smooth: true
                 }
             }
