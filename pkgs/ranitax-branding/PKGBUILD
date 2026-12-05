@@ -1,13 +1,13 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-branding
 pkgver=2026.12.03
-pkgrel=6
+pkgrel=7
 pkgdesc='Identidad de RanitaxOS: fondos, logo, arranque gráfico y os-release'
 arch=('any')
 url='https://ranitaxos.invalid'
 # Código: GPL-3.0-or-later. Arte: la rana de frogcam, del autor (licencia del arte pendiente, ver §9 del diseño).
 license=('GPL-3.0-or-later')
-depends=('filesystem' 'plymouth')
+depends=('filesystem' 'plymouth' 'hicolor-icon-theme')
 
 # art/ es la salida de art/render.sh; build-repo.sh la copia aquí antes de compilar (no está en git).
 package() {
@@ -17,6 +17,8 @@ package() {
   install -Dm644 -t "$pkgdir/usr/share/backgrounds/ranitax/thumbs/" art/backgrounds/thumbs/*.jpg
   install -Dm644 art/ranitax-logo.svg "$pkgdir/usr/share/pixmaps/ranitax-logo.svg"
   install -Dm644 art/ranitax-logo.png "$pkgdir/usr/share/pixmaps/ranitax-logo.png"
+  install -Dm644 art/ribbit-store.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/ranitax-store.svg"
+  install -Dm644 art/ribbit-store.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/ranitax-store.png"
   install -Dm644 art/fastfetch-frog.png "$pkgdir/usr/share/ranitax/fastfetch-frog.png"
   install -Dm644 art/sddm-bg.png "$pkgdir/usr/share/ranitax/sddm-bg.png"
   install -Dm644 -t "$pkgdir/usr/share/ranitax/" root/usr/share/ranitax/os-release
