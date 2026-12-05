@@ -10,13 +10,27 @@ case "${args[0]}" in
         tr ';' '\n' <<<"$STUB_QU"; exit 0 ;;
     -Si)  # STUB_SI: "pkg=versión pkg=versión"
         for kv in ${STUB_SI:-}; do
-            if [[ ${kv%%=*} == "${args[1]}" ]]; then echo "Version         : ${kv#*=}"; exit 0; fi
+            if [[ ${kv%%=*} == "${args[1]}" ]]; then
+                echo "Version         : ${kv#*=}"
+                echo "Description     : Descripción de ${args[1]}"
+                echo "Licenses        : GPL-3.0-or-later"
+                echo "URL             : https://ejemplo.invalid/${args[1]}"
+                echo "Installed Size  : 12.5 MiB"
+                exit 0
+            fi
         done
         echo "error: package '${args[1]}' was not found" >&2; exit 1 ;;
     -Q)   # STUB_INSTALLED: "pkg pkg"
         [[ " ${STUB_INSTALLED:-} " == *" ${args[1]} "* ]] && { echo "${args[1]} 1-1"; exit 0; }
         exit 1 ;;
     -Qdtq) [[ -n ${STUB_ORPHANS:-} ]] || exit 1; tr ' ' '\n' <<<"$STUB_ORPHANS"; exit 0 ;;
+    -Qq) tr ' ' '\n' <<<"${STUB_INSTALLED:-}"; exit 0 ;;
+    -Qo)  # STUB_OWNED: paquetes dueños de /usr/share/applications/<paquete>.desktop
+        for f in "${args[@]:1}"; do
+            b=$(basename "$f" .desktop)
+            [[ " ${STUB_OWNED:-} " == *" $b "* ]] && echo "$f is owned by $b 1.0-1"
+        done; exit 0 ;;
+    -S | -Sw | -Rns) [[ ${STUB_PACMAN_FAIL:-} == "${args[0]}" ]] && { echo "error: falló" >&2; exit 1; }; exit 0 ;;
     -Su) exit "${STUB_SU_RC:-0}" ;;
     *) exit 0 ;;
 esac
