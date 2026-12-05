@@ -32,20 +32,21 @@ Item {
 
                 Text {
                     color: "#84b98e"
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.bold: true
                     text: "PREPARACIÓN PREVIA"
                 }
                 Text {
                     color: "#c0caf5"
-                    font.pixelSize: 22
+                    font.pixelSize: 26
                     font.bold: true
                     text: "Antes de empezar"
                 }
                 Text {
                     width: parent.width
                     color: "#a9b1d6"
-                    font.pixelSize: 14
+                    font.pixelSize: 16
+                    lineHeight: 1.3
                     wrapMode: Text.WordWrap
                     textFormat: Text.RichText
                     text: "Si este equipo tiene Windows, realiza estos pasos <b style='color:#c0caf5'>desde Windows</b> antes de instalar. " +
@@ -54,26 +55,27 @@ Item {
                 Text {
                     width: parent.width
                     color: "#c0caf5"
-                    font.pixelSize: 14
+                    font.pixelSize: 16
+                    lineHeight: 1.32
                     wrapMode: Text.WordWrap
                     textFormat: Text.RichText
-                    text: "<ol style='margin-left:-14px'>" +
-                          "<li style='margin-bottom:8px'><b>BitLocker / Cifrado de dispositivo:</b> en una terminal de administrador ejecuta " +
+                    text: "<ol style='margin-left:-12px'>" +
+                          "<li style='margin-bottom:10px'><b>BitLocker / Cifrado de dispositivo:</b> en una terminal de administrador ejecuta " +
                           "<tt style='color:#b6dcbc'>manage-bde -status</tt>. Si está activo, guarda la <b>clave de recuperación</b> " +
                           "(cuenta Microsoft o <tt style='color:#b6dcbc'>manage-bde -protectors -get C:</tt>) <b>fuera de este PC</b>.</li>" +
-                          "<li style='margin-bottom:8px'><b>Desactiva Inicio rápido e hibernación:</b> <tt style='color:#b6dcbc'>powercfg /h off</tt>.</li>" +
-                          "<li style='margin-bottom:8px'><b>Reloj en UTC</b> (terminal de administrador, tras el paso 2):<br/>" +
+                          "<li style='margin-bottom:10px'><b>Desactiva Inicio rápido e hibernación:</b> <tt style='color:#b6dcbc'>powercfg /h off</tt>.</li>" +
+                          "<li style='margin-bottom:10px'><b>Reloj en UTC</b> (terminal de administrador, tras el paso 2):<br/>" +
                           "<tt style='color:#b6dcbc'>reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation\" " +
                           "/v RealTimeIsUniversal /t REG_DWORD /d 1 /f</tt></li>" +
-                          "<li style='margin-bottom:8px'><b>Copia de seguridad</b> de tus datos y un <b>USB de recuperación de Windows</b>.</li>" +
-                          "<li style='margin-bottom:8px'><b>Encoge C:</b> desde Administración de discos (al menos 60 GB) y deja ese espacio <b>sin asignar</b>.</li>" +
+                          "<li style='margin-bottom:10px'><b>Copia de seguridad</b> de tus datos y un <b>USB de recuperación de Windows</b>.</li>" +
+                          "<li style='margin-bottom:10px'><b>Encoge C:</b> desde Administración de discos (al menos 60 GB) y deja ese espacio <b>sin asignar</b>.</li>" +
                           "<li>En la pantalla de particiones elige <b>Reemplazar</b> y selecciona el <b>espacio libre</b>. " +
                           "Si hay Windows, «Borrar disco» no se ofrece.</li>" +
                           "</ol>"
                 }
                 Rectangle {
                     width: parent.width
-                    implicitHeight: aviso.implicitHeight + 20
+                    implicitHeight: aviso.implicitHeight + 28
                     radius: 10
                     color: "#1a1b26"
                     border.width: 1
@@ -81,9 +83,10 @@ Item {
                     Text {
                         id: aviso
                         anchors.fill: parent
-                        anchors.margins: 10
+                        anchors.margins: 14
                         color: "#e0af68"
-                        font.pixelSize: 13
+                        font.pixelSize: 15
+                        lineHeight: 1.28
                         wrapMode: Text.WordWrap
                         textFormat: Text.RichText
                         text: "El instalador <b>nunca</b> redimensiona ni borra particiones de Windows: " +

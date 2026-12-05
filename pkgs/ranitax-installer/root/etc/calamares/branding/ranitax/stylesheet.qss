@@ -35,6 +35,14 @@ QGroupBox::title {
     color: #84b98e;
 }
 
+QDialogButtonBox {
+    dialogbuttonbox-buttons-have-icons: 0;
+}
+
+QDialogButtonBox QPushButton, QMessageBox QPushButton {
+    qproperty-iconSize: 0px 0px;
+}
+
 QPushButton {
     background-color: #24283b;
     color: #c0caf5;
