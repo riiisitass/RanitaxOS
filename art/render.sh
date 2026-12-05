@@ -24,10 +24,12 @@ done
 magick "$SRC_BG/noche.png" -filter Lanczos -resize 1920x1080^ -gravity center -extent 1920x1080 \
     -alpha off "${SIN_FECHA[@]}" "$OUT/sddm-bg.png"
 
-# Logo y rana de fastfetch (con transparencia).
+# Logo, Ribbit Store y rana de fastfetch (con transparencia).
 cp "$MARK" "$OUT/ranitax-logo.svg"
 rsvg-convert -w 512 -h 512 "$MARK" | magick - "${SIN_FECHA[@]}" "$OUT/ranitax-logo.png"
 rsvg-convert -w 256 -h 256 "$MARK" | magick - "${SIN_FECHA[@]}" "$OUT/fastfetch-frog.png"
+cp art/src/ribbit-store.svg "$OUT/ribbit-store.svg"
+rsvg-convert -w 512 -h 512 art/src/ribbit-store.svg | magick - "${SIN_FECHA[@]}" "$OUT/ribbit-store.png"
 
 # Plymouth (256x256 con transparencia; el fondo #1a1b26 lo pinta el tema).
 mkdir -p "$OUT/plymouth"

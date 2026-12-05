@@ -34,6 +34,8 @@ tam() { identify -format '%wx%h' "$1"; }
     [ "$(tam $ART/sddm-bg.png)" = 1920x1080 ]
     [ "$(tam $ART/ranitax-logo.png)" = 512x512 ]
     [ -s $ART/ranitax-logo.svg ]
+    [ "$(tam $ART/ribbit-store.png)" = 512x512 ]
+    [ -s $ART/ribbit-store.svg ]
 }
 
 @test "cada fondo tiene su miniatura 480x270 en thumbs/ (y no sobra ninguna)" {
@@ -54,15 +56,15 @@ tam() { identify -format '%wx%h' "$1"; }
     done
 }
 
-@test "logo, fastfetch y Plymouth usan solo colores de la paleta" {
+@test "logo, tienda, fastfetch y Plymouth usan solo colores de la paleta" {
     # tienen transparencia: se revisan sobre el fondo de la paleta
-    for n in ranitax-logo fastfetch-frog; do
+    for n in ranitax-logo fastfetch-frog ribbit-store; do
         magick "$ART/$n.png" -background '#1a1b26' -flatten "$BATS_TEST_TMPDIR/$n.png"
     done
     for n in rana rana-guino anillo; do
         magick "$ART/plymouth/$n.png" -background '#1a1b26' -flatten "$BATS_TEST_TMPDIR/ply-$n.png"
     done
-    run python3 $PALCHECK "$BATS_TEST_TMPDIR/ranitax-logo.png" "$BATS_TEST_TMPDIR/fastfetch-frog.png" \
+    run python3 $PALCHECK "$BATS_TEST_TMPDIR/ranitax-logo.png" "$BATS_TEST_TMPDIR/fastfetch-frog.png" "$BATS_TEST_TMPDIR/ribbit-store.png" \
         "$BATS_TEST_TMPDIR/ply-rana.png" "$BATS_TEST_TMPDIR/ply-rana-guino.png" "$BATS_TEST_TMPDIR/ply-anillo.png"
     echo "$output"
     [ "$status" -eq 0 ]
@@ -129,6 +131,7 @@ tam() { identify -format '%wx%h' "$1"; }
              usr/share/backgrounds/ranitax/thumbs/minimal.jpg usr/share/backgrounds/ranitax/thumbs/noche.jpg \
              usr/share/pixmaps/ranitax-logo.svg usr/share/pixmaps/ranitax-logo.png \
              usr/share/ranitax/fastfetch-frog.png usr/share/ranitax/sddm-bg.png \
+             usr/share/icons/hicolor/scalable/apps/ranitax-store.svg usr/share/icons/hicolor/512x512/apps/ranitax-store.png \
              usr/share/ranitax/os-release \
              usr/share/plymouth/themes/ranitax/ranitax.plymouth usr/share/plymouth/themes/ranitax/ranitax.script \
              usr/share/plymouth/themes/ranitax/rana.png usr/share/plymouth/themes/ranitax/rana-guino.png usr/share/plymouth/themes/ranitax/anillo.png \

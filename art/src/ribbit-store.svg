@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgCard" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#24283b"/>
+      <stop offset="1" stop-color="#1a1b26"/>
+    </linearGradient>
+    <linearGradient id="bagBody" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#9cc9a4"/>
+      <stop offset="0.58" stop-color="#84b98e"/>
+      <stop offset="1" stop-color="#6fa67b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base de ícono redondeada (paleta oficial RanitaxOS, sin clipPath) -->
+  <rect x="14" y="14" width="228" height="228" rx="54" fill="url(#bgCard)" stroke="#2f344d" stroke-width="4"/>
+
+  <!-- Asa superior de la bolsa Ribbit Store -->
+  <path d="M 94 94 L 94 74 C 94 52, 162 52, 162 74 L 162 94" fill="none" stroke="#b6dcbc" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Cuerpo principal de la bolsa -->
+  <path fill="url(#bagBody)" d="M 64 88 L 192 88 C 201 88, 207 95, 209 104 L 216 194 C 217 208, 206 218, 192 218 L 64 218 C 50 218, 39 208, 40 194 L 47 104 C 49 95, 55 88, 64 88 Z"/>
+
+  <!-- Remaches del asa -->
+  <circle cx="94" cy="106" r="7" fill="#1a1b26"/>
+  <circle cx="162" cy="106" r="7" fill="#1a1b26"/>
+
+  <!-- Mentón claro inferior de la ranita en el frente de la bolsa -->
+  <path fill="#b6dcbc" d="M 80 196 C 96 176, 160 176, 176 196 C 162 210, 146 214, 128 214 C 110 214, 94 210, 80 196 Z"/>
+
+  <!-- Mejillas -->
+  <ellipse cx="76" cy="164" rx="11" ry="6.5" fill="#f7768e"/>
+  <ellipse cx="180" cy="164" rx="11" ry="6.5" fill="#f7768e"/>
+
+  <!-- Ojos con brillo característico RanitaxOS -->
+  <circle cx="94" cy="140" r="14" fill="#1a1b26"/>
+  <path fill="#eef2ff" d="M 98.5 130 L 100.2 134.5 L 104.8 136.2 L 100.2 137.9 L 98.5 142.4 L 96.8 137.9 L 92.2 136.2 L 96.8 134.5 Z"/>
+  <circle cx="88" cy="145.5" r="2.7" fill="#eef2ff"/>
+
+  <circle cx="162" cy="140" r="14" fill="#1a1b26"/>
+  <path fill="#eef2ff" d="M 166.5 130 L 168.2 134.5 L 172.8 136.2 L 168.2 137.9 L 166.5 142.4 L 164.8 137.9 L 160.2 136.2 L 164.8 134.5 Z"/>
+  <circle cx="156" cy="145.5" r="2.7" fill="#eef2ff"/>
+
+  <!-- Sonrisa ":3" -->
+  <path d="M 112 158 Q 120 170 128 159 Q 136 170 144 158" fill="none" stroke="#3f6a4b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
