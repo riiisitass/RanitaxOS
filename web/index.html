@@ -519,8 +519,8 @@
         <div class="install-layout reveal">
           <ol class="steps-list">
             <li>
-              <strong>Desactiva Secure Boot en la BIOS/UEFI.</strong>
-              <span>GRUB se instala sin firmar en la versión actual; puedes consultar Secure Boot y TPM 2.0 en <code>ribbit doctor</code>.</span>
+              <strong>Desactiva Secure Boot temporalmente para arrancar el USB.</strong>
+              <span>El USB en vivo arranca con Secure Boot apagado. Tras instalar, si quieres mantener Secure Boot activo en dual boot con Windows, entra en Setup Mode en la BIOS y enrola las llaves propias (conservando las de Microsoft) desde <strong>Personalizar → Salud del sistema</strong> o con <code>ribbit secureboot activar</code>.</span>
             </li>
             <li>
               <strong>Verifica BitLocker y guarda la clave de recuperación.</strong>
@@ -564,6 +564,7 @@
             <ul class="mini-cmds">
               <li><code>ribbit update</code> — actualiza creando instantánea Btrfs previa</li>
               <li><code>ribbit doctor</code> — comprueba GPU, ntsync, zram, servicios y EFI</li>
+              <li><code>ribbit secureboot</code> — revisa o activa Secure Boot propio para dual boot</li>
               <li><code>ribbit rollback</code> — vuelve a una instantánea anterior</li>
             </ul>
           </aside>
@@ -662,7 +663,7 @@
               <li>CPU x86_64 (64 bits)</li>
               <li>4 GB RAM mínimo (8 GB recomendados)</li>
               <li>60 GB de espacio libre en disco</li>
-              <li>UEFI con Secure Boot desactivado (o BIOS)</li>
+              <li>UEFI (Secure Boot desactivado para el USB; activable tras instalar con sbctl) o BIOS</li>
             </ul>
           </div>
 
