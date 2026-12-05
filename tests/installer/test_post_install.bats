@@ -66,6 +66,30 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     done
 }
 
+@test "en UEFI crea llaves de sbctl y firma GRUB y los kernels, sin enrolar" {
+    mkdir -p "$TARGET/sys/firmware/efi" "$TARGET/boot/efi/EFI/RanitaxOS"
+    : > "$TARGET/boot/efi/EFI/RanitaxOS/grubx64.efi"
+    run bash "$POST"
+    echo "$output"; cat "$CALLS"
+    [ "$status" -eq 0 ]
+    [ "$(line_x "sbctl create-keys")" -gt "$(line_of "grub-mkconfig")" ]
+    called "sbctl sign -s $TARGET/boot/efi/EFI/RanitaxOS/grubx64.efi"
+    called "sbctl sign -s $TARGET/boot/vmlinuz-linux-cachyos"
+    called "sbctl sign -s $TARGET/boot/vmlinuz-linux-cachyos-lts"
+    ! called "sbctl enroll-keys" || false
+}
+
+@test "si sbctl falla la instalación sigue; en BIOS no se firma nada" {
+    mkdir -p "$TARGET/sys/firmware/efi"
+    STUB_FAIL=sbctl run bash "$POST"
+    [ "$status" -eq 0 ]
+    [[ $output == *"ribbit secureboot activar"* ]]
+    rm -rf "$TARGET/sys/firmware/efi"; : > "$CALLS"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    ! called "sbctl" || false
+}
+
 @test "bloquea root" {
     run bash "$POST"
     called "passwd -l root"
