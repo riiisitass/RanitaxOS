@@ -1,14 +1,14 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-settings
 pkgver=2026.12.03
-pkgrel=5
+pkgrel=6
 pkgdesc='Configuración base de RanitaxOS: zram, scx, ntsync, ufw, snapper, GPU y región'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')
 depends=(
   zram-generator scx-scheds scx-tools ananicy-cpp cachyos-ananicy-rules cachyos-settings
-  snapper snap-pac grub-btrfs ufw sudo plymouth
+  snapper snap-pac grub-btrfs inotify-tools ufw sudo plymouth
   networkmanager pipewire wireplumber pipewire-pulse
   gnome-keyring libsecret xdg-user-dirs flatpak
   linux-firmware amd-ucode sof-firmware fwupd
