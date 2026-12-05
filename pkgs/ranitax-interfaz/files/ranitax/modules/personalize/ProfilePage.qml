@@ -71,6 +71,7 @@ ColumnLayout {
                             wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
                         }
                         Flow {
+                            id: itemsFlow
                             Layout.fillWidth: true; Layout.topMargin: 4
                             spacing: 8
                             Repeater {
@@ -80,7 +81,14 @@ ColumnLayout {
                                     spacing: 4
                                     rightPadding: 12
                                     Icon { text: "check_circle"; size: 16; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                                    Txt { text: modelData; font.pixelSize: Theme.textSmall + 1; anchors.verticalCenter: parent.verticalCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                                    Txt {
+                                        width: Math.min(implicitWidth, Math.max(80, itemsFlow.width - 36))
+                                        text: modelData
+                                        font.pixelSize: Theme.textSmall + 1
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        elide: Text.ElideRight
+                                    }
                                 }
                             }
                         }

@@ -70,7 +70,7 @@ PanelWindow {
         id: card
         anchors.centerIn: parent
         width: Math.min(parent.width - 80, 1040)
-        height: Math.min(parent.height - 80, body.implicitHeight + 88)
+        height: Math.min(parent.height - 80, head.implicitHeight + grid.implicitHeight + foot.implicitHeight + 136)
         radius: Theme.radiusLarge + 8
         color: Theme.panelBase
         border.width: 1
@@ -88,6 +88,7 @@ PanelWindow {
 
             // cabecera
             RowLayout {
+                id: head
                 Layout.fillWidth: true
                 spacing: 24
                 opacity: win.stage(1)
@@ -106,36 +107,46 @@ PanelWindow {
                 }
             }
 
-            // lo nuevo
-            GridLayout {
+            // lo nuevo (con desplazamiento si la pantalla es de 720p/768p para no cortar el pie)
+            Flickable {
                 Layout.fillWidth: true
-                columns: card.width > 860 ? 2 : 1
-                columnSpacing: 16; rowSpacing: 16
-                Repeater {
-                    model: win.items
-                    Rectangle {
-                        id: it
-                        required property var modelData
-                        required property int index
-                        Layout.fillWidth: true
-                        implicitHeight: 88
-                        radius: Theme.radiusLarge
-                        color: Theme.surfaceHigh
-                        opacity: win.stage(2 + index * 0.6)
-                        transform: Translate { y: (1 - win.stage(2 + it.index * 0.6)) * 16 }
-                        RowLayout {
-                            anchors.fill: parent; anchors.margins: 16
-                            spacing: 16
-                            Rectangle {
-                                implicitWidth: 52; implicitHeight: 52; radius: 16
-                                color: it.index === 0 ? Theme.primary : Theme.alpha(Theme.primary, 0.14)
-                                Icon { anchors.centerIn: parent; text: it.modelData.i; size: 26; fill: 1; color: it.index === 0 ? Theme.primaryFg : Theme.primary }
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 4
-                                Txt { Layout.fillWidth: true; text: it.modelData.t; font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 2; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
-                                Txt { Layout.fillWidth: true; text: it.modelData.d; color: Theme.fgMuted; font.pixelSize: Theme.textSmall + 1; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
+                Layout.fillHeight: true
+                contentWidth: width
+                contentHeight: grid.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+
+                GridLayout {
+                    id: grid
+                    width: parent.width
+                    columns: card.width > 860 ? 2 : 1
+                    columnSpacing: 16; rowSpacing: 16
+                    Repeater {
+                        model: win.items
+                        Rectangle {
+                            id: it
+                            required property var modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            implicitHeight: 88
+                            radius: Theme.radiusLarge
+                            color: Theme.surfaceHigh
+                            opacity: win.stage(2 + index * 0.6)
+                            transform: Translate { y: (1 - win.stage(2 + it.index * 0.6)) * 16 }
+                            RowLayout {
+                                anchors.fill: parent; anchors.margins: 16
+                                spacing: 16
+                                Rectangle {
+                                    implicitWidth: 52; implicitHeight: 52; radius: 16
+                                    color: it.index === 0 ? Theme.primary : Theme.alpha(Theme.primary, 0.14)
+                                    Icon { anchors.centerIn: parent; text: it.modelData.i; size: 26; fill: 1; color: it.index === 0 ? Theme.primaryFg : Theme.primary }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Txt { Layout.fillWidth: true; text: it.modelData.t; font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 2; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+                                    Txt { Layout.fillWidth: true; text: it.modelData.d; color: Theme.fgMuted; font.pixelSize: Theme.textSmall + 1; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
+                                }
                             }
                         }
                     }
@@ -143,6 +154,7 @@ PanelWindow {
             }
 
             RowLayout {
+                id: foot
                 Layout.fillWidth: true
                 spacing: 16
                 opacity: win.stage(4)
