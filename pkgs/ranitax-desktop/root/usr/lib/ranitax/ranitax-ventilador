@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fn+F5 en portátiles ASUS: siguiente perfil de ventilador y aviso con ícono. En otros equipos no hace nada.
+grep -qi asus "${RANITAX_ROOT:-}/sys/class/dmi/id/sys_vendor" 2>/dev/null || exit 0
+command -v asusctl >/dev/null || exit 0
+asusctl profile next >/dev/null 2>&1 || exit 1
+p=$(asusctl profile get 2>/dev/null | sed -n 's/^Active profile[^A-Za-z]*\([A-Za-z]*\).*/\1/p' | head -1)
+case $p in
+    Quiet) t="Silencio"; d="Menos ruido y menos consumo." ;;
+    Balanced) t="Equilibrado"; d="El punto medio entre ruido y rendimiento." ;;
+    Performance) t="Turbo"; d="Máximo rendimiento para jugar." ;;
+    *) t="$p"; d="" ;;
+esac
+# x-ranitax-icon: símbolo Material que la interfaz dibuja en el recuadro de la notificación
+exec notify-send -a ribbit -i fan -h string:x-ranitax-icon:mode_fan -h string:x-canonical-private-synchronous:ventilador \
+    "Ventilador: $t" "$d"

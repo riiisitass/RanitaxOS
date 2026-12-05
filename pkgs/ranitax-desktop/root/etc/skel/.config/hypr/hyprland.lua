@@ -11,8 +11,23 @@ local mod      = "SUPER"
 local terminal = "kitty"
 local files    = "thunar"
 
--- En VirtualBox (lo avisa ranitax-hypr-launch) la escala automática elige 2 y todo se ve enorme: ahí va a 1.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = os.getenv("RANITAX_VIRTUALBOX") == "1" and 1 or "auto" })
+-- Escala: la automática pone 1.5 en un portátil 1080p de 15" (quedan 1280×720 útiles y todo se ve gigante). Por eso
+-- va a 1 hasta 1440p; 1.25 sobre 1440p y 1.5 desde 4K. En VirtualBox (lo avisa ranitax-hypr-launch) siempre 1.
+local function escala(m)
+    if os.getenv("RANITAX_VIRTUALBOX") == "1" or not m or not m.height then return 1 end
+    if m.height >= 2160 then return 1.5 end
+    if m.height > 1440 then return 1.25 end
+    return 1
+end
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+local function escalar(m)
+    local e = escala(m)
+    if m and m.name and e ~= 1 and m.scale ~= e then
+        pcall(hl.monitor, { output = m.name, mode = "preferred", position = "auto", scale = e })
+    end
+end
+hl.on("monitor.added", escalar)
+for _, m in ipairs(hl.get_monitors and hl.get_monitors() or {}) do escalar(m) end
 
 ---- Arranque de la sesión ----
 hl.on("hyprland.start", function()
@@ -20,8 +35,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- Programas de /etc/xdg/autostart (applet de red, ribbit steam dgpu…)
     hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
-    -- En el USB en vivo no se bloquea la pantalla (liveuser no tiene contraseña).
-    hl.exec_cmd("[ -d /run/archiso ] || exec hypridle")
+    -- En el USB en vivo no hay bloqueo ni hypridle: liveuser no tiene contraseña y quedaría encerrado.
+    hl.exec_cmd("[ -d /run/archiso ] || [ \"$USER\" = liveuser ] || exec hypridle")
     -- Interfaz (Quickshell, copia adaptada de Quantum Shell): barra, dock, fondo, paneles, notificaciones,
     -- indicador de volumen y brillo, y bienvenida del primer inicio. Si falla, pasa a Waybar.
     hl.exec_cmd("ranitax-shell")
@@ -65,6 +80,10 @@ hl.config({
     },
     animations = { enabled = true },
     dwindle = { preserve_split = true },
+    -- Restaurar una ventana desde el dock no lleva el mouse al centro de la ventana.
+    cursor = { no_warps = true },
+    -- Steam y demás apps X11 sin borrosidad con escala > 1 (se dibujan a resolución nativa).
+    xwayland = { force_zero_scaling = true },
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
@@ -79,6 +98,10 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "defau
 hl.animation({ leaf = "border",     enabled = true, speed = 2.5, bezier = "default" })
 hl.animation({ leaf = "fade",       enabled = true, speed = 2,   bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "rana", style = "slide" })
+-- Minimizar y restaurar desde el dock (escritorio especial «minimizadas»): entra con fundido en vez de aparecer de golpe.
+hl.curve("suave", { type = "bezier", points = { {0.25, 0.1}, {0.25, 1} } })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.5, bezier = "suave", style = "fade" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2.5, bezier = "suave" })
 
 -- Estilo elegido en Personalizar (bordes, esquinas, desenfoque de la interfaz, animaciones, mouse y touchpad):
 -- lo escribe ranitax-tema y se carga aquí, así lo que pongas más abajo en este archivo manda.
@@ -105,8 +128,11 @@ for _, r in ipairs({
     hl.window_rule({ name = r[1], match = { class = r[2] }, float = true, center = true, size = r[3] })
 end
 -- Terminal y Archivos: tamaño cómodo en vez del mínimo de la app (el tamaño solo cuenta cuando flotan).
-hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "1000 640", center = true })
+hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "900 560", center = true })
 hl.window_rule({ name = "archivos-tamano", match = { class = "^(thunar)$" }, size = "1100 700", center = true })
+-- Personalizar, Ranitax Store y el instalador: centrados dentro del área útil (nunca bajo la barra ni el dock).
+hl.window_rule({ name = "ventanas-ranitax", match = { class = "^(org.quickshell)$", title = "^(Personalizar|Ranitax Store)$" }, float = true, center = true })
+hl.window_rule({ name = "instalador", match = { class = "^(calamares|io.calamares.calamares)$" }, float = true, center = true, size = "1100 720" })
 -- Ventanas de "copiando archivos…" de Thunar y diálogos de abrir/guardar.
 hl.window_rule({ name = "thunar-progreso", match = { class = "^(thunar)$", title = "^(Progreso de la operación|File Operation Progress)$" }, float = true, center = true })
 hl.window_rule({ name = "dialogos-archivo", match = { title = "^(Abrir archivo|Guardar como|Open File|Save As)(.*)$" }, float = true, center = true })
@@ -143,7 +169,7 @@ hl.bind(mod .. " + W", shell("wallpapers"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("ranitax-centro sistema"))
 hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
 -- Fn+F5 en ASUS: siguiente perfil de ventilador
-hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next && notify-send -a ribbit 'Ventilador' \"$(/usr/lib/ranitax/waybar-asus)\""))
+hl.bind("XF86Launch4", hl.dsp.exec_cmd("/usr/lib/ranitax/ranitax-ventilador"))
 hl.bind("Print", hl.dsp.exec_cmd("ranitax-screenshot zona"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("ranitax-screenshot completa"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("ranitax-screenshot editar"))

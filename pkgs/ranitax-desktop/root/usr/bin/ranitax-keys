@@ -11,6 +11,7 @@ Super + C                 Panel de widgets
 Super + Z                 Diseños de ventanas
 Super + G                 Modo juego (sin efectos)
 Super + V                 Historial del portapapeles
+Terminal: Ctrl+Shift+V    Pegar (también clic derecho; seleccionar ya copia)
 Super + .                 Emojis
 Super + L                 Bloquear pantalla
 Super + X / Ctrl+Alt+Supr Apagar, reiniciar, suspender…
@@ -18,6 +19,7 @@ Ctrl + Shift + Esc        Monitor del sistema
 Super + Q                 Cerrar ventana
 Super + F                 Pantalla completa
 Super + T                 Ventana flotante / en mosaico
+Super + arrastrar (clic)  Mover la ventana (clic derecho: cambiar tamaño)
 Super + flechas           Moverse entre ventanas
 Super + 1…5               Ir al escritorio 1…5
 Super + Shift + 1…5       Mover la ventana al escritorio 1…5

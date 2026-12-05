@@ -20,6 +20,13 @@ if [[ $(systemd-detect-virt 2>/dev/null) == oracle ]]; then
     export RANITAX_APPS_GL_SOFTWARE=1
     export RANITAX_VIRTUALBOX=1
 fi
+# Apps de Flatpak en el lanzador y el dock: sus .desktop viven en las carpetas exports (de sistema y de usuario).
+# SDDM no siempre carga /etc/profile.d/flatpak.sh; sin esto lo recién instalado en Ranitax Store no aparecía.
+case ":${XDG_DATA_DIRS:-}:" in
+    *flatpak/exports/share*) ;;
+    *) XDG_DATA_DIRS="${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+       export XDG_DATA_DIRS ;;
+esac
 # start-hyprland (Hyprland >= 0.53) vigila a Hyprland y es el lanzador recomendado.
 if command -v start-hyprland >/dev/null; then
     exec start-hyprland "$@"
