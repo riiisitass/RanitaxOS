@@ -34,15 +34,20 @@ ribbit_need_root() {
     exec sudo --preserve-env=HYPRLAND_INSTANCE_SIGNATURE,XDG_RUNTIME_DIR         env RIBBIT_VIA_SUDO=1 "$(readlink -f "$0")" "$RIBBIT_CMD" "$@"
 }
 
-# Ejecuta un comando como el usuario que llamó a sudo (paru y hyprctl no deben correr como root).
+# Ejecuta un comando como el usuario que llamó a sudo o pkexec (paru y hyprctl no deben correr como root).
 ribbit_as_user() {
-    if [[ $EUID -eq 0 && -n ${SUDO_USER:-} ]]; then
-        sudo -u "$SUDO_USER" env HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-}" \
-            XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u "$SUDO_USER")}" "$@"
+    local usuario=${SUDO_USER:-}
+    [[ -z $usuario && -n ${PKEXEC_UID:-} ]] && usuario=$(id -nu "$PKEXEC_UID" 2>/dev/null)
+    if [[ $EUID -eq 0 && -n $usuario ]]; then
+        sudo -u "$usuario" env HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-}" \
+            XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u "$usuario")}" "$@"
     else
         "$@"
     fi
 }
+
+# Sesión en vivo de la ISO (archiso monta /run/archiso).
+ribbit_is_live() { [[ -d $RIBBIT_ROOT/run/archiso ]]; }
 
 ribbit_has_network() {
     curl -fsSI --max-time 5 -o /dev/null https://geo.mirror.pkgbuild.com

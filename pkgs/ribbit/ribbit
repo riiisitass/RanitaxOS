@@ -15,7 +15,8 @@ ribbit: mantenimiento de RanitaxOS
 
 Uso: ribbit <subcomando> [opciones]
 
-  update [--from <carpeta>]   Crea una instantánea y actualiza todo (pacman, AUR, Flatpak, firmware).
+  update [--from <carpeta>] [--progreso]
+                              Crea una instantánea y actualiza todo (pacman, AUR, Flatpak, firmware).
                               Con --from, instala el repositorio [ranitax] copiado en un USB, sin internet.
   clean                       Borra paquetes viejos de la caché, huérfanos, registros y instantáneas antiguas.
   rollback [<id>]             Vuelve a una instantánea anterior (si arrancaste desde una, a esa).
