@@ -9,18 +9,50 @@ Rectangle {
     height: 1080
     color: "#1a1b26"
 
+    readonly property color fondo: "#1a1b26"
     readonly property color superficie: "#24283b"
     readonly property color borde: "#2f344d"
-    readonly property color rana: "#84b98e"
+    readonly property color rana: config.accent ? config.accent : "#84b98e"
     readonly property color texto: "#c0caf5"
     readonly property color texto2: "#a9b1d6"
     readonly property color apagado: "#565f89"
     readonly property color rojo: "#f7768e"
-    // hora actual: la renueva el Timer de abajo (si no, el reloj queda congelado al abrir SDDM)
+    readonly property string bgSrc: String(config.background || "/usr/share/ranitax/sddm-bg.png")
+    readonly property bool bgGif: /\.gif$/i.test(bgSrc)
+    readonly property string formatoHora: config.clockFormat ? String(config.clockFormat) : "HH:mm"
+
     property date ahora: new Date()
+    property bool editandoUsuario: userModel.count === 0
+    property int indiceUsuario: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+    property string usuarioActual: userModel.lastUser || ""
+    property string iconoActual: ""
+    property bool listo: false
+
+    function capitalizar(s) {
+        return s && s.length > 0 ? s.charAt(0).toUpperCase() + s.slice(1) : s
+    }
+
+    function elegirUsuario(idx) {
+        if (userModel.count <= 0)
+            return
+        var i = ((idx % userModel.count) + userModel.count) % userModel.count
+        indiceUsuario = i
+        var item = listaUsuarios.itemAtIndex(i)
+        if (item) {
+            usuarioActual = item.nombre
+            iconoActual = item.icono
+            usuarioCampo.text = item.nombre
+        }
+    }
 
     function entrar() {
-        sddm.login(usuario.text, clave.text, sesion.currentIndex)
+        var u = editandoUsuario ? usuarioCampo.text.trim() : (usuarioActual || usuarioCampo.text.trim())
+        if (!u) {
+            editandoUsuario = true
+            usuarioCampo.forceActiveFocus()
+            return
+        }
+        sddm.login(u, clave.text, sesion.currentIndex)
     }
 
     Connections {
@@ -28,124 +60,337 @@ Rectangle {
         function onLoginFailed() {
             aviso.text = "Contraseña incorrecta"
             clave.text = ""
+            sacudida.restart()
             clave.forceActiveFocus()
         }
     }
 
+    // Modelo oculto para leer nombre e ícono de userModel de forma estándar en Qt 6.
+    ListView {
+        id: listaUsuarios
+        visible: false
+        width: 1
+        height: 1
+        model: userModel
+        delegate: Item {
+            required property int index
+            required property string name
+            required property string realName
+            required property string icon
+            readonly property string nombre: name
+            readonly property string visibleName: realName !== "" ? realName : name
+            readonly property string icono: icon
+            Component.onCompleted: {
+                if (name === userModel.lastUser || (userModel.lastUser === "" && index === 0)) {
+                    root.indiceUsuario = index
+                    root.usuarioActual = name
+                    root.iconoActual = icon
+                    usuarioCampo.text = name
+                }
+            }
+        }
+    }
+
+    // Fondo estático o animado (GIF) configurado en theme.conf / theme.conf.user.
     Image {
         anchors.fill: parent
-        source: config.background
+        visible: !root.bgGif
+        source: root.bgGif ? "" : root.bgSrc
         fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        smooth: true
+    }
+
+    AnimatedImage {
+        anchors.fill: parent
+        visible: root.bgGif
+        source: root.bgGif ? root.bgSrc : ""
+        fillMode: Image.PreserveAspectCrop
+        playing: visible
         asynchronous: true
     }
 
-    // Tarjeta translúcida: contraste limpio para el reloj y los campos aunque el fondo
-    // tenga detalles o luces. Sin efectos de desenfoque (el greeter no siempre los soporta).
+    // Velo muy sutil para garantizar contraste sobre cualquier fondo personalizado.
     Rectangle {
-        id: tarjeta
-        anchors.centerIn: parent
-        // Más arriba del centro: deja ver la parte baja del fondo (la rana de "noche").
-        anchors.verticalCenterOffset: -root.height * 0.12
-        width: columna.width + 72
-        height: columna.implicitHeight + 72
-        radius: 24
-        color: Qt.rgba(0.10, 0.11, 0.16, 0.72)
-        border.color: Qt.rgba(0.75, 0.79, 0.96, 0.14)
-        border.width: 1
+        anchors.fill: parent
+        color: Qt.rgba(0.10, 0.11, 0.16, 0.22)
+    }
 
+    // Bloque central limpio sin caja opaca, con proporciones equilibradas.
+    Column {
+        id: bloque
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: root.listo ? -28 : -8
+        opacity: root.listo ? 1.0 : 0.0
+        spacing: 14
+
+        Behavior on opacity { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+        Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 480; easing.type: Easing.OutCubic } }
+
+        // Reloj y fecha grandes arriba.
         Column {
-            id: columna
-            anchors.centerIn: parent
-            spacing: 18
-            width: 360
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 4
 
-            // Sin logo: la rana ya asoma en el fondo ("noche"); dos ranas juntas competían.
             Text {
                 id: reloj
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.texto
                 font.family: "Inter"
-                font.pixelSize: 72
+                font.pixelSize: 68
                 font.weight: Font.Light
-                text: Qt.formatTime(root.ahora, "HH:mm")
+                text: Qt.formatTime(root.ahora, root.formatoHora)
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.texto2
                 font.family: "Inter"
-                font.pixelSize: 18
-                text: Qt.locale("es_CL").toString(root.ahora, "dddd d 'de' MMMM")
+                font.pixelSize: 16
+                text: root.capitalizar(Qt.locale("es_CL").toString(root.ahora, "dddd, d 'de' MMMM"))
+            }
+        }
+
+        Item { width: 1; height: 14 }
+
+        // Avatar circular (foto real del usuario o ranita de RanitaxOS por defecto) con pulso suave.
+        Item {
+            id: avatarWrap
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 88
+            height: 88
+
+            Rectangle {
+                id: halo
+                anchors.centerIn: parent
+                width: 96
+                height: 96
+                radius: 48
+                color: "transparent"
+                border.color: root.rana
+                border.width: 2
+                opacity: 0.35
+
+                SequentialAnimation on opacity {
+                    running: true
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.72; duration: 2200; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0.28; duration: 2200; easing.type: Easing.InOutSine }
+                }
             }
 
-            Item { width: 1; height: 12 }
+            Rectangle {
+                anchors.fill: parent
+                radius: 44
+                color: Qt.rgba(0.14, 0.16, 0.23, 0.90)
+                border.color: root.rana
+                border.width: 2
+                clip: true
 
-            TextField {
-                id: usuario
-                width: parent.width
-                height: 48
-                text: userModel.lastUser
-                placeholderText: "Usuario"
-                color: root.texto
-                placeholderTextColor: root.apagado
-                font.family: "Inter"
-                font.pixelSize: 16
-                horizontalAlignment: TextInput.AlignHCenter
-                background: Rectangle {
-                    radius: 12
-                    color: Qt.rgba(0.14, 0.16, 0.23, 0.85)
-                    border.color: usuario.activeFocus ? root.rana : root.borde
-                    border.width: usuario.activeFocus ? 2 : 1
+                Image {
+                    id: fotoUsuario
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    source: root.iconoActual !== "" ? root.iconoActual : ""
+                    fillMode: Image.PreserveAspectCrop
+                    visible: status === Image.Ready
+                    smooth: true
                 }
-                KeyNavigation.tab: clave
-                onAccepted: clave.forceActiveFocus()
+
+                Image {
+                    anchors.centerIn: parent
+                    width: 54
+                    height: 54
+                    source: "avatar.png"
+                    fillMode: Image.PreserveAspectFit
+                    visible: fotoUsuario.status !== Image.Ready
+                    smooth: true
+                }
+            }
+        }
+
+        // Nombre del usuario (con selector si hay más de uno).
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 12
+            visible: !root.editandoUsuario
+
+            Text {
+                visible: userModel.count > 1
+                anchors.verticalCenter: parent.verticalCenter
+                text: "‹"
+                color: root.texto2
+                font.family: "Inter"
+                font.pixelSize: 22
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.elegirUsuario(root.indiceUsuario - 1)
+                }
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.usuarioActual || "Usuario"
+                color: root.texto
+                font.family: "Inter"
+                font.pixelSize: 20
+                font.weight: Font.DemiBold
+            }
+
+            Text {
+                visible: userModel.count > 1
+                anchors.verticalCenter: parent.verticalCenter
+                text: "›"
+                color: root.texto2
+                font.family: "Inter"
+                font.pixelSize: 22
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.elegirUsuario(root.indiceUsuario + 1)
+                }
+            }
+        }
+
+        // Campo de usuario manual (cuando se pulsa «Cambiar de usuario»).
+        TextField {
+            id: usuarioCampo
+            visible: root.editandoUsuario
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 290
+            height: 42
+            text: userModel.lastUser
+            placeholderText: "Usuario"
+            color: root.texto
+            placeholderTextColor: root.apagado
+            font.family: "Inter"
+            font.pixelSize: 15
+            leftPadding: 18
+            rightPadding: 18
+            background: Rectangle {
+                radius: 21
+                color: Qt.rgba(0.10, 0.11, 0.16, 0.76)
+                border.color: usuarioCampo.activeFocus ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.25)
+                border.width: usuarioCampo.activeFocus ? 2 : 1
+            }
+            KeyNavigation.tab: clave
+            onAccepted: clave.forceActiveFocus()
+        }
+
+        // Píldora de contraseña con botón circular verde «→» y animación de sacudida al errar.
+        Item {
+            id: pildoraWrap
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 290
+            height: 44
+
+            property real offsetX: 0
+            SequentialAnimation {
+                id: sacudida
+                NumberAnimation { target: pildoraWrap; property: "offsetX"; to: -8; duration: 45 }
+                NumberAnimation { target: pildoraWrap; property: "offsetX"; to: 8; duration: 75 }
+                NumberAnimation { target: pildoraWrap; property: "offsetX"; to: -5; duration: 65 }
+                NumberAnimation { target: pildoraWrap; property: "offsetX"; to: 4; duration: 55 }
+                NumberAnimation { target: pildoraWrap; property: "offsetX"; to: 0; duration: 45 }
             }
 
             TextField {
                 id: clave
-                width: parent.width
-                height: 48
+                x: pildoraWrap.offsetX
+                width: pildoraWrap.width
+                height: pildoraWrap.height
                 echoMode: TextInput.Password
                 placeholderText: "Contraseña"
                 color: root.texto
                 placeholderTextColor: root.apagado
                 font.family: "Inter"
-                font.pixelSize: 16
-                horizontalAlignment: TextInput.AlignHCenter
+                font.pixelSize: 15
+                leftPadding: 18
+                rightPadding: 48
                 focus: true
                 background: Rectangle {
-                    radius: 12
-                    color: Qt.rgba(0.14, 0.16, 0.23, 0.85)
-                    border.color: clave.activeFocus ? root.rana : root.borde
+                    radius: 22
+                    color: Qt.rgba(0.10, 0.11, 0.16, 0.78)
+                    border.color: clave.activeFocus ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.25)
                     border.width: clave.activeFocus ? 2 : 1
                 }
                 KeyNavigation.tab: sesion
                 onAccepted: root.entrar()
                 onTextEdited: aviso.text = ""
-            }
 
-            Text {
-                id: aviso
-                visible: text !== ""   // vacío no suma espacio abajo en la tarjeta
-                anchors.horizontalCenter: parent.horizontalCenter
-                color: root.rojo
-                font.family: "Inter"
-                font.pixelSize: 14
-                text: ""
+                Button {
+                    id: enviarBtn
+                    anchors.right: parent.right
+                    anchors.rightMargin: 5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 34
+                    height: 34
+                    hoverEnabled: true
+                    background: Rectangle {
+                        radius: 17
+                        color: root.rana
+                        opacity: enviarBtn.pressed ? 0.78 : (enviarBtn.hovered ? 1.0 : 0.90)
+                    }
+                    contentItem: Text {
+                        text: "→"
+                        color: root.fondo
+                        font.family: "Inter"
+                        font.pixelSize: 16
+                        font.weight: Font.Bold
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    onClicked: root.entrar()
+                }
             }
+        }
+
+        // Enlace discreto para escribir otro usuario.
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.editandoUsuario ? "Volver a la cuenta" : "Cambiar de usuario"
+            color: cambioArea.containsMouse ? root.rana : root.texto2
+            font.family: "Inter"
+            font.pixelSize: 13
+            MouseArea {
+                id: cambioArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    root.editandoUsuario = !root.editandoUsuario
+                    if (root.editandoUsuario)
+                        usuarioCampo.forceActiveFocus()
+                    else
+                        clave.forceActiveFocus()
+                }
+            }
+        }
+
+        Text {
+            id: aviso
+            visible: text !== ""
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: root.rojo
+            font.family: "Inter"
+            font.pixelSize: 13
+            text: ""
         }
     }
 
+    // Selector de sesión abajo a la izquierda.
     Row {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
-        anchors.margins: 24
+        anchors.margins: 22
         spacing: 10
 
         ComboBox {
             id: sesion
-            width: 260
-            height: 40
+            width: 220
+            height: 38
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex
@@ -159,9 +404,8 @@ Rectangle {
                 font: sesion.font
                 verticalAlignment: Text.AlignVCenter
             }
-            // el mismo vidrio que la tarjeta: se lee sobre el agua oscura del fondo
             background: Rectangle {
-                radius: 12
+                radius: 19
                 color: Qt.rgba(0.10, 0.11, 0.16, 0.72)
                 border.color: sesion.activeFocus || sesion.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                 border.width: 1
@@ -169,35 +413,39 @@ Rectangle {
         }
     }
 
+    // Solo Reiniciar y Apagar abajo a la derecha (botones circulares limpios).
     Row {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        anchors.margins: 24
+        anchors.margins: 22
         spacing: 10
 
         Repeater {
             model: [
-                { etiqueta: "Reiniciar", accion: "reiniciar", visible: sddm.canReboot },
-                { etiqueta: "Apagar", accion: "apagar", visible: sddm.canPowerOff }
+                { simbolo: "↻", etiqueta: "Reiniciar", accion: "reiniciar", visible: sddm.canReboot },
+                { simbolo: "⏻", etiqueta: "Apagar", accion: "apagar", visible: sddm.canPowerOff }
             ]
             delegate: Button {
                 id: boton
                 required property var modelData
                 visible: modelData.visible
-                width: 120
+                width: 40
                 height: 40
-                font.family: "Inter"
+                hoverEnabled: true
+                ToolTip.visible: hovered
+                ToolTip.text: boton.modelData.etiqueta
                 contentItem: Text {
-                    text: boton.modelData.etiqueta
+                    text: boton.modelData.simbolo
                     color: boton.hovered ? root.rana : root.texto
-                    font: boton.font
+                    font.family: "Inter"
+                    font.pixelSize: 17
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    radius: 10
-                    color: root.superficie
-                    border.color: boton.hovered ? root.rana : root.borde
+                    radius: 20
+                    color: Qt.rgba(0.10, 0.11, 0.16, 0.74)
+                    border.color: boton.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                     border.width: 1
                 }
                 onClicked: boton.modelData.accion === "apagar" ? sddm.powerOff() : sddm.reboot()
@@ -214,5 +462,8 @@ Rectangle {
         onTriggered: root.ahora = new Date()
     }
 
-    Component.onCompleted: clave.forceActiveFocus()
+    Component.onCompleted: {
+        root.listo = true
+        clave.forceActiveFocus()
+    }
 }
