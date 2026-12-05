@@ -55,6 +55,10 @@ Singleton {
             ready = true;
             return;
         }
+        if (!(Settings.lock.city ?? "").trim()) {
+            ready = false;
+            return;
+        }
         if (Date.now() - updated < 30 * 60 * 1000 || proc.running)
             return;
         proc.running = true;

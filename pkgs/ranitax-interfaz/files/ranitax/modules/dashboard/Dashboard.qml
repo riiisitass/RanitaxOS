@@ -6,9 +6,11 @@ import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import qs.services
 import qs.components
+import "../personalize"
 
 // Panel central (estilo Caelestia): baja desde el reloj. Pestañas «Inicio»
-// (hora, calendario y música) y «Rendimiento» (CPU, RAM, disco y temperatura).
+// (hora, calendario y música), «Rendimiento» (CPU, RAM, disco y temperatura)
+// y «Widgets» (clima opt-in, accesos de salud y notas rápidas).
 // Es una tarjeta bajo la barra: no tapa toda la pantalla.
 PanelWindow {
     id: win
@@ -35,7 +37,6 @@ PanelWindow {
         if (v) cal.month = new Date();
     }
     Component.onCompleted: if (open) runOpenAnim(true)
-    onOpenChanged: runOpenAnim(open)
     NumberAnimation { id: anim; target: win; property: "progress"; easing.overshoot: 1.25 }
 
     // las tarjetas entran una tras otra: 0 → 1 para la tarjeta i
@@ -52,6 +53,35 @@ PanelWindow {
 
     Binding { target: SysInfo; property: "active"; value: win.open && win.tab === 1 }
 
+    // Clima estrictamente opt-in: solo consulta si el usuario configuró una ciudad.
+    readonly property string weatherCity: (Settings.lock.city ?? "").trim()
+    function maybeRefreshWeather(): void {
+        if (win.open && win.tab === 2 && win.weatherCity !== "") Weather.refresh();
+    }
+    onOpenChanged: { runOpenAnim(open); maybeRefreshWeather(); }
+    onTabChanged: maybeRefreshWeather()
+
+    // Notas rápidas ligeras guardadas en ~/.local/state/ranitax/nota.txt
+    property string noteText: ""
+    FileView {
+        id: noteFile
+        path: Theme.stateDir + "/nota.txt"
+        printErrors: false
+        onLoaded: {
+            win.noteText = text();
+            if (noteEdit.text !== win.noteText) noteEdit.text = win.noteText;
+        }
+    }
+    Timer {
+        id: noteSaveTimer
+        interval: 600
+        onTriggered: {
+            noteSaveProc.command = ["sh", "-c", "mkdir -p \"$1\" && printf '%s' \"$2\" > \"$1/nota.txt\"", "sh", Theme.stateDir, win.noteText];
+            noteSaveProc.running = true;
+        }
+    }
+    Process { id: noteSaveProc }
+
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     readonly property string user: Quickshell.env("USER") ?? ""
 
@@ -63,12 +93,12 @@ PanelWindow {
 
     SystemClock { id: clock; precision: SystemClock.Seconds }
 
-    // qs ipc call dashboard open <pestaña>: 0 = Inicio, 1 = Rendimiento
+    // qs ipc call dashboard open <pestaña>: 0 = Inicio, 1 = Rendimiento, 2 = Widgets
     IpcHandler {
         target: "dashboard"
         function open(tab: int): void {
             if (!Shell.dashboardOpen) Shell.toggleDashboard();
-            win.tab = tab;
+            win.tab = Math.max(0, Math.min(2, tab));
         }
     }
 
@@ -86,8 +116,8 @@ PanelWindow {
         transform: Translate { y: (1 - win.progress) * -40 }
         focus: win.open
         Keys.onEscapePressed: Shell.dashboardOpen = false
-        Keys.onLeftPressed: win.tab = 0
-        Keys.onRightPressed: win.tab = 1
+        Keys.onLeftPressed: win.tab = Math.max(0, win.tab - 1)
+        Keys.onRightPressed: win.tab = Math.min(2, win.tab + 1)
 
         // un clic adentro lo deja fijo aunque se haya abierto con el mouse
         MouseArea { anchors.fill: parent; onPressed: e => { Shell.dashboardHover = false; e.accepted = true; } }
@@ -103,15 +133,16 @@ PanelWindow {
             // pestañas con indicador que se desliza
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                implicitWidth: 320
+                implicitWidth: 444
                 implicitHeight: 44
                 radius: 22
                 color: Theme.surfaceHigh
                 Rectangle {
-                    width: parent.width / 2 - 6
+                    readonly property real segW: (parent.width - 8) / 3
+                    width: segW
                     height: parent.height - 8
                     y: 4
-                    x: 4 + win.tab * (parent.width / 2 - 2)
+                    x: 4 + win.tab * segW
                     radius: height / 2
                     color: Theme.primaryContainer
                     Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
@@ -119,11 +150,11 @@ PanelWindow {
                 Row {
                     anchors.fill: parent
                     Repeater {
-                        model: [{ i: "home", t: "Inicio" }, { i: "monitoring", t: "Rendimiento" }]
+                        model: [{ i: "home", t: "Inicio" }, { i: "monitoring", t: "Rendimiento" }, { i: "widgets", t: "Widgets" }]
                         Item {
                             required property var modelData
                             required property int index
-                            width: parent.width / 2
+                            width: parent.width / 3
                             height: parent.height
                             RowLayout {
                                 anchors.centerIn: parent
@@ -137,7 +168,7 @@ PanelWindow {
                 }
             }
 
-            // contenido: las dos pestañas se deslizan de lado
+            // contenido: las tres pestañas se deslizan de lado
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -145,7 +176,7 @@ PanelWindow {
 
                 Item {
                     id: slider
-                    width: parent.width * 2
+                    width: parent.width * 3
                     height: parent.height
                     x: -win.tab * parent.width
                     Behavior on x { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
@@ -166,7 +197,7 @@ PanelWindow {
 
                     // ------------------------------------------------ Inicio
                     RowLayout {
-                        width: slider.width / 2
+                        width: slider.width / 3
                         height: slider.height
                         spacing: 16
 
@@ -314,8 +345,8 @@ PanelWindow {
 
                     // --------------------------------------------- Rendimiento
                     ColumnLayout {
-                        x: slider.width / 2
-                        width: slider.width / 2
+                        x: slider.width / 3
+                        width: slider.width / 3
                         height: slider.height
                         spacing: 14
 
@@ -408,6 +439,225 @@ PanelWindow {
                                     g.lineWidth = 3; g.strokeStyle = grad; g.lineJoin = "round"; g.stroke();
                                     g.lineTo(w, h); g.lineTo(x0, h); g.closePath();
                                     g.globalAlpha = 0.18; g.fillStyle = grad; g.fill();
+                                }
+                            }
+                        }
+                    }
+
+                    // ------------------------------------------------- Widgets
+                    RowLayout {
+                        x: (slider.width / 3) * 2
+                        width: slider.width / 3
+                        height: slider.height
+                        spacing: 16
+
+                        // Widget 1: Clima (estrictamente opt-in; sin ciudad no hace llamadas externas)
+                        Rectangle {
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: 270
+                            radius: Theme.radiusLarge
+                            color: Theme.surfaceContainer
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 20
+                                spacing: 10
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Icon { text: win.weatherCity !== "" && Weather.ready ? Weather.icon : "partly_cloudy_day"; size: 22; color: Theme.primary; fill: 1 }
+                                    Txt { Layout.fillWidth: true; text: win.weatherCity !== "" ? win.weatherCity : "Clima"; font.weight: Font.Bold; elide: Text.ElideRight }
+                                }
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    ColumnLayout {
+                                        visible: win.weatherCity === ""
+                                        anchors.centerIn: parent
+                                        width: parent.width
+                                        spacing: 10
+                                        Txt {
+                                            Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
+                                            text: "Clima desactivado"
+                                            font.weight: Font.Bold
+                                        }
+                                        Txt {
+                                            Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
+                                            wrapMode: Text.WordWrap
+                                            font.pixelSize: Theme.textSmall
+                                            color: Theme.fgMuted
+                                            text: "Sin ciudad configurada no se consulta ningún servicio externo."
+                                        }
+                                        PillButton {
+                                            Layout.alignment: Qt.AlignHCenter
+                                            text: "Configurar ciudad"
+                                            icon: "location_on"
+                                            onClicked: { Shell.dashboardOpen = false; Shell.personalizePage("lock"); }
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        visible: win.weatherCity !== ""
+                                        anchors.fill: parent
+                                        spacing: 6
+                                        Item { Layout.fillHeight: true }
+                                        Txt {
+                                            text: Weather.ready ? Math.round(Weather.temp) + "°" : "…"
+                                            font.pixelSize: 54
+                                            font.weight: Font.Black
+                                            color: Theme.primaryContainerFg
+                                        }
+                                        Txt {
+                                            text: Weather.ready ? Weather.text : "Consultando pronóstico…"
+                                            font.weight: Font.DemiBold
+                                            color: Theme.primary
+                                        }
+                                        Txt {
+                                            visible: Weather.ready
+                                            text: "Sensación " + Math.round(Weather.feels) + "° · " + Math.round(Weather.low) + "° / " + Math.round(Weather.high) + "°"
+                                            font.pixelSize: Theme.textSmall
+                                            color: Theme.fgMuted
+                                        }
+                                        Item { Layout.fillHeight: true }
+                                        PillButton {
+                                            text: "Cambiar ciudad"
+                                            icon: "edit_location"
+                                            onClicked: { Shell.dashboardOpen = false; Shell.personalizePage("lock"); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Widget 2: Salud, actualizaciones y accesos RanitaxOS
+                        Rectangle {
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: 300
+                            radius: Theme.radiusLarge
+                            color: Theme.surfaceContainer
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 20
+                                spacing: 10
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Icon { text: "health_and_safety"; size: 22; color: Theme.primary; fill: 1 }
+                                    Txt { Layout.fillWidth: true; text: "Estado rápido"; font.weight: Font.Bold }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    implicitHeight: 54
+                                    radius: Theme.radius
+                                    color: Theme.surfaceHigh
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 10
+                                        Icon { text: "system_update_alt"; size: 20; color: Updates.count > 0 ? Theme.primary : Theme.fgMuted; fill: 1 }
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 1
+                                            Txt { text: Updates.count > 0 ? Updates.count + " actualizaciones" : "Sistema al día"; font.weight: Font.DemiBold; font.pixelSize: Theme.textSmall + 1 }
+                                            Txt { text: Updates.updating ? "Actualizando…" : "Actualizador con registro"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                                        }
+                                        IconButton {
+                                            icon: "open_in_new"
+                                            iconSize: 18
+                                            onClicked: { Shell.dashboardOpen = false; Updates.dialogOpen = true; }
+                                        }
+                                    }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    implicitHeight: 54
+                                    radius: Theme.radius
+                                    color: Shell.gameMode ? Theme.primaryContainer : Theme.surfaceHigh
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 10
+                                        Icon { text: "sports_esports"; size: 20; color: Shell.gameMode ? Theme.primaryContainerFg : Theme.fg; fill: Shell.gameMode ? 1 : 0 }
+                                        Txt {
+                                            Layout.fillWidth: true
+                                            text: Shell.gameMode ? "Modo juego activo" : "Modo juego apagado"
+                                            font.weight: Font.DemiBold
+                                            font.pixelSize: Theme.textSmall + 1
+                                            color: Shell.gameMode ? Theme.primaryContainerFg : Theme.fg
+                                        }
+                                        Toggle { checked: Shell.gameMode; onToggled: c => Shell.setGameMode(c) }
+                                    }
+                                }
+                                Item { Layout.fillHeight: true }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    PillButton {
+                                        Layout.fillWidth: true
+                                        text: "Salud y Snapper"
+                                        icon: "shield"
+                                        primary: true
+                                        onClicked: { Shell.dashboardOpen = false; Shell.personalizePage("health"); }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Widget 3: Notas rápidas persistentes (sin servicios extra)
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: Theme.radiusLarge
+                            color: Theme.surfaceContainer
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 20
+                                spacing: 10
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Icon { text: "sticky_note_2"; size: 22; color: Theme.primary; fill: 1 }
+                                    Txt { Layout.fillWidth: true; text: "Notas rápidas"; font.weight: Font.Bold }
+                                    Txt { text: noteEdit.text.length + " car."; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                                }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    radius: Theme.radius
+                                    color: Theme.surface
+                                    border.width: 1
+                                    border.color: noteEdit.activeFocus ? Theme.primary : Theme.outlineVariant
+                                    clip: true
+                                    Flickable {
+                                        anchors.fill: parent
+                                        anchors.margins: 10
+                                        contentWidth: width
+                                        contentHeight: noteEdit.implicitHeight
+                                        clip: true
+                                        TextEdit {
+                                            id: noteEdit
+                                            width: parent.width
+                                            height: Math.max(parent.height, implicitHeight)
+                                            text: win.noteText
+                                            color: Theme.fg
+                                            font.family: Theme.font
+                                            font.pixelSize: Theme.textNormal
+                                            wrapMode: TextEdit.Wrap
+                                            selectByMouse: true
+                                            onTextChanged: {
+                                                if (text !== win.noteText) {
+                                                    win.noteText = text;
+                                                    noteSaveTimer.restart();
+                                                }
+                                            }
+                                        }
+                                        Txt {
+                                            visible: noteEdit.text.length === 0 && !noteEdit.activeFocus
+                                            text: "Escribe un recordatorio rápido…"
+                                            color: Theme.fgMuted
+                                            font.pixelSize: Theme.textSmall + 1
+                                        }
+                                    }
                                 }
                             }
                         }

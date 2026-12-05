@@ -105,6 +105,8 @@ ShellRoot {
             }
             // el aviso de reinicio solo existe cuando hace falta reiniciar
             LazyLoader { active: Updates.rebootNeeded; RebootPrompt {} }
+            // actualizador gráfico con registro en vivo (0 MB RAM cerrado)
+            LazyPanel { open: Updates.dialogOpen; Component { UpdateDialog {} } }
         }
     }
 }

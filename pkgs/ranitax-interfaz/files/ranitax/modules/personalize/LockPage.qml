@@ -154,23 +154,33 @@ ColumnLayout {
         }
         OptionRow {
             title: "Ciudad del clima"
-            help: "Déjala vacía para usar tu ubicación aproximada (por tu conexión)."
-            Rectangle {
-                implicitWidth: 240; implicitHeight: 40; radius: 20
-                color: Theme.surfaceHigh
-                border.width: cityIn.activeFocus ? 2 : 1
-                border.color: cityIn.activeFocus ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
-                TextInput {
-                    id: cityIn
-                    anchors.fill: parent
-                    anchors.leftMargin: 16; anchors.rightMargin: 16
-                    verticalAlignment: TextInput.AlignVCenter
-                    font.family: Theme.font; font.pixelSize: Theme.textNormal
-                    color: Theme.fg
-                    clip: true
-                    text: Settings.lock.city
-                    onEditingFinished: if (text !== Settings.lock.city) Settings.setPath("lock.city", text.trim())
-                    Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cityIn.text && !cityIn.activeFocus; text: "Automática"; color: Theme.fgMuted }
+            help: "Sin ciudad configurada, el clima permanece desactivado y no consulta servicios externos. Escribe una ciudad para activarlo en el bloqueo y en el panel de Widgets."
+            RowLayout {
+                spacing: 8
+                Rectangle {
+                    implicitWidth: 220; implicitHeight: 40; radius: 20
+                    color: Theme.surfaceHigh
+                    border.width: cityIn.activeFocus ? 2 : 1
+                    border.color: cityIn.activeFocus ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
+                    TextInput {
+                        id: cityIn
+                        anchors.fill: parent
+                        anchors.leftMargin: 16; anchors.rightMargin: 16
+                        verticalAlignment: TextInput.AlignVCenter
+                        font.family: Theme.font; font.pixelSize: Theme.textNormal
+                        color: Theme.fg
+                        clip: true
+                        text: Settings.lock.city
+                        onEditingFinished: if (text !== Settings.lock.city) Settings.setPath("lock.city", text.trim())
+                        Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cityIn.text && !cityIn.activeFocus; text: "Desactivado"; color: Theme.fgMuted }
+                    }
+                }
+                IconButton {
+                    visible: (Settings.lock.city ?? "").trim() !== ""
+                    icon: "close"
+                    iconSize: 18
+                    tooltip: "Desactivar clima"
+                    onClicked: { cityIn.text = ""; Settings.setPath("lock.city", ""); }
                 }
             }
         }
