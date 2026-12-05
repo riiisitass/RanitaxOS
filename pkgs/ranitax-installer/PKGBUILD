@@ -8,8 +8,9 @@ url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')
 # Sin depender de calamares: los dos van en el live por packages.x86_64 y post-install los quita del
 # sistema instalado. os-prober: Calamares lo usa para ver Windows; GRUB, para añadirlo al menú.
-# qt6-declarative: las pantallas QML de la marca (show.qml, antes-de-empezar.qml).
-depends=('os-prober' 'ranitax-branding' 'qt6-declarative')
+# qt6-declarative: las pantallas QML de la marca (show.qml, antes-de-empezar.qml, tus-apps.qml).
+# python: el job ranitaxapps (usr/lib/calamares/modules/ranitaxapps/main.py).
+depends=('os-prober' 'ranitax-branding' 'qt6-declarative' 'python')
 
 package() {
   cd "$startdir/root"
