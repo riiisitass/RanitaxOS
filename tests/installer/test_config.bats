@@ -101,6 +101,26 @@ print(" ".join(g["name"] if isinstance(g, dict) else g for g in u["defaultGroups
     [ "$(yget "$M/bootloader.conf" installEFIFallback)" = false ]
 }
 
+@test "bootloader.conf usa ranitax-grub-install (módulos dentro y sin shim para Secure Boot)" {
+    local w="pkgs/ribbit/ranitax-grub-install"
+    [ "$(yget "$M/bootloader.conf" grubInstall)" = '"ranitax-grub-install"' ]
+    grep -q 'install -Dm755 ranitax-grub-install' "pkgs/ribbit/PKGBUILD"
+    grep -q -- '--disable-shim-lock' "$w"
+    run bash -n "$w"
+    [ "$status" -eq 0 ]
+    local mods
+    mods=$(sed -n '/^MODULOS=(/,/^)/p' "$w")
+    for m in btrfs part_gpt fat ntfs chain linux normal configfile search gfxterm png font regexp; do
+        [[ " $(tr -s '
+ ' ' ' <<<"$mods") " == *" $m "* ]] || { echo "falta el módulo $m"; return 1; }
+    done
+}
+
+@test "la ESP se monta legible sin root (ribbit secureboot revisa grubx64.efi)" {
+    run yget "$M/mount.conf" mountOptions.1.options
+    [[ $output == *fmask=0133* && $output == *dmask=0022* ]]
+}
+
 @test "unpackfs copia el squashfs limpio del live y post-install corre en el chroot" {
     [ "$(yget "$M/unpackfs.conf" unpack.0.source)" = '"/run/archiso/airootfs/"' ]
     [ "$(yget "$M/shellprocess-post.conf" dontChroot)" = false ]

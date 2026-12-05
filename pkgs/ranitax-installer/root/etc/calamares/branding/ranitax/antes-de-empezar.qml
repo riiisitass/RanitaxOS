@@ -60,11 +60,14 @@ Item {
                     wrapMode: Text.WordWrap
                     textFormat: Text.RichText
                     text: "<ol style='margin-left:-12px'>" +
+                          "<li style='margin-bottom:10px'><b>Secure Boot:</b> el USB en vivo arranca con Secure Boot desactivado. " +
+                          "Al instalar, RanitaxOS firma GRUB y el kernel con <tt style='color:#b6dcbc'>sbctl</tt>; después podrás " +
+                          "volver a activarlo para <b>dual boot con Windows</b> desde <b>Personalizar → Salud del sistema</b> (conservando las llaves de Microsoft).</li>" +
                           "<li style='margin-bottom:10px'><b>BitLocker / Cifrado de dispositivo:</b> en una terminal de administrador ejecuta " +
                           "<tt style='color:#b6dcbc'>manage-bde -status</tt>. Si está activo, guarda la <b>clave de recuperación</b> " +
                           "(cuenta Microsoft o <tt style='color:#b6dcbc'>manage-bde -protectors -get C:</tt>) <b>fuera de este PC</b>.</li>" +
                           "<li style='margin-bottom:10px'><b>Desactiva Inicio rápido e hibernación:</b> <tt style='color:#b6dcbc'>powercfg /h off</tt>.</li>" +
-                          "<li style='margin-bottom:10px'><b>Reloj en UTC</b> (terminal de administrador, tras el paso 2):<br/>" +
+                          "<li style='margin-bottom:10px'><b>Reloj en UTC</b> (terminal de administrador, tras el paso 3):<br/>" +
                           "<tt style='color:#b6dcbc'>reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation\" " +
                           "/v RealTimeIsUniversal /t REG_DWORD /d 1 /f</tt></li>" +
                           "<li style='margin-bottom:10px'><b>Copia de seguridad</b> de tus datos y un <b>USB de recuperación de Windows</b>.</li>" +
