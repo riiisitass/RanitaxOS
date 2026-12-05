@@ -175,7 +175,7 @@ exit 0'
     grep -q 'width: 364' "$f"
     grep -q 'columns: 3' "$f"
     grep -q 'Settings.set("controlCenter", "tiles"' "$f"
-    grep -q 'property var tiles: \["dark", "dnd", "night", "game", "tiling", "dynamic"\]' "$Q/services/Settings.qml"
+    grep -q 'property var tiles: \["dark", "dnd", "night", "game", "mode", "tiling", "dynamic", "kbd", "screenshot"\]' "$Q/services/Settings.qml"
     for t in "Modo oscuro" "No molestar" "Luz nocturna" "Modo juego" "Mosaico" "Tema dinámico" "Captura" "Portapapeles" "Fondos" \
              "Ahorro" "Equilibrado" "Rendimiento" "Sin notificaciones"; do
         grep -q "\"$t\"" "$f" || { echo "falta «$t»"; return 1; }
