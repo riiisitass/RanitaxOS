@@ -36,7 +36,7 @@ stub() {  # <nombre> <cuerpo>
         # ranitax-install es del live; ranitax-igpu/dgpu son enlaces de /dev/dri y ranitax-gpu una regla udev: no son programas.
         case $n in ranitax-install|ranitax-igpu|ranitax-dgpu|ranitax-gpu) continue ;; esac
         # los de la interfaz (ranitax-tema, ranitax-wm, ranitax-centro) vienen en el paquete ranitax-interfaz
-        [ -f "$R/usr/bin/$n" ] || [ -f "pkgs/ranitax-interfaz/bin/$n" ] || [ -f "pkgs/ranitax-interfaz/tema/$n" ]             || { echo "falta usr/bin/$n"; return 1; }
+        [ -f "$R/usr/bin/$n" ] || [ -f "$R/usr/lib/ranitax/$n" ] || [ -f "pkgs/ranitax-interfaz/bin/$n" ] || [ -f "pkgs/ranitax-interfaz/tema/$n" ]             || { echo "falta usr/bin/$n"; return 1; }
     done
 }
 

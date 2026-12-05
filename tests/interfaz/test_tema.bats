@@ -132,7 +132,7 @@ setup() {
     grep -qx 'remember_window_size no' "$k"
     grep -qx 'scrollbar_handle_opacity 0.35' "$k"
     # solo tamaño (sin forzar flotante): se usa cuando la ventana flota
-    grep -qF 'hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "1000 640", center = true })' "$h"
+    grep -qF 'hl.window_rule({ name = "terminal-tamano", match = { class = "^(kitty)$" }, size = "900 560", center = true })' "$h"
     grep -qF 'hl.window_rule({ name = "archivos-tamano", match = { class = "^(thunar)$" }, size = "1100 700", center = true })' "$h"
 }
 

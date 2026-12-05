@@ -26,6 +26,15 @@ setup() { setup_ribbit; fixture_sistema; }
     [ "$status" -eq 2 ]
 }
 
+@test "gpu en la sesión en vivo: aviso en español y sin llamar a supergfxctl" {
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    run "$RIBBIT" gpu integrated
+    [ "$status" -eq 1 ]
+    [[ $output == *"sesión en vivo"* ]]
+    [[ $output != *"Graphics mode change error"* ]]
+    ! called "supergfxctl -m Integrated"
+}
+
 @test "fan turbo usa el perfil Performance de asusctl" {
     run "$RIBBIT" fan turbo
     [ "$status" -eq 0 ]
