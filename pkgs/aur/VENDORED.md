@@ -22,6 +22,9 @@ Uso: **R** = runtime del sistema instalado, **I** = solo instalador/ISO, **M** =
   opción para lo que exige §3.9, así que (1) la opción "Instalar junto a" (redimensiona NTFS) se oculta siempre;
   (2) si os-prober encuentra Windows en el disco se oculta "Borrar disco"; y (3) en ese disco "Reemplazar" solo
   acepta el espacio libre (nunca una partición existente). Al actualizar Calamares hay que rehacerlo.
+- **Traducción** (`pkgrel=2.3`, en `prepare()`): `es_MX` viene a medias (489 de 882 cadenas sin traducir) y Calamares
+  no recurre a `es`, así que el instalador mezclaba inglés. Se usa la traducción completa de `es` para `es_MX`
+  (C++ y Python), y el ejemplo del nombre de usuario dice «nombre de usuario» en vez de «minombredeusuario».
 - Nunca debe quedar en el sistema instalado (lo quita el propio instalador, Task 10).
 
 ## papirus-folders
