@@ -72,7 +72,7 @@ Singleton {
     readonly property int radiusLarge: corners === "sharp" ? 14 : (corners === "round" ? 28 : 24)
     readonly property int gap: 10
     // Tamaño de la barra de tareas (Personalizar): pequeño / mediano / grande
-    readonly property real dockScale: Settings.dock?.size === "small" ? 0.86 : (Settings.dock?.size === "large" ? 1.18 : 1.0)
+    readonly property real dockScale: Settings.dock?.size === "small" ? 0.92 : (Settings.dock?.size === "large" ? 1.28 : 1.12)
     readonly property real panelOpacity: Settings.appearance?.panelOpacity ?? 0.86
     // Efecto vidrio: opacidad de cada parte (bar, dock, panels); sin vidrio, casi opaca
     // Color del vidrio de barras y paneles (Personalizar → Fondo y colores): neutro, el acento o uno propio
