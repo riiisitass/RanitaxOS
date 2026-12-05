@@ -75,6 +75,26 @@ print(" ".join(g["name"] if isinstance(g, dict) else g for g in u["defaultGroups
     ! sin_comentarios $(find pkgs/ranitax-installer -type f) | grep -q NOPASSWD || false
 }
 
+@test "users.conf: inicio de sesión automático opcional y apagado por defecto" {
+    [ "$(yget "$M/users.conf" displayAutologin)" = true ]
+    [ "$(yget "$M/users.conf" doAutologin)" = false ]
+}
+
+@test "Calamares en es_MX usa la traducción completa de es, sin «minombredeusuario»" {
+    tar=$(ls ~/.ranitax/sources/calamares-3.4.2.tar.gz 2>/dev/null) || skip "falta la fuente de Calamares (build-repo.sh)"
+    tmp=$(mktemp -d)
+    tar -xzf "$tar" -C "$tmp" calamares-3.4.2/lang/calamares_es.ts calamares-3.4.2/lang/calamares_es_MX.ts         calamares-3.4.2/lang/python/es/LC_MESSAGES/python.po calamares-3.4.2/lang/python/es_MX/LC_MESSAGES/python.po
+    srcdir=$tmp _pkgname=calamares pkgver=3.4.2
+    eval "$(sed -n '/^prepare() {/,/^}/p' pkgs/aur/calamares/PKGBUILD | sed 's/^  patch .*//')"
+    prepare
+    ts=$tmp/calamares-3.4.2/lang/calamares_es_MX.ts
+    run grep -c 'type="unfinished"' "$ts"
+    [ "$output" = 0 ]
+    grep -q '<TS language="es_MX"' "$ts"
+    ! grep -q minombredeusuario "$ts" || false
+    rm -rf "$tmp"
+}
+
 @test "bootloader.conf: GRUB, id RanitaxOS y sin pisar BOOTX64.EFI" {
     [ "$(yget "$M/bootloader.conf" efiBootLoader)" = '"grub"' ]
     [ "$(yget "$M/bootloader.conf" efiBootloaderId)" = '"RanitaxOS"' ]
