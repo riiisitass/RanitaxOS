@@ -17,8 +17,8 @@ Presentation {
     Slide {
         Item {
             anchors.centerIn: parent
-            width: parent.width * 0.82
-            height: 280
+            width: parent.width * 0.84
+            height: Math.min(280, parent.height * 0.88)
 
             Rectangle {
                 id: ring
@@ -54,7 +54,7 @@ Presentation {
     Slide {
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width * 0.82; height: 200; radius: 18
+            width: parent.width * 0.84; height: Math.min(220, Math.max(160, parent.height * 0.72)); radius: 18
             color: "#24283b"; border.width: 1; border.color: "#2f344d"
             Column {
                 anchors.centerIn: parent; width: parent.width - 56; spacing: 12
@@ -64,7 +64,8 @@ Presentation {
                     text: "MANTENIMIENTO SIMPLE"
                 }
                 Text {
-                    width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                    width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 4; elide: Text.ElideRight
+                    lineHeight: 1.32; horizontalAlignment: Text.AlignHCenter
                     color: "#c0caf5"; font.pixelSize: 18
                     text: "<b>ribbit</b> reúne las tareas clave: <i>ribbit update</i> actualiza el sistema, " +
                           "<i>ribbit doctor</i> comprueba su estado y el panel <b>Salud del sistema</b> " +
@@ -77,7 +78,7 @@ Presentation {
     Slide {
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width * 0.82; height: 200; radius: 18
+            width: parent.width * 0.84; height: Math.min(220, Math.max(160, parent.height * 0.72)); radius: 18
             color: "#24283b"; border.width: 1; border.color: "#2f344d"
             Column {
                 anchors.centerIn: parent; width: parent.width - 56; spacing: 12
@@ -87,7 +88,8 @@ Presentation {
                     text: "RECUPERACIÓN CON INSTANTÁNEAS"
                 }
                 Text {
-                    width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                    width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 4; elide: Text.ElideRight
+                    lineHeight: 1.32; horizontalAlignment: Text.AlignHCenter
                     color: "#c0caf5"; font.pixelSize: 18
                     text: "Antes de cada actualización se guarda una instantánea Btrfs con Snapper. " +
                           "Si algo falla, puedes restaurarla desde el menú de arranque o desde Personalizar."
@@ -99,7 +101,7 @@ Presentation {
     Slide {
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width * 0.82; height: 200; radius: 18
+            width: parent.width * 0.84; height: Math.min(220, Math.max(160, parent.height * 0.72)); radius: 18
             color: "#24283b"; border.width: 1; border.color: "#2f344d"
             Column {
                 anchors.centerIn: parent; width: parent.width - 56; spacing: 12
@@ -109,7 +111,8 @@ Presentation {
                     text: "LISTO PARA JUGAR Y AHORRAR BATERÍA"
                 }
                 Text {
-                    width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                    width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 4; elide: Text.ElideRight
+                    lineHeight: 1.32; horizontalAlignment: Text.AlignHCenter
                     color: "#c0caf5"; font.pixelSize: 18
                     text: "Steam, Heroic y Proton vienen preparados. Los juegos usan la gráfica dedicada " +
                           "y el escritorio mantiene bajo consumo en reposo y batería."
