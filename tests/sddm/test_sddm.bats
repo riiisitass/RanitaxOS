@@ -7,7 +7,7 @@ setup() {
     cd "$BATS_TEST_DIRNAME/../.." || exit 1
     R=pkgs/ranitax-sddm-theme/root
     T=$R/usr/share/sddm/themes/ranitax
-    CONF=$R/usr/lib/sddm/sddm.conf.d/10-ranitax.conf
+    CONF=$R/usr/lib/sddm/sddm.conf.d/zz-ranitax.conf
 }
 
 @test "qmllint Main.qml sin errores" {
@@ -22,7 +22,8 @@ setup() {
     [ "$status" -eq 0 ]
 }
 
-@test "10-ranitax.conf: tema ranitax, Wayland y nunca [Autologin]" {
+@test "zz-ranitax.conf: tema ranitax, Wayland, nunca [Autologin] y se lee después del default.conf de sddm" {
+    [[ $(basename "$CONF") > default.conf ]]
     grep -qx '\[Theme\]' "$CONF"
     grep -qx 'Current=ranitax' "$CONF"
     grep -qx 'DisplayServer=wayland' "$CONF"
@@ -69,7 +70,7 @@ setup() {
     [ -n "$pkg" ]
     run bsdtar -tf "$pkg"
     for p in usr/share/sddm/themes/ranitax/Main.qml usr/share/sddm/themes/ranitax/metadata.desktop \
-             usr/lib/sddm/sddm.conf.d/10-ranitax.conf; do
+             usr/lib/sddm/sddm.conf.d/zz-ranitax.conf; do
         grep -qx "$p" <<<"$output" || { echo "falta $p"; return 1; }
     done
 }
