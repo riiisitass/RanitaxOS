@@ -61,7 +61,7 @@ Rectangle {
         Txt {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-            text: Qt.locale().toString(clockTimer.now, "dddd d 'de' MMMM")
+            text: Qt.locale("es_CL").toString(clockTimer.now, "dddd d 'de' MMMM")
             font.pixelSize: 20; font.weight: Font.Medium
             color: Qt.rgba(1, 1, 1, 0.85); elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
@@ -70,7 +70,7 @@ Rectangle {
     Timer {
         id: clockTimer
         property date now: new Date()
-        interval: 1000; running: w.clock; repeat: true; triggeredOnStart: true
+        interval: 15000; running: w.clock; repeat: true; triggeredOnStart: true
         onTriggered: now = new Date()
     }
 
@@ -84,7 +84,7 @@ Rectangle {
         Icon { text: Weather.ready ? Weather.icon : "cloud_off"; size: 56; fill: 1; color: Theme.primary }
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: 4
             Txt { Layout.fillWidth: true; text: Weather.ready ? Math.round(Weather.temp) + "°" : "--"; font.pixelSize: 40; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
             Txt { Layout.fillWidth: true; text: Weather.ready ? Weather.text : "Sin datos del clima"; color: Theme.fgMuted; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
             Txt {

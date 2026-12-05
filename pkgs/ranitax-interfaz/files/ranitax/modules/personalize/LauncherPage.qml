@@ -12,7 +12,7 @@ ColumnLayout {
     Group {
         visible: Serp.on
         OptionRow {
-            title: "Serpantium usa su propio menú"
+            title: "El modo Compacto usa su propio menú"
             help: "Cambia la forma del escritorio en Estilos para elegir otro estilo de menú."
             icon: "info"
         }

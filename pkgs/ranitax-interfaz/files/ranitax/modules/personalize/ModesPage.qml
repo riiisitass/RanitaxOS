@@ -32,7 +32,7 @@ ColumnLayout {
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 2
+                        spacing: 4
                         Txt {
                             Layout.fillWidth: true
                             text: row.modelData.name

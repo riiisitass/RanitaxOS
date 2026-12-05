@@ -135,8 +135,8 @@ PanelWindow {
     // ---------------------------------------------------------------- encabezado
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.1)
-        spacing: 12
+        y: Math.round(parent.height * (win.height < 820 ? 0.06 : 0.1))
+        spacing: win.height < 820 ? 8 : 12
         opacity: win.stage(0)
         transform: Translate { y: (1 - win.stage(0)) * -24 }
         Row {
@@ -149,7 +149,7 @@ PanelWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             text: ["Elige cómo se ve tu escritorio", "Elige tus colores y tu fondo", "Elige la forma de tu escritorio",
                    "Elige cómo suena tu escritorio", "Elige tus íconos"][win.step]
-            color: Theme.fg; font.pixelSize: 58; font.weight: Font.Black
+            color: Theme.fg; font.pixelSize: Math.min(58, Math.round(win.height * 0.054)); font.weight: Font.Black
         }
         Txt {
             visible: win.step !== 0
