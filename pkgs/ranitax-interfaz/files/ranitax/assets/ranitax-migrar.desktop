@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Pasar desde Windows
+GenericName=Trae tus cosas de Windows
+Comment=Copia tus documentos, fotos, música y favoritos desde la partición de Windows
+Exec=qs -c ranitax ipc call shell personalizePage migrate
+Icon=drive-harddisk
+Terminal=false
+Type=Application
+Categories=System;Utility;
+Keywords=windows;migrar;pasar;importar;archivos;favoritos;documentos;fotos;
+StartupWMClass=org.quickshell

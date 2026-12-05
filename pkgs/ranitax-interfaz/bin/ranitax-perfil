@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Apps de cada perfil de RanitaxOS (bienvenida y Personalizar → Perfil). Instala solo lo que falta, en una terminal
+# para que se vea el avance; si no falta nada, no abre nada. En la sesión en vivo no instala (se perdería al apagar).
+# Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
+# Uso: ranitax-perfil apps work|gaming|full
+set -u
+uso() { echo "Uso: ranitax-perfil apps work|gaming|full" >&2; exit 2; }
+[[ "${1:-}" == "apps" ]] || uso
+case "${2:-}" in
+    work)   pkgs=(libreoffice-fresh libreoffice-fresh-es thunderbird thunderbird-i18n-es-es) ;;
+    gaming) pkgs=(gamemode lib32-gamemode mangohud lib32-mangohud) ;;
+    full)   pkgs=() ;;
+    *)      uso ;;
+esac
+r=${RANITAX_ROOT:-}
+r=${r%/}
+if [[ -d $r/run/archiso ]]; then
+    echo "ranitax-perfil: en la sesión en vivo no se instalan apps." >&2
+    exit 0
+fi
+missing=()
+for p in "${pkgs[@]}"; do pacman -Qq "$p" >/dev/null 2>&1 || missing+=("$p"); done
+if [[ "${2}" == "gaming" ]]; then
+    notify-send -a RanitaxOS -i input-gaming -h string:x-ranitax-icon:sports_esports "Perfil Gaming listo" \
+        "Steam está en la barra. Activa el Modo juego desde el centro de control para jugar con todo." 2>/dev/null || true
+fi
+(( ${#missing[@]} )) || exit 0
+title="Instalando las apps de tu perfil"
+script="printf '\033[1m%s\033[0m\n\n' '$title'; sudo pacman -S --needed --noconfirm ${missing[*]}; s=\$?; echo; \
+if [ \$s -eq 0 ]; then echo 'Listo.'; notify-send -a RanitaxOS -h string:x-ranitax-icon:check_circle 'Las apps de tu perfil están listas'; \
+else echo \"Algo falló (código \$s). Puedes reintentarlo en Personalizar → Perfil.\"; fi; \
+read -rp 'Presiona Enter para cerrar...'"
+exec kitty --title "$title" bash -c "$script"

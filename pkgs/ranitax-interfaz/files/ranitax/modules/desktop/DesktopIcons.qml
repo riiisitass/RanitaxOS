@@ -7,15 +7,18 @@ import qs.services
 import qs.components
 
 // Íconos del escritorio (pantalla principal), como en Windows: clic para seleccionar, doble clic para abrir,
-// arrastrar para moverlos de casilla y clic derecho para el menú. Van encima del fondo y debajo de las ventanas.
+// arrastrar para moverlos de casilla y clic derecho para el menú. También los widgets (reloj, clima, notas, uso del PC).
+// Van encima del fondo y debajo de las ventanas.
 PanelWindow {
     id: win
 
+    readonly property var widgets: Settings.appearance.desktopWidgets ?? []
     screen: Quickshell.screens[0]
-    visible: Desktop.enabled && Desktop.dir !== ""
+    visible: (Desktop.enabled && Desktop.dir !== "") || widgets.length > 0
     WlrLayershell.namespace: "ranitax-desktop-icons"
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    // las notas necesitan el teclado (solo cuando se hace clic en ellas)
+    WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
@@ -68,6 +71,7 @@ PanelWindow {
         readonly property real homeX: win.pad + slot[0] * win.cellW
         readonly property real homeY: win.pad + slot[1] * win.cellH
         readonly property bool on: win.selected === key
+        visible: Desktop.enabled && Desktop.dir !== ""
         width: win.cellW; height: win.cellH
         x: homeX
         y: homeY
@@ -188,6 +192,29 @@ PanelWindow {
         }
     }
 
+    // ------------------------------------------------------------ widgets
+    readonly property var widgetTypes: [
+        { type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
+        { type: "notes", i: "sticky_note_2", t: "Notas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" }
+    ]
+    function addWidget(type: string, x: real, y: real): void {
+        const list = (Settings.appearance.desktopWidgets ?? []).slice();
+        list.push({ id: type + Date.now(), type: type, x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)), text: "" });
+        Settings.set("appearance", "desktopWidgets", list);
+    }
+    function removeWidget(id: string): void {
+        Settings.set("appearance", "desktopWidgets", (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id));
+    }
+    Repeater {
+        model: win.widgets
+        DesktopWidget {
+            required property var modelData
+            data_: modelData
+            area: win.contentItem
+            onMenu: (d, x, y) => win.openMenu("\u0004", d, x, y)
+        }
+    }
+
     // ------------------------------------------------------------ menú de clic derecho
     Rectangle {
         id: menu
@@ -201,7 +228,14 @@ PanelWindow {
         z: 100
         readonly property bool onTrash: win.menuFor === "\u0001papelera"
         readonly property bool onEmpty: win.menuFor === "\u0002"
-        readonly property var items: onEmpty ? [
+        // "\u0003": widgets para agregar · "\u0004": un widget
+        readonly property var items: win.menuFor === "\u0003" ? win.widgetTypes.map(o => ({ i: o.i, t: "Agregar " + o.t.toLowerCase(),
+                    f: () => win.addWidget(o.type, win.menuAt.x / Math.max(1, win.width - 260), win.menuAt.y / Math.max(1, win.height - 200)) }))
+                    .concat([{ i: "arrow_back", t: "Volver", f: () => win.openMenu("\u0002", null, win.menuAt.x, win.menuAt.y), keep: true }])
+            : win.menuFor === "\u0004" ? [
+                { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
+            ] : onEmpty ? [
+                { i: "widgets", t: "Widgets", f: () => win.openMenu("\u0003", null, win.menuAt.x, win.menuAt.y), keep: true },
                 { i: "create_new_folder", t: "Nueva carpeta", f: () => Desktop.newFolder() },
                 { i: "folder_open", t: "Abrir la carpeta Escritorio", f: () => Desktop.open(Desktop.dir, false) },
                 { i: "wallpaper", t: "Cambiar fondo de pantalla", f: () => Shell.toggleWallpapers() },
@@ -226,12 +260,14 @@ PanelWindow {
                     color: rowArea.containsMouse ? Theme.surfaceHigh : "transparent"
                     Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.i; size: 19
                            color: row.modelData.danger ? Theme.error : Theme.fgMuted }
-                    Txt { x: 42; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.t
+                    Txt { x: 42; width: parent.width - 50; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+                          anchors.verticalCenter: parent.verticalCenter; text: row.modelData.t
                           color: row.modelData.danger ? Theme.error : Theme.fg }
                     MouseArea {
                         id: rowArea
                         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { const f = row.modelData.f; win.closeMenu(); f(); }
+                        // «Widgets» y «Volver» cambian el contenido del menú sin cerrarlo
+                        onClicked: { const f = row.modelData.f; if (!row.modelData.keep) win.closeMenu(); f(); }
                     }
                 }
             }

@@ -46,6 +46,11 @@ Singleton {
     // La bienvenida solo se carga si falta completarla o si alguien la pide (ahorra memoria)
     property bool welcomeRequested: false
     property var welcome: null              // la bienvenida cargada (para el IPC de shell.qml)
+    // Novedades (modules/whatsnew): versión de las notas actuales. Sube este valor al agregar notas nuevas: la ventana
+    // sale una vez a quien ya usaba RanitaxOS (en una instalación nueva la bienvenida la marca como vista).
+    readonly property string novedades: "2026.12"
+    property bool whatsNewRequested: false
+    property var whatsNew: null
     // colores de la carátula de lo que suena (los pone la isla); vacío = paleta del estilo
     property var musicColors: []
     function tint(i: int, fallback: color): color { return musicColors.length ? musicColors[i % musicColors.length] : fallback; }
@@ -207,5 +212,6 @@ Singleton {
         function appSlot(n: int): void { Wm.activateSlot(n); }
         function brightnessUp(): void { Brightness.step(0.05); }
         function brightnessDown(): void { Brightness.step(-0.05); }
+        function whatsNew(): void { if (root.whatsNew) root.whatsNew.show(); else root.whatsNewRequested = true; }
     }
 }

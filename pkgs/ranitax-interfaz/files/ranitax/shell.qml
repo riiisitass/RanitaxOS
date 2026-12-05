@@ -25,6 +25,7 @@ import "modules/serpantium"
 import "modules/desktop"
 import "modules/updates"
 import "modules/store"
+import "modules/whatsnew"
 
 // Interfaz de RanitaxOS: copia adaptada de Quantum Shell (Quantum Linux, GPL-3.0-or-later).
 // Primero aparece la pantalla de carga (liviana) y el resto se carga de fondo, sin
@@ -94,6 +95,8 @@ ShellRoot {
             SnapLayouts {}
             Island {}
             GameModeFx {}
+            BatteryWatch {}
+            OutputsWatch {}
             LazyLoader { active: !Settings.ui.welcomed || Shell.welcomeRequested; Welcome {} }
             IpcHandler {
                 target: "welcome"
@@ -103,6 +106,12 @@ ShellRoot {
                 function step(n: int): void { if (Shell.welcome) Shell.welcome.step = n; }
                 function shell(id: string): void { if (Shell.welcome) Serp.choose(id, Shell.welcome.lookTouched, true); }
                 function pick(id: string): void { if (Shell.welcome) Shell.welcome.pick(id); }
+            }
+            // Novedades: una vez después de actualizar (no en una instalación nueva ni en la sesión en vivo)
+            LazyLoader {
+                active: Shell.whatsNewRequested || (Settings.loaded && Settings.ui.welcomed && !Shell.live
+                                                    && (Settings.ui.lastVersion ?? "") !== Shell.novedades)
+                WhatsNew {}
             }
             // el aviso de reinicio solo existe cuando hace falta reiniciar
             LazyLoader { active: Updates.rebootNeeded; RebootPrompt {} }

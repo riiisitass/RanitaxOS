@@ -60,6 +60,10 @@ PanelWindow {
     function finish(): void {
         Sounds.stopPreview();
         Settings.setUi("welcomed", true);
+        // una instalación nueva ya ve todo en la bienvenida: las novedades de esta versión quedan vistas
+        Settings.setUi("lastVersion", Shell.novedades);
+        // el perfil elegido en el paso 1: widgets y apps que falten (no en la sesión en vivo)
+        if (Settings.ui.profile) Profiles.applyExtras(Settings.ui.profile, !win.live);
         open = false;
         // si hay una NVIDIA sin su driver, se ofrece instalarlo apenas termina la bienvenida
         Quickshell.execDetached(["ranitax-centro", "drivers"]);
@@ -97,6 +101,13 @@ PanelWindow {
                                       dock: { autohide: true, showSearch: false },
                                       windows: { corners: "round", animations: "smooth", openAnimation: "fade" } } },
     ]
+    function pickProfile(id: string): void {
+        const p = Profiles.get(id);
+        if (!p) return;
+        Settings.setUi("profile", id);
+        Profiles.applyLook(id);                       // se ve al instante detrás
+        chosen = p.welcome;                           // la tarjeta de estilo que corresponde (Gaming no tiene)
+    }
     function pick(id: string): void {
         const o = options.find(x => x.id === id);
         if (!o) return;
@@ -141,9 +152,28 @@ PanelWindow {
             color: Theme.fg; font.pixelSize: 58; font.weight: Font.Black
         }
         Txt {
+            visible: win.step !== 0
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Puedes cambiarlo cuando quieras desde Personalizar."
             color: Theme.fgMuted; font.pixelSize: 20
+        }
+        // Paso 1: el perfil («¿para qué usas tu PC?») elige el estilo de una vez (services/Profiles.qml)
+        Row {
+            visible: win.step === 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 8
+            Txt { anchors.verticalCenter: parent.verticalCenter; text: "¿Para qué usas tu PC?"; color: Theme.fgMuted; font.pixelSize: 18; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+            Repeater {
+                model: Profiles.list
+                PillButton {
+                    required property var modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    icon: modelData.icon
+                    text: modelData.name
+                    strong: Settings.ui.profile === modelData.id
+                    onClicked: win.pickProfile(modelData.id)
+                }
+            }
         }
     }
 

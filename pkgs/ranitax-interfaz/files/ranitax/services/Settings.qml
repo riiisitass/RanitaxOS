@@ -249,12 +249,12 @@ Singleton {
         if (adapter[section] === undefined)
             return;
         adapter[section][key] = value;
-        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
+        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
         changed = true;
         file.writeAdapter();
         // la lista de fondos propios y los botones del centro de control no cambian el tema
-        if (key !== "customWallpapers" && key !== "desktopIcons" && section !== "controlCenter") applyTheme();
+        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && section !== "controlCenter") applyTheme();
     }
 
     // Cambia una clave anidada: setPath("layout.topBar.floating", false)
@@ -389,6 +389,7 @@ Singleton {
                 property var wallpaperDirs: []           // carpetas personalizadas de fondos
                 property bool workshopEnabled: true      // autodetección de Steam Workshop (Wallpaper Engine)
                 property bool desktopIcons: true         // íconos en el escritorio (carpeta Escritorio + Papelera)
+                property var desktopWidgets: []          // widgets del escritorio: {id, type: clock|weather|notes|sysmon, x, y, text}
                 property string glassTint: ""            // color del vidrio de barras y paneles ("" = neutro, "accent" o #RRGGBB)
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
                 property real panelOpacity: 0.88
@@ -466,7 +467,7 @@ Singleton {
             // Centro de control: botones rápidos de la cuadrícula, en orden (se quitan y añaden con «Editar»).
             // dark · dnd · night · game · tiling · dynamic · screenshot · clipboard · wallpapers
             property JsonObject controlCenter: JsonObject {
-                property var tiles: ["dark", "dnd", "night", "game", "tiling", "dynamic"]
+                property var tiles: ["dark", "dnd", "night", "game", "mode", "tiling", "dynamic", "kbd", "screenshot"]
             }
             property JsonObject dock: JsonObject {
                 // apps fijadas en la barra de tareas (ids de .desktop)
@@ -493,6 +494,7 @@ Singleton {
             }
             property JsonObject layout: JsonObject {
                 property string style: "split"           // split (barra arriba + dock) | single (una barra abajo)
+                property string launcher: "center"       // menú de apps: center (tarjeta sobre la barra) | corner (desde la esquina) | full (pantalla completa)
                 property JsonObject topBar: JsonObject {
                     property bool floating: true
                     property bool showApp: true
@@ -531,6 +533,14 @@ Singleton {
                 property bool advanced: false
                 property string style: "ranitax"
                 property string page: "styles"
+                // Modos (services/Modes.qml): el activo, el último usado, lo que había antes y los propios
+                property string activeMode: ""
+                property string lastMode: ""
+                property var modeBefore: ({})
+                property var customModes: []
+                property string profile: ""              // work | gaming | full (services/Profiles.qml); "" = sin elegir
+                property string lastVersion: ""          // novedades ya vistas (modules/whatsnew)
+                property var hiddenApps: []              // apps quitadas del menú de apps (siguen instaladas)
             }
         }
     }

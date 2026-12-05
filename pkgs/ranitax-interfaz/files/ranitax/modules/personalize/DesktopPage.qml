@@ -27,4 +27,38 @@ ColumnLayout {
             PillButton { text: "Ordenar los íconos"; icon: "grid_on"; onClicked: Desktop.resetPositions() }
         }
     }
+
+    // widgets del escritorio (modules/desktop/DesktopWidget.qml)
+    Group {
+        id: wg
+        title: "Widgets"
+        help: "Reloj, clima, notas y uso del PC sobre tu fondo. Arrástralos para moverlos y quítalos con clic derecho."
+        icon: "widgets"
+        readonly property var list: Settings.appearance.desktopWidgets ?? []
+        function count(type) { return list.filter(o => o.type === type).length; }
+        Repeater {
+            model: [{ type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
+                    { type: "notes", i: "sticky_note_2", t: "Notas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" }]
+            OptionRow {
+                id: wr
+                required property var modelData
+                required property int index
+                title: modelData.t
+                icon: modelData.i
+                help: wg.count(modelData.type) > 0 ? "En tu escritorio" : ""
+                PillButton {
+                    text: wg.count(wr.modelData.type) > 0 ? "Quitar" : "Agregar"
+                    icon: wg.count(wr.modelData.type) > 0 ? "remove" : "add"
+                    onClicked: {
+                        const l = wg.list;
+                        if (wg.count(wr.modelData.type) > 0)
+                            Settings.set("appearance", "desktopWidgets", l.filter(o => o.type !== wr.modelData.type));
+                        else
+                            Settings.set("appearance", "desktopWidgets", l.concat([{ id: wr.modelData.type + Date.now(), type: wr.modelData.type,
+                                                                                     x: 0.96, y: 0.06 + 0.3 * wr.index, text: "" }]));
+                    }
+                }
+            }
+        }
+    }
 }
