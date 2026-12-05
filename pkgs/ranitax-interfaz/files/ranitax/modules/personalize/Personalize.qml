@@ -27,7 +27,8 @@ Scope {
             implicitHeight: Math.min(780, Math.max(540, availH))
             minimumSize: Qt.size(Math.min(680, implicitWidth), Math.min(540, implicitHeight))
             maximumSize: Qt.size(Math.max(minimumSize.width, Math.min(1400, availW)), Math.max(minimumSize.height, availH))
-            color: Theme.surface
+            // al aplicar un fondo la ventana se vuelve transparente un momento para ver la animación del cambio
+            color: Shell.wallpaperPeek ? "transparent" : Theme.surface
             visible: true
             onVisibleChanged: if (!visible) Shell.personalizeOpen = false
 
@@ -40,9 +41,27 @@ Scope {
                 { id: "lock", t: "Pantalla de bloqueo", i: "lock", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
                 { id: "sounds", t: "Sonidos", i: "music_note", h: "Los sonidos del sistema y su volumen.", c: soundsPage },
                 { id: "display", t: "Pantalla", i: "brightness_6", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
-                { id: "input", t: "Mouse y touchpad", i: "mouse", h: "Velocidad, aceleración, desplazamiento y clics.", c: inputPage },
+                { id: "input", t: "Teclado y mouse", i: "keyboard", h: "Distribución del teclado, velocidad del mouse, desplazamiento y clics.", c: inputPage },
                 { id: "health", t: "Salud del sistema", i: "health_and_safety", h: "Diagnóstico con ribbit e instantáneas de recuperación.", c: healthPage },
             ]
+            // Menú lateral: tres grupos con nombres cortos (n) en vez de once entradas sueltas
+            readonly property var navGroups: [
+                { t: "Apariencia", ids: ["styles", "colors", "windows", "lock"] },
+                { t: "Escritorio", ids: ["bar", "desktop", "sounds"] },
+                { t: "Sistema", ids: ["display", "input", "health"] },
+            ]
+            readonly property var navShort: ({ colors: "Fondo y colores", bar: "Barra de tareas", lock: "Bloqueo", input: "Teclado y mouse", health: "Salud" })
+            readonly property var navModel: {
+                const out = [{ id: "home", t: "Resumen", i: "home" }];
+                for (const g of navGroups) {
+                    out.push({ header: g.t });
+                    for (const id of g.ids) {
+                        const p = pages.find(x => x.id === id);
+                        if (p) out.push(p);
+                    }
+                }
+                return out;
+            }
             // nombres viejos de páginas (IPC y ajustes guardados)
             readonly property var aliases: ({ "bar-old": "bar" })
             property string current: "home"
@@ -66,10 +85,10 @@ Scope {
                 ["vidrio desenfoque blur opacidad cristal tinte", "colors", "Efecto vidrio"], ["texto tamaño letra fuente", "colors", "Tamaño del texto"],
                 ["escritorio íconos iconos papelera anclar", "desktop", "Íconos en el escritorio"],
                 ["esquinas redondas ventanas", "windows", "Esquinas de las ventanas"], ["botones cerrar minimizar izquierda", "windows", "Botones de las ventanas"],
-                ["animaciones abrir escritorio cambiar estela", "windows", "Animaciones"], ["sombra sombras borde separación espacio gaps oscurecer atenuar decoración", "windows", "Decoración de ventanas"], ["mosaico tiling organizar", "windows", "Mosaico automático"],
+                ["animaciones abrir escritorio cambiar", "windows", "Animaciones"], ["sombra sombras borde separación espacio gaps oscurecer atenuar decoración", "windows", "Decoración de ventanas"], ["mosaico tiling organizar", "windows", "Mosaico automático"],
                 ["bloqueo tarjetas privacidad clima ciudad", "lock", "Pantalla de bloqueo"], ["sonidos volumen inicio", "sounds", "Sonidos"],
                 ["monitor monitores pantalla principal luz nocturna brillo contraste gamma saturación", "display", "Monitores y pantalla"],
-                ["mouse ratón touchpad velocidad rueda zurdo puntero cursor", "input", "Mouse y touchpad"],
+                ["teclado distribución latinoamericano españa arroba eñe mouse ratón touchpad velocidad rueda zurdo puntero cursor", "input", "Teclado, mouse y touchpad"],
                 ["salud sistema doctor ribbit snapper snapshots instantáneas rollback restaurar", "health", "Salud del sistema y Snapper"],
                 ["estilo estilos shell serpantium atomic caelestial compartir exportar", "styles", "Estilos y forma del shell"]
             ]
@@ -120,6 +139,8 @@ Scope {
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 0
+                opacity: Shell.wallpaperPeek ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
 
                 // ---------------------------------------------------- encabezado
                 RowLayout {
@@ -224,39 +245,57 @@ Scope {
                                 spacing: 4
 
                                 Repeater {
-                                    model: [{ id: "home", t: "Resumen", i: "home" }].concat(win.pages)
+                                    model: win.navModel
                                     Rectangle {
                                         id: navItem
                                         required property var modelData
-                                        readonly property bool active: win.current === modelData.id
+                                        readonly property bool header: !!modelData.header
+                                        readonly property bool active: !header && win.current === modelData.id
                                         Layout.fillWidth: true
-                                        implicitHeight: 38
+                                        Layout.topMargin: header ? 8 : 0
+                                        implicitHeight: header ? 24 : 38
                                         radius: Theme.radiusSmall
                                         color: active ? Theme.alpha(Theme.primary, 0.16) : (navMa.containsMouse ? Theme.surfaceHigh : "transparent")
                                         border.width: active ? 1 : 0
                                         border.color: Theme.alpha(Theme.primary, 0.35)
                                         Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
+                                        Txt {
+                                            visible: navItem.header
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 12
+                                            text: navItem.modelData.header ?? ""
+                                            font.pixelSize: Theme.textSmall
+                                            font.weight: Font.Bold
+                                            font.letterSpacing: 0.6
+                                            color: Theme.fgMuted
+                                            elide: Text.ElideRight
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
                                         RowLayout {
+                                            visible: !navItem.header
                                             anchors.fill: parent
                                             anchors.leftMargin: 12; anchors.rightMargin: 12
                                             spacing: 10
                                             Icon {
-                                                text: navItem.modelData.i
+                                                text: navItem.modelData.i ?? ""
                                                 size: 18
                                                 fill: navItem.active ? 1 : 0
                                                 color: navItem.active ? Theme.primary : Theme.fgMuted
                                             }
                                             Txt {
                                                 Layout.fillWidth: true
-                                                text: navItem.modelData.t
+                                                text: win.navShort[navItem.modelData.id] ?? navItem.modelData.t ?? ""
                                                 font.weight: navItem.active ? Font.Bold : Font.Medium
+                                                elide: Text.ElideRight
+                                                verticalAlignment: Text.AlignVCenter
                                                 color: navItem.active ? Theme.fg : Theme.fgMuted
                                             }
                                         }
                                         MouseArea {
                                             id: navMa
                                             anchors.fill: parent
+                                            enabled: !navItem.header
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: win.go(navItem.modelData.id)

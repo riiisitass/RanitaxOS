@@ -17,10 +17,10 @@ Scope {
     property real demoLevel: -1
     signal demoFlash(string kind)
     // Colores de la carátula: los 3 más vivos, un poco más brillantes para que luzcan
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? null
+    readonly property var player: Media.player
     ColorQuantizer {
         id: quant
-        source: island.player?.trackArtUrl ?? ""
+        source: island.player ? Media.artUrl : ""
         depth: 3
         rescaleSize: 64
     }
@@ -66,11 +66,15 @@ Variants {
 
         // ------------------------------------------------------------ estado
         // el que suena; si se pausó con el mouse encima, sigue a la vista para poder darle play de nuevo
-        readonly property var playing: Mpris.players.values.find(p => p.isPlaying) ?? null
+        readonly property var playing: Media.player
         property var lastPlayer: null
         onPlayingChanged: if (playing) lastPlayer = playing
         readonly property var player: playing
             ?? (hovered && lastPlayer && Mpris.players.values.indexOf(lastPlayer) >= 0 ? lastPlayer : null)
+        // datos de la pista ya estabilizados (services/Media) para el que suena; el pausado bajo el mouse, tal cual
+        readonly property string tTitle: player && player === Media.player ? Media.title : (player?.trackTitle ?? "")
+        readonly property string tArtist: player && player === Media.player ? Media.artist : (player?.trackArtist ?? "")
+        readonly property string tArt: player && player === Media.player ? Media.artUrl : (player?.trackArtUrl ?? "")
         property string flash: ""                  // volume | brightness | game
         property bool hovered: false
         Timer { id: flashTimer; interval: 1800; onTriggered: win.flash = "" }
@@ -332,10 +336,21 @@ Variants {
                             Layout.preferredWidth: 46; Layout.preferredHeight: 46; radius: 14
                             color: Qt.rgba(1, 1, 1, 0.08)
                             Image {
+                                id: notifImg
                                 anchors.fill: parent; anchors.margins: 6
-                                source: win.notif ? (win.notif.appIcon ? Quickshell.iconPath(win.notif.appIcon, true) : win.notif.image) : ""
+                                visible: status === Image.Ready && !Notifs.hasSymbol(win.notif)
+                                source: !win.notif || Notifs.hasSymbol(win.notif) ? ""
+                                        : (win.notif.appIcon ? Quickshell.iconPath(win.notif.appIcon, true) : win.notif.image)
                                 sourceSize: Qt.size(68, 68)
                                 fillMode: Image.PreserveAspectFit
+                            }
+                            // sin ícono de la app (o con símbolo propio, como el ventilador): símbolo Material
+                            Icon {
+                                anchors.centerIn: parent
+                                visible: !notifImg.visible
+                                text: Notifs.symbolFor(win.notif)
+                                size: 24; fill: 1
+                                color: Shell.tint(0, Theme.primary)
                             }
                         }
                         ColumnLayout {
@@ -401,7 +416,7 @@ Variants {
                 Image {
                     id: artImg
                     anchors.fill: parent
-                    source: win.player?.trackArtUrl ?? ""
+                    source: win.tArt
                     sourceSize: Qt.size(art.width * 2, art.height * 2)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
@@ -417,7 +432,7 @@ Variants {
                     maskThresholdMin: 0.5
                     maskSpreadAtMin: 1
                 }
-                Icon { anchors.centerIn: parent; visible: !(win.player?.trackArtUrl); text: "music_note"; size: 16; color: "white" }
+                Icon { anchors.centerIn: parent; visible: !win.tArt; text: "music_note"; size: 16; color: "white" }
             }
             component Bars: Row {
                 spacing: 3
@@ -445,7 +460,7 @@ Variants {
                     Art { Layout.preferredWidth: 28; Layout.preferredHeight: 28 }
                     Txt {
                         Layout.fillWidth: true
-                        text: win.player?.trackTitle || win.player?.identity || ""
+                        text: win.tTitle || win.player?.identity || ""
                         color: "white"; font.weight: Font.DemiBold; font.pixelSize: 13; elide: Text.ElideRight
                     }
                     Bars {}
@@ -463,8 +478,8 @@ Variants {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 4
-                        Txt { Layout.fillWidth: true; text: win.player?.trackTitle || "Sin título"; color: "white"; font.weight: Font.Bold; font.pixelSize: 15; elide: Text.ElideRight }
-                        Txt { Layout.fillWidth: true; text: win.player?.trackArtist || win.player?.identity || ""; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 12; elide: Text.ElideRight }
+                        Txt { Layout.fillWidth: true; text: win.tTitle || "Sin título"; color: "white"; font.weight: Font.Bold; font.pixelSize: 15; elide: Text.ElideRight }
+                        Txt { Layout.fillWidth: true; text: win.tArtist || win.player?.identity || ""; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 12; elide: Text.ElideRight }
                         Item { Layout.fillHeight: true }
                         RowLayout {
                             spacing: 6

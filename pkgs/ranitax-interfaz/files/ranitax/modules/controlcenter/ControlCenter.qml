@@ -42,7 +42,7 @@ PanelWindow {
         onClicked: Shell.controlCenterOpen = false
     }
 
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var player: Media.player ?? Mpris.players.values[0] ?? null
     readonly property string user: Quickshell.env("USER") ?? ""
     // El centro de control tiene dos páginas: los ajustes rápidos y la lista
     // de redes Wi-Fi (Shell.wifiPage).
@@ -417,6 +417,17 @@ PanelWindow {
                     property string gpuMode: ""
                     property string fanMode: ""
                     property int batLimit: 0
+                    // qué hay en este equipo: ventilador ASUS (asusctl + DMI de ASUS) y gráfica dual (supergfxctl)
+                    property bool asus: false
+                    property bool dualGpu: false
+                    Process {
+                        running: true
+                        command: ["sh", "-c", "grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null && command -v asusctl >/dev/null && echo asus; "
+                                 + "command -v supergfxctl >/dev/null && echo gfx; true"]
+                        stdout: StdioCollector {
+                            onStreamFinished: { hwCard.asus = text.includes("asus"); hwCard.dualGpu = text.includes("gfx"); }
+                        }
+                    }
                     implicitHeight: hwCol.implicitHeight + 16
                     radius: Theme.radius
                     color: Theme.surfaceHigh
@@ -486,8 +497,18 @@ PanelWindow {
                             Layout.fillWidth: true
                             spacing: 8
 
-                            // Modo GPU
+                            // Modo GPU (en la sesión en vivo no se puede cambiar: se avisa en vez de mostrar el error)
+                            Txt {
+                                visible: hwCard.dualGpu && Shell.live
+                                Layout.fillWidth: true
+                                text: "El cambio de gráfica no está disponible en la sesión en vivo. Instala RanitaxOS para usarlo."
+                                color: Theme.fgMuted
+                                font.pixelSize: Theme.textSmall
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
+                            }
                             RowLayout {
+                                visible: hwCard.dualGpu && !Shell.live
                                 Layout.fillWidth: true
                                 spacing: 6
                                 Txt { text: "GPU"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.preferredWidth: 68 }
@@ -505,8 +526,9 @@ PanelWindow {
                                 }
                             }
 
-                            // Ventilador
+                            // Ventilador (solo portátiles ASUS con asusctl)
                             RowLayout {
+                                visible: hwCard.asus
                                 Layout.fillWidth: true
                                 spacing: 6
                                 Txt { text: "Ventilador"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.preferredWidth: 68 }

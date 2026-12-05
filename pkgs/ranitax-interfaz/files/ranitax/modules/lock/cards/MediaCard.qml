@@ -8,7 +8,7 @@ import qs.components
 LockCard {
     id: card
     implicitHeight: 230
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var player: Media.player ?? Mpris.players.values[0] ?? null
     Image {
         parent: card
         anchors.fill: parent

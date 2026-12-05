@@ -55,13 +55,14 @@ Rectangle {
                 id: appIcon
                 anchors.centerIn: parent
                 implicitSize: 26
-                visible: status === Image.Ready
-                source: root.iconSource
+                visible: status === Image.Ready && !Notifs.hasSymbol(root.notif)
+                source: Notifs.hasSymbol(root.notif) ? "" : root.iconSource
             }
             Icon {
                 anchors.centerIn: parent
-                visible: appIcon.status !== Image.Ready
-                text: "notifications"
+                visible: !appIcon.visible
+                text: Notifs.symbolFor(root.notif)
+                size: 22
                 color: Theme.primary
                 fill: 1
             }

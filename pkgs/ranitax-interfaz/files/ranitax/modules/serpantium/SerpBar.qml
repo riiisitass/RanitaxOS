@@ -14,7 +14,7 @@ import "../bar"
 Scope {
     id: root
 
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var player: Media.player ?? Mpris.players.values[0] ?? null
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery?.isLaptopBattery ?? false
 

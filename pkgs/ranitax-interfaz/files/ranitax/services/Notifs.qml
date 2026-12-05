@@ -13,6 +13,18 @@ Singleton {
     property list<Notification> popups: []
     readonly property bool dnd: Settings.notifications.dnd
 
+    // Símbolo Material para el recuadro del ícono: el que pide la notificación (hint x-ranitax-icon) o uno por app
+    function symbolFor(n: Notification): string {
+        if (!n) return "notifications";
+        const h = n.hints ?? {};
+        if (h["x-ranitax-icon"]) return String(h["x-ranitax-icon"]);
+        if (n.appName === "ribbit") return "memory";
+        return "notifications";
+    }
+    function hasSymbol(n: Notification): bool {
+        return !!n && !!(n.hints ?? {})["x-ranitax-icon"];
+    }
+
     function dismissPopup(n: Notification): void {
         popups = popups.filter(p => p !== n);
     }

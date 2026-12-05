@@ -75,6 +75,23 @@ ColumnLayout {
     }
 
     // ---------------------------------------------------------------- mouse
+    // Distribución del teclado: latinoamericano (ñ y AltGr+Q = @) o español de España (ñ y AltGr+2 = @)
+    Group {
+        title: "Teclado"
+        help: "Elige la distribución que coincide con las letras impresas en tu teclado. Se aplica al instante."
+        icon: "keyboard"
+        OptionRow {
+            title: "Distribución"
+            help: (Settings.keyboard.layout || "latam") === "es" ? "Español (España): la @ está en AltGr + 2."
+                                                                : "Latinoamericano: la @ está en AltGr + Q."
+            Segmented {
+                options: [{ v: "latam", t: "Latinoamericano", i: "language" }, { v: "es", t: "España", i: "flag" }]
+                value: Settings.keyboard.layout || "latam"
+                onPicked: v => Settings.setMany({ keyboard: { layout: v, variant: "" } })
+            }
+        }
+    }
+
     Group {
         title: "Mouse"
         help: "Los cambios se aplican al instante."

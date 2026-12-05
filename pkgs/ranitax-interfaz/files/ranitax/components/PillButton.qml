@@ -10,6 +10,8 @@ Rectangle {
     property string text: ""
     property string icon: ""
     property bool primary: false
+    // acción principal de alto contraste: acento lleno con texto sobre acento
+    property bool strong: false
     property bool danger: false
     property bool enabled_: true
     signal clicked
@@ -18,7 +20,8 @@ Rectangle {
     implicitHeight: 40
     radius: height / 2
     opacity: enabled_ ? 1 : 0.45
-    color: primary ? (area.containsMouse ? Qt.lighter(Theme.primaryContainer, 1.12) : Theme.primaryContainer)
+    color: strong ? (area.containsMouse ? Qt.lighter(Theme.primary, 1.10) : Theme.primary)
+         : primary ? (area.containsMouse ? Qt.lighter(Theme.primaryContainer, 1.12) : Theme.primaryContainer)
          : danger && area.containsMouse ? Theme.alpha(Theme.error, 0.18)
          : area.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
     scale: area.pressed ? 0.95 : 1
@@ -33,12 +36,14 @@ Rectangle {
             visible: root.icon !== ""
             text: root.icon
             size: 18
-            color: root.primary ? Theme.primaryContainerFg : root.danger ? Theme.error : Theme.fg
+            color: root.strong ? Theme.primaryFg : root.primary ? Theme.primaryContainerFg : root.danger ? Theme.error : Theme.fg
         }
         Txt {
             text: root.text
             font.weight: Font.DemiBold
-            color: root.primary ? Theme.primaryContainerFg : root.danger ? Theme.error : Theme.fg
+            elide: Text.ElideRight
+            verticalAlignment: Text.AlignVCenter
+            color: root.strong ? Theme.primaryFg : root.primary ? Theme.primaryContainerFg : root.danger ? Theme.error : Theme.fg
         }
     }
 

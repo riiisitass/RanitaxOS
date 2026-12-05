@@ -80,6 +80,13 @@ Scope {
             Shell.locked = true;
             Sounds.play("lock");
         }
+        function onLockPreviewRequested() {
+            root.password = "";
+            root.error = "";
+            root.leaving = false;
+            root.previewOpen = true;
+            Sounds.play("lock");
+        }
     }
 
     PamContext {
@@ -150,7 +157,7 @@ Scope {
         function lock(): void { Shell.lock(); }
         // bloqueo automático (inactividad o antes de suspender): el campo empieza dormido, porque la próxima tecla
         // será la que enciende la pantalla
-        function lockAsleep(): void { Shell.lock(); root.asleep = true; }
+        function lockAsleep(): void { if (Shell.live) return; Shell.lock(); root.asleep = true; }
         function preview(): void { root.previewOpen = true; Sounds.play("lock"); }
         function closePreview(): void { root.leave(); }
         // solo en la vista previa (para videos y pruebas): escribe letras de a una

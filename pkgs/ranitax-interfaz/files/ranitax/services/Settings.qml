@@ -169,9 +169,9 @@ Singleton {
     readonly property var defaults: ({
         appearance: { mode: "dark", dynamicColors: false, accent: "#84B98E", panelOpacity: 0.88, blur: true, textScale: 1.0, glassTint: "",
                       iconTheme: "whitesur",
-                      glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9, cursorTrail: false },
+                      glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9 },
         layout: { style: "split", topBar: { floating: true, showApp: true, island: true } },
-        dock: { floating: true, align: "center", size: "medium", autohide: false, showSearch: true, showStart: true, showTray: true, showUpdates: true,
+        dock: { floating: true, align: "center", size: "medium", autohide: false, intellihide: true, showSearch: true, showStart: true, showTray: true, showUpdates: true,
                 position: "bottom", shape: "auto", opacity: -1, showClock: true, showDesktop: false, showSysmon: false, showWeather: false,
                 order: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"] },
         clock: { format24h: true, showDate: true, showSeconds: false },
@@ -393,7 +393,6 @@ Singleton {
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
                 property real panelOpacity: 0.88
                 property bool blur: true
-                property bool cursorTrail: false         // estela de luz detrás del mouse (modules/CursorTrail)
                 property real textScale: 1.0
                 // Efecto vidrio (Personalizar): qué partes son translúcidas con desenfoque
                 property JsonObject glass: JsonObject {
@@ -476,6 +475,8 @@ Singleton {
                 property string align: "center"          // center | left
                 property string size: "medium"           // small | medium | large
                 property bool autohide: false
+                // se esconde sola cuando una ventana maximizada la taparía (y no le quita alto a esa ventana)
+                property bool intellihide: true
                 property bool showSearch: true
                 property bool showStart: true
                 property bool showTray: true

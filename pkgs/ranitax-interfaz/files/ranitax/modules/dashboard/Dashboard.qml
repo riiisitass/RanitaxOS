@@ -82,7 +82,7 @@ PanelWindow {
     }
     Process { id: noteSaveProc }
 
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var player: Media.player ?? Mpris.players.values[0] ?? null
     readonly property string user: Quickshell.env("USER") ?? ""
 
     MouseArea {
@@ -354,17 +354,22 @@ PanelWindow {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             spacing: 14
+                            // modelo fijo (4 tarjetas): si fuera la lista con los valores, cada lectura recreaba las
+                            // tarjetas y los anillos volvían a 0 antes de llenarse otra vez
                             Repeater {
-                                model: [
-                                    { icon: "memory", name: "Procesador", v: SysInfo.cpu, txt: Math.round(SysInfo.cpu * 100) + "%" },
-                                    { icon: "memory_alt", name: "Memoria", v: SysInfo.ram, txt: SysInfo.ramUsedGb.toFixed(1) + " / " + SysInfo.ramTotalGb.toFixed(0) + " GB" },
-                                    { icon: "hard_drive", name: "Disco", v: SysInfo.disk, txt: Math.round(SysInfo.diskUsedGb) + " / " + Math.round(SysInfo.diskTotalGb) + " GB" },
-                                    { icon: "thermostat", name: "Temperatura", v: Math.min(1, SysInfo.temp / 100), txt: SysInfo.temp > 0 ? Math.round(SysInfo.temp) + " °C" : "—" },
-                                ]
+                                model: 4
                                 Rectangle {
                                     id: gauge
-                                    required property var modelData
                                     required property int index
+                                    readonly property var modelData: [
+                                        { icon: "memory", name: "Procesador", v: SysInfo.cpu, txt: Math.round(SysInfo.cpu * 100) + "%" },
+                                        { icon: "memory_alt", name: "Memoria", v: SysInfo.ram, txt: SysInfo.ramUsedGb.toFixed(1) + " / " + SysInfo.ramTotalGb.toFixed(0) + " GB" },
+                                        { icon: "hard_drive", name: "Disco", v: SysInfo.disk, txt: Math.round(SysInfo.diskUsedGb) + " / " + Math.round(SysInfo.diskTotalGb) + " GB" },
+                                        { icon: "thermostat", name: "Temperatura", v: Math.min(1, SysInfo.temp / 100), txt: SysInfo.temp > 0 ? Math.round(SysInfo.temp) + " °C" : "—" },
+                                    ][index]
+                                    // en el centro del anillo: % de uso, o grados en la temperatura
+                                    readonly property string centerTxt: index === 3 ? (SysInfo.temp > 0 ? Math.round(SysInfo.temp) + " °C" : "—")
+                                                                                     : Math.round(shown * 100) + "%"
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
                                     radius: Theme.radiusLarge
@@ -396,7 +401,7 @@ PanelWindow {
                                             g.beginPath(); g.arc(c, c, r, 0.75 * Math.PI, 0.75 * Math.PI + 1.5 * Math.PI * Math.max(0.001, gauge.shown)); g.stroke();
                                         }
                                         Icon { anchors.centerIn: parent; anchors.verticalCenterOffset: -8; text: gauge.modelData.icon; size: 26; color: Theme.primary; fill: 1 }
-                                        Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; text: Math.round(gauge.shown * 100) + "%"; font.weight: Font.Bold }
+                                        Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; text: gauge.centerTxt; font.weight: Font.Bold }
                                     }
                                     ColumnLayout {
                                         anchors.horizontalCenter: parent.horizontalCenter
