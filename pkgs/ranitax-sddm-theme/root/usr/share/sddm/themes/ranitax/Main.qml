@@ -390,8 +390,8 @@ Rectangle {
 
         ComboBox {
             id: sesion
-            width: 220
-            height: 38
+            width: 240
+            height: 46
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex
@@ -399,14 +399,14 @@ Rectangle {
             font.pixelSize: 15
             font.weight: Font.DemiBold
             contentItem: Text {
-                leftPadding: 14
+                leftPadding: 18
                 text: sesion.displayText
                 color: root.texto
                 font: sesion.font
                 verticalAlignment: Text.AlignVCenter
             }
             background: Rectangle {
-                radius: 19
+                radius: 23
                 color: Qt.rgba(0.10, 0.11, 0.16, 0.72)
                 border.color: sesion.activeFocus || sesion.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                 border.width: 1
@@ -430,8 +430,8 @@ Rectangle {
                 id: boton
                 required property var modelData
                 visible: modelData.visible
-                width: 40
-                height: 40
+                width: 46
+                height: 46
                 hoverEnabled: true
                 ToolTip.visible: hovered
                 ToolTip.text: boton.modelData.etiqueta
@@ -439,12 +439,12 @@ Rectangle {
                     text: boton.modelData.simbolo
                     color: boton.hovered ? root.rana : root.texto
                     font.family: "Inter"
-                    font.pixelSize: 17
+                    font.pixelSize: 19
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    radius: 20
+                    radius: 23
                     color: Qt.rgba(0.10, 0.11, 0.16, 0.74)
                     border.color: boton.hovered ? root.rana : Qt.rgba(0.75, 0.79, 0.96, 0.22)
                     border.width: 1
