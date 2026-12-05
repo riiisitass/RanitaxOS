@@ -69,8 +69,13 @@ Variants {
         readonly property bool alignLeft: !Serp.on && Settings.dock.align === "left"
         // Ocultar automáticamente: se asoma al llevar el mouse al borde de abajo
         readonly property bool autohide: Settings.dock.autohide
+        // Ocultado inteligente: con ventanas flotantes la barra no reserva espacio y se esconde sola cuando la
+        // ventana activa de esta pantalla está maximizada (así no le quita alto a LibreWolf maximizado)
+        readonly property bool intelli: (Settings.dock.intellihide ?? true) && !Settings.windows.tiling
+        readonly property bool covered: intelli && !!Wm.active && (Wm.active.maximized || Wm.active.fullscreen)
+                                        && (Wm.active.screens?.[0]?.name ?? "") === (modelData?.name ?? "")
         property bool hovering: false
-        readonly property bool revealed: !autohide || hovering || popup || Shell.launcherOpen
+        readonly property bool revealed: (!autohide && !covered) || hovering || popup || Shell.launcherOpen
 
         // Estado del globo (nombre o lista de ventanas) y del menú contextual
         property var hoverGroup: null
@@ -94,7 +99,7 @@ Variants {
         // y el menú.
         readonly property bool popup: (hoverGroup !== null && hoverItem !== null) || menuGroup !== null
         implicitHeight: 360
-        exclusiveZone: allowed && shown && !autohide ? barH + gap + (floating ? 4 : 0) : 0
+        exclusiveZone: allowed && shown && !autohide && !intelli ? barH + gap : 0
         color: "transparent"
         mask: Region {
             item: dock.menuGroup !== null ? catcher : dock.revealed ? cardArea : peek
@@ -280,12 +285,25 @@ Variants {
                 id: bubbleCol
                 anchors.centerIn: parent
                 spacing: 2
-                Txt {
+                RowLayout {
                     visible: !bubble.many
-                    text: bubble.g ? (bubble.g.wins.length === 1 && bubble.g.wins[0].title ? bubble.g.wins[0].title : bubble.g.name) : ""
-                    font.weight: Font.DemiBold
-                    Layout.maximumWidth: 320
-                    elide: Text.ElideRight
+                    spacing: 8
+                    Txt {
+                        text: bubble.g ? (bubble.g.wins.length === 1 && bubble.g.wins[0].title ? bubble.g.wins[0].title : bubble.g.name) : ""
+                        font.weight: Font.DemiBold
+                        Layout.maximumWidth: 320
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    // cierre rápido de la ventana (como la vista previa de Windows)
+                    IconButton {
+                        visible: (bubble.g?.wins.length ?? 0) === 1
+                        icon: "close"; iconSize: 16
+                        implicitWidth: 28; implicitHeight: 28
+                        tooltip: "Cerrar ventana"
+                        onClicked: { bubble.g.wins[0].close(); dock.hoverGroup = null; dock.hoverItem = null; }
+                    }
                 }
                 // varias ventanas: lista para elegir una, como en Windows
                 Repeater {
@@ -309,8 +327,10 @@ Variants {
                                 Layout.fillWidth: true
                                 text: winRow.modelData.title || bubble.g.name
                                 elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
                                 font.weight: winRow.modelData.activated ? Font.Bold : Font.Normal
                             }
+                            Item { implicitWidth: 28; implicitHeight: 28 }
                         }
                         MouseArea {
                             id: winArea
@@ -319,6 +339,15 @@ Variants {
                             onEntered: hideTimer.stop()
                             onExited: hideTimer.restart()
                             onClicked: { Wm.show(winRow.modelData); dock.hoverGroup = null; }
+                        }
+                        IconButton {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            icon: "close"; iconSize: 16
+                            implicitWidth: 28; implicitHeight: 28
+                            tooltip: "Cerrar ventana"
+                            onClicked: winRow.modelData.close()
                         }
                     }
                 }

@@ -143,7 +143,8 @@ ColumnLayout {
                             color: Theme.fg
                             selectionColor: Theme.primary
                             selectedTextColor: Theme.primaryFg
-                            echoMode: TextInput.Password
+                            property bool reveal: false
+                            echoMode: reveal ? TextInput.Normal : TextInput.Password
                             clip: true
                             onAccepted: Net.connectPending()
                             Keys.onEscapePressed: Net.cancelPending()
@@ -153,6 +154,14 @@ ColumnLayout {
                                 if (text !== Net.password)
                                     Net.password = text;
                             }
+                        }
+                        // ver u ocultar lo escrito antes de conectar
+                        IconButton {
+                            icon: pwInput.reveal ? "visibility_off" : "visibility"
+                            iconSize: 18
+                            implicitWidth: 32; implicitHeight: 32
+                            tooltip: pwInput.reveal ? "Ocultar contraseña" : "Mostrar contraseña"
+                            onClicked: { pwInput.reveal = !pwInput.reveal; pwInput.forceActiveFocus(); }
                         }
                     }
                 }

@@ -16,10 +16,15 @@ Singleton {
     // Los paneles se abren en la pantalla de la ventana activa (o en la primera).
     readonly property var screen: active?.screens?.[0] ?? Quickshell.screens[0]
 
+    // Ventanas cuyo id no coincide con su .desktop (Steam abre su interfaz como steamwebhelper)
+    readonly property var aliases: ({ "steamwebhelper": "steam", "Steam": "steam", "steam_app_default": "steam" })
+    function entryFor(appId: string): var {
+        return DesktopEntries.heuristicLookup(aliases[appId] ?? appId);
+    }
     // Las ventanas propias del shell (Personalizar) llegan como «org.quickshell».
     function iconFor(appId: string): string {
         if (appId === "org.quickshell") return "ranitax-personalize";
-        return DesktopEntries.heuristicLookup(appId)?.icon ?? appId;
+        return entryFor(appId)?.icon ?? appId;
     }
 
     // Grupos de la barra de tareas: fijadas primero (en su orden) y luego las
@@ -48,7 +53,7 @@ Singleton {
         }
         for (let i = 0; i < root.windows.length; i++) {
             const w = root.windows[i];
-            const e = DesktopEntries.heuristicLookup(w.appId);
+            const e = root.entryFor(w.appId);
             const id = e?.id ?? w.appId;
             const g = byId[id] ?? add(id, e, false);
             if (g.wins.indexOf(w) === -1)
@@ -98,7 +103,7 @@ Singleton {
 
     function nameFor(appId: string): string {
         if (appId === "org.quickshell") return "Personalizar";
-        return DesktopEntries.heuristicLookup(appId)?.name ?? appId;
+        return entryFor(appId)?.name ?? appId;
     }
 
     // ---------------------------------------------------------------- minimizar

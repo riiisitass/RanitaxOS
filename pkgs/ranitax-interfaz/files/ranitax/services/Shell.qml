@@ -25,6 +25,23 @@ Singleton {
     // El centro de control mostrando la lista de redes Wi-Fi
     property bool wifiPage: false
     signal lockRequested
+    signal lockPreviewRequested
+    // Sesión en vivo (USB): liveuser no tiene contraseña, así que un bloqueo real la dejaría encerrada.
+    // Ahí «Bloquear» muestra solo la vista previa (se cierra con Esc).
+    readonly property bool live: Quickshell.env("USER") === "liveuser" || liveCheck.found
+    Process {
+        id: liveCheck
+        property bool found: false
+        running: true
+        command: ["test", "-d", "/run/archiso"]
+        onExited: code => found = code === 0
+    }
+    // Personalizar se transparenta un momento al aplicar un fondo, para ver la animación del cambio
+    property bool wallpaperPeek: false
+    function peekWallpaper(): void { wallpaperPeek = true; peekTimer.restart(); }
+    Timer { id: peekTimer; interval: 1800; onTriggered: root.wallpaperPeek = false }
+    // Búsqueda pendiente para Ranitax Store (la deja el lanzador al no encontrar una app instalada)
+    property string storeQuery: ""
     signal snapRequested                    // diseños de ventanas (modules/snap)
     // La bienvenida solo se carga si falta completarla o si alguien la pide (ahorra memoria)
     property bool welcomeRequested: false
@@ -125,7 +142,8 @@ Singleton {
 
     function lock(): void {
         closeAll();
-        lockRequested();
+        if (live) lockPreviewRequested();
+        else lockRequested();
     }
 
     // Personalizar y Ranitax Store son ventanas normales: abrirlas no cierra ni las cierran los paneles.
@@ -139,6 +157,14 @@ Singleton {
         storeOpen = !storeOpen;
     }
 
+    // Abre Ranitax Store ya filtrada por un término (lanzador: «Buscar «x» en Ranitax Store»)
+    function storeSearch(q: string): void {
+        closeAll();
+        storeQuery = "";
+        storeQuery = q.trim();
+        storeOpen = true;
+    }
+
     // Abre Personalizar directo en una página (ej. «display» desde la luz nocturna)
     function personalizePage(page: string): void {
         closeAll();
@@ -146,6 +172,8 @@ Singleton {
         personalizeOpen = true;
     }
 
+    // la luz nocturna la aplica services/NightLight (hyprsunset); se nombra aquí para que se cargue al iniciar
+    readonly property bool nightLightOn: NightLight.active
     function toggleNightLight(): void {
         Settings.set("display", "nightLight", !Settings.display.nightLight);
     }
@@ -170,6 +198,7 @@ Singleton {
         function personalize(): void { root.personalize(); }
         function personalizePage(page: string): void { root.personalizePage(page); }
         function store(): void { root.store(); }
+        function storeSearch(q: string): void { root.storeSearch(q); }
         function nightLight(): void { root.toggleNightLight(); }
         function snapLayouts(): void { root.snapRequested(); }
         function sound(name: string): void { Sounds.play(name); }

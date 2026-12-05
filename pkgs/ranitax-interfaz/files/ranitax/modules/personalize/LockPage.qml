@@ -41,6 +41,7 @@ ColumnLayout {
         Settings.setMany({ lock: { [side]: a, [other]: b } });
     }
     function add(k: string, side: string): void { setSide(side, Array.from(Settings.lock[side]).concat([k])); }
+    function applyCity(): void { const c = cityIn.text.trim(); if (c !== (Settings.lock.city ?? "")) Settings.setPath("lock.city", c); cityIn.focus = false; }
 
     // vista previa real
     Group {
@@ -49,8 +50,7 @@ ColumnLayout {
         icon: "lock"
         RowLayout {
             spacing: 10
-            PillButton { text: "Ver pantalla de bloqueo"; icon: "visibility"; primary: true; onClicked: Quickshell.execDetached(["qs", "-c", "ranitax", "ipc", "call", "lock", "preview"]) }
-            PillButton { text: "Bloquear ahora"; icon: "lock"; onClicked: Shell.lock() }
+            PillButton { text: "Ver pantalla de bloqueo"; icon: "visibility"; strong: true; onClicked: Quickshell.execDetached(["qs", "-c", "ranitax", "ipc", "call", "lock", "preview"]) }
         }
     }
 
@@ -171,9 +171,14 @@ ColumnLayout {
                         color: Theme.fg
                         clip: true
                         text: Settings.lock.city
-                        onEditingFinished: if (text !== Settings.lock.city) Settings.setPath("lock.city", text.trim())
+                        onAccepted: page.applyCity()
                         Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cityIn.text && !cityIn.activeFocus; text: "Desactivado"; color: Theme.fgMuted }
                     }
+                }
+                PillButton {
+                    text: "Aplicar"; icon: "check"; strong: true
+                    enabled_: cityIn.text.trim() !== (Settings.lock.city ?? "").trim()
+                    onClicked: page.applyCity()
                 }
                 IconButton {
                     visible: (Settings.lock.city ?? "").trim() !== ""

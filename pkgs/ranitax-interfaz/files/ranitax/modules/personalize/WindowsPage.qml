@@ -217,11 +217,6 @@ ColumnLayout {
                 onPicked: v => Settings.set("windows", "openAnimation", v)
             }
         }
-        OptionRow {
-            title: "Estela del cursor"
-            help: "Una estela de luz sigue al mouse. Se apaga sola en el Modo juego."
-            Toggle { checked: Settings.appearance.cursorTrail; onToggled: c => Settings.set("appearance", "cursorTrail", c) }
-        }
     }
 
     Group {

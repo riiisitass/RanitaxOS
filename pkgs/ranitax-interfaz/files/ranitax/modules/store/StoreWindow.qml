@@ -20,10 +20,11 @@ Scope {
             title: "Ranitax Store"
             readonly property var activeScr: screen ?? Wm.screen
             readonly property int availW: (activeScr?.width ?? 1280) - 64
-            readonly property int availH: (activeScr?.height ?? 800) - 120
-            implicitWidth: Math.min(1180, Math.max(760, availW))
-            implicitHeight: Math.min(760, Math.max(540, availH))
-            minimumSize: Qt.size(Math.min(760, implicitWidth), Math.min(540, implicitHeight))
+            readonly property int availH: (activeScr?.height ?? 800) - 160
+            // abre a ~3/4 de la pantalla (no la tapa entera) y nunca más alta que el área útil entre barra y dock
+            implicitWidth: Math.min(1080, Math.max(720, Math.round(availW * 0.72)))
+            implicitHeight: Math.min(720, Math.max(480, Math.round(availH * 0.82)))
+            minimumSize: Qt.size(Math.min(720, implicitWidth), Math.min(480, implicitHeight))
             maximumSize: Qt.size(Math.max(minimumSize.width, Math.min(1440, availW)), Math.max(minimumSize.height, availH))
             color: Theme.surface
             visible: true
@@ -97,6 +98,10 @@ Scope {
                     out.push(a);
                 }
                 if (sec === "inicio" && words.length === 0) {
+                    // las del banner de Destacados no se repiten en la lista
+                    const shown = featuredApps.slice(0, 3).map(a => a.origen + "/" + a.id);
+                    for (let i = out.length - 1; i >= 0; i--)
+                        if (shown.includes(out[i].origen + "/" + out[i].id)) out.splice(i, 1);
                     out.sort((a, b) => (b.destacada - a.destacada) || (b.instalada - a.instalada) || a.nombre.localeCompare(b.nombre));
                 }
                 return out;
@@ -137,6 +142,22 @@ Scope {
                 detailBusy = true;
                 detailProc.command = ["ribbit", "tienda", "detalle", app.origen, app.id, "--tsv"];
                 detailProc.running = true;
+            }
+
+            // Abre una app instalada: su .desktop (repo o Flatpak) y, si aún no aparece, flatpak run
+            function launchApp(app): void {
+                if (!app) return;
+                const e = DesktopEntries.byId(app.id) ?? DesktopEntries.heuristicLookup(app.id)
+                          ?? DesktopEntries.heuristicLookup(app.nombre || "");
+                if (e) Apps.launch(e);
+                else if (app.origen === "flatpak") Quickshell.execDetached(["flatpak", "run", app.id]);
+                else Quickshell.execDetached(["gtk-launch", app.id]);
+            }
+            // Tras instalar o desinstalar: el lanzador y el dock vuelven a leer las apps (.desktop nuevos de Flatpak/repo)
+            function refreshLauncher(): void {
+                Quickshell.execDetached(["sh", "-c", "update-desktop-database -q ~/.local/share/applications 2>/dev/null; "
+                    + "touch ~/.local/share/applications 2>/dev/null; true"]);
+                Apps.reload();
             }
 
             function appendOpLog(line: string): void {
@@ -199,7 +220,7 @@ Scope {
                 opProc.running = true;
             }
 
-            Component.onCompleted: loadCatalog()
+            Component.onCompleted: { loadCatalog(); takeShellQuery(); }
 
             Timer {
                 id: searchTimer
@@ -228,6 +249,20 @@ Scope {
                     else if (win.query !== "") { win.query = ""; win.activeQuery = ""; }
                     else Shell.storeOpen = false;
                 }
+            }
+
+            // búsqueda que deja el lanzador («Buscar «x» en Ranitax Store»)
+            function takeShellQuery(): void {
+                if (!Shell.storeQuery) return;
+                section = "inicio";
+                selectedApp = null;
+                query = Shell.storeQuery;
+                activeQuery = query;
+                Shell.storeQuery = "";
+            }
+            Connections {
+                target: Shell
+                function onStoreQueryChanged() { win.takeShellQuery(); }
             }
 
             IpcHandler {
@@ -354,14 +389,17 @@ Scope {
                         if (code === 0) {
                             win.opStatus = "ok";
                             win.opStepKey = "fin";
-                            win.opFinalText = win.opAction === "instalar" ? "Instalación completada." : "Desinstalación completada.";
+                            win.opFinalText = win.opAction === "instalar" ? "Instalado correctamente" : "Desinstalado correctamente";
                         } else {
                             win.opStatus = "err";
                             win.opFinalText = "La operación terminó con error (código " + code + ").";
                         }
                     }
                     if (code === 0) {
+                        if (win.opAction === "instalar" && win.selectedApp && win.selectedApp.id === win.opAppId)
+                            win.selectedApp = Object.assign({}, win.selectedApp, { instalada: true });
                         win.loadCatalog();
+                        win.refreshLauncher();
                         Updates.check();
                     }
                 }
@@ -662,7 +700,8 @@ Scope {
                                 }
                                 Txt {
                                     Layout.fillWidth: true
-                                    text: (win.opAction === "desinstalar" ? "Desinstalando " : "Instalando ") + win.opAppName + " — " + (win.opFinalText || win.opStepText)
+                                    text: win.opStatus === "ok" ? win.opAppName + " — " + (win.opAction === "desinstalar" ? "Desinstalado correctamente" : "Instalado correctamente")
+                                        : (win.opAction === "desinstalar" ? "Desinstalando " : "Instalando ") + win.opAppName + " — " + (win.opFinalText || win.opStepText)
                                     font.weight: Font.DemiBold
                                     elide: Text.ElideRight
                                 }
@@ -900,7 +939,7 @@ Scope {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         contentWidth: width
-                        contentHeight: detCol.implicitHeight + 16
+                        contentHeight: detCol.implicitHeight + 40
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
                         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -980,6 +1019,13 @@ Scope {
                                     }
                                     PillButton {
                                         visible: win.selectedApp?.instalada ?? false
+                                        icon: "open_in_new"
+                                        text: "Abrir"
+                                        strong: true
+                                        onClicked: win.launchApp(win.selectedApp)
+                                    }
+                                    PillButton {
+                                        visible: win.selectedApp?.instalada ?? false
                                         icon: "delete"
                                         text: "Desinstalar"
                                         danger: true
@@ -1053,7 +1099,8 @@ Scope {
                                 border.color: Theme.outlineVariant
                                 ColumnLayout {
                                     id: descCol
-                                    anchors.fill: parent; anchors.margins: 14
+                                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                                    anchors.margins: 14
                                     spacing: 8
                                     Txt { text: "Descripción"; font.weight: Font.Bold }
                                     Txt {
@@ -1063,6 +1110,9 @@ Scope {
                                             : (win.detailFields.descripcion || win.detailFields.resumen || win.selectedApp?.resumen || "Sin descripción adicional.")
                                         color: win.detailErr ? Theme.error : Theme.fg
                                         wrapMode: Text.WordWrap
+                                        maximumLineCount: 400
+                                        elide: Text.ElideNone
+                                        verticalAlignment: Text.AlignTop
                                         lineHeight: 1.3
                                     }
                                     Txt {

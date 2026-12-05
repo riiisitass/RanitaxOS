@@ -124,8 +124,10 @@ PanelWindow {
             return;
         }
         const item = results[index];
-        if (!item)
+        if (!item) {
+            if (!clipMode && search.text.trim() !== "") Shell.storeSearch(search.text);
             return;
+        }
         if (clipMode)
             Clipboard.copy(item);
         else
@@ -406,12 +408,28 @@ PanelWindow {
                     }
                 }
 
-                // Sin resultados
-                Txt {
+                // Sin resultados: en apps, ofrece buscarla en Ranitax Store (Enter hace lo mismo)
+                ColumnLayout {
                     anchors.centerIn: parent
-                    visible: win.results.length === 0 && win.calcResult === ""
-                    text: win.clipMode ? "Aún no has copiado nada" : "Sin resultados para «" + search.text + "»"
-                    color: Theme.fgMuted
+                    width: Math.min(parent.width - 32, 420)
+                    visible: win.results.length === 0 && win.calcResult === "" && win.runCmd === ""
+                    spacing: 12
+                    Txt {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        text: win.clipMode ? "Aún no has copiado nada" : "Sin resultados para «" + search.text + "»"
+                        color: Theme.fgMuted
+                        elide: Text.ElideRight
+                    }
+                    PillButton {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.maximumWidth: parent.width
+                        visible: !win.clipMode && search.text.trim() !== ""
+                        icon: "storefront"
+                        text: "Buscar «" + search.text.trim() + "» en Ranitax Store"
+                        strong: true
+                        onClicked: Shell.storeSearch(search.text)
+                    }
                 }
             }
 

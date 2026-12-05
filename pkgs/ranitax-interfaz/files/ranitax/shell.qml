@@ -94,7 +94,6 @@ ShellRoot {
             SnapLayouts {}
             Island {}
             GameModeFx {}
-            CursorTrail {}
             LazyLoader { active: !Settings.ui.welcomed || Shell.welcomeRequested; Welcome {} }
             IpcHandler {
                 target: "welcome"

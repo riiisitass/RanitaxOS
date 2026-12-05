@@ -37,6 +37,7 @@
     "align": "center",
     "size": "medium",
     "autohide": false,
+    "intellihide": true,
     "showSearch": true,
     "showStart": true,
     "showTray": true,

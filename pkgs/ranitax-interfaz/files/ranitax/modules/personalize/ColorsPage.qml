@@ -79,6 +79,7 @@ ColumnLayout {
     // Se guarda desde el shell (al instante) y ranitax-tema recalcula los colores de forma asíncrona.
     function setWallpaper(path: string): void {
         Settings.set("appearance", "wallpaper", path);
+        Shell.peekWallpaper();
     }
 
     // ------------------------------------------------------------- modo
@@ -278,13 +279,17 @@ ColumnLayout {
                 preferredHighlightEnd: preferredHighlightBegin + 336
                 highlightMoveDuration: Theme.anim
 
+                // un paso por «muesca» de la rueda; el touchpad manda muchos eventos chicos y se acumulan
+                // (antes cada evento saltaba un fondo y el carrusel se pasaba de largo)
                 WheelHandler {
+                    property real acc: 0
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     onWheel: (ev) => {
-                        if (ev.angleDelta.y < 0 || ev.angleDelta.x < 0)
-                            wallCarousel.currentIndex = Math.min(page.carouselWalls.length - 1, wallCarousel.currentIndex + 1);
-                        else if (ev.angleDelta.y > 0 || ev.angleDelta.x > 0)
-                            wallCarousel.currentIndex = Math.max(0, wallCarousel.currentIndex - 1);
+                        acc += Math.abs(ev.angleDelta.x) > Math.abs(ev.angleDelta.y) ? ev.angleDelta.x : ev.angleDelta.y;
+                        if (Math.abs(acc) < 120) return;
+                        const step = acc < 0 ? 1 : -1;
+                        acc = 0;
+                        wallCarousel.currentIndex = Math.max(0, Math.min(page.carouselWalls.length - 1, wallCarousel.currentIndex + step));
                     }
                 }
 
@@ -401,6 +406,7 @@ ColumnLayout {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
+                                wallCarousel.forceActiveFocus();
                                 if (slot.isCurrent)
                                     page.setWallpaper(slot.modelData.path);
                                 else
@@ -470,7 +476,7 @@ ColumnLayout {
                 readonly property bool isApplied: !!page.focusedWall && page.focusedWall.path === Settings.appearance.wallpaper
                 text: isApplied ? "Aplicado" : "Aplicar fondo"
                 icon: isApplied ? "check_circle" : "wallpaper"
-                primary: !isApplied
+                strong: !isApplied
                 enabled_: !isApplied && !!page.focusedWall
                 onClicked: if (page.focusedWall) page.setWallpaper(page.focusedWall.path)
             }

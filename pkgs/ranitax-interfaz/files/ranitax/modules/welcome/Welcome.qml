@@ -157,7 +157,7 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(480, 270)
             asynchronous: true
-            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/thumbs/noche", macos: "/animados/thumbs/aurora",
+            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/thumbs/noche", macos: "/thumbs/glass",
                                                                                    minimal: "/thumbs/minimal", windows: "/thumbs/glass" })[mini.kind] + ".jpg")
         }
         Rectangle { anchors.fill: parent; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.35) : "transparent" }
@@ -282,7 +282,7 @@ PanelWindow {
 
     // ---------------------------------------------------------------- paso 2: colores y fondo
     readonly property var walls: [wallDir + "/charca.png", wallDir + "/noche.png", wallDir + "/glass.png",
-                                  wallDir + "/minimal.png", wallDir + "/animados/nebulosa.mp4", wallDir + "/animados/aurora.mp4"]
+                                  wallDir + "/minimal.png"]
     readonly property var accents: ["#84B98E", "#7AA2F7", "#14B8A6", "#22C55E", "#E0AF68", "#F7768E", "#6A5CFF"]
     Column {
         anchors.horizontalCenter: parent.horizontalCenter

@@ -52,6 +52,11 @@ Singleton {
         return out;
     }
 
+    // Tras instalar o quitar apps: vuelve a leer los .desktop (si esta versión de Quickshell no vigila las carpetas sola)
+    function reload(): void {
+        if (typeof DesktopEntries.rescan === "function") DesktopEntries.rescan();
+    }
+
     function launch(app: DesktopEntry): void {
         if (!app)
             return;
@@ -60,6 +65,10 @@ Singleton {
         if (key && root.lastLaunch[key] && (now - root.lastLaunch[key]) < root.launchCooldown)
             return;
         root.lastLaunch[key] = now;
+        // Steam tarda en mostrar su ventana: se avisa para que no se abra dos veces
+        if (/^(steam|com\.valvesoftware\.Steam)$/i.test(app.id || ""))
+            Quickshell.execDetached(["notify-send", "-a", "Steam", "-i", "steam", "-h", "string:x-canonical-private-synchronous:steam",
+                                     "Iniciando Steam…", "La primera vez puede tardar unos segundos."]);
         if (app.runInTerminal) {
             if (app.command && app.command.length > 0)
                 Quickshell.execDetached(["kitty", "-e", ...app.command]);

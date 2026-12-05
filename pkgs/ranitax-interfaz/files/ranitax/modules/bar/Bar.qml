@@ -24,7 +24,8 @@ Variants {
         WlrLayershell.namespace: "ranitax-bar"
         anchors { top: true; left: true; right: true }
         implicitHeight: floating ? 54 : 46
-        exclusiveZone: visible ? implicitHeight : 0
+        // solo se reserva hasta el borde de abajo de las píldoras (el resto de la franja es aire transparente)
+        exclusiveZone: visible ? (floating ? 50 : implicitHeight) : 0
         color: "transparent"
 
         // franja completa (modo pegada)

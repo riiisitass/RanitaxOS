@@ -115,6 +115,12 @@ ColumnLayout {
                 Toggle { checked: Settings.dock.autohide; onToggled: c => Settings.set("dock", "autohide", c) }
             }
             OptionRow {
+                title: "Ocultar con ventanas maximizadas"; icon: "fit_screen"
+                visible: !Settings.dock.autohide && !Settings.windows.tiling
+                help: "La barra no le quita espacio a las ventanas y se esconde cuando una ventana maximizada la taparía."
+                Toggle { checked: Settings.dock.intellihide ?? true; onToggled: c => Settings.set("dock", "intellihide", c) }
+            }
+            OptionRow {
                 title: "Apps"; icon: "format_align_center"
                 visible: page.shapeNow !== "dock"
                 Segmented {
