@@ -62,10 +62,10 @@ PanelWindow {
             // ícono que gira despacio
             Rectangle {
                 width: 72; height: 72; radius: 36
-                color: win.serp ? "#F4A7C9" : Theme.primary
+                color: Theme.primary
                 Icon {
                     anchors.centerIn: parent; text: "restart_alt"; size: 38; fill: 1
-                    color: win.serp ? Serp.pinkFg : Theme.primaryFg
+                    color: Theme.primaryFg
                     RotationAnimation on rotation { running: win.open; from: 0; to: -360; duration: 3200; loops: Animation.Infinite }
                 }
             }

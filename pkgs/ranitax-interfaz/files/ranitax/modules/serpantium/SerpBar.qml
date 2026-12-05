@@ -115,7 +115,7 @@ Scope {
                 visible: root.player !== null
                 ClippingRectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 20; height: 20; radius: 10; color: "#0E0A0D"
+                    width: 20; height: 20; radius: 10; color: Serp.bg
                     border.width: 1; border.color: Serp.pink
                     RotationAnimation on rotation { running: root.player?.isPlaying ?? false; from: 0; to: 360; duration: 6000; loops: Animation.Infinite }
                     Image { anchors.fill: parent; source: root.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(40, 40) }

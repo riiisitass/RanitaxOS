@@ -32,13 +32,13 @@ setup() {
     grep -q 'icon_theme=WhiteSur-green-dark' "$XDG_CONFIG_HOME/qt6ct/qt6ct.conf"
 }
 
-@test "otro estilo (Clásico, azul): la paleta se calcula y no quedan la rana ni sus íconos verdes" {
+@test "otro estilo con acento propio (Clásico, azul): la paleta se calcula y los íconos siguen siendo los de RanitaxOS" {
     run $TEMA set ui.style clasico
     run $TEMA set appearance.accent '#2F7BFF'
     run $TEMA set windows.corners sharp
     [ "$status" -eq 0 ]
     ! grep -q '"primary": "#84b98e"' "$S/colors.json"
-    [ "$(cat "$S/icon-theme")" = "WhiteSur-dark" ]
+    [ "$(cat "$S/icon-theme")" = "WhiteSur-green-dark" ]
     grep -q 'rounding = 0,' "$S/hyprland-tema.lua"
 }
 

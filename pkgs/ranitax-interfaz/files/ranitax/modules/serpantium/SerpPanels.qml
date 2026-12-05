@@ -306,8 +306,8 @@ PanelWindow {
                             onVChanged: requestPaint()
                             onPaint: {
                                 const c = getContext("2d"); c.reset(); c.lineWidth = 3; c.lineCap = "round";
-                                c.strokeStyle = "#2A2027"; c.beginPath(); c.arc(17, 17, 14, 0, 2 * Math.PI); c.stroke();
-                                c.strokeStyle = "#F4A7C9"; c.beginPath(); c.arc(17, 17, 14, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * v); c.stroke();
+                                c.strokeStyle = Serp.cardHi; c.beginPath(); c.arc(17, 17, 14, 0, 2 * Math.PI); c.stroke();
+                                c.strokeStyle = Serp.pink; c.beginPath(); c.arc(17, 17, 14, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * v); c.stroke();
                             }
                         }
                         T { anchors.centerIn: parent; text: Math.round(ring.v * 100); font.pixelSize: 9 }
@@ -365,8 +365,8 @@ PanelWindow {
                     onVChanged: requestPaint()
                     onPaint: {
                         const c = getContext("2d"); c.reset(); c.lineCap = "round";
-                        c.lineWidth = 10; c.strokeStyle = "#2A2027"; c.beginPath(); c.arc(75, 75, 64, 0, 2 * Math.PI); c.stroke();
-                        c.strokeStyle = "#F4A7C9"; c.beginPath(); c.arc(75, 75, 64, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * v); c.stroke();
+                        c.lineWidth = 10; c.strokeStyle = Serp.cardHi; c.beginPath(); c.arc(75, 75, 64, 0, 2 * Math.PI); c.stroke();
+                        c.strokeStyle = Serp.pink; c.beginPath(); c.arc(75, 75, 64, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * v); c.stroke();
                     }
                 }
                 Column {

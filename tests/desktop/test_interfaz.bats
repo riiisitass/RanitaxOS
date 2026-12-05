@@ -31,11 +31,13 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     for f in "$Q"/styles/*.json; do python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f"; done
 }
 
-@test "la rana solo está en el estilo Ranitax" {
+@test "todos los estilos conservan el logo, los íconos, el acento y los fondos de RanitaxOS" {
     grep -q 'charca.png' "$Q/styles/0-ranitax.json"
-    ! grep -l 'charca\|ranitax' "$Q"/styles/[1-6]-*.json || false
-    grep -q 'Settings.ui.style === "ranitax" ? "/assets/marca-ranitax.svg" : "/assets/marca.svg"' "$Q/services/Theme.qml"
-    grep -q 'if (id !== "ranitax" && adapter.ui.style === "ranitax")' "$Q/services/Settings.qml"
+    grep -qF 'readonly property string mark: Quickshell.shellDir + "/assets/marca-ranitax.svg"' "$Q/services/Theme.qml"
+    ! grep -q 'marca.svg' "$Q/services/Theme.qml" || false
+    ! grep -qiE '"accent"|papirus' "$Q"/styles/[1-6]-*.json || false
+    grep -q 'accent: "#84B98E"' "$Q/services/Settings.qml"
+    ! grep -q 'iconTheme = "papirus"' "$Q/services/Settings.qml" || false
 }
 
 @test "sin la marca de Quantum: ni su logo, ni Quarki, ni el átomo, ni sus fondos ajenos" {
@@ -149,7 +151,7 @@ exit 0'
 @test "Minimal: barra flotante (no la franja blanca de lado a lado) y cada estilo con su fondo" {
     grep -q '"topBar": { "floating": true' "$Q/styles/6-minimal.json"
     grep -q 'layout: { topBar: { floating: true, showApp: false } }' "$Q/modules/welcome/Welcome.qml"
-    for w in 'minimal: sysWalls + "/minimal.png"' 'muelle: sysWalls + "/animados/aurora.mp4"' 'clasico: sysWalls + "/glass.png"'; do
+    for w in 'minimal: sysWalls + "/minimal.png"' 'muelle: sysWalls + "/charca.png"' 'clasico: sysWalls + "/glass.png"'; do
         grep -qF "$w" "$Q/services/Settings.qml" || { echo "falta $w"; return 1; }
     done
     # un fondo propio (fuera de /usr/share/backgrounds/ranitax) no se cambia al elegir estilo

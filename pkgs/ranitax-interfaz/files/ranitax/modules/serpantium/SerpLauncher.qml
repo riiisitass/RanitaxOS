@@ -68,7 +68,7 @@ PanelWindow {
         Rectangle {
             id: field
             x: 12; y: 12; width: parent.width - 24; height: 42; radius: 10
-            color: Serp.card; border.width: 1; border.color: search.activeFocus ? Qt.rgba(0.96, 0.65, 0.79, 0.4) : Serp.line
+            color: Serp.card; border.width: 1; border.color: search.activeFocus ? Theme.alpha(Serp.pink, 0.45) : Serp.line
             Icon { id: si; x: 12; anchors.verticalCenter: parent.verticalCenter; text: "search"; size: 18; color: Serp.muted }
             TextInput {
                 id: search

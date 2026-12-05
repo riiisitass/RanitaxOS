@@ -12,19 +12,19 @@ Singleton {
 
     readonly property bool on: Settings.ui.shell === "serpantium"
 
-    // Colores (fijos: así Serpantium siempre se ve como Serpantium)
-    readonly property color bg: "#17111A"
-    readonly property color card: "#1F171D"
-    readonly property color cardHi: "#2A2027"
-    readonly property color pill: Qt.rgba(0.11, 0.08, 0.10, 0.88)
-    readonly property color line: Qt.rgba(1, 1, 1, 0.07)
-    readonly property color pink: "#F4A7C9"
-    readonly property color pinkSoft: Qt.rgba(0.96, 0.65, 0.79, 0.16)
-    readonly property color pinkFg: "#3A1028"
-    readonly property color fg: "#F3E7ED"
-    readonly property color muted: "#A3919B"
+    // Paleta del modo Compacto: alineada a RanitaxOS (Tokyo Night + verde salvia)
+    readonly property color bg: "#1a1b26"
+    readonly property color card: "#24283b"
+    readonly property color cardHi: "#2f344d"
+    readonly property color pill: Qt.rgba(0.10, 0.11, 0.15, 0.90)
+    readonly property color line: Qt.rgba(0.75, 0.79, 0.96, 0.10)
+    readonly property color pink: Theme.primary
+    readonly property color pinkSoft: Theme.alpha(Theme.primary, 0.16)
+    readonly property color pinkFg: Theme.primaryFg
+    readonly property color fg: "#c0caf5"
+    readonly property color muted: "#a9b1d6"
     readonly property string font: "JetBrains Mono"
-    readonly property string wallpaper: (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/serpantium.jpg"
+    readonly property string wallpaper: (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/noche.png"
 
     // «viernes 30 de octubre» → «Viernes 30 de octubre»
     function cap(t: string): string { return t.length ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
@@ -51,8 +51,8 @@ Singleton {
         if (id === "serpantium") {
             Settings.ui.before = { wallpaper: a.wallpaper, accent: a.accent, dynamicColors: a.dynamicColors, mode: a.mode };
             const look = {};
-            if (!keepLook) Object.assign(look, { mode: "dark", dynamicColors: false, accent: "#F4A7C9" });
-            if (!keepWallpaper) look.wallpaper = root.wallpaper;
+            if (!keepLook) Object.assign(look, { mode: "dark", dynamicColors: false, accent: a.accent || Settings.defaults.appearance.accent });
+            if (!keepWallpaper && String(a.wallpaper).indexOf(Settings.sysWalls + "/") === 0) look.wallpaper = root.wallpaper;
             Settings.setMany(Object.keys(look).length ? { appearance: look, ui: { shell: id } } : { ui: { shell: id } });
         } else {
             const b = Settings.ui.before ?? {};
