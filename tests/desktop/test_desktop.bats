@@ -50,10 +50,15 @@ stub_gl() {
     ! grep -E '^hl\.env\("LIBGL_ALWAYS_SOFTWARE"' $SK/hypr/hyprland.lua
 }
 
-@test "en VirtualBox la pantalla va a escala 1 (la escala automática elige 2 y todo se ve enorme)" {
-    grep -qxF 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = os.getenv("RANITAX_VIRTUALBOX") == "1" and 1 or "auto" })' \
-        $SK/hypr/hyprland.lua
-    [ "$(grep -c '^hl\.monitor(' $SK/hypr/hyprland.lua)" -eq 1 ]
+@test "escala 1 hasta 1440p (1080p ya no queda en 1280x720), 1.25/1.5 solo en HiDPI y siempre 1 en VirtualBox" {
+    f=$SK/hypr/hyprland.lua
+    grep -qxF 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })' "$f"
+    [ "$(grep -c '^hl\.monitor(' "$f")" -eq 1 ]
+    ! grep -q 'scale = "auto"' "$f"
+    grep -qF 'if os.getenv("RANITAX_VIRTUALBOX") == "1" or not m or not m.height then return 1 end' "$f"
+    grep -qF 'if m.height >= 2160 then return 1.5 end' "$f"
+    grep -qF 'if m.height > 1440 then return 1.25 end' "$f"
+    grep -qF 'hl.on("monitor.added", escalar)' "$f"
 }
 
 @test "ranitax-hypr-launch sin enlaces no exporta AQ_DRM_DEVICES" {
@@ -116,7 +121,7 @@ stub_gl() {
     grep -Fq 'hl.bind(mod .. " + E", hl.dsp.exec_cmd(files))' "$f"
     grep -Fq 'hl.bind(mod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))' "$f"
     grep -Fq 'hl.bind(mod .. " + Q", hl.dsp.window.close())' "$f"
-    grep -Fq 'hl.bind("XF86Launch4", hl.dsp.exec_cmd("asusctl profile next' "$f"
+    grep -Fq 'hl.bind("XF86Launch4", hl.dsp.exec_cmd("/usr/lib/ranitax/ranitax-ventilador"))' "$f"
 }
 
 @test "MangoHud oculto al inicio con Shift_R+F12" {
