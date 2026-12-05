@@ -3,14 +3,18 @@
 
 cmd_gpu() {
     command -v supergfxctl >/dev/null || ribbit_die "supergfxctl no está instalado: este equipo no tiene gráfica dual."
+    # En el USB en vivo supergfxctl no puede cambiar el modo (y responde «Graphics mode change error.» en inglés).
+    if [[ -n ${1:-} ]] && ribbit_is_live; then
+        ribbit_die "El cambio de gráfica no está disponible en la sesión en vivo. Instala RanitaxOS para usarlo."
+    fi
     case ${1:-} in
         '') ribbit_say info "Modo de la gráfica: $(supergfxctl -g)" ;;
         hybrid)
-            supergfxctl -m Hybrid || ribbit_die "supergfxctl no pudo cambiar el modo."
+            supergfxctl -m Hybrid 2>/dev/null || ribbit_die "No se pudo cambiar el modo de la gráfica. Reinicia e inténtalo de nuevo."
             ribbit_say ok "Modo híbrido: el escritorio en la Radeon y los juegos en la NVIDIA. Cierra sesión para aplicarlo." ;;
         integrated)
             ribbit_say warn "En modo integrado la NVIDIA queda apagada del todo y el puerto HDMI no dará imagen."
-            supergfxctl -m Integrated || ribbit_die "supergfxctl no pudo cambiar el modo."
+            supergfxctl -m Integrated 2>/dev/null || ribbit_die "No se pudo cambiar el modo de la gráfica. Reinicia e inténtalo de nuevo."
             ribbit_say ok "Modo integrado. Cierra sesión para aplicarlo. Para volver: ribbit gpu hybrid" ;;
         *) ribbit_say err "Modo desconocido: usa hybrid o integrated."; exit 2 ;;
     esac
