@@ -24,6 +24,7 @@ import "modules/lock"
 import "modules/serpantium"
 import "modules/desktop"
 import "modules/updates"
+import "modules/store"
 
 // Interfaz de RanitaxOS: copia adaptada de Quantum Shell (Quantum Linux, GPL-3.0-or-later).
 // Primero aparece la pantalla de carga (liviana) y el resto se carga de fondo, sin
@@ -88,6 +89,7 @@ ShellRoot {
             LazyPanel { open: Shell.dashboardOpen; Component { Dashboard {} } }
             LazyPanel { open: Shell.wallpapersOpen; Component { WallpaperPicker {} } }
             Personalize {}
+            StoreWindow {}
             LazyPanel { open: Shell.sessionOpen; Component { SessionMenu {} } }
             SnapLayouts {}
             Island {}

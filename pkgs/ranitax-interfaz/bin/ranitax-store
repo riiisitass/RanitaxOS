@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Abre o cierra Ranitax Store v2 (ventana nativa Quickshell, 0 MB RAM cerrada).
+exec qs -c ranitax ipc call shell store
