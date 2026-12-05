@@ -110,21 +110,19 @@ cmd_doctor() {
     fi
 
     # Seguridad de arranque (informativo: nunca bloquea ni devuelve error).
-    if [[ ! -d $RIBBIT_ROOT/sys/firmware/efi ]]; then
-        _doc warn "Secure Boot" "no aplica (sin UEFI)"
-    else
-        local sb sb_file='' sb_val=''
-        for sb in "$RIBBIT_ROOT"/sys/firmware/efi/efivars/SecureBoot-*; do
-            [[ -r $sb ]] && { sb_file=$sb; break; }
-        done
-        if [[ -n $sb_file ]]; then
-            sb_val=$(od -An -tx1 -j4 -N1 "$sb_file" 2>/dev/null | tr -d ' \n')
-        fi
-        if [[ $sb_val == 01 ]]; then
-            _doc ok "Secure Boot" "activo"
-        else
-            _doc warn "Secure Boot" "desactivado (informativo; requerido para algunos anticheat)"
-        fi
+    # shellcheck source=secureboot.sh
+    source "$RIBBIT_LIB/secureboot.sh"
+    local sb_clave sb_texto firmas sin_firmar
+    IFS=$'\t' read -r sb_clave sb_texto < <(_sb_estado)
+    case $sb_clave in
+        activo-*) _doc ok "Secure Boot" "$sb_clave: $sb_texto" ;;
+        *) _doc warn "Secure Boot" "$sb_clave: $sb_texto" ;;
+    esac
+    firmas=$(_sb_archivos)
+    if [[ -n $firmas ]]; then
+        sin_firmar=$(grep -c $'\tsin-firmar$' <<<"$firmas")
+        if ((sin_firmar == 0)); then _doc ok "Firmas de arranque" "$(wc -l <<<"$firmas") archivo(s) firmados con sbctl"
+        else _doc warn "Firmas de arranque" "$sin_firmar archivo(s) sin firmar (sudo sbctl sign-all)"; fi
     fi
 
     if [[ -e $RIBBIT_ROOT/dev/tpmrm0 || -d $RIBBIT_ROOT/sys/class/tpm/tpm0 ]]; then

@@ -125,6 +125,19 @@ Boot0000* Windows Boot Manager	HD()"
     [[ $output == *$'warn\tTPM 2.0\t'* ]]
 }
 
+@test "Firmas de arranque: solo con archivos en sbctl, y en amarillo si falta firmar alguno" {
+    run "$RIBBIT" doctor --tsv
+    [[ $output != *"Firmas de arranque"* ]]
+    mkdir -p "$RIBBIT_ROOT/var/lib/sbctl"
+    head -c 240 /dev/zero > "$RIBBIT_ROOT/boot/vmlinuz-x"
+    echo '{"/boot/vmlinuz-x": {"file": "/boot/vmlinuz-x", "output_file": "/boot/vmlinuz-x"}}' > "$RIBBIT_ROOT/var/lib/sbctl/files.json"
+    pk_propio
+    run "$RIBBIT" doctor --tsv
+    echo "$output"
+    [[ $output == *$'ok	Secure Boot	activo-propio: '* ]]
+    [[ $output == *$'warn	Firmas de arranque	1 archivo(s) sin firmar'* ]]
+}
+
 @test "cada línea tiene el formato emoji nombre: detalle" {
     run "$RIBBIT" doctor
     while IFS= read -r l; do

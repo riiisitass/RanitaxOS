@@ -34,6 +34,35 @@ ribbit_need_root() {
     exec sudo --preserve-env=HYPRLAND_INSTANCE_SIGNATURE,XDG_RUNTIME_DIR         env RIBBIT_VIA_SUDO=1 "$(readlink -f "$0")" "$RIBBIT_CMD" "$@"
 }
 
+# Modo --progreso (update, secureboot activar): stdout solo con líneas TSV para la interfaz
+# (paso, log, aviso y «fin ok|err» al final).
+RIBBIT_PROGRESO=0
+
+ribbit_tsv() { local IFS=$'	'; printf '%s
+' "$*"; }
+
+ribbit_paso() {  # <clave> <texto>
+    if ((RIBBIT_PROGRESO)); then ribbit_tsv paso "$1" "$2"; else ribbit_say info "$2"; fi
+}
+
+ribbit_aviso() {
+    if ((RIBBIT_PROGRESO)); then ribbit_tsv aviso "$1"; else ribbit_say warn "$1"; fi
+}
+
+ribbit_paso_die() {
+    if ((RIBBIT_PROGRESO)); then ribbit_tsv fin err "$1"; exit 1; fi
+    ribbit_die "$1"
+}
+
+# Ejecuta un comando; con --progreso cada línea de su salida sale como «log».
+ribbit_run() {
+    if ((RIBBIT_PROGRESO)); then
+        "$@" 2>&1 | while IFS= read -r linea; do ribbit_tsv log "${linea//$'	'/ }"; done
+        return "${PIPESTATUS[0]}"
+    fi
+    "$@"
+}
+
 # Ejecuta un comando como el usuario que llamó a sudo o pkexec (paru y hyprctl no deben correr como root).
 ribbit_as_user() {
     local usuario=${SUDO_USER:-}

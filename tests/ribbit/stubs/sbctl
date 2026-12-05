@@ -1,0 +1,27 @@
+#!/bin/bash
+# sbctl falso: guarda la base de datos y las llaves dentro de $RIBBIT_ROOT; «firma» marcando la tabla de certificados.
+echo "$(basename "$0") $*" >> "$CALLS"
+[[ ${STUB_SBCTL_FAIL:-} == "$1" ]] && { echo "sbctl: $1 falló" >&2; exit 1; }
+d=$RIBBIT_ROOT/var/lib/sbctl
+firmar() { printf '\x08\x00\x00\x00' | dd of="$RIBBIT_ROOT$1" bs=1 seek=236 conv=notrunc status=none; }
+case $1 in
+    create-keys) mkdir -p "$d/keys"; echo "Created Owner UUID" ;;
+    enroll-keys) echo "Enrolled keys to the EFI variables!" ;;
+    sign)
+        f=${!#}
+        firmar "$f"
+        if [[ $2 == -s ]]; then
+            mkdir -p "$d"
+            python3 - "$d/files.json" "$f" <<'PY'
+import json, os, sys
+db = json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {}
+db[sys.argv[2]] = {"file": sys.argv[2], "output_file": sys.argv[2]}
+json.dump(db, open(sys.argv[1], "w"))
+PY
+        fi
+        echo "✓ Signed $f" ;;
+    sign-all)
+        [[ -r $d/files.json ]] && python3 -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1]))))' "$d/files.json" |
+            while IFS= read -r f; do firmar "$f"; done ;;
+esac
+exit 0
