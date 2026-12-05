@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-installer
 pkgver=2026.12.03
-pkgrel=9
+pkgrel=10
 pkgdesc='Instalador de RanitaxOS: configuración de Calamares, identidad y post-install'
 arch=('any')
 url='https://ranitaxos.invalid'
