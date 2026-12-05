@@ -159,7 +159,7 @@
               <button type="button" class="sim-scene-btn" data-sim-scene="menu" data-sim-cap="Menú Ranitax real desde la esquina superior izquierda. Haz clic en Modo Juego para probar el indicador de la barra." aria-pressed="false">2. Menú Ranitax</button>
               <button type="button" class="sim-scene-btn" data-sim-scene="centro" data-sim-cap="Centro de control real de 3 columnas: Wi-Fi, Bluetooth, energía, audio y notificaciones bajo demanda." aria-pressed="false">3. Centro de control</button>
               <button type="button" class="sim-scene-btn" data-sim-scene="personalizar" data-sim-cap="Ventana real de Personalizar con entrada suave Hyprland. Alterna entre Estilos y Decoración abajo." aria-pressed="false">4. Personalizar</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="tienda" data-sim-cap="Ribbit Store real en español con catálogo de Flathub lista desde el dock inferior." aria-pressed="false">5. Ribbit Store</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="tienda" data-sim-cap="Ranitax Store nativa en español con catálogo dual (Flathub y repositorios) desde el dock inferior." aria-pressed="false">5. Ranitax Store</button>
               <button type="button" class="sim-scene-btn" data-sim-scene="sesion" data-sim-cap="Menú de sesión real en tarjeta flotante con accesos rápidos y la ranita de despedida." aria-pressed="false">6. Sesión</button>
               <button type="button" class="sim-scene-btn" data-sim-scene="instalador" data-sim-cap="Instalador Calamares 2.0 real con barra lateral QML propia y progreso claro." aria-pressed="false">7. Calamares</button>
             </div>
@@ -178,7 +178,7 @@
               <button type="button" class="sim-hotspot sim-hs-ranitax" data-sim-jump="menu" aria-label="Abrir Menú Ranitax"></button>
               <button type="button" class="sim-hotspot sim-hs-centro" data-sim-jump="centro" aria-label="Abrir Centro de control"></button>
               <button type="button" class="sim-hotspot sim-hs-sesion" data-sim-jump="sesion" aria-label="Abrir Menú de sesión"></button>
-              <button type="button" class="sim-hotspot sim-hs-tienda" data-sim-jump="tienda" aria-label="Abrir Ribbit Store"></button>
+              <button type="button" class="sim-hotspot sim-hs-tienda" data-sim-jump="tienda" aria-label="Abrir Ranitax Store"></button>
             </div>
 
             <!-- Escena 1: Splash real a 60 fps (anillo verde + ranita interactiva) -->
@@ -253,7 +253,7 @@
             <!-- Escena 5: Ventana real de Ribbit Store -->
             <div class="sim-layer sim-layer-tienda">
               <img class="sim-shot sim-clip-tienda-pill" src="assets/tienda.jpg" alt="" width="1920" height="1080" loading="lazy">
-              <img class="sim-shot sim-clip-tienda" src="assets/tienda.jpg" alt="Ventana real de Ribbit Store en español" width="1920" height="1080" loading="lazy">
+              <img class="sim-shot sim-clip-tienda" src="assets/tienda.jpg" alt="Ventana de Ranitax Store en español" width="1920" height="1080" loading="lazy">
             </div>
 
             <!-- Escena 6: Menú de sesión real a pantalla completa -->
@@ -382,17 +382,17 @@
 
             <button class="tab-btn" type="button" role="tab" aria-selected="false"
               data-tab-img="assets/tienda.jpg"
-              data-tab-alt="Ribbit Store en español mostrando categorías y aplicaciones de Flathub"
-              data-tab-badge="Tienda lista"
-              data-tab-title="Ribbit Store con Flathub en español"
-              data-tab-desc="Instala aplicaciones de creación, trabajo, aprendizaje y juegos en un clic desde una tienda clara integrada con el estilo oscuro de RanitaxOS."
-              data-tab-p1="Catálogo Flathub listo desde el primer arranque sin configurar repositorios."
-              data-tab-p2="Actualizaciones de aplicaciones y Flatpak desde la misma ventana."
+              data-tab-alt="Ranitax Store en español con catálogo dual de Flathub y repositorios"
+              data-tab-badge="Tienda nativa"
+              data-tab-title="Ranitax Store con catálogo Flathub y repo"
+              data-tab-desc="Instala aplicaciones de creación, trabajo, aprendizaje y juegos en un clic desde la tienda nativa de RanitaxOS conectada a Flathub y a los repositorios del sistema."
+              data-tab-p1="Catálogo dual (Flathub + repositorios) listo desde el primer arranque."
+              data-tab-p2="Actualizaciones del sistema y aplicaciones desde la misma ventana."
               data-tab-p3="Acceso directo anclado en el dock inferior y en la barra superior.">
               <span class="tab-num">06</span>
               <span class="tab-text">
-                <strong>Ribbit Store</strong>
-                <small>Tienda de aplicaciones con Flathub</small>
+                <strong>Ranitax Store</strong>
+                <small>Tienda nativa con Flathub y repo</small>
               </span>
             </button>
           </div>
@@ -481,7 +481,7 @@
             <div class="card-badge">Gaming</div>
             <h3>Juega sin instalar capas a mano</h3>
             <p>
-              Steam, Heroic, Lutris, Proton GE/CachyOS, <code>gamescope</code>, <code>mangohud</code>,
+              Steam, Heroic, Lutris, Proton (CachyOS), <code>gamescope</code>, <code>mangohud</code>,
               <code>gamemode</code>, <code>ntsync</code> y drivers Vulkan 32/64 bits para AMD, NVIDIA e Intel.
             </p>
           </article>
@@ -679,7 +679,7 @@
               <button class="copy-btn" type="button" data-copy="gpg --verify ranitaxos-2026.12.05-x86_64.iso.sig ranitaxos-2026.12.05-x86_64.iso">Copiar</button>
             </div>
             <p class="verify-note">
-              La clave pública oficial y su huella se publicarán junto al enlace definitivo de la imagen.
+              Huella GPG oficial: <code>1BE4 6EA1 2C07 A33A 5EC0 B281 59FA F8BA B29A E01E</code>. La clave pública se publicará junto al enlace definitivo de la imagen.
             </p>
 
             <div class="faq-list">
