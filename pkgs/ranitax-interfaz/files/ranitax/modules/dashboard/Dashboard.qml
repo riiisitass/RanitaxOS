@@ -219,12 +219,12 @@ PanelWindow {
                                 Item { Layout.fillHeight: true }
                                 Txt {
                                     Layout.fillWidth: true
-                                    text: clock.date.toLocaleDateString(Qt.locale(), "dddd")
+                                    text: clock.date.toLocaleDateString(Theme.locale, "dddd")
                                     font.pixelSize: Theme.textLarge + 2
                                     font.weight: Font.Bold
                                     font.capitalization: Font.Capitalize
                                 }
-                                Txt { text: clock.date.toLocaleDateString(Qt.locale(), "d 'de' MMMM yyyy"); color: Theme.fgMuted }
+                                Txt { text: clock.date.toLocaleDateString(Theme.locale, "d 'de' MMMM yyyy"); color: Theme.fgMuted }
                                 Txt {
                                     Layout.topMargin: 10
                                     readonly property int h: clock.date.getHours()
@@ -253,7 +253,7 @@ PanelWindow {
                                     Txt {
                                         Layout.fillWidth: true
                                         horizontalAlignment: Text.AlignHCenter
-                                        text: cal.month.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+                                        text: cal.month.toLocaleDateString(Theme.locale, "MMMM yyyy")
                                         font.weight: Font.Bold
                                         font.capitalization: Font.Capitalize
                                     }

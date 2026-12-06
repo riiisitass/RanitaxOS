@@ -13,15 +13,11 @@ Singleton {
     id: root
 
     readonly property var packs: [
-        { id: "papirus", name: "Papirus", desc: "Los de siempre: claros y completos.", pkg: "papirus-icon-theme", size: "" },
-        { id: "tela", name: "Tela", desc: "Redondeados y muy coloridos.", pkg: "tela-icon-theme", size: "19 MB" },
-        { id: "fluent", name: "Fluent", desc: "Como Windows 11.", pkg: "fluent-icon-theme", size: "11 MB" },
-        { id: "whitesur", name: "WhiteSur", desc: "Como macOS.", pkg: "whitesur-icon-theme", size: "10 MB" },
-        { id: "colloid", name: "Colloid", desc: "Planos, suaves y modernos.", pkg: "colloid-icon-theme", size: "21 MB" },
-        { id: "candy", name: "Candy", desc: "Degradados de neón, para gamers.", pkg: "candy-icons-git", size: "2 MB" },
+        { id: "whitesur", name: "WhiteSur", desc: "Estilo moderno y limpio, predeterminado de RanitaxOS.", pkg: "whitesur-icon-theme", size: "" },
+        { id: "papirus", name: "Papirus", desc: "Los de siempre: claros, sobrios y completos.", pkg: "papirus-icon-theme", size: "" },
     ]
-    readonly property string current: Settings.appearance.iconTheme || "papirus"
-    property var installed: ({ papirus: true })
+    readonly property string current: Settings.appearance.iconTheme || "whitesur"
+    property var installed: ({ whitesur: true, papirus: true })
     property string installing: ""
 
     function preview(id: string): string {
@@ -44,12 +40,12 @@ Singleton {
     Process {
         id: check
         // instalado con pacman, o puesto a mano en ~/.local/share/icons o /usr/share/icons
-        command: ["sh", "-c", "for x in tela-icon-theme:Tela fluent-icon-theme:Fluent whitesur-icon-theme:WhiteSur colloid-icon-theme:Colloid candy-icons-git:candy-icons; do " +
+        command: ["sh", "-c", "for x in whitesur-icon-theme:WhiteSur papirus-icon-theme:Papirus; do " +
                   "p=${x%%:*}; d=${x#*:}; if pacman -Q $p >/dev/null 2>&1 || [ -e \"${XDG_DATA_HOME:-$HOME/.local/share}/icons/$d/index.theme\" ] || [ -e /usr/share/icons/$d/index.theme ]; then echo $p; fi; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = text.split("\n");
-                const inst = { papirus: true };
+                const inst = { whitesur: true, papirus: true };
                 for (const pk of root.packs) if (lines.includes(pk.pkg)) inst[pk.id] = true;
                 root.installed = inst;
             }

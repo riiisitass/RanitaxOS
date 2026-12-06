@@ -269,7 +269,7 @@ Item {
                     Txt {
                         readonly property real e: root.ease(root.stage(260, 600))
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: clock.date.toLocaleDateString(Qt.locale(), "dddd • d MMM").toUpperCase()
+                        text: clock.date.toLocaleDateString(Theme.locale, "dddd • d MMM").toUpperCase()
                         font.pixelSize: 22; font.weight: Font.Bold
                         font.letterSpacing: 1 + 8 * (1 - e)
                         color: Theme.fg

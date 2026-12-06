@@ -19,6 +19,10 @@ Singleton {
     readonly property bool startMono: true
     readonly property string startMark: Quickshell.shellDir + "/assets/inicio.svg"
     readonly property bool dark: (c.mode ?? (Settings.appearance?.mode ?? "dark")) !== "light"
+    // Locale en español para fechas (evita «Sat 5 Dec» o «5 de December» si el entorno cae a C/en_US)
+    readonly property var locale: Qt.locale().name.startsWith("es") ? Qt.locale() : Qt.locale("es_CL")
+    // En QT_QUICK_BACKEND=software, MultiEffect (RoundClip) deja los elementos en blanco
+    readonly property bool clipLayers: Quickshell.env("QT_QUICK_BACKEND") !== "software"
 
     function col(name: string, fallback: string): color {
         return c[name] ?? fallback;

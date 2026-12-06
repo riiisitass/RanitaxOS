@@ -71,7 +71,10 @@
       "notifs"
     ],
     "showNotifContent": false,
-    "city": ""
+    "city": "",
+    "cityLabel": "",
+    "cityLat": 0,
+    "cityLon": 0
   },
   "keyboard": {
     "layout": "",

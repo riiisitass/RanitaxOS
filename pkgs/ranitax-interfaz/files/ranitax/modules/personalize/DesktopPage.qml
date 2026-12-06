@@ -32,13 +32,14 @@ ColumnLayout {
     Group {
         id: wg
         title: "Widgets"
-        help: "Reloj, clima, notas y uso del PC sobre tu fondo. Arrástralos para moverlos y quítalos con clic derecho."
+        help: "Reloj, clima, notas, uso del PC y batería sobre tu fondo. Arrástralos para moverlos y quítalos con la «×» al pasar el mouse."
         icon: "widgets"
         readonly property var list: Settings.appearance.desktopWidgets ?? []
         function count(type) { return list.filter(o => o.type === type).length; }
         Repeater {
             model: [{ type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
-                    { type: "notes", i: "sticky_note_2", t: "Notas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" }]
+                    { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
+                    { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" }]
             OptionRow {
                 id: wr
                 required property var modelData

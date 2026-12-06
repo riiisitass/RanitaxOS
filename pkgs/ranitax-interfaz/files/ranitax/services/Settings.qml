@@ -175,7 +175,7 @@ Singleton {
                 position: "bottom", shape: "auto", opacity: -1, showClock: true, showDesktop: false, showSysmon: false, showWeather: false,
                 order: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"] },
         clock: { format24h: true, showDate: true, showSeconds: false },
-        lock: { left: ["weather", "fetch", "media"], right: ["stats", "notifs"], showNotifContent: false, city: "" },
+        lock: { left: ["weather", "fetch", "media"], right: ["stats", "notifs"], showNotifContent: false, city: "", cityLabel: "", cityLat: 0, cityLon: 0 },
         windows: { tiling: false, corners: "soft", animations: "normal", openAnimation: "zoom", minimizeAnimation: "squeezimize", buttonsLeft: false,
                    wobbly: false, titleHeight: 34, borderSize: 1, shadows: "soft", gaps: 10, border: "glass",
                    workspaceAnimation: "slide", dimInactive: 0,
@@ -184,20 +184,80 @@ Singleton {
     readonly property var visualSections: ["appearance", "layout", "dock", "clock", "windows", "lock"]
 
     // ---------------------------------------------------- deshacer (Personalizar)
+    // Cada cambio guarda cómo estaba lo que tocó; «Deshacer» revierte el último (y otra vez, el anterior…).
     property var _snapshot: null
-    property bool changed: false
+    property var _history: []
+    property bool _undoing: false
+    readonly property bool changed: _history.length > 0
 
-    // Guarda cómo estaba todo al abrir Personalizar.
+    // Al abrir Personalizar se empieza un historial nuevo.
     function snapshot(): void {
         _snapshot = visualState();
-        changed = false;
+        _history = [];
+    }
+
+    function _clone(v: var): var {
+        return v === undefined || v === null || typeof v !== "object" ? v : JSON.parse(JSON.stringify(v));
+    }
+    function _push(entry: var): void {
+        if (_undoing) return;
+        entry.style = adapter.ui.style;
+        const h = _history.concat([entry]);
+        _history = h.length > 50 ? h.slice(h.length - 50) : h;
     }
 
     function undo(): void {
-        if (!_snapshot)
-            return;
-        setMany(_snapshot);
-        changed = false;
+        if (!_history.length) return;
+        const h = _history.slice();
+        const e = h.pop();
+        _history = h;
+        _undoing = true;
+        try {
+            if (e.kind === "set") {
+                adapter[e.section][e.key] = e.old;
+            } else if (e.kind === "path") {
+                const parts = e.dotted.split(".");
+                let node = adapter;
+                for (let i = 0; i < parts.length - 1; i++) node = node[parts[i]];
+                node[parts[parts.length - 1]] = e.old;
+            } else if (e.kind === "state") {
+                for (const sec of Object.keys(e.state))
+                    if (adapter[sec] !== undefined && typeof e.state[sec] === "object") _merge(adapter[sec], e.state[sec]);
+            }
+            adapter.ui.style = e.style;
+            file.writeAdapter();
+            applyTheme();
+        } finally {
+            _undoing = false;
+        }
+    }
+
+    // Guarda lo pendiente ya mismo (al cerrar Personalizar): el archivo y el tema que esperaba su turno.
+    function flush(): void {
+        file.writeAdapter();
+        if (applyTimer.running) {
+            applyTimer.stop();
+            themeProc.running = true;
+        }
+    }
+
+    // Cómo estaba lo que `obj` va a tocar (las mismas secciones y claves), para poder deshacerlo.
+    function _stateOf(obj: var): var {
+        const out = {};
+        const grab = (node, tpl) => {
+            const o = {};
+            for (const k of Object.keys(tpl)) {
+                if (node[k] === undefined) continue;
+                const t = tpl[k];
+                o[k] = t !== null && typeof t === "object" && !Array.isArray(t) && typeof node[k] === "object" && !Array.isArray(node[k])
+                     ? grab(node[k], t) : _clone(node[k]);
+            }
+            return o;
+        };
+        for (const sec of Object.keys(obj))
+            if (adapter[sec] !== undefined && obj[sec] !== null && typeof obj[sec] === "object")
+                out[sec] = grab(adapter[sec], obj[sec]);
+        return out;
     }
 
     // Copia de las secciones visuales (sin las apps fijadas).
@@ -248,10 +308,10 @@ Singleton {
     function set(section: string, key: string, value: var): void {
         if (adapter[section] === undefined)
             return;
+        _push({ kind: "set", section, key, old: _clone(adapter[section][key]) });
         adapter[section][key] = value;
         if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
-        changed = true;
         file.writeAdapter();
         // la lista de fondos propios y los botones del centro de control no cambian el tema
         if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && section !== "controlCenter") applyTheme();
@@ -263,9 +323,9 @@ Singleton {
         let node = adapter;
         for (let i = 0; i < parts.length - 1; i++)
             node = node[parts[i]];
+        _push({ kind: "path", dotted, old: _clone(node[parts[parts.length - 1]]) });
         node[parts[parts.length - 1]] = value;
         adapter.ui.style = "custom";
-        changed = true;
         file.writeAdapter();
         applyTheme();
     }
@@ -274,12 +334,12 @@ Singleton {
     function setMany(obj: var): void {
         if (!obj || typeof obj !== "object")
             return;
+        _push({ kind: "state", state: _stateOf(obj) });
         for (const sec of Object.keys(obj))
             if (adapter[sec] !== undefined && typeof obj[sec] === "object")
                 _merge(adapter[sec], obj[sec]);
         if (!obj.ui && Object.keys(obj).some(k => !["display", "mouse", "touchpad", "sounds"].includes(k)))
             adapter.ui.style = "custom";
-        changed = true;
         file.writeAdapter();
         applyTheme();
     }
@@ -512,6 +572,10 @@ Singleton {
                 property var right: ["stats", "notifs"]
                 property bool showNotifContent: false
                 property string city: ""
+                // ciudad elegida en la lista del buscador: nombre completo y coordenadas exactas (0, 0 = sin elegir)
+                property string cityLabel: ""
+                property real cityLat: 0
+                property real cityLon: 0
             }
             // Asistente con IA local (Ollama): modelo elegido ("" = el primero instalado)
             property JsonObject ai: JsonObject {

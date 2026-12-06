@@ -64,12 +64,75 @@ Singleton {
         proc.running = true;
     }
 
+    // Al elegir otra ciudad se consulta de nuevo (sin esperar los 30 minutos)
+    readonly property string _place: (Settings.lock.city ?? "") + "|" + (Settings.lock.cityLat ?? 0) + "|" + (Settings.lock.cityLon ?? 0)
+    on_PlaceChanged: { updated = 0; ready = false; Qt.callLater(refresh); }
+
+    // ------------------------------------------------ buscador de ciudades (Open-Meteo Geocoding)
+    // Al escribir «santiago» devuelve una lista: «Santiago, Región Metropolitana, Chile», «Santiago de Compostela…»
+    property var cityResults: []            // [{ name, label, lat, lon }]
+    property bool citySearching: false
+    property string cityError: ""
+    function searchCities(q: string): void {
+        const t = (q ?? "").trim();
+        if (t.length < 2) { cityResults = []; cityError = ""; return; }
+        geoProc.running = false;
+        geoProc.query = t;
+        citySearching = true;
+        cityError = "";
+        geoProc.running = true;
+    }
+    Process {
+        id: geoProc
+        property string query: ""
+        command: ["curl", "-sf", "-m", "8", "--get", "--data-urlencode", "name=" + query,
+                  "-d", "count=8", "-d", "language=es", "-d", "format=json",
+                  "https://geocoding-api.open-meteo.com/v1/search"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = [];
+                try {
+                    if (!text.trim()) throw new Error("sin respuesta");
+                    const j = JSON.parse(text);
+                    for (const r of (j.results ?? [])) {
+                        if (typeof r.latitude !== "number" || typeof r.longitude !== "number") continue;
+                        const parts = [r.name, r.admin1, r.country].filter((x, i, a) => !!x && a.indexOf(x) === i);
+                        out.push({ name: r.name, label: parts.join(", "), lat: r.latitude, lon: r.longitude });
+                    }
+                    root.cityError = out.length ? "" : "No se encontró ninguna ciudad con ese nombre.";
+                } catch (e) {
+                    root.cityError = "Sin conexión a internet: no se pudo buscar la ciudad.";
+                }
+                root.cityResults = out;
+                root.citySearching = false;
+            }
+        }
+        onExited: code => {
+            if (code !== 0) {
+                root.citySearching = false;
+                root.cityResults = [];
+                root.cityError = "Sin conexión a internet: no se pudo buscar la ciudad.";
+            }
+        }
+    }
+    function chooseCity(r: var): void {
+        if (!r) return;
+        Settings.setMany({ lock: { city: r.name, cityLabel: r.label, cityLat: r.lat, cityLon: r.lon } });
+        cityResults = [];
+    }
+    function clearCity(): void {
+        Settings.setMany({ lock: { city: "", cityLabel: "", cityLat: 0, cityLon: 0 } });
+        cityResults = [];
+    }
+
     // Ubicación (ciudad elegida o por IP) y luego el pronóstico, en un solo paso
     Process {
         id: proc
         command: ["sh", "-c",
-            "city=\"$1\"; " +
-            "if [ -n \"$city\" ]; then " +
+            "city=\"$1\"; lat=\"$3\"; lon=\"$4\"; " +
+            // con la ciudad elegida en la lista se usan sus coordenadas exactas
+            "if [ -n \"$city\" ] && [ \"$lat\" != 0 ] && [ \"$lon\" != 0 ] && [ -n \"$lat\" ]; then :; " +
+            "elif [ -n \"$city\" ]; then " +
             "  loc=$(curl -sf -m 10 --get --data-urlencode \"name=$city\" -d count=1 -d language=es https://geocoding-api.open-meteo.com/v1/search) || exit 1; " +
             "  lat=$(printf '%s' \"$loc\" | grep -o '\"latitude\":[-0-9.]*' | head -1 | cut -d: -f2); " +
             "  lon=$(printf '%s' \"$loc\" | grep -o '\"longitude\":[-0-9.]*' | head -1 | cut -d: -f2); " +
@@ -83,7 +146,7 @@ Singleton {
             "curl -sf -m 10 \"https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
             "&current=temperature_2m,apparent_temperature,weather_code,is_day" +
             "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1\"",
-            "sh", Settings.lock.city, Theme.stateDir]
+            "sh", Settings.lock.city, Theme.stateDir, String(Settings.lock.cityLat ?? 0), String(Settings.lock.cityLon ?? 0)]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

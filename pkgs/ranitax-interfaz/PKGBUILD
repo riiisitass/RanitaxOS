@@ -5,7 +5,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=19
+pkgrel=20
 pkgdesc="Interfaz de RanitaxOS (Quickshell), adaptada de Quantum Shell"
 arch=('any')
 url="https://github.com/QuantumLinux-arch/quantum-linux"
@@ -14,7 +14,7 @@ depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimed
          'hyprland' 'python' 'pacman-contrib' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
          'networkmanager' 'bluez' 'upower' 'power-profiles-daemon' 'pipewire' 'wireplumber'
          'brightnessctl' 'cliphist' 'wl-clipboard' 'pam' 'kitty' 'thunar' 'mission-center'
-         'udisks2' 'xdg-user-dirs' 'flatpak' 'util-linux'
+         'udisks2' 'xdg-user-dirs' 'flatpak' 'util-linux' 'curl'
          'adw-gtk-theme' 'hicolor-icon-theme' 'papirus-icon-theme' 'whitesur-icon-theme' 'bibata-cursor-theme-bin')
 optdepends=('matugen: colores tomados del fondo de pantalla'
             'xorg-xrandr: monitor principal también para los juegos de XWayland')

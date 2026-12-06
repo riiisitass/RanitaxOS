@@ -71,7 +71,7 @@ PanelWindow {
         scale: 0.94 + 0.06 * Math.min(1, win.progress)
         focus: win.open
 
-        Keys.onEscapePressed: if (!Updates.updating) Updates.dialogOpen = false
+        Keys.onEscapePressed: Updates.updating ? Updates.cancelUpdate() : (Updates.dialogOpen = false)
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {
@@ -119,13 +119,12 @@ PanelWindow {
                     }
                 }
 
+                // Siempre activo: durante la actualización cancela (detiene pacman) y cierra
                 IconButton {
                     icon: "close"
                     iconSize: 20
-                    enabled: !Updates.updating
-                    opacity: enabled ? 1 : 0.35
-                    tooltip: Updates.updating ? "Espera a que termine" : "Cerrar"
-                    onClicked: Updates.dialogOpen = false
+                    tooltip: Updates.updating ? (Updates.canAbort ? "Cancelar y cerrar" : "Cerrar (sigue en segundo plano)") : "Cerrar"
+                    onClicked: Updates.updating ? Updates.cancelUpdate() : (Updates.dialogOpen = false)
                 }
             }
 
@@ -247,6 +246,13 @@ PanelWindow {
                     icon: "system_update_alt"
                     primary: true
                     onClicked: Updates.startUpdate()
+                }
+
+                PillButton {
+                    visible: Updates.updating
+                    text: Updates.canAbort ? "Cancelar" : "Seguir en segundo plano"
+                    icon: "close"
+                    onClicked: Updates.cancelUpdate()
                 }
 
                 PillButton {

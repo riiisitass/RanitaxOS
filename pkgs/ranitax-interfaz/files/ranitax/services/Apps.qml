@@ -94,6 +94,35 @@ Singleton {
         }
     }
 
+    // Abre una instancia nueva a través de Hyprland («hyprctl dispatch exec»): el proceso nace con el entorno de la
+    // sesión (WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP…) y no como hijo de la interfaz. Se usa cuando el dock tenía
+    // una ventana que ya no existe. Si Hyprland no responde «ok», se lanza como siempre.
+    function _quote(a: string): string { return "'" + String(a).replace(/'/g, "'\\''") + "'"; }
+    function launchFresh(app: DesktopEntry): void {
+        if (!app) return;
+        const argv = app.command && app.command.length > 0 ? app.command : (app.exec ? app.exec.split(/\s+/) : []);
+        if (!argv.length || app.runInTerminal) { launch(app); return; }
+        const cmd = argv.map(_quote).join(" ");
+        if (cmd.indexOf("]==]") >= 0) { launch(app); return; }
+        freshProc.app = app;
+        freshProc.command = ["hyprctl", "dispatch", `hl.dsp.exec_cmd([==[${cmd}]==])`];
+        freshProc.running = true;
+    }
+    Process {
+        id: freshProc
+        property var app: null
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const a = freshProc.app;
+                freshProc.app = null;
+                if (a && text.trim().toLowerCase() !== "ok") {
+                    root.lastLaunch = ({});
+                    root.launch(a);
+                }
+            }
+        }
+    }
+
     // ranitax-apps-pendientes: al terminar de instalar, que aparezcan en el menú y el dock
     IpcHandler {
         target: "apps"

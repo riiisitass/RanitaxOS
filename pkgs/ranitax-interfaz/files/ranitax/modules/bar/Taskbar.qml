@@ -85,18 +85,10 @@ RowLayout {
                         const p = btn.mapToItem(null, btn.width / 2, 0);
                         Sounds.playAt("click", (p.x / Math.max(1, root.dock.width) - 0.5) * 2);
                     }
-                } else if (g.wins.length === 1) {
-                    Wm.toggle(g.wins[0]);
                 } else {
-                    // varias ventanas: enfocar la siguiente
-                    let idx = -1;
-                    for (let i = 0; i < g.wins.length; i++) {
-                        if (g.wins[i].activated) { idx = i; break; }
-                    }
-                    if (idx >= 0)
-                        Wm.show(g.wins[(idx + 1) % g.wins.length]);
-                    else
-                        Wm.show(g.wins[0]);
+                    // Enfoca, minimiza o pasa a la siguiente ventana, validando antes con «hyprctl clients -j» que
+                    // sigan abiertas; si ya no existe ninguna, abre la app de nuevo.
+                    Wm.activateGroup(g);
                 }
             }
             onMiddleClicked: if (g.entry) {

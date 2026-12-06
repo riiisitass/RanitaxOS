@@ -171,7 +171,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true; Layout.preferredHeight: 120
                         radius: 14; color: "transparent"; clip: true
-                        layer.enabled: true; layer.effect: RoundClip { radius: 14 }
+                        layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: 14 }
                         border.width: modelData.w && page.d.nightLight ? 2 : 1
                         border.color: modelData.w && page.d.nightLight ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
                         Scene {
@@ -259,7 +259,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true; Layout.preferredHeight: 150
             radius: 14; color: "transparent"; clip: true
-            layer.enabled: true; layer.effect: RoundClip { radius: 14 }
+            layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: 14 }
             border.width: 1; border.color: Theme.alpha(Theme.fg, 0.1)
             Scene { anchors.fill: parent; anchors.margins: 1 }
             Rectangle {

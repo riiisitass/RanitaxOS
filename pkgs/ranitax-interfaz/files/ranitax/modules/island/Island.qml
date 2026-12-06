@@ -47,7 +47,10 @@ Variants {
         screen: modelData
 
         readonly property bool enabled_: !Serp.on && Settings.layout.topBar.island && Shell.showChromeOn(modelData)
-        visible: enabled_ && !(Wm.active?.fullscreen ?? false)
+        // con el panel de rendimiento/clima/widgets abierto, la música se aparta (el panel trae su propia tarjeta):
+        // así nunca se pisan los dos
+        readonly property bool yieldToDashboard: Shell.dashboardOpen && !!player && flash === "" && !notif
+        visible: enabled_ && !(Wm.active?.fullscreen ?? false) && !yieldToDashboard
         // sobre la barra de arriba (si no, la barra se queda con el mouse)
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "ranitax-island"
@@ -109,7 +112,7 @@ Variants {
 
         readonly property string mode: flash !== "" ? flash
             : notif ? "notif"
-            : player ? (hovered ? "musicBig" : "music")
+            : player ? (hovered && !Shell.dashboardOpen ? "musicBig" : "music")
             : "idle"
         // tamaño de cada forma
         readonly property size target: ({
@@ -168,15 +171,19 @@ Variants {
                 }
             }
         }
-        MultiEffect {
+        // opacidad animada fuera de MultiEffect para no recalcular blur por CPU en cada cuadro
+        Item {
             anchors.fill: glowSrc
-            source: glowSrc
-            blurEnabled: true
-            blurMax: 48
-            blur: 1
             transform: Scale { origin.x: glowSrc.width / 2; origin.y: 0; xScale: 1 + win.squash * 0.35; yScale: 1 - win.squash }
             opacity: Math.min(0.9, (win.rich ? 0.42 : win.mode === "idle" ? 0 : win.mode === "music" ? 0.26 : 0.16) + win.energy * 0.75)
             Behavior on opacity { NumberAnimation { duration: 260 } }
+            MultiEffect {
+                anchors.fill: parent
+                source: glowSrc
+                blurEnabled: true
+                blurMax: 48
+                blur: 1
+            }
         }
 
         Rectangle {
@@ -500,6 +507,26 @@ Variants {
                             }
                             Item { Layout.fillWidth: true }
                             Bars {}
+                            // Acceso al resto del panel (rendimiento, clima, widgets), al lado del reproductor:
+                            // al dejar el mouse encima un instante (o al tocarlo) baja el panel de siempre.
+                            Rectangle {
+                                id: dashBtn
+                                implicitWidth: 36; implicitHeight: 36; radius: 18
+                                color: dashArea.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.08)
+                                scale: dashArea.pressed ? 0.92 : dashArea.containsMouse ? 1.08 : 1
+                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+                                Icon { anchors.centerIn: parent; text: "space_dashboard"; size: 20; color: "white" }
+                                MouseArea {
+                                    id: dashArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onContainsMouseChanged: containsMouse ? dashDelay.restart() : dashDelay.stop()
+                                    onClicked: { dashDelay.stop(); Shell.hoverDashboard(); }
+                                }
+                                Timer { id: dashDelay; interval: 250; onTriggered: Shell.hoverDashboard() }
+                            }
                         }
                     }
                 }

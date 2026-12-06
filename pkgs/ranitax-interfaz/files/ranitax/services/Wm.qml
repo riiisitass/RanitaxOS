@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
@@ -53,6 +54,9 @@ Singleton {
         }
         for (let i = 0; i < root.windows.length; i++) {
             const w = root.windows[i];
+            // ventana que Hyprland ya cerró (closewindow) aunque el protocolo de Wayland aún no la quite
+            const h = root.hyprOf(w);
+            if (h && root._closed[root._addr(h)]) continue;
             const e = root.entryFor(w.appId);
             const id = e?.id ?? w.appId;
             const g = byId[id] ?? add(id, e, false);
@@ -75,6 +79,118 @@ Singleton {
     Connections {
         target: Settings.dock
         function onPinnedChanged(): void { root.updateGroups(); }
+    }
+
+    // ------------------------------------------------- eventos de Hyprland (socket2)
+    // Al cerrar una ventana se quita de inmediato del estado del dock: si quedaba una ventana «fantasma», el clic
+    // intentaba enfocarla (sin efecto) en vez de abrir la app de nuevo.
+    property var _closed: ({})          // direcciones cerradas (0x…) que aún podrían seguir en la lista de Wayland
+    function _clean(addr: string): void {
+        delete _origin[addr];
+        _hidden = _hidden.filter(w => { const h = hyprOf(w); return h && _addr(h) !== addr; });
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event: var): void {
+            const n = event.name;
+            if (n === "closewindow") {
+                const a = "0x" + String(event.data).split(",")[0].replace(/^0x/, "");
+                root._closed[a] = true;
+                root._clean(a);
+                Hyprland.refreshToplevels();
+                Qt.callLater(root.updateGroups);
+            } else if (n === "openwindow") {
+                const a = "0x" + String(event.data).split(",")[0].replace(/^0x/, "");
+                delete root._closed[a];
+                Qt.callLater(root.updateGroups);
+            }
+        }
+    }
+    // Lo cerrado ya no hace falta recordarlo cuando Wayland también lo quitó
+    onGroupsChanged: if (Object.keys(_closed).length > 64) _closed = ({})
+
+    // Antes de enfocar o restaurar desde el dock: ¿sigue viva la ventana? Se pregunta a «hyprctl clients -j».
+    // cb(vivas) recibe solo las ventanas cuya dirección aún existe (si hyprctl falla, se confía en la lista).
+    property var _pendingChecks: []
+    Process {
+        id: clientsProc
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let addrs = null;
+                try { addrs = JSON.parse(text).map(c => String(c.address).toLowerCase()); } catch (e) { addrs = null; }
+                const pend = root._pendingChecks;
+                root._pendingChecks = [];
+                for (const p of pend) {
+                    const live = addrs === null ? p.wins : p.wins.filter(w => {
+                        const h = root.hyprOf(w);
+                        return !!h && addrs.indexOf(root._addr(h).toLowerCase()) >= 0;
+                    });
+                    if (live.length !== p.wins.length) root.updateGroups();
+                    try { p.cb(live); } catch (e) { console.warn("Wm.withLive:", e); }
+                }
+            }
+        }
+    }
+    function withLive(wins: var, cb: var): void {
+        _pendingChecks = _pendingChecks.concat([{ wins: (wins ?? []).slice(), cb }]);
+        if (!clientsProc.running) clientsProc.running = true;
+    }
+
+    // ------------------------------------------- ventanas atrapadas bajo la barra
+    // Una ventana flotante arrastrada por encima de la barra superior deja su encabezado inalcanzable. Cuando la
+    // ventana queda quieta (misma posición en dos revisiones, o sea, ya se soltó) se baja al área útil del monitor
+    // (respetando lo reservado por la barra y la altura de la barra de título).
+    property var _lastY: ({})
+    Timer {
+        interval: 1200
+        repeat: true
+        running: root.windows.length > 0
+        onTriggered: {
+            Hyprland.refreshToplevels();
+            Qt.callLater(root._keepReachable);
+        }
+    }
+    Timer { interval: 30000; repeat: true; running: true; triggeredOnStart: true; onTriggered: Hyprland.refreshMonitors() }
+    function _keepReachable(): void {
+        const titleH = (Settings.windows.titlebars ?? true) ? (Settings.windows.titleHeight ?? 34) : 0;
+        const seen = {};
+        for (const h of Hyprland.toplevels.values) {
+            const o = h.lastIpcObject;
+            if (!o || !o.floating || o.fullscreen || o.pinned || !o.mapped || !o.at || !o.size) continue;
+            if (String(h.workspace?.name ?? "").startsWith("special:")) continue;
+            const a = _addr(h);
+            seen[a] = true;
+            const mon = Hyprland.monitors.values.find(m => m.id === o.monitor);
+            const mo = mon?.lastIpcObject;
+            if (!mo) continue;
+            const reservedTop = (mo.reserved ?? [0, 0, 0, 0])[1] ?? 0;
+            const minY = Math.round(mo.y + reservedTop + (o.class === "org.quickshell" ? 0 : titleH));
+            const y = o.at[1];
+            const still = _lastY[a] === y;
+            _lastY[a] = y;
+            if (y < minY && still) {
+                Hyprland.dispatch(`hl.dsp.window.move({ x = ${Math.round(o.at[0])}, y = ${minY}, window = 'address:${a}' })`);
+                delete _lastY[a];
+            }
+        }
+        for (const k of Object.keys(_lastY)) if (!seen[k]) delete _lastY[k];
+    }
+
+    // Clic en un ícono del dock / Super+número: enfoca, minimiza o pasa a la siguiente ventana; si ninguna sigue
+    // abierta, lanza la app de nuevo.
+    function activateGroup(g: var): void {
+        if (!g) return;
+        if (!g.wins.length) { if (g.entry) Apps.launch(g.entry); return; }
+        withLive(g.wins, live => {
+            if (!live.length) {
+                if (g.entry) Apps.launchFresh(g.entry);
+                return;
+            }
+            if (live.length === 1) { root.toggle(live[0]); return; }
+            const cur = live.findIndex(w => w.activated && !root.isMin(w));
+            root.show(live[(cur + 1) % live.length]);
+        });
     }
 
     function togglePin(id: string): void {
@@ -164,17 +280,7 @@ Singleton {
     // Super + número (como en Windows): la app en esa posición de la barra. Cerrada: se abre. Abierta: se enfoca;
     // si ya está al frente se minimiza; con varias ventanas, cada vez pasa a la siguiente.
     function activateSlot(n: int): void {
-        const g = groups[n - 1];
-        if (!g) return;
-        const wins = g.wins;
-        if (!wins.length) {
-            if (g.entry) Apps.launch(g.entry);
-            return;
-        }
-        if (wins.length === 1) { toggle(wins[0]); return; }
-        const cur = wins.findIndex(w => w.activated && !isMin(w));
-        const next = wins[(cur + 1) % wins.length];
-        show(next);
+        activateGroup(groups[n - 1]);
     }
 
     // «Mostrar escritorio» (como el rincón de Windows): minimiza todo; otra vez, vuelve a como estaba

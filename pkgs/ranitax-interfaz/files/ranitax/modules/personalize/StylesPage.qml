@@ -89,11 +89,18 @@ ColumnLayout {
         return name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mi-estilo";
     }
 
-    // La miniatura de un estilo, con tu fondo actual (salvo que el estilo traiga uno).
+    // La miniatura de un estilo. Los de RanitaxOS quedan fijos con su propio fondo original (al alternar entre estilos
+    // no se pisan las vistas previas de los demás); los tuyos usan tu fondo actual (salvo que el estilo traiga uno).
     function preview(st: var): var {
         const v = Object.assign({}, st.settings);
-        v.appearance = Object.assign({ wallpaper: Settings.appearance.wallpaper }, st.settings.appearance ?? {});
+        const own = st.user ? Settings.appearance.wallpaper : (Settings.styleWalls[st.id] || Settings.neutralWall);
+        v.appearance = Object.assign({ wallpaper: own }, st.settings.appearance ?? {});
         return v;
+    }
+    // Aplicar un estilo: la ventana se aparta un momento para ver el cambio limpio en el escritorio
+    function apply(st: var): void {
+        Settings.applyStyle(st.id, st.settings);
+        Shell.peekWallpaper();
     }
 
     // ------------------------------------------------------------ forma del shell
@@ -132,7 +139,7 @@ ColumnLayout {
                     help: modelData.description
                     selected: Settings.ui.style === modelData.id
                     previewHeight: 118
-                    onClicked: Settings.applyStyle(modelData.id, modelData.settings)
+                    onClicked: page.apply(modelData)
                     MiniDesktop { anchors.fill: parent; v: page.preview(sc.modelData) }
                 }
             }
@@ -169,7 +176,7 @@ ColumnLayout {
                     help: modelData.description
                     selected: Settings.ui.style === modelData.id
                     previewHeight: 104
-                    onClicked: Settings.applyStyle(modelData.id, modelData.settings)
+                    onClicked: page.apply(modelData)
                     MiniDesktop { anchors.fill: parent; v: page.preview(uc.modelData) }
                     IconButton {
                         anchors.right: parent.right

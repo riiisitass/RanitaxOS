@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 
 // Reproductor que se muestra (isla y barra): estable al cambiar de canción.
@@ -31,7 +32,7 @@ Singleton {
     // datos de la pista confirmados
     property string title: ""
     property string artist: ""
-    property string artUrl: ""
+    property string artUrl: ""          // lo que se muestra: archivo local si la carátula era remota (https)
     readonly property string rawTitle: player?.trackTitle ?? ""
     readonly property string rawArtist: player?.trackArtist ?? ""
     readonly property string rawArt: player?.trackArtUrl ?? ""
@@ -42,10 +43,42 @@ Singleton {
     Timer { id: trackTimer; interval: 400; onTriggered: root.commitTrack() }
 
     function commitTrack(): void {
-        if (!player) { title = ""; artist = ""; artUrl = ""; return; }
+        if (!player) { title = ""; artist = ""; artUrl = ""; _artSource = ""; return; }
         if (rawTitle === "") return;
         if (title !== rawTitle) title = rawTitle;
         if (artist !== rawArtist) artist = rawArtist;
-        if (artUrl !== rawArt) artUrl = rawArt;
+        if (_artSource !== rawArt) resolveArt(rawArt);
+    }
+
+    // ------------------------------------------------------------ carátula
+    // YouTube Music (navegador) manda la carátula como URL https://. Se baja una vez a una caché local
+    // (~/.cache/ranitax/caratulas) y se usa el archivo: Image no siempre carga la URL remota directo.
+    // Solo si de verdad viene vacía se usa el ícono de respaldo.
+    property string _artSource: ""
+    readonly property string artCache: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/ranitax/caratulas"
+    function resolveArt(url: string): void {
+        _artSource = url;
+        if (!url) { artUrl = ""; return; }
+        if (!/^https?:\/\//i.test(url)) { artUrl = url; return; }
+        const file = artCache + "/" + Qt.md5(url) + ".img";
+        artUrl = url;                               // mientras baja se intenta directo
+        artProc.url = url;
+        artProc.file = file;
+        artProc.running = false;
+        artProc.running = true;
+    }
+    Process {
+        id: artProc
+        property string url: ""
+        property string file: ""
+        command: ["sh", "-c",
+                  "mkdir -p \"$(dirname \"$2\")\" || exit 1; "
+                  + "if [ ! -s \"$2\" ]; then curl -fsL --max-time 10 -o \"$2.tmp\" \"$1\" && mv -f \"$2.tmp\" \"$2\"; fi; "
+                  + "rm -f \"$2.tmp\"; "
+                  + "ls -1t \"$(dirname \"$2\")\" 2>/dev/null | tail -n +61 | sed \"s|^|$(dirname \"$2\")/|\" | xargs -r rm -f; "
+                  + "[ -s \"$2\" ]", "sh", url, file]
+        onExited: code => {
+            if (code === 0 && root._artSource === artProc.url) root.artUrl = "file://" + artProc.file;
+        }
     }
 }

@@ -14,9 +14,16 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "ranitax-dashboard-zone"
     exclusionMode: ExclusionMode.Ignore
-    anchors { top: true }
-    implicitWidth: Math.min(700, (screen?.width ?? 1920) - 40)
-    implicitHeight: 4
+    // Con música sonando, el centro es de la píldora de música (que se agranda al pasar el mouse): la franja del
+    // panel pasa a su lado derecho, así cada zona hace lo suyo y no compiten.
+    readonly property bool musicOn: !!Media.player && !Serp.on && Settings.layout.topBar.island
+    readonly property int screenW: screen?.width ?? 1920
+    readonly property int musicHalf: 224                       // mitad del reproductor grande (430 px) + margen
+    anchors { top: true; left: musicOn }
+    margins.left: musicOn ? Math.round(screenW / 2) + musicHalf : 0
+    implicitWidth: musicOn ? Math.max(120, Math.min(240, Math.round(screenW / 2) - musicHalf - 16))
+                           : Math.min(700, screenW - 40)
+    implicitHeight: musicOn ? 8 : 4
     color: "transparent"
 
     HoverHandler {
