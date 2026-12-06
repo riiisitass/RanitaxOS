@@ -6,6 +6,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="RanitaxOS 2.0: distribución Linux basada en Arch con Hyprland y Quickshell, bajo consumo, lista para jugar y con recuperación automática.">
+  <meta property="og:title" content="RanitaxOS 2.0 — Escritorio Linux liviano y listo para jugar">
+  <meta property="og:description" content="Distribución Linux basada en Arch con Hyprland y Quickshell, 0,2 % de CPU en reposo, Vulkan listo y recuperación automática Btrfs.">
+  <meta property="og:image" content="assets/escritorio.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <title>RanitaxOS 2.0 — Escritorio Linux liviano y listo para jugar</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="estilos.css">
@@ -88,14 +93,16 @@
                     <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
                     <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
                     <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                    <g class="frog-pupils">
-                      <g class="frog-eye frog-eye-left">
-                        <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                    <g class="frog-eye frog-eye-left">
+                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                      <g class="frog-pupils">
                         <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
                         <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
                       </g>
-                      <g class="frog-eye frog-eye-right">
-                        <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                    </g>
+                    <g class="frog-eye frog-eye-right">
+                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                      <g class="frog-pupils">
                         <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
                         <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
                       </g>
@@ -608,14 +615,16 @@
                   <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
                   <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
                   <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                  <g class="frog-pupils">
-                    <g class="frog-eye frog-eye-left">
-                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                  <g class="frog-eye frog-eye-left">
+                    <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
+                    <g class="frog-pupils">
                       <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
                       <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
                     </g>
-                    <g class="frog-eye frog-eye-right">
-                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                  </g>
+                  <g class="frog-eye frog-eye-right">
+                    <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
+                    <g class="frog-pupils">
                       <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
                       <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
                     </g>
@@ -665,18 +674,24 @@
               <li>60 GB de espacio libre en disco</li>
               <li>UEFI (Secure Boot desactivado para el USB; activable tras instalar con sbctl) o BIOS</li>
             </ul>
+
+            <nav class="trust-links" aria-label="Enlaces del proyecto">
+              <a href="#github">GitHub</a>
+              <a href="#changelog">Notas de versión</a>
+              <a href="https://discord.gg/FXVdHUrM4X" target="_blank" rel="noopener noreferrer">Discord</a>
+            </nav>
           </div>
 
           <div class="verify-card">
             <h3>Verificación criptográfica</h3>
             <p>Comprueba siempre la suma SHA-256 y la firma GPG antes de grabar la ISO en un USB:</p>
             <div class="cmd-box">
-              <code>sha256sum -c ranitaxos-2026.12.05-x86_64.iso.sha256</code>
-              <button class="copy-btn" type="button" data-copy="sha256sum -c ranitaxos-2026.12.05-x86_64.iso.sha256">Copiar</button>
+              <code>sha256sum -c ranitaxos-2026.12.06-x86_64.iso.sha256</code>
+              <button class="copy-btn" type="button" data-copy="sha256sum -c ranitaxos-2026.12.06-x86_64.iso.sha256">Copiar</button>
             </div>
             <div class="cmd-box">
-              <code>gpg --verify ranitaxos-2026.12.05-x86_64.iso.sig ranitaxos-2026.12.05-x86_64.iso</code>
-              <button class="copy-btn" type="button" data-copy="gpg --verify ranitaxos-2026.12.05-x86_64.iso.sig ranitaxos-2026.12.05-x86_64.iso">Copiar</button>
+              <code>gpg --verify ranitaxos-2026.12.06-x86_64.iso.sig ranitaxos-2026.12.06-x86_64.iso</code>
+              <button class="copy-btn" type="button" data-copy="gpg --verify ranitaxos-2026.12.06-x86_64.iso.sig ranitaxos-2026.12.06-x86_64.iso">Copiar</button>
             </div>
             <p class="verify-note">
               Huella GPG oficial: <code>1BE4 6EA1 2C07 A33A 5EC0 B281 59FA F8BA B29A E01E</code>. La clave pública se publicará junto al enlace definitivo de la imagen.
@@ -710,6 +725,11 @@
         <span>Ranitax<strong>OS</strong> 2.0</span>
       </div>
       <p>Distribución Linux basada en Arch Linux con Hyprland y Quickshell. Sin rastreadores · Software libre.</p>
+      <nav class="footer-links" aria-label="Enlaces oficiales">
+        <a href="#github">GitHub</a>
+        <a href="#changelog">Notas de versión</a>
+        <a href="https://discord.gg/FXVdHUrM4X" target="_blank" rel="noopener noreferrer">Discord</a>
+      </nav>
     </div>
   </footer>
 

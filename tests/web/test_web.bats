@@ -22,6 +22,7 @@ setup() {
 @test "web: todo recurso local que enlaza index.html existe" {
     local r
     while read -r r; do
+        [[ $r == https://* ]] && continue
         [ -f "$W/$r" ] || { echo "falta $r"; return 1; }
     done < <(grep -oE '(src|href|poster)="[^"#][^"]*"' "$W/index.html" | sed -E 's/^[a-z]+="//; s/"$//')
 }
@@ -34,7 +35,8 @@ setup() {
 }
 
 @test "web: sin recursos externos ni rutas locales" {
-    ! grep -nE 'https?://' "$W"/*.html "$W"/*.css "$W"/*.js || false
+    ! grep -nE 'https?://' "$W"/*.css "$W"/*.js || false
+    ! grep -nE 'http://|(src|poster)="https://|<link[^>]*href="https://' "$W/index.html" || false
     ! grep -nE '/mnt/[a-z]/|/home/|[A-Za-z]:\\[A-Za-z]|file://' "$W"/*.html "$W"/*.css "$W"/*.js || false
 }
 
