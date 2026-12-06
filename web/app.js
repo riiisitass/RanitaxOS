@@ -1,4 +1,4 @@
-// RanitaxOS 2.0 — Interacciones seguras y simulador interactivo a 60 fps (CSP estricto).
+// RanitaxOS — Interacciones seguras y simulador interactivo a 60 fps (CSP estricto).
 (function () {
   "use strict";
 
@@ -319,7 +319,7 @@
       dlBtn.setAttribute("rel", "noopener noreferrer");
       dlBtn.removeAttribute("aria-disabled");
       dlBtn.classList.remove("btn-disabled");
-      dlBtn.textContent = "Descargar RanitaxOS 2.0 (.iso)";
+      dlBtn.textContent = "Descargar Ranitax OS (.iso)";
       if (dlStatus) {
         dlStatus.textContent = "Descarga directa verificable con SHA-256 y GPG antes de grabar tu USB.";
       }
