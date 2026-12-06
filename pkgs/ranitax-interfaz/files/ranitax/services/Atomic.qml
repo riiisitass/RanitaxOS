@@ -5,8 +5,8 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Atomic: el tercer shell de Quantum. La forma de Caelestial (barra, dock, isla, paneles) hecha de
-// Cristal Cuántico: cada panel refracta el fondo de pantalla en sus bordes (components/Glass.qml).
+// Atomic: forma de escritorio estilo cristal. La forma de Caelestial (barra, dock, isla, paneles) con
+// refracción del fondo de pantalla en sus bordes (components/Glass.qml).
 // Aquí se preparan las texturas del fondo para el cristal: una chica nítida y otra desenfocada.
 Singleton {
     id: root

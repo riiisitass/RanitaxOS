@@ -3,7 +3,6 @@
 # (~/.local/state/ranitax/apps-pendientes, «id<TAB>nombre» por línea; lo escribe el job ranitaxapps de Calamares).
 # Usa ribbit tienda (Flatpak del sistema; polkit autoriza a wheel). Espera a que haya internet, avisa al empezar y al
 # terminar, y deja en la lista solo lo que falló (se reintenta en el próximo inicio). Lo lanza /etc/xdg/autostart.
-# Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 set -u
 estado="${XDG_STATE_HOME:-$HOME/.local/state}/ranitax"
 lista="$estado/apps-pendientes"

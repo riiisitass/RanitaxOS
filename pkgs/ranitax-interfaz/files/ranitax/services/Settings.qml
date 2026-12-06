@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Ajustes del usuario (~/.config/ranitax/settings.json), compartidos con el
-// Centro Quantum, Personalizar y quantum-theme.
+// Ajustes del usuario (~/.config/ranitax/settings.json), compartidos con
+// Personalizar y ranitax-tema.
 Singleton {
     id: root
 
@@ -151,7 +151,7 @@ Singleton {
     readonly property string frogWall: sysWalls + "/charca.png"
     readonly property var styleWalls: ({
         ranitax: sysWalls + "/charca.png",
-        quantum: sysWalls + "/noche.png",
+        noche: sysWalls + "/noche.png",
         clasico: sysWalls + "/glass.png",
         moderno: sysWalls + "/charca.png",
         muelle: sysWalls + "/charca.png",
@@ -300,7 +300,7 @@ Singleton {
         return out;
     }
 
-    // Pide a quantum-theme que regenere colores y configuraciones.
+    // Pide a ranitax-tema que regenere colores y configuraciones.
     function applyTheme(): void {
         applyTimer.restart();
     }
@@ -330,7 +330,7 @@ Singleton {
         applyTheme();
     }
 
-    // Mezcla varios ajustes de una vez (una sola escritura y un solo quantum-theme).
+    // Mezcla varios ajustes de una vez (una sola escritura y un solo ranitax-tema).
     function setMany(obj: var): void {
         if (!obj || typeof obj !== "object")
             return;
@@ -360,7 +360,7 @@ Singleton {
     }
 
     // RanitaxOS: cambiar de estilo sin abrir Personalizar (terminal, scripts, pruebas):
-    //   qs -c ranitax ipc call style apply quantum     (el nombre del archivo sin el número: 1-quantum.json)
+    //   qs -c ranitax ipc call style apply noche      (el nombre del archivo sin el número: 1-noche.json)
     Process {
         id: styleReader
         property string wanted: ""
@@ -433,6 +433,12 @@ Singleton {
         // con los valores de fábrica para que los cambios externos lleguen al shell.
         onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter(); root.loaded = true; }
         onLoaded: {
+            // nombres viejos (antes de la v1.0): el estilo «quantum» ahora es «noche» y el
+            // pack de sonidos «quantum» ahora es «ranitax»
+            let renamed = false;
+            if (adapter.ui.style === "quantum") { adapter.ui.style = "noche"; renamed = true; }
+            if (adapter.sounds.pack === "quantum") { adapter.sounds.pack = "ranitax"; renamed = true; }
+            if (renamed) writeAdapter();
             root.loaded = true;
             root.rememberWallpaper(adapter.appearance.wallpaper);
         }
@@ -583,7 +589,7 @@ Singleton {
             }
             // Sonidos del sistema
             property JsonObject sounds: JsonObject {
-                property string pack: "quantum"          // quantum | cristal | zen | espacial | minimo | burbujas | piano | synthwave
+                property string pack: "ranitax"          // ranitax | cristal | zen | espacial | minimo | burbujas | piano | synthwave
                 property bool enabled: true
                 property bool startup: true
                 property real volume: 0.6

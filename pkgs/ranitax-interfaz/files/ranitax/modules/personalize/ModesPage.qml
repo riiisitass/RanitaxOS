@@ -4,7 +4,6 @@ import qs.services
 import qs.components
 
 // Modos (como en el celular): una tarjeta por modo con lo que cambia y su botón; los propios se editan aquí.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 ColumnLayout {
     id: page
     spacing: 24

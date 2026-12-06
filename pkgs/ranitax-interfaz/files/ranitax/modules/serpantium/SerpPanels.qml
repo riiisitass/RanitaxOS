@@ -132,7 +132,7 @@ PanelWindow {
                     Repeater { model: 3; Rectangle { required property int index; anchors.centerIn: parent; width: 108 - index * 14; height: width; radius: width / 2; color: "transparent"; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.05) } }
                     ClippingRectangle {
                         anchors.centerIn: parent; width: 64; height: 64; radius: 32; color: Serp.cardHi
-                        RotationAnimation on rotation { running: win.player?.isPlaying ?? false; from: 0; to: 360; duration: 8000; loops: Animation.Infinite }
+                        RotationAnimation on rotation { running: win.shown === "media" && (win.player?.isPlaying ?? false); from: 0; to: 360; duration: 8000; loops: Animation.Infinite }
                         Image { anchors.fill: parent; source: win.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(128, 128) }
                         Icon { anchors.centerIn: parent; visible: !(win.player?.trackArtUrl); text: "music_note"; size: 28; color: Serp.pink }
                     }
@@ -214,7 +214,7 @@ PanelWindow {
         x: (win.width - width) / 2; width: 780; height: 330
         property date shownMonth: new Date()
         onVisibleChanged: if (visible) shownMonth = new Date()
-        SystemClock { id: clk; precision: SystemClock.Seconds }
+        SystemClock { id: clk; precision: SystemClock.Seconds; enabled: win.shown === "clock" }
 
         // calendario
         Column {
@@ -291,7 +291,7 @@ PanelWindow {
             anchors.bottom: parent.bottom; anchors.bottomMargin: 20
             anchors.right: parent.right; anchors.rightMargin: 26
             spacing: 18
-            Component.onCompleted: SysInfo.active = true
+            Binding { target: SysInfo; property: "active"; value: win.shown === "clock" }
             Repeater {
                 model: [{ n: "CPU", v: () => SysInfo.cpu }, { n: "RAM", v: () => SysInfo.ram }, { n: "DISCO", v: () => SysInfo.disk }]
                 Row {
@@ -303,7 +303,8 @@ PanelWindow {
                             id: ring
                             anchors.fill: parent
                             property real v: parent.parent.modelData.v()
-                            onVChanged: requestPaint()
+                            onVChanged: if (win.shown === "clock") requestPaint()
+                            Connections { target: win; function onShownChanged() { if (win.shown === "clock") ring.requestPaint(); } }
                             onPaint: {
                                 const c = getContext("2d"); c.reset(); c.lineWidth = 3; c.lineCap = "round";
                                 c.strokeStyle = Serp.cardHi; c.beginPath(); c.arc(17, 17, 14, 0, 2 * Math.PI); c.stroke();
@@ -420,9 +421,9 @@ PanelWindow {
             }
             Row {
                 width: parent.width; spacing: 8
-                Btn { width: (parent.width - 8) / 2; icon: "tune"; label: "Personalizar"; onClicked: { Serp.panel = ""; Shell.personalizePage("bar"); } }
-                Btn { width: (parent.width - 8) / 2; icon: "blur_on"; label: "Usar Caelestial"; onClicked: Serp.choose("caelestial", false, false) }
-                Btn { width: (parent.width - 8) / 2; icon: "lens_blur"; label: "Usar Atomic"; onClicked: Serp.choose("atomic", false, false) }
+                Btn { width: (parent.width - 16) / 3; icon: "tune"; label: "Personalizar"; onClicked: { Serp.panel = ""; Shell.personalizePage("bar"); } }
+                Btn { width: (parent.width - 16) / 3; icon: "blur_on"; label: "Usar Caelestial"; onClicked: Serp.choose("caelestial", false, false) }
+                Btn { width: (parent.width - 16) / 3; icon: "lens_blur"; label: "Usar Atomic"; onClicked: Serp.choose("atomic", false, false) }
             }
             T {
                 anchors.horizontalCenter: parent.horizontalCenter

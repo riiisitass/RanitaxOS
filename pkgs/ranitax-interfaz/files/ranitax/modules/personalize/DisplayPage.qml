@@ -6,8 +6,7 @@ import qs.services
 import qs.components
 
 // Pantalla: luz nocturna (temperatura de color) y ajustes de imagen (brillo por software,
-// contraste, gamma y saturación). Los aplica quantum-display con la curva de color de la
-// tarjeta de video (gratis en rendimiento); la saturación usa un filtro de Wayfire.
+// contraste, gamma y saturación). Se aplican en vivo con ranitax-tema sobre la salida activa.
 ColumnLayout {
     id: page
 

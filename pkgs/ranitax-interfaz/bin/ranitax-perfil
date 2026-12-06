@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Apps de cada perfil de RanitaxOS (bienvenida y Personalizar → Perfil). Instala solo lo que falta, en una terminal
 # para que se vea el avance; si no falta nada, no abre nada. En la sesión en vivo no instala (se perdería al apagar).
-# Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 # Uso: ranitax-perfil apps work|gaming|full
 set -u
 uso() { echo "Uso: ranitax-perfil apps work|gaming|full" >&2; exit 2; }

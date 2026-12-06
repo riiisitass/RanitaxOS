@@ -6,7 +6,6 @@ import Quickshell.Io
 
 // Luz del teclado (brightnessctl, dispositivos «*::kbd_backlight» de los portátiles, como los ROG con asusd).
 // Si el PC no tiene, `available` queda en false y no se muestra nada. Solo brillo: los colores RGB dependen de la marca.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 Singleton {
     id: root
 

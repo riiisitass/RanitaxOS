@@ -25,7 +25,7 @@ LockCard {
                 property real bob: 0
                 SequentialAnimation on bob {
                     loops: Animation.Infinite
-                    running: Settings.windows.animations !== "none"
+                    running: Weather.ready && Settings.windows.animations !== "none"
                     NumberAnimation { to: -6; duration: 1600; easing.type: Easing.InOutSine }
                     NumberAnimation { to: 0; duration: 1600; easing.type: Easing.InOutSine }
                 }
@@ -41,6 +41,6 @@ LockCard {
         visible: !Weather.ready
         Icon { anchors.horizontalCenter: parent.horizontalCenter; text: "cloud_off"; size: 48; color: Theme.fgMuted }
         Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Sin datos del clima"; color: Theme.fgMuted }
-        Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Conéctate a internet"; font.pixelSize: Theme.textSmall; color: Theme.fgMuted }
+        Txt { anchors.horizontalCenter: parent.horizontalCenter; text: (Settings.lock.city ?? "").trim() ? "Conéctate a internet" : "Elige tu ciudad en Personalizar → Bloqueo"; font.pixelSize: Theme.textSmall; color: Theme.fgMuted }
     }
 }

@@ -14,7 +14,6 @@ Con --raiz solo busca ahí (una carpeta de usuario de Windows copiada a un disco
 dentro de la tuya (Documentos/De Windows, Imágenes/De Windows…) y, si un archivo ya existe, se salta.
 Los favoritos de Chrome, Edge y Brave quedan como HTML en Documentos/De Windows (LibreWolf → Importar).
 Salida de copiar: progreso<TAB>hechos<TAB>total<TAB>texto · fin<TAB>ok|error<TAB>mensaje
-Idea tomada de «Pasar desde Windows» de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 """
 import html
 import json

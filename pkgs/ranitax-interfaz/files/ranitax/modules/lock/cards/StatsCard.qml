@@ -7,8 +7,8 @@ import qs.components
 LockCard {
     id: card
     implicitHeight: 190
-    Component.onCompleted: SysInfo.active = true
-    Component.onDestruction: SysInfo.active = false
+    Component.onCompleted: SysInfo.users++
+    Component.onDestruction: SysInfo.users = Math.max(0, SysInfo.users - 1)
     Row {
         anchors.centerIn: parent
         spacing: 18
@@ -33,7 +33,7 @@ LockCard {
                 // líquido con olas (un cuadrado redondeado gigante que gira), recortado a la forma
                 Item {
                     anchors.fill: parent
-                    layer.enabled: true
+                    layer.enabled: Theme.clipLayers
                     layer.effect: MultiEffect {
                         maskEnabled: true
                         maskSource: shapeMask
@@ -51,7 +51,7 @@ LockCard {
                         opacity: 0.9
                         RotationAnimation on rotation {
                             loops: Animation.Infinite
-                            running: Settings.windows.animations !== "none"
+                            running: card.visible && Settings.windows.animations !== "none"
                             from: 0; to: 360
                             duration: 7000 + blob.index * 1300
                         }
@@ -61,7 +61,7 @@ LockCard {
                     id: shapeMask
                     anchors.fill: parent
                     visible: false
-                    layer.enabled: true
+                    layer.enabled: Theme.clipLayers
                     Rectangle { anchors.fill: parent; radius: width * 0.34; color: "white" }
                 }
                 Column {

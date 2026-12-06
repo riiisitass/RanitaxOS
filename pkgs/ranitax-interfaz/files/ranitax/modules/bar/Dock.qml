@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Barra de tareas abajo, al estilo de Windows 11 con el toque de Quantum:
+// Barra de tareas abajo, limpia y centrada:
 // Inicio y Buscar, apps fijadas y abiertas. Encima se dibujan el nombre de la app
 // al pasar el mouse y el menú del clic derecho (en la misma superficie).
 // Personalizar elige: flotante o pegada, apps centradas o a la izquierda, tamaño,

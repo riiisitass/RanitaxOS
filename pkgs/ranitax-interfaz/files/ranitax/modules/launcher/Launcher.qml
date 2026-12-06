@@ -413,6 +413,12 @@ PanelWindow {
                             text: win.clipMode ? (cell.modelData.isImage ? "Imagen" : cell.modelData.text) : ""
                             maximumLineCount: 1
                         }
+                        IconButton {
+                            visible: win.clipMode
+                            icon: "close"
+                            iconSize: 16
+                            onClicked: Clipboard.remove(cell.modelData)
+                        }
                     }
                 }
 

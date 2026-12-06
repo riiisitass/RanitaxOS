@@ -5,7 +5,7 @@ import qs.services
 import qs.components
 
 // Aviso «Reinicia para terminar de actualizar»: aparece cuando una actualización
-// (quantum-update, Quantum Store, yay o pacman) termina. «Más tarde» lo vuelve a mostrar
+// (ribbit update, Ranitax Store o pacman) termina. «Más tarde» lo vuelve a mostrar
 // a las 2 horas; mientras tanto la barra muestra un botón para reiniciar.
 // Para probar: qs ipc call updates rebootPrompt
 PanelWindow {
@@ -48,7 +48,7 @@ PanelWindow {
         scale: 0.9 + 0.1 * win.k
         clip: true
 
-        // halo, como los paneles de Serpantium / brillo del degradado de Quantum
+        // halo decorativo superior del aviso
         Rectangle {
             width: 520; height: 520; radius: 260; x: card.width - 260; y: -300
             color: win.serp ? Qt.rgba(1, 1, 1, 0.02) : Theme.alpha(Theme.primary, 0.08)

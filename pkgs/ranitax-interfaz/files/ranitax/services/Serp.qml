@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import qs.services
 
-// Serpantium: la segunda forma de Quantum Shell (se elige en la bienvenida o en
+// Serpantium: modo compacto del escritorio (se elige en la bienvenida o en
 // Personalizar → Estilos). Barra de píldoras arriba, paneles que bajan desde ella,
-// letra monoespaciada y tonos rosados. Inspirado en Serpantinum de ilyamiro.
+// letra monoespaciada y paleta adaptada a RanitaxOS.
 Singleton {
     id: root
 

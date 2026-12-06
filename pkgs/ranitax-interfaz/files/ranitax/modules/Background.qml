@@ -133,7 +133,7 @@ Variants {
             id: mask
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: win.revealing && !win.live
             Rectangle {
                 x: parent.width / 2 - win.radius
                 y: parent.height / 2 - win.radius
@@ -152,7 +152,7 @@ Variants {
             maskThresholdMin: 0.5
             maskSpreadAtMin: 0.2
         }
-        // anillo de luz con los colores de Quantum en el borde del círculo
+        // anillo de luz con el acento de RanitaxOS en el borde del círculo
         Rectangle {
             visible: win.revealing && !win.live && win.radius < win.maxRadius - 1
             x: win.width / 2 - win.radius
@@ -172,7 +172,7 @@ Variants {
             LiveWallpaper {
                 parent: win.contentItem
                 anchors.fill: parent
-                running: !win.secondary && !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !(Wm.active?.maximized ?? false)
+                running: !win.secondary && !Shell.gameMode && !Shell.locked && !(Wm.active?.fullscreen ?? false) && !(Wm.active?.maximized ?? false)
                          && Settings.windows.animations !== "none"
             }
         }

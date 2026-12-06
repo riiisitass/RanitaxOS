@@ -42,7 +42,7 @@ Singleton {
                 score = 1;
             else if (name.includes(q))
                 score = 2;
-            else if (normalize(app.genericName).includes(q) || normalize(app.keywords).includes(q))
+            else if (normalize(app.genericName).includes(q) || normalize(app.keywords).includes(q) || normalize(app.id).includes(q))
                 score = 3;
             else if (normalize(app.comment).includes(q) || normalize(app.categories).includes(q))
                 score = 4;

@@ -7,7 +7,6 @@ import qs.components
 // Un widget del escritorio: reloj, clima, notas, uso del PC o batería y Bluetooth. Se arrastra para moverlo (la
 // posición se guarda como fracción de la pantalla al soltarlo) y se quita con la «×» que aparece al pasar el mouse
 // (o con clic derecho). Viven en Settings.appearance.desktopWidgets.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 Rectangle {
     id: w
     required property var data_           // {id, type, x, y, text}
@@ -19,8 +18,8 @@ Rectangle {
     readonly property bool clock: type === "clock"
     width: clock ? 320 : type === "notes" ? 260 : type === "sysmon" ? 272 : 292
     height: clock ? 152 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
-    x: Math.round((data_.x ?? 0.7) * Math.max(1, area.width - width))
-    y: Math.round((data_.y ?? 0.1) * Math.max(1, area.height - height))
+    x: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
+    y: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
     // el reloj va sin fondo (solo la hora grande sobre el fondo de pantalla)
     color: clock ? "transparent" : Theme.alpha(Theme.panelBase, Theme.glassOpacity("panels"))

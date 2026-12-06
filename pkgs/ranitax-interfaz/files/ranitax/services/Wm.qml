@@ -168,7 +168,7 @@ Singleton {
     Timer {
         interval: 1200
         repeat: true
-        running: root.windows.length > 0
+        running: root.windows.length > 0 && !Shell.gameMode && !(root.active?.fullscreen ?? false)
         onTriggered: {
             Hyprland.refreshToplevels();
             Qt.callLater(root._keepReachable);

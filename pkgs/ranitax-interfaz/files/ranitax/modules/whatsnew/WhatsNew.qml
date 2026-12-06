@@ -7,7 +7,6 @@ import qs.components
 
 // Novedades: después de actualizar RanitaxOS, aparece una vez con lo nuevo (Shell.novedades). En una instalación
 // nueva no sale (ya está la bienvenida) ni en la sesión en vivo. Para verla otra vez: qs -c ranitax ipc call shell whatsNew
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 PanelWindow {
     id: win
 

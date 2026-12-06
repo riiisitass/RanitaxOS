@@ -47,7 +47,7 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true;
-            if (!root.dnd || n.urgency === NotificationUrgency.Critical) {
+            if ((!root.dnd && !Shell.gameMode) || n.urgency === NotificationUrgency.Critical) {
                 root.popups = [n, ...root.popups].slice(0, 5);
                 Sounds.play("notification");
             }

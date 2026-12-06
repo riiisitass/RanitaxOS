@@ -6,7 +6,7 @@ import qs.services
 import qs.components
 
 // Mouse y touchpad: velocidad, aceleración, desplazamiento natural, tocar para hacer
-// clic… Van a la sección [input] de wayfire.ini (quantum-theme) y se aplican al instante.
+// clic… Se escriben vía ranitax-tema para Hyprland y se aplican al instante.
 ColumnLayout {
     id: page
 

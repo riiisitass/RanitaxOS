@@ -56,7 +56,7 @@ ColumnLayout {
                             Settings.set("appearance", "desktopWidgets", l.filter(o => o.type !== wr.modelData.type));
                         else
                             Settings.set("appearance", "desktopWidgets", l.concat([{ id: wr.modelData.type + Date.now(), type: wr.modelData.type,
-                                                                                     x: 0.96, y: 0.06 + 0.3 * wr.index, text: "" }]));
+                                                                                     x: 0.96, y: Math.min(0.86, 0.06 + 0.2 * wr.index), text: "" }]));
                     }
                 }
             }

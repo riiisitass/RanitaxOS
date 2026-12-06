@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Colores (Material 3) que escribe quantum-theme, tipografía y medidas comunes.
+// Colores (Material 3) que escribe ranitax-tema, tipografía y medidas comunes.
 Singleton {
     id: root
 
@@ -51,9 +51,8 @@ Singleton {
     readonly property color error: col("error", "#f7768e")
     readonly property color errorFg: col("on_error", "#1a1b26")
 
-    // Degradado de acento (líneas de brillo, barras de progreso, orbes del bloqueo). Antes era el arcoíris de
-    // Quantum (celeste → índigo → violeta); ahora sale de la paleta del estilo: en Ranitax, verde rana →
-    // azul de charca → salvia clara. Los nombres se conservan para no tocar cada módulo.
+    // Degradado de acento (líneas de brillo, barras de progreso, orbes del bloqueo) tomado de la
+    // paleta del estilo: verde rana → azul de charca → salvia clara. Los nombres se conservan.
     readonly property color brandCyan: primary
     readonly property color brandIndigo: col("secondary", "#7aa2f7")
     readonly property color brandViolet: col("primary_fixed", "#b6dcbc")

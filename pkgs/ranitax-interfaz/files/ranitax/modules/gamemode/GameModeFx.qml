@@ -6,7 +6,7 @@ import qs.services
 import qs.components
 
 // Al activar el Modo juego: la pantalla se oscurece un momento, salen anillos con los colores de
-// Quantum desde el centro y aparece «MODO JUEGO» con lo que hace. Dura 2 s y no recibe clics.
+// RanitaxOS desde el centro y aparece «MODO JUEGO» con lo que hace. Dura 2 s y no recibe clics.
 Scope {
     id: root
     property real t: -1                 // 0..1 mientras se muestra
@@ -103,7 +103,7 @@ Scope {
                                 id: chip
                                 anchors.centerIn: parent
                                 spacing: 8
-                                Icon { anchors.verticalCenter: parent.verticalCenter; text: chipBox.modelData[0]; size: 19; fill: 1; color: "#7FE3FF" }
+                                Icon { anchors.verticalCenter: parent.verticalCenter; text: chipBox.modelData[0]; size: 19; fill: 1; color: Theme.brandCyan }
                                 Txt { anchors.verticalCenter: parent.verticalCenter; text: chipBox.modelData[1]; color: "white"; font.weight: Font.DemiBold }
                             }
                         }

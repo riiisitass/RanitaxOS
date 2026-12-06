@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# ranitax-wm: porte de quantum-wf (IPC de Wayfire) a Hyprland. Se prueba con un hyprctl falso.
+# ranitax-wm: manejador de ventanas e IPC para Hyprland. Se prueba con un hyprctl falso.
 
 setup() {
     WM="$BATS_TEST_DIRNAME/../../pkgs/ranitax-interfaz/bin/ranitax-wm"

@@ -16,7 +16,7 @@ LockCard {
         source: card.player?.trackArtUrl ?? ""
         fillMode: Image.PreserveAspectCrop
         opacity: 0.45
-        layer.enabled: true
+        layer.enabled: visible && Theme.clipLayers
         layer.effect: MultiEffect { blurEnabled: true; blur: 0.6; blurMax: 32 }
     }
     Column {
@@ -41,7 +41,7 @@ LockCard {
                     height: 6
                     SequentialAnimation on height {
                         loops: Animation.Infinite
-                        running: card.player?.isPlaying ?? false
+                        running: card.visible && (card.player?.isPlaying ?? false)
                         NumberAnimation { to: 8 + (index * 7 % 13); duration: 260 + index * 70; easing.type: Easing.InOutSine }
                         NumberAnimation { to: 4; duration: 300 + index * 50; easing.type: Easing.InOutSine }
                     }

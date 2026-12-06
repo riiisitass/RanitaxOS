@@ -7,7 +7,7 @@ import qs.services
 import qs.components
 
 // Indicador de volumen y brillo al cambiarlos: una píldora que sube desde abajo
-// con rebote, barra con el degradado de Quantum y el ícono que «salta» con cada cambio.
+// con rebote, barra con el degradado de RanitaxOS y el ícono que «salta» con cada cambio.
 PanelWindow {
     id: win
 
