@@ -1,4 +1,4 @@
-// RanitaxOS — Interacciones seguras y simulador interactivo a 60 fps (CSP estricto).
+// RanitaxOS — Interacciones seguras, simulador y visor 1080p (CSP estricto).
 (function () {
   "use strict";
 
@@ -27,20 +27,49 @@
     updateScroll();
   }
 
-  // Menú móvil
+  // Menú móvil y cierre con Escape
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.getElementById("nav-links");
+  const closeNav = (restoreFocus) => {
+    if (!nav || !toggle || !nav.classList.contains("open")) return;
+    nav.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    if (restoreFocus) toggle.focus();
+  };
   if (toggle && nav) {
     toggle.addEventListener("click", () => {
       const open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", String(open));
     });
     nav.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        nav.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", () => closeNav(false));
     });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && nav.classList.contains("open")) {
+        closeNav(true);
+      }
+    });
+  }
+
+  // Scroll-spy de navegación
+  const spyIds = ["simulador", "caracteristicas", "instalar", "descarga"];
+  const navLinks = nav ? Array.from(nav.querySelectorAll("a[href^='#']")) : [];
+  if (navLinks.length && "IntersectionObserver" in window) {
+    const spyTargets = spyIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (spyTargets.length) {
+      const spyObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const activeHref = "#" + entry.target.id;
+          navLinks.forEach((link) => {
+            link.classList.toggle("is-active", link.getAttribute("href") === activeHref);
+          });
+        });
+      }, { rootMargin: "-30% 0px -55% 0px", threshold: 0.05 });
+      spyTargets.forEach((sec) => spyObs.observe(sec));
+    }
   }
 
   // Aparición progresiva al hacer scroll
@@ -91,7 +120,7 @@
     }, { passive: true });
   }
 
-  // Estrellitas + ondas + guiño de la ranita (solo clases CSS sobre nodos pre-escritos)
+  // Ondas y guiño de la ranita solo al hacer clic
   function triggerBurst(host) {
     if (prefersReducedMotion() || !host) return;
     host.classList.remove("is-bursting");
@@ -99,45 +128,120 @@
       host.classList.add("is-bursting");
     });
     window.clearTimeout(host._burstTimer);
-    host._burstTimer = window.setTimeout(() => host.classList.remove("is-bursting"), 980);
+    host._burstTimer = window.setTimeout(() => host.classList.remove("is-bursting"), 940);
   }
 
   function triggerWink(container) {
     if (prefersReducedMotion() || !container) return;
     container.classList.add("is-winking");
     window.clearTimeout(container._winkTimer);
-    container._winkTimer = window.setTimeout(() => container.classList.remove("is-winking"), 560);
+    container._winkTimer = window.setTimeout(() => container.classList.remove("is-winking"), 520);
   }
 
   document.querySelectorAll("[data-spark-trigger]").forEach((trigger) => {
     const host = trigger.closest("[data-spark-host]");
     const winkSelector = trigger.getAttribute("data-wink-target");
     const winkTarget = winkSelector ? document.querySelector(winkSelector) : host;
-    let lastHover = 0;
 
-    const fire = () => {
+    trigger.addEventListener("click", () => {
       triggerBurst(host);
       if (winkTarget && winkTarget !== host) {
         const med = winkTarget.querySelector(".frog-medallion");
         if (med) triggerBurst(med);
       }
       triggerWink(winkTarget);
-    };
-
-    trigger.addEventListener("mouseenter", () => {
-      const now = Date.now();
-      if (now - lastHover > 550) {
-        lastHover = now;
-        fire();
-      }
     });
-
-    trigger.addEventListener("click", fire);
   });
 
-  // Simulador interactivo a 60 fps (#simulador)
+  // Lightbox unificado de capturas 1080p reales
+  const GALLERY = [
+    { src: "assets/escritorio.jpg", alt: "Escritorio real de RanitaxOS con barra superior, isla y dock", cap: "Escritorio real de RanitaxOS con barra superior, isla y dock" },
+    { src: "assets/menu.jpg", alt: "Menú superior izquierdo Ranitax", cap: "Menú Ranitax superior izquierdo con Modo Juego, Salud y utilidades" },
+    { src: "assets/centro.jpg", alt: "Centro de control de RanitaxOS", cap: "Centro de control 3×3 con Modos, Fondos, energía y panel Hardware" },
+    { src: "assets/estilos.jpg", alt: "Estilos y formas de escritorio en Personalizar", cap: "Personalizar con 14 secciones, formas de escritorio y estilos propios" },
+    { src: "assets/decoracion.jpg", alt: "Opciones de decoración de ventanas en RanitaxOS", cap: "Ventanas en Personalizar: 4 presets, vista previa y Ctrl + Z para deshacer" },
+    { src: "assets/tienda.jpg", alt: "Ventana de Ranitax Store en español", cap: "Ranitax Store nativa en español con ~3 480 aplicaciones" },
+    { src: "assets/sesion.jpg", alt: "Menú de sesión de RanitaxOS", cap: "Menú de sesión flotante con reloj, accesos rápidos y la ranita" },
+    { src: "assets/instalador.jpg", alt: "Instalador Calamares de RanitaxOS", cap: "Instalador Calamares de 10 pasos con barra lateral QML propia" }
+  ];
+
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lb-img");
+  const lbCap = document.getElementById("lb-caption");
+  const lbCounter = document.getElementById("lb-counter");
+  const lbClose = lb ? lb.querySelector(".lb-close") : null;
+  const lbPrev = lb ? lb.querySelector(".lb-prev") : null;
+  const lbNext = lb ? lb.querySelector(".lb-next") : null;
+  let current = -1;
+  let lastTrigger = null;
+
+  function showShot(idx, trigger) {
+    if (!lb || !lbImg || !GALLERY.length) return;
+    const wasHidden = lb.hidden;
+    if (trigger) lastTrigger = trigger;
+    current = (idx + GALLERY.length) % GALLERY.length;
+    const item = GALLERY[current];
+    lbImg.src = item.src;
+    lbImg.alt = item.alt;
+    if (lbCap) lbCap.textContent = item.cap;
+    if (lbCounter) lbCounter.textContent = (current + 1) + " / " + GALLERY.length;
+    lb.hidden = false;
+    document.body.classList.add("lb-open");
+    if (wasHidden && lbClose) lbClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    document.body.classList.remove("lb-open");
+    current = -1;
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus();
+    }
+    lastTrigger = null;
+  }
+
+  document.querySelectorAll("[data-lb-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number.parseInt(btn.getAttribute("data-lb-open") || "0", 10);
+      showShot(Number.isFinite(idx) ? idx : 0, btn);
+    });
+  });
+
+  if (lbClose) lbClose.addEventListener("click", closeLightbox);
+  if (lbPrev) lbPrev.addEventListener("click", () => showShot(current - 1));
+  if (lbNext) lbNext.addEventListener("click", () => showShot(current + 1));
+  if (lb) {
+    lb.addEventListener("click", (ev) => {
+      if (ev.target === lb) closeLightbox();
+    });
+    let touchStartX = 0;
+    let touchStartY = 0;
+    lb.addEventListener("touchstart", (ev) => {
+      if (ev.changedTouches.length !== 1) return;
+      touchStartX = ev.changedTouches[0].clientX;
+      touchStartY = ev.changedTouches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener("touchend", (ev) => {
+      if (lb.hidden || ev.changedTouches.length !== 1) return;
+      const dx = ev.changedTouches[0].clientX - touchStartX;
+      const dy = ev.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        showShot(dx < 0 ? current + 1 : current - 1);
+      }
+    }, { passive: true });
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (!lb || lb.hidden) return;
+    if (ev.key === "Escape") closeLightbox();
+    else if (ev.key === "ArrowLeft") showShot(current - 1);
+    else if (ev.key === "ArrowRight") showShot(current + 1);
+  });
+
+  // Simulador interactivo (#simulador)
   const simSection = document.getElementById("simulador");
   const simStage = document.getElementById("sim-stage");
+  const simTabs = document.querySelector(".sim-tabs");
   const simBtns = Array.from(document.querySelectorAll("[data-sim-scene]"));
   const simPauseBtn = document.querySelector("[data-sim-pausa]");
   const simCaption = document.getElementById("sim-caption");
@@ -145,6 +249,15 @@
   const simGameLbl = document.getElementById("sim-gamemode-label");
   const simPersSwitch = document.getElementById("sim-pers-switch");
   const simPersBtns = Array.from(document.querySelectorAll("[data-pers-btn]"));
+  const simZoomBtn = document.getElementById("sim-zoom-btn");
+
+  const SCENE_TO_GALLERY = {
+    menu: 1,
+    centro: 2,
+    tienda: 5,
+    sesion: 6,
+    instalador: 7
+  };
 
   if (simStage && simBtns.length) {
     const scenes = simBtns.map((b) => b.getAttribute("data-sim-scene"));
@@ -170,6 +283,9 @@
       if (simPersSwitch) {
         simPersSwitch.hidden = currentName !== "personalizar";
       }
+      if (simZoomBtn) {
+        simZoomBtn.hidden = currentName === "splash";
+      }
     }
 
     function updatePauseLabel() {
@@ -187,7 +303,9 @@
 
     function syncCycle() {
       stopCycle();
-      if (userPaused || !inView || document.hidden || prefersReducedMotion()) return;
+      const paused = userPaused || !inView || document.hidden || prefersReducedMotion();
+      simStage.setAttribute("data-paused", String(paused));
+      if (paused) return;
       simTimer = window.setInterval(() => {
         setScene(scenes[(sceneIdx + 1) % scenes.length]);
       }, 4500);
@@ -199,6 +317,21 @@
         syncCycle();
       });
     });
+
+    if (simTabs) {
+      simTabs.addEventListener("keydown", (ev) => {
+        if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+        const activeEl = document.activeElement;
+        const pos = simBtns.indexOf(activeEl);
+        if (pos < 0) return;
+        ev.preventDefault();
+        const delta = ev.key === "ArrowRight" ? 1 : -1;
+        const nextIdx = (pos + delta + simBtns.length) % simBtns.length;
+        simBtns[nextIdx].focus();
+        setScene(scenes[nextIdx]);
+        syncCycle();
+      });
+    }
 
     document.querySelectorAll("[data-sim-jump]").forEach((el) => {
       el.addEventListener("click", () => {
@@ -241,6 +374,20 @@
       });
     });
 
+    if (simZoomBtn) {
+      simZoomBtn.addEventListener("click", () => {
+        const escena = simStage.getAttribute("data-escena") || "";
+        if (escena === "personalizar") {
+          const vista = simStage.getAttribute("data-pers-vista") || "estilos";
+          showShot(vista === "decoracion" ? 4 : 3, simZoomBtn);
+          return;
+        }
+        if (Object.prototype.hasOwnProperty.call(SCENE_TO_GALLERY, escena)) {
+          showShot(SCENE_TO_GALLERY[escena], simZoomBtn);
+        }
+      });
+    }
+
     if (simSection && "IntersectionObserver" in window) {
       const simObs = new IntersectionObserver((entries) => {
         inView = entries.some((e) => e.isIntersecting);
@@ -255,47 +402,6 @@
     document.addEventListener("visibilitychange", syncCycle);
     setScene(prefersReducedMotion() ? "menu" : "splash");
   }
-
-  // Showcase interactivo (#nuevo)
-  const tabs = Array.from(document.querySelectorAll("[data-showcase] .tab-btn"));
-  const sImg = document.getElementById("showcase-img");
-  const sBadge = document.getElementById("showcase-badge");
-  const sTitle = document.getElementById("showcase-title");
-  const sDesc = document.getElementById("showcase-desc");
-  const sP1 = document.getElementById("showcase-p1");
-  const sP2 = document.getElementById("showcase-p2");
-  const sP3 = document.getElementById("showcase-p3");
-
-  function selectTab(btn) {
-    tabs.forEach((t) => {
-      const active = t === btn;
-      t.classList.toggle("is-active", active);
-      t.setAttribute("aria-selected", String(active));
-    });
-    const nextSrc = btn.getAttribute("data-tab-img") || "";
-    const nextAlt = btn.getAttribute("data-tab-alt") || "";
-    if (sImg && nextSrc) {
-      if (prefersReducedMotion()) {
-        sImg.src = nextSrc;
-        sImg.alt = nextAlt;
-      } else {
-        sImg.classList.add("is-swapping");
-        window.setTimeout(() => {
-          sImg.src = nextSrc;
-          sImg.alt = nextAlt;
-          sImg.classList.remove("is-swapping");
-        }, 120);
-      }
-    }
-    if (sBadge) sBadge.textContent = btn.getAttribute("data-tab-badge") || "";
-    if (sTitle) sTitle.textContent = btn.getAttribute("data-tab-title") || "";
-    if (sDesc) sDesc.textContent = btn.getAttribute("data-tab-desc") || "";
-    if (sP1) sP1.textContent = btn.getAttribute("data-tab-p1") || "";
-    if (sP2) sP2.textContent = btn.getAttribute("data-tab-p2") || "";
-    if (sP3) sP3.textContent = btn.getAttribute("data-tab-p3") || "";
-  }
-
-  tabs.forEach((btn) => btn.addEventListener("click", () => selectTab(btn)));
 
   // Validación estricta del enlace único de descarga (solo protocolo https:)
   const box = document.getElementById("download-box");
@@ -319,7 +425,7 @@
       dlBtn.setAttribute("rel", "noopener noreferrer");
       dlBtn.removeAttribute("aria-disabled");
       dlBtn.classList.remove("btn-disabled");
-      dlBtn.textContent = "Descargar Ranitax OS (.iso)";
+      dlBtn.textContent = "Descargar RanitaxOS (.iso)";
       if (dlStatus) {
         dlStatus.textContent = "Descarga directa verificable con SHA-256 y GPG antes de grabar tu USB.";
       }
@@ -348,74 +454,5 @@
         button.classList.remove("is-copied");
       }, 1600);
     });
-  });
-
-  // Lightbox de capturas (bloqueo de scroll, foco accesible y swipe táctil)
-  const shots = Array.from(document.querySelectorAll("[data-gallery] .shot"));
-  const lb = document.getElementById("lightbox");
-  const lbImg = document.getElementById("lb-img");
-  const lbCap = document.getElementById("lb-caption");
-  const lbCounter = document.getElementById("lb-counter");
-  const lbClose = lb ? lb.querySelector(".lb-close") : null;
-  const lbPrev = lb ? lb.querySelector(".lb-prev") : null;
-  const lbNext = lb ? lb.querySelector(".lb-next") : null;
-  let current = -1;
-  let lastTrigger = null;
-
-  function showShot(idx, trigger) {
-    if (!lb || !lbImg || !shots.length) return;
-    const wasHidden = lb.hidden;
-    if (trigger) lastTrigger = trigger;
-    current = (idx + shots.length) % shots.length;
-    const item = shots[current];
-    lbImg.src = item.getAttribute("data-full") || "";
-    lbImg.alt = item.querySelector("img")?.alt || "";
-    if (lbCap) lbCap.textContent = item.getAttribute("data-caption") || "";
-    if (lbCounter) lbCounter.textContent = (current + 1) + " / " + shots.length;
-    lb.hidden = false;
-    document.body.classList.add("lb-open");
-    if (wasHidden && lbClose) lbClose.focus();
-  }
-
-  function closeLightbox() {
-    if (!lb || lb.hidden) return;
-    lb.hidden = true;
-    document.body.classList.remove("lb-open");
-    current = -1;
-    if (lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
-    }
-    lastTrigger = null;
-  }
-
-  shots.forEach((shot, i) => shot.addEventListener("click", () => showShot(i, shot)));
-  if (lbClose) lbClose.addEventListener("click", closeLightbox);
-  if (lbPrev) lbPrev.addEventListener("click", () => showShot(current - 1));
-  if (lbNext) lbNext.addEventListener("click", () => showShot(current + 1));
-  if (lb) {
-    lb.addEventListener("click", (ev) => {
-      if (ev.target === lb) closeLightbox();
-    });
-    let touchStartX = 0;
-    let touchStartY = 0;
-    lb.addEventListener("touchstart", (ev) => {
-      if (ev.changedTouches.length !== 1) return;
-      touchStartX = ev.changedTouches[0].clientX;
-      touchStartY = ev.changedTouches[0].clientY;
-    }, { passive: true });
-    lb.addEventListener("touchend", (ev) => {
-      if (lb.hidden || ev.changedTouches.length !== 1) return;
-      const dx = ev.changedTouches[0].clientX - touchStartX;
-      const dy = ev.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        showShot(dx < 0 ? current + 1 : current - 1);
-      }
-    }, { passive: true });
-  }
-  document.addEventListener("keydown", (ev) => {
-    if (!lb || lb.hidden) return;
-    if (ev.key === "Escape") closeLightbox();
-    else if (ev.key === "ArrowLeft") showShot(current - 1);
-    else if (ev.key === "ArrowRight") showShot(current + 1);
   });
 })();
