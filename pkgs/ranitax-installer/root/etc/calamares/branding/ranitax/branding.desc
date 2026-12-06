@@ -13,8 +13,8 @@ navigation: widget
 strings:
     productName:         "RanitaxOS"
     shortProductName:    "RanitaxOS"
-    version:             "2.0"
-    shortVersion:        "2.0"
+    version:             "1.0"
+    shortVersion:        "1.0"
     versionedName:       "RanitaxOS"
     shortVersionedName:  "RanitaxOS"
     bootloaderEntryName: "RanitaxOS"
