@@ -28,3 +28,5 @@ application/x-rar=org.gnome.FileRoller.desktop
 application/x-tar=org.gnome.FileRoller.desktop
 application/x-compressed-tar=org.gnome.FileRoller.desktop
 application/x-zstd-compressed-tar=org.gnome.FileRoller.desktop
+application/vnd.appimage=ranitax-appimage.desktop
+application/x-iso9660-appimage=ranitax-appimage.desktop
