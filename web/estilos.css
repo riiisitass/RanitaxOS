@@ -1,4 +1,4 @@
-/* RanitaxOS 2.0 — Hoja de estilos flagship (100 % paleta oficial, palette-check.py --css). */
+/* RanitaxOS — Hoja de estilos flagship (100 % paleta oficial, palette-check.py --css). */
 
 :root {
   --bg: #1a1b26;
@@ -973,7 +973,7 @@ kbd {
   opacity: 1;
 }
 
-/* Escena 5: Ribbit Store real */
+/* Escena 5: Ranitax Store real */
 .sim-layer-tienda {
   z-index: 10;
   transform-origin: 56% 92%;
@@ -1005,7 +1005,7 @@ kbd {
   transform: scale(1);
 }
 
-/* Escena 7: Instalador Calamares 2.0 real */
+/* Escena 7: Instalador Calamares real */
 .sim-layer-instalador {
   z-index: 10;
   transform-origin: 50% 50%;
