@@ -77,7 +77,7 @@ Item {
                     Text {
                         id: verTxt
                         anchors.centerIn: parent
-                        text: "Versión 2.0"
+                        text: "Versión 1.0"
                         color: "#84b98e"
                         font.pixelSize: 11
                         font.bold: true
