@@ -139,3 +139,9 @@ setup() {
     grep -qx '\[Unit\]' "$f"
     grep -qx 'ConditionPathExists=!/run/archiso' "$f"
 }
+
+@test "systemd-loop@ no adjunta el DVD de la sesión en vivo (systemd 262 lo deja en systemctl --failed)" {
+    f=$R/usr/lib/systemd/system/systemd-loop@.service.d/10-ranitax-vivo.conf
+    grep -qx '\[Unit\]' "$f"
+    grep -qx 'ConditionPathExists=!/run/archiso' "$f"
+}
