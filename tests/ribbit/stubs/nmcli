@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+# nmcli -t networking connectivity check → full | none | limited | portal
+echo "${STUB_NMCLI:-full}"

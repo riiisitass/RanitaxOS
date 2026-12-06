@@ -171,3 +171,25 @@ fila() { grep -P "^app\t[a-z]+\t$1\t" <<<"$output"; }
 }
 
 line_calls() { grep -nF -- "$1" "$CALLS" | head -1 | cut -d: -f1; }
+
+@test "instalar sin internet: dice «Sin conexión a internet» (no «no está en los repositorios») y no instala" {
+    export STUB_NET=fail STUB_SI="steam=1.0-1"
+    run "$RIBBIT" tienda instalar repo steam --progreso
+    [ "$status" -eq 1 ]
+    [[ ${lines[-1]} == $'fin\terr\tSin conexión a internet — Conéctate a una red para buscar o instalar aplicaciones.' ]]
+    ! called "pacman -S" || false
+    run "$RIBBIT" tienda instalar flatpak com.spotify.Client --progreso
+    [ "$status" -eq 1 ]
+    [[ ${lines[-1]} == *"Sin conexión a internet"* ]]
+    ! called "flatpak install" || false
+}
+
+@test "instalar con NetworkManager sin conectividad (nmcli: none): aviso inmediato" {
+    export STUB_NMCLI=none
+    run "$RIBBIT" tienda instalar flatpak com.spotify.Client --progreso
+    [ "$status" -eq 1 ]
+    [[ ${lines[-1]} == *"Sin conexión a internet"* ]]
+    ! called "curl" || false
+    ! called "flatpak install" || false
+}
+

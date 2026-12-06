@@ -134,7 +134,7 @@ setup() { setup_ribbit; }
     export STUB_NET=fail
     run "$RIBBIT" update --progreso
     [ "$status" -eq 1 ]
-    [ "${lines[-1]}" = $'fin\terr\tNo hay internet.' ]
+    [ "${lines[-1]}" = $'fin\terr\tNo hay internet. Conéctate a una red para buscar actualizaciones.' ]
 }
 
 @test "--progreso: la salida de pacman sale como «log»" {
@@ -150,4 +150,28 @@ setup() { setup_ribbit; }
     ! called "snapper" || false
     called "pacman -Su --noconfirm"
     [[ $output == *"Sesión en vivo: sin instantánea."* ]]
+}
+
+@test "pacman -Sy colgado (red que no responde): se corta solo y lo dice, sin instantánea" {
+    export STUB_SY_SLEEP=20 RIBBIT_SYNC_TIMEOUT=1
+    run timeout 30 "$RIBBIT" update --progreso
+    [ "$status" -eq 1 ]
+    [[ ${lines[-1]} == $'fin\terr\t'*"no respondieron a tiempo"* ]]
+    ! called "snapper" || false
+    ! called "pacman -Su" || false
+}
+
+@test "--progreso: si la interfaz cancela (muere el sh que lanzó pkexec), ribbit termina y corta pacman" {
+    export STUB_SY_SLEEP=60 RIBBIT_SYNC_TIMEOUT=120
+    bash -c '"$1" update --progreso >/dev/null 2>&1 & wait' _ "$RIBBIT" 3>&- &
+    local padre=$!
+    for _ in $(seq 50); do [[ -s $CALLS.sy.pid ]] && break; sleep 0.1; done
+    [ -s "$CALLS.sy.pid" ]
+    local pac
+    pac=$(cat "$CALLS.sy.pid")
+    kill -0 "$pac"
+    kill "$padre"
+    for _ in $(seq 60); do kill -0 "$pac" 2>/dev/null || break; sleep 0.1; done
+    ! kill -0 "$pac" 2>/dev/null || false
+    ! called "pacman -Su" || false
 }

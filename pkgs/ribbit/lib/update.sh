@@ -27,6 +27,34 @@ _update_from_conf() {
     echo "$conf"
 }
 
+# Con --progreso la interfaz puede cancelar: lanza «pkexec ribbit» desde un sh propio y, para cancelar, mata ese sh
+# (no puede matar a ribbit, que corre como root). Al morir ese padre, ribbit termina con todos sus hijos (pacman incluido:
+# con SIGTERM pacman suelta su db.lck solo).
+_update_matar_arbol() {     # <pid> <pid que se salta (el vigilante)>
+    local hijo
+    for hijo in $(ps -o pid= --ppid "$1" 2>/dev/null); do
+        [[ $hijo == "$2" ]] || _update_matar_arbol "$hijo" "$2"
+    done
+    kill -TERM "$1" 2>/dev/null
+}
+_update_vigilar_padre() {
+    local padre=$PPID yo=$BASHPID
+    [[ $padre -gt 1 ]] || return 0
+    (
+        while kill -0 "$yo" 2>/dev/null; do
+            if ! kill -0 "$padre" 2>/dev/null; then
+                _update_matar_arbol "$yo" "$BASHPID"
+                break
+            fi
+            sleep 1
+        done
+    ) </dev/null >/dev/null 2>&1 &
+    disown 2>/dev/null || true
+}
+
+# Tiempo máximo para leer la lista de paquetes (pacman -Sy): con una red que no responde nunca se queda colgado.
+RIBBIT_SYNC_TIMEOUT=${RIBBIT_SYNC_TIMEOUT:-120}
+
 cmd_update() {
     local from=''
     while (($#)); do
@@ -49,14 +77,21 @@ cmd_update() {
         [[ -f $from/ranitax.db.sig ]] || ribbit_paso_die "El repositorio de $from no está firmado: no se usa."
         PACCONF=(--config "$(_update_from_conf "$from")")
     elif ! ribbit_has_network; then
-        ribbit_paso_die "No hay internet."
+        ribbit_paso_die "No hay internet. Conéctate a una red para buscar actualizaciones."
     fi
+    ((RIBBIT_PROGRESO)) && _update_vigilar_padre
 
     local lck="$RIBBIT_ROOT/var/lib/pacman/db.lck"
     [[ -e $lck ]] && ribbit_paso_die "Pacman está ocupado: existe $lck. Si no hay otra actualización en curso, bórralo."
 
     ribbit_paso buscar "Buscando actualizaciones…"
-    ribbit_run pacman "${PACCONF[@]}" -Sy || ribbit_paso_die "No se pudo leer la lista de paquetes."
+    local rc=0
+    ribbit_run timeout -k 10 "$RIBBIT_SYNC_TIMEOUT" pacman "${PACCONF[@]}" -Sy || rc=$?
+    if ((rc == 124 || rc == 137)); then
+        ribbit_paso_die "Los servidores no respondieron a tiempo. Revisa tu conexión a internet e inténtalo de nuevo."
+    elif ((rc != 0)); then
+        ribbit_paso_die "No se pudo leer la lista de paquetes."
+    fi
     _update_check_nvidia
 
     if ribbit_is_live; then

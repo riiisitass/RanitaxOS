@@ -4,7 +4,8 @@ echo "$(basename "$0") $*" >> "$CALLS"
 args=()
 while (($#)); do case $1 in --config) shift 2 ;; *) args+=("$1"); shift ;; esac; done
 case "${args[0]}" in
-    -Sy) [[ -n ${STUB_SY_OUT:-} ]] && echo "$STUB_SY_OUT"; exit "${STUB_SY_RC:-0}" ;;
+    -Sy) echo "$$" > "$CALLS.sy.pid"; [[ -n ${STUB_SY_SLEEP:-} ]] && sleep "$STUB_SY_SLEEP"
+         [[ -n ${STUB_SY_OUT:-} ]] && echo "$STUB_SY_OUT"; exit "${STUB_SY_RC:-0}" ;;
     -Qu)  # STUB_QU: líneas "pkg vieja -> nueva" separadas por ';'
         [[ -n ${STUB_QU:-} ]] || exit 1
         tr ';' '\n' <<<"$STUB_QU"; exit 0 ;;
