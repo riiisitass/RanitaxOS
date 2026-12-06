@@ -149,9 +149,9 @@ PanelWindow {
         { id: "ranitax", name: "Ranitax", tag: "Recomendado",
           desc: "El de la casa: verde rana, esquinas redondas y la charca de fondo.",
           style: "ranitax", values: Settings.ranitaxStyle },
-        { id: "quantum", name: "Noche", tag: "",
+        { id: "noche", name: "Noche", tag: "",
           desc: "Barra flotante, dock y los colores de tu fondo.",
-          style: "quantum", values: { appearance: { dynamicColors: true, wallpaper: Settings.neutralWall } } },
+          style: "noche", values: { appearance: { dynamicColors: true, wallpaper: Settings.neutralWall } } },
         { id: "macos", name: "macOS", tag: "",
           desc: "Barra arriba y un dock centrado, limpio y elegante.",
           style: "muelle", values: { layout: { style: "split", topBar: { floating: false, showApp: true } },
@@ -359,7 +359,7 @@ PanelWindow {
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(480, 270)
             asynchronous: true
-            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ quantum: "/thumbs/noche", macos: "/thumbs/glass",
+            source: "file://" + (mini.kind === "ranitax" ? win.frog : win.wallDir + ({ noche: "/thumbs/noche", macos: "/thumbs/glass",
                                                                                    minimal: "/thumbs/minimal", windows: "/thumbs/glass" })[mini.kind] + ".jpg")
         }
         Rectangle { anchors.fill: parent; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.35) : "transparent" }
@@ -389,7 +389,7 @@ PanelWindow {
             }
         }
         Rectangle {   // barra superior
-            visible: mini.kind === "ranitax" || mini.kind === "quantum" || mini.kind === "macos" || mini.kind === "minimal"
+            visible: mini.kind === "ranitax" || mini.kind === "noche" || mini.kind === "macos" || mini.kind === "minimal"
             width: parent.width; height: 14; color: mini.kind === "minimal" ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(0.06, 0.06, 0.08, mini.kind === "macos" ? 0.55 : 0.7)
             Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 6; radius: 3; color: mini.kind === "minimal" ? Theme.outline : Theme.alpha(Theme.fg, 0.5) }
             Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 6; radius: 3; color: mini.kind === "minimal" ? Theme.outline : Theme.alpha(Theme.fg, 0.5) }
@@ -405,8 +405,8 @@ PanelWindow {
             }
             Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 8; radius: 4; color: Theme.alpha(Theme.fg, 0.45) }
         }
-        Rectangle {   // Quantum y macOS: barra flotante centrada (Minimal: escondida)
-            visible: mini.kind === "ranitax" || mini.kind === "quantum" || mini.kind === "macos"
+        Rectangle {   // Noche y macOS: barra flotante centrada (Minimal: escondida)
+            visible: mini.kind === "ranitax" || mini.kind === "noche" || mini.kind === "macos"
             anchors.bottom: parent.bottom; anchors.bottomMargin: 6; anchors.horizontalCenter: parent.horizontalCenter
             width: dockRow.width + 14; height: mini.kind === "macos" ? 28 : 24; radius: 9
             color: Qt.rgba(0.12, 0.1, 0.15, mini.kind === "macos" ? 0.55 : 0.85)

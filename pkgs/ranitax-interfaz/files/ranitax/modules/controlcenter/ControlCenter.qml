@@ -433,9 +433,11 @@ PanelWindow {
                     property string gpuMode: ""
                     property string fanMode: ""
                     property int batLimit: 0
-                    // qué hay en este equipo: ventilador ASUS (asusctl + DMI de ASUS) y gráfica dual (supergfxctl)
+                    // qué hay en este equipo: ventilador ASUS (asusctl + DMI de ASUS), gráfica dual (supergfxctl) y batería
                     property bool asus: false
                     property bool dualGpu: false
+                    readonly property bool hasBattery: UPower.displayDevice?.isLaptopBattery ?? false
+                    visible: dualGpu || asus || hasBattery
                     Process {
                         running: true
                         command: ["sh", "-c", "grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null && command -v asusctl >/dev/null && echo asus; "
@@ -562,8 +564,9 @@ PanelWindow {
                                 }
                             }
 
-                            // Límite de batería
+                            // Límite de batería (solo en portátiles con batería)
                             RowLayout {
+                                visible: hwCard.hasBattery
                                 Layout.fillWidth: true
                                 spacing: 6
                                 Txt { text: "Batería"; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; Layout.preferredWidth: 68 }

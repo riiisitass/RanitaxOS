@@ -105,8 +105,13 @@ Scope {
                 ["bloqueo tarjetas privacidad clima ciudad", "lock", "Pantalla de bloqueo"], ["sonidos volumen inicio", "sounds", "Sonidos"],
                 ["monitor monitores pantalla principal luz nocturna brillo contraste gamma saturación", "display", "Monitores y pantalla"],
                 ["teclado distribución latinoamericano españa arroba eñe mouse ratón touchpad velocidad rueda zurdo puntero cursor", "input", "Teclado, mouse y touchpad"],
-                ["salud sistema doctor ribbit snapper snapshots instantáneas rollback restaurar", "health", "Salud del sistema y Snapper"],
-                ["estilo estilos shell serpantium atomic caelestial compartir exportar", "styles", "Estilos y forma del shell"]
+                ["salud sistema doctor ribbit snapper snapshots instantáneas rollback restaurar secure boot", "health", "Salud del sistema y Snapper"],
+                ["estilo estilos shell serpantium atomic caelestial compartir exportar", "styles", "Estilos y forma del shell"],
+                ["perfil perfiles trabajo estudio gaming completo", "profile", "Perfil de uso"],
+                ["menu menú inicio esquina pantalla completa apps ocultas", "launcher", "Menú Inicio"],
+                ["modo modos relajación concentración noche", "modes", "Modos rápidos"],
+                ["windows migrar pasar archivos favoritos ntfs", "migrate", "Pasar desde Windows"],
+                ["widgets widget reloj clima notas bateria", "desktop", "Widgets del escritorio"]
             ]
             readonly property var results: {
                 const q = search.text.trim().toLowerCase();
@@ -146,6 +151,7 @@ Scope {
             Shortcut { sequence: "Escape"; onActivated: { if (win.current === "home") Shell.personalizeOpen = false; else win.go("home"); } }
             Shortcut { sequence: "Alt+Left"; onActivated: win.go("home") }
             Shortcut { sequence: "Ctrl+F"; onActivated: { if (win.page) win.go("home"); search.forceActiveFocus(); } }
+            Shortcut { sequence: "Ctrl+Z"; onActivated: if (Settings.changed) Settings.undo() }
 
             // Para probar sin mouse: qs ipc call personalize page bar
             IpcHandler {

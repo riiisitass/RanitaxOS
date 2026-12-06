@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Sonidos del sistema (creados para Quantum, en assets/sounds). Se reproducen con
+// Sonidos del sistema (en assets/sounds). Se reproducen con
 // pw-play (PipeWire). Se activan, ajustan o apagan en Personalizar → Sonidos.
 Singleton {
     id: root
@@ -13,9 +13,9 @@ Singleton {
     readonly property real volume: Settings.sounds.volume
     readonly property string dir: Quickshell.shellDir + "/assets/sounds/"
 
-    // Estilos de sonidos (hechos para Quantum, branding/sounds): «quantum» es el original
+    // Estilos de sonidos (assets/sounds): «ranitax» es el original
     readonly property var packs: [
-        { id: "quantum", name: "Original", desc: "Campanas de cristal suaves. El de siempre.", icon: "blur_on" },
+        { id: "ranitax", name: "Original", desc: "Campanas de cristal suaves. El de siempre.", icon: "blur_on" },
         { id: "cristal", name: "Cristal", desc: "Campanitas brillantes y claras.", icon: "diamond" },
         { id: "zen", name: "Zen", desc: "Kalimba y madera: tranquilo y suave.", icon: "spa" },
         { id: "espacial", name: "Espacial", desc: "Sintetizadores con eco, como en el espacio.", icon: "rocket_launch" },
@@ -28,7 +28,7 @@ Singleton {
     readonly property var shared: ["whoosh"]
     function file(pack: string, name: string): string {
         if (shared.indexOf(name) >= 0) return dir + name + ".oga";
-        return dir + (pack && pack !== "quantum" ? pack + "/" : "") + name + ".oga";
+        return dir + (pack && pack !== "ranitax" ? pack + "/" : "") + name + ".oga";
     }
 
     // Vista previa de un estilo (bienvenida, Personalizar): una sola a la vez. Tocar el
@@ -84,7 +84,7 @@ Singleton {
         const a = (step / 4 + 1) * Math.PI / 4;                              // potencia constante
         const l = Math.cos(a).toFixed(3), r = Math.sin(a).toFixed(3);
         const src = file(Settings.sounds.pack, name);
-        const out = cache + (Settings.sounds.pack || "quantum") + "-" + name + "-" + step + ".oga";
+        const out = cache + (Settings.sounds.pack || "ranitax") + "-" + name + "-" + step + ".oga";
         Quickshell.execDetached(["sh", "-c",
             "mkdir -p \"$(dirname \"$2\")\"; [ -s \"$2\" ] || ffmpeg -v error -y -i \"$1\" -af \"pan=stereo|c0=$3*c0|c1=$4*c1\" \"$2\" </dev/null; " +
             "exec pw-play --volume \"$5\" \"$2\"", "sh", src, out, l, r, String(Math.max(0, Math.min(1, volume)))]);

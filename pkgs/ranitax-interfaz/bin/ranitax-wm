@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Ayudante de la interfaz para mover ventanas en Hyprland (diseños de ventanas y estela del cursor).
 
-Porte a Hyprland de quantum-wf (Quantum Linux, GPL-3.0-or-later), que usaba el IPC de Wayfire.
 Las ventanas se identifican por su dirección de Hyprland (p. ej. 0x55a84a11f860).
 
   ranitax-wm target                    → JSON: la ventana bajo el mouse (o la enfocada), el

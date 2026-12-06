@@ -5,7 +5,6 @@ import qs.components
 
 // Perfil: para qué usas tu PC (Trabajo y estudio · Gaming · Completo). Es lo mismo que se elige en la bienvenida:
 // cambia el estilo y los extras de una vez, e instala las apps que falten.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 ColumnLayout {
     id: page
     spacing: 24

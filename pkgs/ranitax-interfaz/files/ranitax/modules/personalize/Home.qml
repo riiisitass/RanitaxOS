@@ -11,7 +11,7 @@ ColumnLayout {
     spacing: 16
     signal go(string id)
 
-    readonly property var styleNames: ({ quantum: "Noche", ranitax: "Ranitax", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
+    readonly property var styleNames: ({ noche: "Noche", ranitax: "Ranitax", clasico: "Clásico", moderno: "Moderno", muelle: "Muelle",
                                          gamer: "Gamer", minimal: "Minimal", custom: "Tu propio estilo" })
     readonly property string shapeNow: Settings.dock.shape && Settings.dock.shape !== "auto" ? Settings.dock.shape
         : !Settings.dock.floating && !Atomic.on ? "attached"

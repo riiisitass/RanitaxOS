@@ -353,7 +353,7 @@ Singleton {
         }
     }
 
-    // Automatización y pruebas: qs -c quantum ipc call net <función>
+    // Automatización y pruebas: qs -c ranitax ipc call net <función>
     IpcHandler {
         target: "net"
         function scan(): void { root.startScan(); }

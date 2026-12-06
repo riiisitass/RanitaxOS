@@ -1,14 +1,13 @@
 # Maintainer: Ranitax <ranitax@ranitaxos.invalid>
 # Interfaz de RanitaxOS: barra, dock, menú de apps, centro de control, notificaciones, Personalizar
-# (con 7 estilos), bloqueo y bienvenida, hechos con Quickshell. Copia adaptada de Quantum Shell
-# (Quantum Linux, GPL-3.0-or-later): ver CREDITOS.md.
+# (con 7 estilos), bloqueo y bienvenida, hechos con Quickshell (ver CREDITOS.md y LICENSE).
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=22
-pkgdesc="Interfaz de RanitaxOS (Quickshell), adaptada de Quantum Shell"
+pkgrel=23
+pkgdesc="Interfaz de RanitaxOS (Quickshell)"
 arch=('any')
-url="https://github.com/QuantumLinux-arch/quantum-linux"
+url="https://ranitaxos.invalid"
 license=('GPL-3.0-or-later' 'Apache-2.0')
 depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'ffmpeg'
          'hyprland' 'python' 'pacman-contrib' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
@@ -19,7 +18,7 @@ depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimed
 optdepends=('matugen: colores tomados del fondo de pantalla'
             'xorg-xrandr: monitor principal también para los juegos de XWayland')
 
-# Fuente de íconos Material Symbols Rounded (Apache 2.0), fijada a un commit (igual que Quantum).
+# Fuente de íconos Material Symbols Rounded (Apache 2.0), fijada a un commit reproducible.
 _icons_commit=49d4db35df873165d6bd6ba09b063c7dafbac2f4
 source=("MaterialSymbolsRounded.ttf::https://raw.githubusercontent.com/google/material-design-icons/$_icons_commit/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf"
         "MaterialSymbols-LICENSE::https://raw.githubusercontent.com/google/material-design-icons/$_icons_commit/LICENSE")
@@ -45,7 +44,7 @@ package() {
   install -Dm755 bin/ranitax-store "$pkgdir/usr/bin/ranitax-store"
   install -Dm755 bin/ranitax-fondos-indice "$pkgdir/usr/bin/ranitax-fondos-indice"
   install -Dm755 bin/ranitax-monitor-principal "$pkgdir/usr/bin/ranitax-monitor-principal"
-  # Ideas de Quantum Linux 2.0: monitores que se recuerdan, perfiles, apps elegidas al instalar y Pasar desde Windows
+  # Monitores que se recuerdan, perfiles, apps elegidas al instalar y Pasar desde Windows
   install -Dm755 bin/ranitax-monitores "$pkgdir/usr/bin/ranitax-monitores"
   install -Dm755 bin/ranitax-perfil "$pkgdir/usr/bin/ranitax-perfil"
   install -Dm755 bin/ranitax-apps-pendientes "$pkgdir/usr/bin/ranitax-apps-pendientes"

@@ -14,8 +14,7 @@ ColumnLayout {
     readonly property string shapeNow: Settings.dock.shape && Settings.dock.shape !== "auto" ? Settings.dock.shape
         : !Settings.dock.floating && !Atomic.on ? "attached" : page.single ? "floating" : "dock"
     function setShape(v: string): void {
-        Settings.set("dock", "shape", v);
-        Settings.set("dock", "floating", v !== "attached");
+        Settings.setMany({ dock: { shape: v, floating: v !== "attached" } });
     }
     readonly property real autoOpacity: Math.min(0.97, Theme.glassOpacity("dock") + 0.04)
     readonly property real transparency: Math.round((1 - ((Settings.dock.opacity ?? -1) >= 0 ? Settings.dock.opacity : autoOpacity)) * 100)

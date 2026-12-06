@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-// Los íconos los elige quantum-shell-start (QS_ICON_THEME) según Personalizar; sin eso, qt6ct.
+// Los íconos los elige ranitax-shell (QS_ICON_THEME) según Personalizar; sin eso, qt6ct.
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
 
 import QtQuick
@@ -27,7 +27,7 @@ import "modules/updates"
 import "modules/store"
 import "modules/whatsnew"
 
-// Interfaz de RanitaxOS: copia adaptada de Quantum Shell (Quantum Linux, GPL-3.0-or-later).
+// Interfaz de RanitaxOS en Quickshell (ver CREDITOS.md y LICENSE).
 // Primero aparece la pantalla de carga (liviana) y el resto se carga de fondo, sin
 // bloquear; cuando está todo listo, la pantalla se desvanece y aparece el escritorio.
 ShellRoot {

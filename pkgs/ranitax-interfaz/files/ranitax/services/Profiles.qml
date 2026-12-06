@@ -7,7 +7,6 @@ import Quickshell
 // Personalizar → Perfil); no confundir con los Modos (lo que haces ahora) ni con los Estilos (cómo se ve).
 // Aplicar un perfil pone su estilo y ajusta lo que el estilo no cubre (animaciones, widgets del escritorio) e
 // instala las apps que falten con ranitax-perfil (en una terminal, para ver el avance; nunca en la sesión en vivo).
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 Singleton {
     id: root
 

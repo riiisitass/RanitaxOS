@@ -5,10 +5,8 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Paquetes de íconos (bienvenida y Personalizar → Colores y fondo). Vienen del repo
-// [quantum]: el que no está instalado se descarga al elegirlo (pide la contraseña).
-// quantum-theme elige la variante (carpetas violetas en Caelestial, rosadas en Serpantium;
-// oscura o clara) y recarga el escritorio, porque el shell toma sus íconos al arrancar.
+// Paquetes de íconos preinstalados (bienvenida y Personalizar → Colores y fondo).
+// ranitax-tema elige la variante y recarga el escritorio, porque el shell toma sus íconos al arrancar.
 Singleton {
     id: root
 

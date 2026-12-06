@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.services
 import qs.components
 
-// Estilos de un clic: los de Quantum (styles/*.json del shell) y los tuyos
+// Estilos de un clic: los preinstalados (styles/*.json del shell) y los tuyos
 // (~/.config/ranitax/styles/*.json). Un estilo es un JSON con nombre, descripción
 // y los ajustes que cambia; se puede compartir como archivo.
 ColumnLayout {
@@ -20,6 +20,8 @@ ColumnLayout {
     readonly property string userDir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ranitax/styles"
     property bool naming: false
     property string notice: ""
+    property string confirmDeletePath: ""
+    Timer { id: delConfirmTimer; interval: 3000; onTriggered: page.confirmDeletePath = "" }
 
     function reload(): void { lister.running = true; }
     Component.onCompleted: reload()
@@ -42,7 +44,7 @@ ColumnLayout {
                     try {
                         const j = JSON.parse(chunk.substring(i + 1));
                         const user = path.indexOf(page.userDir) === 0;
-                        // «1-quantum.json» → «quantum» (el número solo ordena)
+                        // «1-noche.json» → «noche» (el número solo ordena)
                         const file = path.substring(path.lastIndexOf("/") + 1).replace(/\.json$/, "").replace(/^\d+-/, "");
                         const id = (user ? "user:" : "") + file;
                         if (seen[id])       // el del shell gana sobre el de /usr/share
@@ -182,11 +184,19 @@ ColumnLayout {
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.margins: 8
-                        icon: "delete"
+                        icon: page.confirmDeletePath === uc.modelData.path ? "delete_forever" : "delete"
                         iconSize: 18
                         onClicked: {
-                            remover.command = ["rm", "-f", uc.modelData.path];
-                            remover.running = true;
+                            if (page.confirmDeletePath === uc.modelData.path) {
+                                page.confirmDeletePath = "";
+                                delConfirmTimer.stop();
+                                remover.command = ["rm", "-f", uc.modelData.path];
+                                remover.running = true;
+                            } else {
+                                page.confirmDeletePath = uc.modelData.path;
+                                delConfirmTimer.restart();
+                                page.say("Toca otra vez para borrar «" + uc.modelData.name + "»");
+                            }
                         }
                     }
                 }
@@ -303,7 +313,8 @@ ColumnLayout {
         onAccepted: {
             let path = decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""));
             if (!path.endsWith(".json")) path += ".json";
-            page.writeFile(path, page.currentStyle("Mi estilo"), "Exportado: " + path);
+            const base = path.substring(path.lastIndexOf("/") + 1).replace(/\.json$/, "") || "Mi estilo";
+            page.writeFile(path, page.currentStyle(base), "Exportado: " + path);
         }
     }
 }

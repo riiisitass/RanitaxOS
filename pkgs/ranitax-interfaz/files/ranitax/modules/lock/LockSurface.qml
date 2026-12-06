@@ -80,11 +80,13 @@ Item {
             layer.enabled: !root.lowPower
             layer.effect: MultiEffect { blurEnabled: true; blur: 0.4 + 0.6 * root.ease(root.stage(0, 700)); blurMax: 48 }
         }
-        LiveWallpaper {
+        Loader {
             anchors.fill: parent
-            visible: Settings.appearance.wallpaper === "ranitax:live"
-            running: visible && !root.still && !root.lowPower
-            scale: root.lowPower ? 1.0 : (1.08 - 0.05 * root.ease(root.appear))
+            active: Settings.appearance.wallpaper === "ranitax:live"
+            sourceComponent: LiveWallpaper {
+                running: !root.still && !root.lowPower
+                scale: root.lowPower ? 1.0 : (1.08 - 0.05 * root.ease(root.appear))
+            }
         }
         Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.scrim, (root.lowPower ? 0.52 : 0.38) * root.stage(0, 700)) }
 
@@ -157,7 +159,7 @@ Item {
             id: ringMask
             anchors.fill: parent
             visible: false
-            layer.enabled: true
+            layer.enabled: !root.lowPower
             Rectangle {
                 anchors.fill: parent
                 radius: panel.radius

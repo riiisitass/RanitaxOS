@@ -7,7 +7,7 @@ import qs.services
 import qs.components
 
 // Selector de fondos (Super + W): una tira flotante sobre la barra de tareas con
-// los fondos de Quantum y de tu carpeta Imágenes/Fondos, más claro/oscuro y
+// los fondos del sistema y de tu carpeta Imágenes/Fondos, más claro/oscuro y
 // colores del fondo. Elegir uno cambia todo el sistema al instante.
 PanelWindow {
     id: win

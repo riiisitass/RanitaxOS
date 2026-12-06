@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """ranitax-tema: aplica los ajustes de apariencia de RanitaxOS.
 
-Porte de quantum-theme (Quantum Linux, GPL-3.0-or-later): donde aquel escribía wayfire.ini,
-este escribe un archivo Lua que carga hyprland.lua (~/.local/state/ranitax/hyprland-tema.lua).
+Escribe un archivo Lua que carga hyprland.lua (~/.local/state/ranitax/hyprland-tema.lua).
 
 Lee ~/.config/ranitax/settings.json (con valores por defecto del sistema en
 /etc/xdg/ranitax/settings.json), calcula la paleta (fija del estilo Ranitax, dinámica desde
@@ -51,7 +50,7 @@ FALLBACK_SETTINGS = {
         "glass": {"bar": True, "dock": True, "panels": True, "windows": False},
         "windowOpacity": 0.9,
     },
-    # Personalizar (Quantum Shell): ventanas y animaciones
+    # Personalizar: ventanas y animaciones
     "windows": {"tiling": True, "animations": "normal", "openAnimation": "zoom",
                 "minimizeAnimation": "zoom", "buttonsLeft": False, "wobbly": False, "titleHeight": 34, "borderSize": 1,
                 "titlebars": True, "buttonStyle": "mac", "buttonSize": "medium"},
@@ -159,7 +158,7 @@ def hue_of(hex_color):
 
 
 def accent_palette(mode, accent):
-    """Paleta con otro color de acento: matugen si está; si no, la de Quantum girada de tono."""
+    """Paleta con otro color de acento: matugen si está; si no, la paleta base girada de tono."""
     if shutil.which("matugen"):
         try:
             out = subprocess.run(
@@ -248,7 +247,7 @@ def write_state(mode, c, s, dynamic):
 
 
 # ------------------------------------------------------------------ Hyprland
-# Lo que en Quantum iba a wayfire.ini: bordes, esquinas, desenfoque, animaciones, mouse y
+# Reglas de Hyprland: bordes, esquinas, desenfoque, animaciones, mouse y
 # touchpad. Se escribe en un archivo Lua que hyprland.lua carga al final, y se aplica al instante.
 
 HYPR_FILE = STATE / "hyprland-tema.lua"
@@ -463,7 +462,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
                    'blur = true, ignore_alpha = 0.05 })')
     out.append('hl.layer_rule({ name = "tema-sin-anim", match = { namespace = "^ranitax-(background|desktop-icons|splash|trail)$" }, no_anim = true })')
     if not w.get("tiling", True):
-        # Ventanas flotantes, como en Quantum y Windows (los diálogos ya flotan siempre)
+        # Ventanas flotantes por defecto (los diálogos ya flotan siempre)
         out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
     out += titlebars_lua(c, w)
     return "\n".join(out) + "\n"

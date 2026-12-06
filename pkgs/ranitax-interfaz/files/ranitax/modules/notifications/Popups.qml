@@ -26,7 +26,7 @@ PanelWindow {
         spacing: 8
 
         Repeater {
-            model: Notifs.popups
+            model: win.visible ? Notifs.popups : []
 
             NotifCard {
                 id: card

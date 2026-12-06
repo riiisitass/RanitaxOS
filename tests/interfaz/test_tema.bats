@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# ranitax-tema: porte de quantum-theme a Hyprland. Se prueba en un HOME temporal (sin recargar nada).
+# ranitax-tema: configurador de apariencia para Hyprland. Se prueba en un HOME temporal (sin recargar nada).
 
 setup() {
     T="$BATS_TEST_DIRNAME/../../pkgs/ranitax-interfaz/tema"
@@ -52,7 +52,7 @@ setup() {
     grep -q 'animations = { enabled = true }' "$S/hyprland-tema.lua"
 }
 
-@test "ventanas flotantes (como Quantum) y mouse: se escriben en el Lua de Hyprland" {
+@test "ventanas flotantes y mouse: se escriben en el Lua de Hyprland" {
     run $TEMA set windows.tiling false
     run $TEMA set mouse.natural true
     [ "$status" -eq 0 ]

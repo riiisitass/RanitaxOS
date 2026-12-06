@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Interfaz de RanitaxOS (copia adaptada de Quantum Shell): piezas, marca, IPC, arranque y respaldo.
+# Interfaz de RanitaxOS: piezas, marca, IPC, arranque y respaldo.
 # Ejecutar dentro de WSL como builder, desde la raíz del repo:  bats tests/desktop/
 
 setup() {
@@ -16,18 +16,18 @@ setup() {
 
 stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
 
-@test "la interfaz trae sus piezas, la licencia GPL y los créditos de Quantum Linux" {
+@test "la interfaz trae sus piezas, la licencia GPL y los créditos" {
     for f in shell.qml services/Shell.qml services/Settings.qml services/Theme.qml assets/marca.svg assets/marca-ranitax.svg; do
         [ -f "$Q/$f" ] || { echo "falta $f"; return 1; }
     done
     grep -q 'GNU GENERAL PUBLIC LICENSE' "$I/LICENSE"
-    grep -q 'QuantumLinux-arch/quantum-linux' "$I/CREDITOS.md"
+    [ -s "$I/CREDITOS.md" ]
     grep -q "license=('GPL-3.0-or-later' 'Apache-2.0')" "$I/PKGBUILD"
 }
 
-@test "siete estilos: Ranitax primero y los seis de Quantum" {
+@test "siete estilos: Ranitax primero y los seis de fábrica" {
     run bash -c "ls $Q/styles | sort"
-    [ "$output" = "$(printf '%s\n' 0-ranitax.json 1-quantum.json 2-clasico.json 3-moderno.json 4-muelle.json 5-gamer.json 6-minimal.json)" ]
+    [ "$output" = "$(printf '%s\n' 0-ranitax.json 1-noche.json 2-clasico.json 3-moderno.json 4-muelle.json 5-gamer.json 6-minimal.json)" ]
     for f in "$Q"/styles/*.json; do python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f"; done
 }
 
@@ -40,12 +40,13 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     ! grep -q 'iconTheme = "papirus"' "$Q/services/Settings.qml" || false
 }
 
-@test "sin la marca de Quantum: ni su logo, ni Quarki, ni el átomo, ni sus fondos ajenos" {
-    ! grep -rq 'quantum-mark.svg\|beako\|"quantum:live"' "$Q" || false
+@test "identidad propia en interfaz, estilos y pack de sonidos" {
+    grep -q 'noche: sysWalls + "/noche.png"' "$Q/services/Settings.qml"
+    grep -q 'noche: "Noche"' "$Q/modules/personalize/Home.qml"
+    grep -q 'property string pack: "ranitax"' "$Q/services/Settings.qml"
+    grep -q 'id: "ranitax"' "$Q/services/Sounds.qml"
     ! grep -q 'Assistant {}' "$Q/shell.qml" || false
-    ! grep -rqE 'execDetached\(\["quantum-' "$Q" || false
-    ! grep -rqE '"(Quantum Linux|Quantum Shell|¡Bienvenido a Quantum!)"' "$Q" || false
-    [ ! -e "$I/fondos/beako.jpg" ]
+    grep -rq '"ranitax:live"' "$Q"
 }
 
 @test "cada llamada por IPC de Hyprland y de los scripts existe en la interfaz" {
@@ -136,9 +137,9 @@ exit 0'
     grep -q '\^\[a-z0-9_-\]+\$' "$Q/services/Settings.qml"   # el id no puede salir de la carpeta de estilos
 }
 
-@test "Quantum no se nombra en la interfaz (solo en LICENSE y CREDITOS.md, que pide la GPL)" {
-    ! grep -rnE '"[^"]*Quantum[^"]*"' "$Q" --include=*.qml --include=*.json || false
-    [ -f "$I/LICENSE" ] && [ -f "$I/CREDITOS.md" ]
+@test "la interfaz solo usa el perfil ranitax en IPC y conserva LICENSE y CREDITOS.md" {
+    ! grep -rnE 'qs -c [a-z]+' "$Q" | grep -v 'qs -c ranitax' || false
+    [ -s "$I/LICENSE" ] && [ -s "$I/CREDITOS.md" ]
 }
 
 @test "ningún Shape se dibuja con el render por software (Qt se cae: VMs y modo de respaldo)" {

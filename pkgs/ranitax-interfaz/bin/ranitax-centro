@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# RanitaxOS: lo que en Quantum Linux abría su Centro (quantum-center), con las apps de RanitaxOS.
+# RanitaxOS: accesos directos a los paneles y herramientas del sistema.
 #   ranitax-centro ajustes     Personalizar (apariencia, barra, ventanas, mouse, pantalla, sonidos)
 #   ranitax-centro salud       Salud del sistema (diagnóstico ribbit e instantáneas Snapper)
-#   ranitax-centro sistema     monitor del sistema (Mission Center, como en Quantum)
+#   ranitax-centro sistema     monitor del sistema (Mission Center)
 #   ranitax-centro actualizar  actualiza en una terminal (ribbit update) y avisa a la barra al terminar
 #   ranitax-centro drivers     nada: el instalador de RanitaxOS ya deja los drivers de NVIDIA puestos
 set -u

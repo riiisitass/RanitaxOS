@@ -7,7 +7,6 @@ import Quickshell.Io
 // Modos, como en el celular: cada uno cambia varias cosas a la vez (no molestar, luz nocturna, modo oscuro,
 // sonidos, animaciones, barra que se esconde). Al desactivarlo, todo vuelve a como estaba.
 // Un campo en null = «no lo cambia». Los modos propios se guardan en Settings.ui.customModes.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 Singleton {
     id: root
 

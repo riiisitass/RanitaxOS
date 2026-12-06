@@ -4,7 +4,6 @@ import Quickshell.Services.UPower
 
 // Aviso de batería baja: una notificación al bajar del 20 %, del 10 % y del 5 % (las dos últimas urgentes).
 // Cada aviso sale una sola vez por descarga; al enchufar el cargador vuelve a empezar.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 Scope {
     id: root
     readonly property var dev: UPower.displayDevice

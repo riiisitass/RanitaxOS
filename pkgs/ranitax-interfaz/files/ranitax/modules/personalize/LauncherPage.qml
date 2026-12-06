@@ -4,7 +4,6 @@ import qs.services
 import qs.components
 
 // Menú Inicio: cómo y por dónde sale el menú de apps, y las apps que quitaste de él.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 ColumnLayout {
     id: page
     spacing: 24

@@ -7,7 +7,6 @@ import qs.components
 
 // Pasar desde Windows: busca la partición de Windows (arranque dual), elige la cuenta y qué traer, y copia con
 // ranitax-migrar. Nunca borra ni pisa nada: todo va a «De Windows» dentro de tus carpetas.
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 ColumnLayout {
     id: page
     spacing: 24
@@ -144,6 +143,7 @@ ColumnLayout {
             title: "Cuenta de Windows"
             icon: "person"
             Segmented {
+                enabled: page.state_ !== "copying"
                 options: page.accounts.map((a, i) => ({ v: i, t: a.name }))
                 value: page.current
                 onPicked: v => page.selectAccount(v)
@@ -157,7 +157,7 @@ ColumnLayout {
                 title: (page.labels[modelData.key] ?? [modelData.key])[0]
                 icon: (page.labels[modelData.key] ?? ["", "folder"])[1]
                 help: page.human(modelData.bytes)
-                Toggle { checked: !!page.picked[fr.modelData.key]; onToggled: page.toggle(fr.modelData.key) }
+                Toggle { enabled: page.state_ !== "copying"; checked: !!page.picked[fr.modelData.key]; onToggled: page.toggle(fr.modelData.key) }
             }
         }
         OptionRow {
@@ -166,7 +166,7 @@ ColumnLayout {
             icon: "bookmarks"
             help: page.account ? page.account.favs.map(f => ({ chrome: "Chrome", edge: "Edge", brave: "Brave" })[f.browser] + " (" + f.n + ")").join(" · ")
                                  + ". Quedan como archivo para importar en LibreWolf." : ""
-            Toggle { checked: !!page.picked.favoritos; onToggled: page.toggle("favoritos") }
+            Toggle { enabled: page.state_ !== "copying"; checked: !!page.picked.favoritos; onToggled: page.toggle("favoritos") }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -179,8 +179,18 @@ ColumnLayout {
                 elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
             }
             PillButton {
+                visible: page.state_ === "copying"
+                icon: "close"; text: "Cancelar"
+                onClicked: {
+                    copier.signal(15);
+                    copier.running = false;
+                    page.state_ = "found";
+                    page.fileNow = "";
+                }
+            }
+            PillButton {
                 strong: true
-                enabled_: page.state_ === "found" || page.state_ === "done"
+                enabled_: (page.state_ === "found" || page.state_ === "done") && page.pickedKeys.length > 0
                 icon: "content_copy"; text: "Copiar"
                 onClicked: page.start()
             }

@@ -219,11 +219,13 @@ ColumnLayout {
                         color: Theme.fg
                         maximumLength: 7
                         validator: RegularExpressionValidator { regularExpression: /#?[0-9a-fA-F]{0,6}/ }
-                        onAccepted: {
+                        function applyHex(): void {
                             const t = text.startsWith("#") ? text : "#" + text;
                             if (/^#[0-9a-fA-F]{6}$/.test(t))
                                 Settings.setMany({ appearance: { dynamicColors: false, accent: t.toUpperCase() } });
                         }
+                        onAccepted: applyHex()
+                        onEditingFinished: applyHex()
                         Txt { visible: !hexIn.text && !hexIn.activeFocus; text: "#Otro color"; color: Theme.fgMuted }
                     }
                 }
@@ -365,11 +367,14 @@ ColumnLayout {
                         Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
                         Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
 
-                        LiveWallpaper {
-                            visible: slot.isLive
+                        Loader {
                             anchors.fill: parent
                             anchors.margins: 3
-                            running: slot.isLive && (slot.isCurrent || slot.isApplied)
+                            active: slot.isLive
+                            visible: active
+                            sourceComponent: LiveWallpaper {
+                                running: slot.isLive && (slot.isCurrent || slot.isApplied)
+                            }
                         }
 
                         Image {

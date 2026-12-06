@@ -4,7 +4,7 @@ import Quickshell
 import qs.services
 import qs.components
 
-// «Uso del PC»: procesador y memoria en dos barritas. Clic: abre Mi PC en el Centro Quantum.
+// «Uso del PC»: procesador y memoria en dos barritas. Clic: abre el monitor del sistema.
 DockButton {
     id: root
     tip: "Procesador " + Math.round(SysInfo.cpu * 100) + " % · Memoria " + Math.round(SysInfo.ram * 100) + " %"

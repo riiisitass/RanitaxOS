@@ -3,9 +3,10 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 
-// Estado de la interfaz (qué panel está abierto). Los atajos de teclado los
-// define Wayfire (plugin command) y llaman a: qs -c quantum ipc call shell <función>
+// Estado de la interfaz (qué panel está abierto). Los atajos de teclado de
+// Hyprland llaman a: qs -c ranitax ipc call shell <función>
 Singleton {
     id: root
 
@@ -22,6 +23,7 @@ Singleton {
     property bool storeOpen: false
     property bool ranitaxMenuOpen: false
     property bool gameMode: false
+    property int _preGamePower: -1
     // El centro de control mostrando la lista de redes Wi-Fi
     property bool wifiPage: false
     signal lockRequested
@@ -189,9 +191,18 @@ Singleton {
         Settings.set("display", "nightLight", !Settings.display.nightLight);
     }
 
-    // Modo juego: quita animaciones y desenfoque de Wayfire para ganar FPS.
+    // Modo juego: quita animaciones y desenfoque de Hyprland y activa el perfil de energía de rendimiento.
     function setGameMode(on: bool): void {
+        const was = gameMode;
         gameMode = on;
+        if (on && !was) {
+            _preGamePower = PowerProfiles.profile;
+            if (PowerProfiles.hasPerformanceProfile)
+                PowerProfiles.profile = PowerProfile.Performance;
+        } else if (_preGamePower >= 0) {
+            PowerProfiles.profile = _preGamePower;
+            _preGamePower = -1;
+        }
         Quickshell.execDetached(["ranitax-tema", "gamemode", on ? "on" : "off"]);
     }
 

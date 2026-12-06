@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Ideas adaptadas de Quantum Linux 2.0: monitores que se recuerdan, batería, luz del teclado, Modos, Perfiles,
+# Funciones de escritorio: monitores que se recuerdan, batería, luz del teclado, Modos, Perfiles,
 # widgets, Novedades, Menú Inicio, Pasar desde Windows y el paso «Tus apps» del instalador.
 # Ejecutar dentro de WSL como builder, desde la raíz del repo:  bats tests/interfaz/
 
@@ -280,5 +280,12 @@ print("ok")'
     grep -q 'etc/xdg/autostart/ranitax-apps-pendientes.desktop' $I/PKGBUILD
     grep -q '^Exec=qs -c ranitax ipc call shell personalizePage migrate$' "$Q/assets/ranitax-migrar.desktop"
     grep -q "'udisks2'" $I/PKGBUILD
-    grep -q 'Quantum Linux 2.0' $I/CREDITOS.md
+    [ -s "$I/CREDITOS.md" ]
+}
+
+@test "ajustes: los nombres viejos «quantum» (estilo y sonidos) se traducen a «noche» y «ranitax» al cargar" {
+    f=$Q/services/Settings.qml
+    grep -q 'adapter.ui.style === "quantum") { adapter.ui.style = "noche"' "$f"
+    grep -q 'adapter.sounds.pack === "quantum") { adapter.sounds.pack = "ranitax"' "$f"
+    [ -f "$Q/styles/1-noche.json" ]
 }

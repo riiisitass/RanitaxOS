@@ -13,7 +13,7 @@ import qs.components
 // Con la música, al pasar el mouse se agranda con el título y los controles.
 Scope {
     id: island
-    // para videos: qs -c quantum ipc call island demo volume 0.6 (no toca el volumen real)
+    // para videos: qs -c ranitax ipc call island demo volume 0.6 (no toca el volumen real)
     property real demoLevel: -1
     signal demoFlash(string kind)
     // Colores de la carátula: los 3 más vivos, un poco más brillantes para que luzcan
@@ -153,13 +153,13 @@ Variants {
         }
         readonly property bool rich: mode === "musicBig" || mode === "game"
 
-        // resplandor con los colores de Quantum, detrás de la píldora
+        // resplandor con el acento del estilo detrás de la píldora
         Item {
             id: glowSrc
             anchors.centerIn: pill
             width: pill.width + 10; height: pill.height + 10
             visible: false
-            layer.enabled: true
+            layer.enabled: glowWrap.visible
             Rectangle {
                 anchors.fill: parent
                 radius: Math.min(height / 2, 34)
@@ -173,7 +173,9 @@ Variants {
         }
         // opacidad animada fuera de MultiEffect para no recalcular blur por CPU en cada cuadro
         Item {
+            id: glowWrap
             anchors.fill: glowSrc
+            visible: opacity > 0.01
             transform: Scale { origin.x: glowSrc.width / 2; origin.y: 0; xScale: 1 + win.squash * 0.35; yScale: 1 - win.squash }
             opacity: Math.min(0.9, (win.rich ? 0.42 : win.mode === "idle" ? 0 : win.mode === "music" ? 0.26 : 0.16) + win.energy * 0.75)
             Behavior on opacity { NumberAnimation { duration: 260 } }
@@ -212,7 +214,7 @@ Variants {
                 xScale: 1 + win.squash * 0.35
                 yScale: 1 - win.squash
             }
-            // brillo superior con los colores de Quantum, que se enciende al transformarse
+            // brillo superior con el acento del estilo que se enciende al transformarse
             Rectangle {
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter

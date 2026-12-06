@@ -22,6 +22,7 @@ Singleton {
     property var cpuHistory: []     // últimos 30 valores
 
     property var _prev: null
+    property int _dfTick: 0
 
     Timer {
         interval: 1500
@@ -32,7 +33,7 @@ Singleton {
             stat.reload();
             mem.reload();
             thermal.reload();
-            if (!df.running)
+            if ((root._dfTick++ % 20 === 0) && !df.running)
                 df.running = true;
         }
     }
