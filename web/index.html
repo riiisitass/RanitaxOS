@@ -97,7 +97,7 @@
                     <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </span>
-                <span>Descargar Ranitax OS</span>
+                <span>Descargar RanitaxOS</span>
               </a>
             </div>
             <a class="btn btn-discord" href="https://discord.gg/SC9cvHxFqg" target="_blank" rel="noopener noreferrer">
@@ -372,94 +372,80 @@
         <div class="install-primary reveal">
           <div class="install-primary-head">
             <div>
-              <span class="card-badge">Método recomendado · Windows 10/11</span>
+              <span class="card-badge">Windows 10/11 · En pruebas</span>
               <h3>Asistente Instalar-RanitaxOS.exe</h3>
               <p>
-                Prepara un arranque temporal y reversible sin pendrive USB, o graba tu USB en 1 clic sin
-                herramientas externas. Tus particiones y archivos de Windows no se tocan.
+                Prepara un arranque UEFI temporal sin USB o graba tu pendrive en 1 clic, sin tocar tus particiones de Windows.
               </p>
             </div>
             <div class="install-primary-cta">
-              <a class="btn btn-primary" href="downloads/Instalar-RanitaxOS.exe" download>Descargar asistente (.exe)</a>
+              <button type="button" class="btn btn-disabled" disabled aria-disabled="true" data-exe-path="downloads/Instalar-RanitaxOS.exe" data-exe-sha-path="downloads/Instalar-RanitaxOS.exe.sha256">Asistente Windows (en pruebas — próximamente)</button>
               <div class="cta-sublinks">
-                <a class="text-link" href="downloads/Instalar-RanitaxOS.exe.sha256" download>SHA-256 (236 KB)</a>
+                <a class="text-link" href="#descarga">SHA-256 (236 KB)</a>
                 <a class="text-link" href="https://github.com/riiisitass/RanitaxOS" target="_blank" rel="noopener noreferrer">Ver código en GitHub</a>
               </div>
             </div>
           </div>
 
           <p class="exe-alert">
-            <strong>Aviso de Windows SmartScreen:</strong> el asistente es código abierto y aún no tiene certificado comercial de pago, por lo que Windows puede mostrar una alerta azul al abrirlo. Verifica su SHA-256 en la <a class="text-link" href="#descarga">sección de verificación</a> o revisa el proyecto en <a class="text-link" href="https://github.com/riiisitass/RanitaxOS" target="_blank" rel="noopener noreferrer">GitHub</a>, y luego elige <em>Más información → Ejecutar de todas formas</em>.
+            <strong>SmartScreen:</strong> código abierto sin firma comercial; verifica el <a class="text-link" href="#descarga">SHA-256</a> o revisa <a class="text-link" href="https://github.com/riiisitass/RanitaxOS" target="_blank" rel="noopener noreferrer">GitHub</a> y elige <em>Más información → Ejecutar de todas formas</em>.
           </p>
 
           <ol class="install-steps-3">
             <li>
               <strong>Descarga asistente e ISO</strong>
-              <span>Obtén <code>Instalar-RanitaxOS.exe</code> aquí arriba y la imagen oficial en la sección de descarga.</span>
+              <span>Obtén el asistente aquí y la imagen oficial abajo.</span>
             </li>
             <li>
               <strong>Prepara sin USB o con USB</strong>
-              <span>Elige arranque temporal reversible o selecciona tu pendrive y arrastra el archivo <code>.iso</code>.</span>
+              <span>Arranque temporal reversible o grabación en 1 clic.</span>
             </li>
             <li>
-              <strong>Instala solo en el espacio libre</strong>
-              <span>Reinicia, selecciona el espacio libre sin asignar (sin tocar Windows) y al entrar importa tus archivos.</span>
+              <strong>Instala en espacio libre</strong>
+              <span>Elige solo el espacio sin asignar; tu Windows queda intacto.</span>
             </li>
           </ol>
         </div>
 
-        <div class="install-secondary reveal">
-          <details class="manual-details">
-            <summary>¿Prefieres preparar Windows manualmente? Ver los 6 pasos</summary>
-            <ol class="steps-list">
-              <li>
-                <strong>Desactiva Secure Boot temporalmente para arrancar el USB.</strong>
-                <span>Después de instalar puedes reactivarlo con llaves propias desde <strong>Personalizar → Salud del sistema</strong>.</span>
-              </li>
-              <li>
-                <strong>Verifica BitLocker y guarda la clave de recuperación.</strong>
-                <div class="cmd-box">
-                  <code>manage-bde -status</code>
-                  <button class="copy-btn" type="button" data-copy="manage-bde -status">Copiar</button>
-                </div>
-                <span>Si tu disco está cifrado, guarda tu clave fuera del PC o suspende BitLocker antes de continuar.</span>
-              </li>
-              <li>
-                <strong>Desactiva el Inicio rápido y la hibernación de Windows.</strong>
-                <div class="cmd-box">
-                  <code>powercfg /h off</code>
-                  <button class="copy-btn" type="button" data-copy="powercfg /h off">Copiar</button>
-                </div>
-              </li>
-              <li>
-                <strong>Ajusta el reloj del equipo en UTC</strong> (terminal de administrador, evita desfases de hora entre ambos sistemas):
-                <div class="cmd-box">
-                  <code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f</code>
-                  <button class="copy-btn" type="button" data-copy='reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f'>Copiar</button>
-                </div>
-              </li>
-              <li>
-                <strong>Haz copia de seguridad y encoge C: desde Administración de discos.</strong>
-                <span>Deja al menos <strong>60 GB</strong> de espacio <strong>sin asignar</strong>.</span>
-              </li>
-              <li>
-                <strong>En el instalador elige únicamente el espacio libre sin asignar.</strong>
-                <span><strong>No elijas borrar el disco ni la partición de Windows.</strong> El arranque EFI se comparte añadiendo solo <code>EFI/RanitaxOS</code>. Al iniciar sesión podrás traer tus carpetas desde <strong>Personalizar → Desde Windows</strong>.</span>
-              </li>
-            </ol>
-          </details>
-
-          <aside class="notice-card">
-            <h3>Tu Windows sigue a salvo</h3>
-            <p>Instalar en dual boot no borra tus programas ni tus archivos actuales:</p>
-            <ul class="safety-list">
-              <li>RanitaxOS se instala aparte en el espacio libre que tú reserves.</li>
-              <li>Al encender el equipo eliges si arrancar en RanitaxOS o en Windows.</li>
-              <li>Si usas el modo sin USB del asistente, el arranque temporal es reversible.</li>
-              <li>Tu disco de Windows solo se lee en modo seguro al importar carpetas.</li>
-            </ul>
-          </aside>
-        </div>
+        <details class="manual-details reveal">
+          <summary>¿Prefieres preparar Windows manualmente? Ver los 6 pasos</summary>
+          <ol class="steps-list">
+            <li>
+              <strong>Desactiva Secure Boot temporalmente para arrancar el USB.</strong>
+              <span>Después de instalar puedes reactivarlo con llaves propias desde <strong>Personalizar → Salud del sistema</strong>.</span>
+            </li>
+            <li>
+              <strong>Verifica BitLocker y guarda la clave de recuperación.</strong>
+              <div class="cmd-box">
+                <code>manage-bde -status</code>
+                <button class="copy-btn" type="button" data-copy="manage-bde -status">Copiar</button>
+              </div>
+              <span>Si tu disco está cifrado, guarda tu clave fuera del PC o suspende BitLocker antes de continuar.</span>
+            </li>
+            <li>
+              <strong>Desactiva el Inicio rápido y la hibernación de Windows.</strong>
+              <div class="cmd-box">
+                <code>powercfg /h off</code>
+                <button class="copy-btn" type="button" data-copy="powercfg /h off">Copiar</button>
+              </div>
+            </li>
+            <li>
+              <strong>Ajusta el reloj del equipo en UTC</strong> (terminal de administrador, evita desfases de hora entre ambos sistemas):
+              <div class="cmd-box">
+                <code>reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f</code>
+                <button class="copy-btn" type="button" data-copy='reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f'>Copiar</button>
+              </div>
+            </li>
+            <li>
+              <strong>Haz copia de seguridad y encoge C: desde Administración de discos.</strong>
+              <span>Deja al menos <strong>60 GB</strong> de espacio <strong>sin asignar</strong>.</span>
+            </li>
+            <li>
+              <strong>En el instalador elige únicamente el espacio libre sin asignar.</strong>
+              <span><strong>No elijas borrar el disco ni la partición de Windows.</strong> El arranque EFI se comparte añadiendo solo <code>EFI/RanitaxOS</code>. Al iniciar sesión podrás traer tus carpetas desde <strong>Personalizar → Desde Windows</strong>.</span>
+            </li>
+          </ol>
+        </details>
       </div>
     </section>
 
@@ -546,8 +532,8 @@
                 <span class="spark sp-11"></span>
                 <span class="spark sp-12"></span>
               </div>
-              <a id="download-btn" class="btn btn-primary btn-disabled" href="#descarga" aria-disabled="true" referrerpolicy="no-referrer" data-spark-trigger data-wink-target="#download-box">
-                Descargar Ranitax OS (.iso)
+              <a id="download-btn" class="btn btn-primary" href="https://archive.org/download/ranitaxos-2026.12.06-x86_64/ranitaxos-2026.12.06-x86_64.iso" rel="noopener noreferrer" referrerpolicy="no-referrer" data-spark-trigger data-wink-target="#download-box">
+                Descargar RanitaxOS (.iso)
               </a>
             </div>
 
@@ -565,7 +551,7 @@
             </ul>
 
             <p class="dl-helper-note">
-              ¿Instalas desde Windows 10/11 sin USB? Usa el <a class="text-link" href="#instalar">asistente guiado arriba</a> para preparar el arranque o grabar tu pendrive.
+              ¿Instalas desde Windows 10/11? Revisa la <a class="text-link" href="#instalar">guía paso a paso arriba</a> (asistente en pruebas y método manual con USB).
             </p>
           </div>
 
@@ -599,25 +585,27 @@
               <div><strong>Huella GPG oficial:</strong> <code>1BE4 6EA1 2C07 A33A 5EC0 B281 59FA F8BA B29A E01E</code></div>
             </div>
 
-            <div class="faq-list">
-              <h4>Preguntas frecuentes</h4>
-              <details>
-                <summary>¿Necesito un pendrive USB para instalar RanitaxOS?</summary>
-                <p>No es obligatorio en Windows 10/11 con UEFI: el asistente crea un arranque temporal reversible sin USB, o te permite grabar un pendrive desde la misma ventana.</p>
-              </details>
-              <details>
-                <summary>¿Funciona en portátiles con gráfica híbrida (integrada + NVIDIA)?</summary>
-                <p>Sí. El escritorio usa la gráfica integrada para ahorrar batería y los juegos aprovechan la dedicada (también puedes forzarla en Steam desde la terminal con <code>ribbit steam dgpu</code>).</p>
-              </details>
-              <details>
-                <summary>¿Qué pasa si una actualización falla?</summary>
-                <p>Eliges el punto de restauración anterior en la pantalla de arranque o abres <strong>Personalizar → Salud del sistema</strong> para volver atrás en dos clics.</p>
-              </details>
-              <details>
-                <summary>¿Puedo traer mis archivos y favoritos desde Windows?</summary>
-                <p>Sí. Abre <strong>Personalizar → Desde Windows</strong>: lee tu disco de Windows en solo lectura, copia tus carpetas sin sobrescribir nada e importa tus favoritos a LibreWolf.</p>
-              </details>
-            </div>
+            <details class="faq-accordion">
+              <summary>Preguntas frecuentes</summary>
+              <div class="faq-list">
+                <details>
+                  <summary>¿Necesito un pendrive USB para instalar RanitaxOS?</summary>
+                  <p>No es obligatorio en Windows 10/11 con UEFI: el asistente arrancará desde una partición temporal reversible, o puedes grabar un USB.</p>
+                </details>
+                <details>
+                  <summary>¿Funciona en portátiles con gráfica híbrida (integrada + NVIDIA)?</summary>
+                  <p>Sí. El escritorio usa la integrada para ahorrar batería y los juegos usan la dedicada (o <code>ribbit steam dgpu</code> en Steam).</p>
+                </details>
+                <details>
+                  <summary>¿Qué pasa si una actualización falla?</summary>
+                  <p>Eliges el punto de restauración anterior al arrancar o desde <strong>Personalizar → Salud del sistema</strong>.</p>
+                </details>
+                <details>
+                  <summary>¿Puedo traer mis archivos y favoritos desde Windows?</summary>
+                  <p>Sí. <strong>Personalizar → Desde Windows</strong> lee tu disco en solo lectura, copia carpetas sin sobrescribir e importa tus favoritos al navegador (LibreWolf).</p>
+                </details>
+              </div>
+            </details>
           </div>
         </div>
       </div>

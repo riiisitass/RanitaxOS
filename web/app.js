@@ -466,11 +466,12 @@
       dlBtn.setAttribute("rel", "noopener noreferrer");
       dlBtn.removeAttribute("aria-disabled");
       dlBtn.classList.remove("btn-disabled");
-      dlBtn.textContent = "Descargar Ranitax OS (.iso)";
+      dlBtn.textContent = "Descargar RanitaxOS (.iso)";
       if (dlStatus) {
         dlStatus.textContent = "Imagen 2026.12.06 disponible en espejo público, verificable con SHA-256 y GPG.";
       }
     } else {
+      dlBtn.setAttribute("href", "#descarga");
       dlBtn.classList.add("btn-disabled");
       dlBtn.setAttribute("aria-disabled", "true");
       dlBtn.textContent = "ISO en preparación";

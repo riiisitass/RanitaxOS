@@ -201,10 +201,12 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 9px;
+  max-width: 100%;
   padding: 13px 22px;
   border-radius: 999px;
   font-weight: 700;
   font-size: 0.96rem;
+  text-align: center;
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
@@ -277,16 +279,18 @@ kbd {
 
 .btn-disabled {
   background-color: var(--surface-alt);
-  color: var(--fg-strong);
+  color: var(--fg-muted);
   border-color: var(--muted-border);
   box-shadow: none;
+  cursor: not-allowed;
 }
 
 .btn-disabled:hover {
+  transform: none;
   background-color: var(--surface-alt);
-  border-color: var(--primary);
-  color: var(--primary-soft);
-  box-shadow: 0 8px 22px rgba(132, 185, 142, 0.2);
+  border-color: var(--muted-border);
+  color: var(--fg-muted);
+  box-shadow: none;
 }
 
 .text-link {
@@ -1300,6 +1304,7 @@ kbd {
   align-items: flex-start;
   gap: 8px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .cta-sublinks {
@@ -1371,13 +1376,6 @@ kbd {
   font-size: 0.88rem;
 }
 
-.install-secondary {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.95fr);
-  gap: 20px;
-  align-items: start;
-}
-
 .manual-details {
   min-width: 0;
   background-color: var(--bg);
@@ -1393,6 +1391,7 @@ kbd {
 
 .manual-details > summary,
 .tech-details > summary,
+.faq-accordion > summary,
 .faq-list summary {
   position: relative;
   display: flex;
@@ -1407,12 +1406,14 @@ kbd {
 
 .manual-details > summary::-webkit-details-marker,
 .tech-details > summary::-webkit-details-marker,
+.faq-accordion > summary::-webkit-details-marker,
 .faq-list summary::-webkit-details-marker {
   display: none;
 }
 
 .manual-details > summary::after,
 .tech-details > summary::after,
+.faq-accordion > summary::after,
 .faq-list summary::after {
   content: "";
   width: 8px;
@@ -1426,6 +1427,7 @@ kbd {
 
 .manual-details[open] > summary::after,
 .tech-details[open] > summary::after,
+.faq-accordion[open] > summary::after,
 .faq-list details[open] summary::after {
   transform: rotate(-135deg);
 }
@@ -1536,27 +1538,7 @@ details[open] > *:not(summary) {
   color: var(--bg);
 }
 
-.notice-card {
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px 22px;
-}
-
-.notice-card h3 {
-  margin: 0 0 8px;
-  color: var(--fg-strong);
-  font-size: 1.06rem;
-}
-
-.notice-card p {
-  margin: 0 0 12px;
-  color: var(--fg-muted);
-  font-size: 0.91rem;
-}
-
-.mini-cmds,
-.safety-list {
+.mini-cmds {
   margin: 0;
   padding-left: 18px;
   color: var(--fg-muted);
@@ -1685,30 +1667,32 @@ details[open] > *:not(summary) {
   word-break: break-word;
 }
 
-.faq-list {
+.faq-accordion {
   border-top: 1px solid var(--border);
   padding-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
-.faq-list h4 {
-  margin: 0 0 4px;
-  color: var(--fg-strong);
-  font-size: 0.98rem;
+.faq-accordion > summary {
+  font-size: 0.96rem;
+}
+
+.faq-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .faq-list details {
   background-color: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 11px 14px;
+  padding: 10px 13px;
   transition: border-color 0.16s var(--ease-out);
 }
 
 .faq-list summary {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
 }
 
@@ -1718,7 +1702,7 @@ details[open] > *:not(summary) {
 
 .faq-list details p {
   margin: 8px 0 0;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--fg-muted);
 }
 
@@ -1854,7 +1838,6 @@ details[open] > *:not(summary) {
 @media (max-width: 960px) {
   .hero-grid,
   .tech-grid,
-  .install-secondary,
   .download-grid {
     grid-template-columns: 1fr;
   }
@@ -1952,6 +1935,19 @@ details[open] > *:not(summary) {
     padding: 20px;
   }
 
+  .install-primary-cta {
+    flex-shrink: 1;
+    width: 100%;
+  }
+
+  .install-primary-cta .btn {
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
   .download-hero {
     flex-direction: column;
     align-items: flex-start;
@@ -1993,6 +1989,7 @@ details[open] > *:not(summary) {
   .sim-clip-pers,
   .manual-details > summary::after,
   .tech-details > summary::after,
+  .faq-accordion > summary::after,
   .faq-list summary::after {
     transition: none;
   }
