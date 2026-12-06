@@ -373,13 +373,13 @@ PanelWindow {
                     anchors.centerIn: parent
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
-                        Icon { anchors.verticalCenter: parent.verticalCenter; text: win.hasBattery ? "battery_full" : Audio.icon; size: 20; fill: 1; color: Serp.pink }
+                        Icon { anchors.verticalCenter: parent.verticalCenter; text: win.hasBattery ? (!UPower.onBattery ? "battery_charging_full" : "battery_full") : Audio.icon; size: 20; fill: 1; color: Serp.pink }
                         T { text: Math.round(big.v * 100) + "%"; font.pixelSize: 28; font.weight: Font.Bold }
                     }
                     T {
                         anchors.horizontalCenter: parent.horizontalCenter
                         font.pixelSize: 9; color: Serp.muted
-                        text: !win.hasBattery ? "VOLUMEN" : win.battery?.state === UPowerDeviceState.Charging ? "CARGANDO" : "SIN CARGAR"
+                        text: !win.hasBattery ? "VOLUMEN" : UPower.onBattery ? "EN BATERÍA" : (win.battery?.state === UPowerDeviceState.FullyCharged || (win.battery?.percentage ?? 0) >= 0.99 ? "CARGADA" : "CARGANDO")
                     }
                 }
             }

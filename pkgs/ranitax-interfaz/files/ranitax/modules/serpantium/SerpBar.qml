@@ -193,7 +193,7 @@ Scope {
                 panel: "control"
                 visible: root.hasBattery
                 color: active ? Serp.cardHi : (root.battery?.percentage ?? 1) < 0.2 ? Qt.rgba(0.9, 0.3, 0.35, 0.35) : hovered ? Serp.cardHi : Serp.pill
-                SIcon { text: root.battery?.state === UPowerDeviceState.Charging ? "battery_charging_full" : "battery_full"; fill: 1 }
+                SIcon { text: !UPower.onBattery ? "battery_charging_full" : "battery_full"; fill: 1 }
                 SText { text: Math.round((root.battery?.percentage ?? 0) * 100) + "%" }
             }
             Pill {

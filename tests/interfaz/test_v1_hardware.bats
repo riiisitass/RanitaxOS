@@ -216,3 +216,16 @@ stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"
 @test "Personalizar → Ventanas: las tarjetas de estilos rápidos tienen la misma altura" {
     grep -A6 'id: decPreset' $P/WindowsPage.qml | grep -q 'Layout.fillHeight: true'
 }
+
+@test "bienvenida: la animación de entrada termina con todas las tarjetas y el pie enteros (stage(5) = 1)" {
+    f=$Q/modules/welcome/Welcome.qml
+    grep -q 'progress - 0.10 - i \* 0.08) / 0.42' "$f"
+    python3 -c 'print(min(1, max(0, (1.0 - 0.10 - 5 * 0.08) / 0.42)))' | grep -qx '1'
+}
+
+@test "batería: enchufado se decide con UPower.onBattery (al instante), no con el estado Charging" {
+    for f in components/LiveWallpaper.qml modules/Background.qml modules/bar/Status.qml modules/desktop/DesktopWidget.qml modules/serpantium/SerpBar.qml modules/serpantium/SerpPanels.qml; do
+        grep -q "UPower.onBattery" "$Q/$f"
+        if grep -q "UPowerDeviceState.Charging" "$Q/$f"; then echo "$f"; return 1; fi
+    done
+}

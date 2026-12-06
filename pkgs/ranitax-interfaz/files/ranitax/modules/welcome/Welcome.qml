@@ -57,7 +57,7 @@ PanelWindow {
         anim.restart();
     }
     NumberAnimation { id: anim; target: win; property: "progress" }
-    function stage(i: int): real { return Math.max(0, Math.min(1, (progress - 0.15 - i * 0.1) / 0.45)); }
+    function stage(i: int): real { return Math.max(0, Math.min(1, (progress - 0.10 - i * 0.08) / 0.42)); }
 
     // Se abre sola la primera vez (también en sesión en vivo para elegir estilo/perfil al instante;
     // en vivo nunca instala paquetes con pacman).
