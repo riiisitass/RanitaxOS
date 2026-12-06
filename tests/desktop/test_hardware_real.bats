@@ -167,12 +167,13 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     grep -q 'text: gauge.centerTxt' "$d"
 }
 
-@test "Personalizar: menú lateral en 3 grupos, sin fondos Nebulosa/Montañas/Biblioteca/Aurora/Serpantium y transparente al aplicar" {
+@test "Personalizar: menú lateral en 3 grupos, sin fondos Nebulosa/Montañas/Biblioteca/Aurora/Serpantium y se aparta al aplicar" {
     p=$Q/modules/personalize/Personalize.qml
     grep -q '{ t: "Apariencia", ids:' "$p"
     grep -q '{ t: "Escritorio", ids:' "$p"
     grep -q '{ t: "Sistema", ids:' "$p"
-    grep -q 'color: Shell.wallpaperPeek ? "transparent" : Theme.surface' "$p"
+    # v1.0: en vez de transparentarse (dejaba la superficie en negro) la ventana entera se oculta un momento
+    grep -q 'if (Shell.wallpaperPeek) Wm.minimize(w);' "$p"
     grep -q 'Shell.peekWallpaper();' "$Q/modules/personalize/ColorsPage.qml"
     for f in nebulosa montanas biblioteca aurora; do
         [ ! -e "$I/fondos/animados/$f.mp4" ] || { echo "sigue $f"; return 1; }
