@@ -77,6 +77,9 @@ hl.config({
             inactive_border = c.borde,
         },
         layout = "dwindle",
+        -- Agrandar y achicar ventanas flotantes tomándolas desde sus bordes (con un margen extra de 12 px)
+        resize_on_border = true,
+        extend_border_grab_area = 12,
     },
     decoration = {
         rounding = 10,
@@ -151,6 +154,8 @@ hl.window_rule({ name = "pip", match = { title = "^(Picture-in-Picture|Imagen en
 local function shell(fn) return hl.dsp.exec_cmd("qs -c ranitax ipc call shell " .. fn) end
 -- Super solo (al soltarlo): menú de apps
 hl.bind(mod .. " + SUPER_L", shell("launcher"), { release = true })
+-- Ctrl + Esc: abre y cierra el menú de apps (como en Windows)
+hl.bind("CTRL + Escape", shell("launcher"))
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(files))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("librewolf"))
