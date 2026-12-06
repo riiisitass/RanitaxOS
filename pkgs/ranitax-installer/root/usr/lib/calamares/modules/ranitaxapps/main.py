@@ -8,7 +8,6 @@ mostrando el avance. Se usa el modo «usuario» apuntando a /var/lib/flatpak del
 así flatpak crea solo su repositorio y el sistema instalado lo ve como instalación del sistema.
 Lo que falle, tarde demasiado o se haya pedido «later» queda en ~/.local/state/ranitax/apps-pendientes del
 usuario nuevo: ranitax-apps-pendientes lo instala al primer inicio de sesión. Nunca detiene la instalación.
-Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md de ranitax-interfaz).
 """
 import os
 import re
