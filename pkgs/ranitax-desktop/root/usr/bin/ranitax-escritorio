@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# RanitaxOS: pasa al escritorio anterior o siguiente (del 1 al 9, como Super+1…9).
+# Lo usan los botones laterales del mouse (Personalizar → Teclado y mouse → Escritorios).
+#   ranitax-escritorio anterior|siguiente
+set -u
+actual=$(hyprctl activeworkspace -j 2>/dev/null | grep -m1 -oE '"id": *-?[0-9]+' | grep -oE -- '-?[0-9]+$')
+[[ $actual =~ ^[0-9]+$ ]] || actual=1
+case ${1:-} in
+    anterior) n=$((actual - 1)) ;;
+    siguiente) n=$((actual + 1)) ;;
+    *) echo "Uso: ranitax-escritorio anterior|siguiente" >&2; exit 2 ;;
+esac
+((n < 1)) && n=1
+((n > 9)) && n=9
+((n == actual)) && exit 0
+hyprctl dispatch "hl.dsp.focus({ workspace = $n })" >/dev/null

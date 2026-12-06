@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# RanitaxOS: DPI del mouse sin abrir Piper ni Solaar. Usa ratbagd (libratbag) por debajo, que conoce los mouse
+# gamer de Logitech, Razer, SteelSeries, Roccat, Glorious y otros. El DPI se guarda en la memoria del propio mouse.
+#   ranitax-mouse info              → TSV para Personalizar, una línea por mouse compatible:
+#                                     mouse<TAB>id<TAB>nombre<TAB>dpi actual<TAB>dpi posibles separados por comas
+#   ranitax-mouse dpi <id> <valor>  → cambia el DPI de la resolución activa
+set -u
+command -v ratbagctl >/dev/null || exit 0
+
+numeros() { grep -oE '[0-9]+' | awk '$1 >= 50 && $1 <= 100000'; }
+
+case ${1:-} in
+    info)
+        timeout 10 ratbagctl list 2>/dev/null | while IFS= read -r linea; do
+            id=${linea%%:*}
+            nombre=${linea#*:}
+            nombre=$(sed -E 's/^[[:space:]]+//' <<<"$nombre")
+            [[ -n $id && $id != "$linea" ]] || continue
+            actual=$(timeout 10 ratbagctl "$id" dpi get 2>/dev/null | numeros | head -1)
+            [[ -n $actual ]] || continue
+            posibles=$(timeout 10 ratbagctl "$id" dpi get-all 2>/dev/null | numeros | sort -nu | paste -sd,)
+            printf 'mouse\t%s\t%s\t%s\t%s\n' "$id" "$nombre" "$actual" "${posibles:-$actual}"
+        done ;;
+    dpi)
+        id=${2:-}; valor=${3:-}
+        [[ -n $id && $valor =~ ^[0-9]+$ ]] || { echo "Uso: ranitax-mouse dpi <id> <valor>" >&2; exit 2; }
+        timeout 20 ratbagctl "$id" dpi set "$valor" ;;
+    *)
+        echo "Uso: ranitax-mouse info | dpi <id> <valor>" >&2; exit 2 ;;
+esac

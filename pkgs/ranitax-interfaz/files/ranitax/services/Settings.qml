@@ -518,6 +518,7 @@ Singleton {
                 property real scrollSpeed: 1.0
                 property bool leftHanded: false
                 property int cursorSize: 24
+                property string sideButtons: "native"    // native | volume | media | workspaces (botones laterales)
             }
             property JsonObject touchpad: JsonObject {
                 property real speed: 0

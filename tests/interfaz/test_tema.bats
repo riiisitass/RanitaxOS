@@ -187,3 +187,20 @@ setup() {
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["dock"]["showClock"] is True' "$f"
     [ ! -e "${f%.json}.tmp" ]
 }
+
+@test "botones laterales del mouse: de fábrica sin binds; volumen, música y escritorios con pcall" {
+    run $TEMA apply
+    [ "$status" -eq 0 ]
+    ! grep -q 'mouse:27[56]' "$S/hyprland-tema.lua"
+    run $TEMA set mouse.sideButtons volume
+    [ "$status" -eq 0 ]
+    grep -qF 'pcall(hl.bind, "mouse:275", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"))' "$S/hyprland-tema.lua"
+    grep -qF 'pcall(hl.bind, "mouse:276", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"))' "$S/hyprland-tema.lua"
+    run $TEMA set mouse.sideButtons media
+    grep -qF 'hl.dsp.exec_cmd("playerctl next")' "$S/hyprland-tema.lua"
+    run $TEMA set mouse.sideButtons workspaces
+    grep -qF 'pcall(hl.bind, "mouse:276", hl.dsp.exec_cmd("ranitax-escritorio siguiente"))' "$S/hyprland-tema.lua"
+    [ -x "$BATS_TEST_DIRNAME/../../pkgs/ranitax-desktop/root/usr/bin/ranitax-escritorio" ] || grep -q 'ranitax-escritorio' "$BATS_TEST_DIRNAME/../../pkgs/ranitax-desktop/root/usr/bin/ranitax-escritorio"
+    run $TEMA set mouse.sideButtons native
+    ! grep -q 'mouse:27[56]' "$S/hyprland-tema.lua"
+}
