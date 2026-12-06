@@ -2,7 +2,7 @@
 // emuladores (todo de Flathub) y si se instalan durante la instalación o al primer inicio.
 // Lo elegido va a Global Storage: ranitaxApps (ids separados por espacio), ranitaxAppNames (nombres separados
 // por «;») y ranitaxAppsWhen (now | later | none). Lo lee el job ranitaxapps (/usr/lib/calamares/modules/ranitaxapps).
-// Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md de ranitax-interfaz). Colores: paleta de RanitaxOS.
+// Colores: paleta oficial de RanitaxOS.
 import io.calamares.core 1.0
 
 import QtQuick 2.15
