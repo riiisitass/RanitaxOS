@@ -240,6 +240,7 @@
 
   // Simulador interactivo (#simulador)
   const simSection = document.getElementById("simulador");
+  const simWrapper = document.querySelector(".sim-wrapper");
   const simStage = document.getElementById("sim-stage");
   const simTabs = document.querySelector(".sim-tabs");
   const simBtns = Array.from(document.querySelectorAll("[data-sim-scene]"));
@@ -250,6 +251,7 @@
   const simPersSwitch = document.getElementById("sim-pers-switch");
   const simPersBtns = Array.from(document.querySelectorAll("[data-pers-btn]"));
   const simZoomBtn = document.getElementById("sim-zoom-btn");
+  const simSplashFrogBtn = document.querySelector(".sim-splash-frog-btn");
 
   const SCENE_TO_GALLERY = {
     menu: 1,
@@ -263,6 +265,8 @@
     const scenes = simBtns.map((b) => b.getAttribute("data-sim-scene"));
     let sceneIdx = 0;
     let userPaused = prefersReducedMotion();
+    let hoverPaused = false;
+    let focusPaused = false;
     let inView = false;
     let simTimer = 0;
 
@@ -303,7 +307,7 @@
 
     function syncCycle() {
       stopCycle();
-      const paused = userPaused || !inView || document.hidden || prefersReducedMotion();
+      const paused = userPaused || hoverPaused || focusPaused || !inView || document.hidden || prefersReducedMotion();
       simStage.setAttribute("data-paused", String(paused));
       if (paused) return;
       simTimer = window.setInterval(() => {
@@ -311,10 +315,39 @@
       }, 4500);
     }
 
+    function pauseByUser() {
+      if (!userPaused) {
+        userPaused = true;
+        updatePauseLabel();
+      }
+      syncCycle();
+    }
+
+    if (simWrapper) {
+      simWrapper.addEventListener("mouseenter", () => {
+        hoverPaused = true;
+        syncCycle();
+      });
+      simWrapper.addEventListener("mouseleave", () => {
+        hoverPaused = false;
+        syncCycle();
+      });
+      simWrapper.addEventListener("focusin", () => {
+        focusPaused = true;
+        syncCycle();
+      });
+      simWrapper.addEventListener("focusout", (ev) => {
+        if (!simWrapper.contains(ev.relatedTarget)) {
+          focusPaused = false;
+          syncCycle();
+        }
+      });
+    }
+
     simBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         setScene(btn.getAttribute("data-sim-scene"));
-        syncCycle();
+        pauseByUser();
       });
     });
 
@@ -329,16 +362,22 @@
         const nextIdx = (pos + delta + simBtns.length) % simBtns.length;
         simBtns[nextIdx].focus();
         setScene(scenes[nextIdx]);
-        syncCycle();
+        pauseByUser();
       });
     }
 
     document.querySelectorAll("[data-sim-jump]").forEach((el) => {
       el.addEventListener("click", () => {
         setScene(el.getAttribute("data-sim-jump"));
-        syncCycle();
+        pauseByUser();
       });
     });
+
+    if (simSplashFrogBtn) {
+      simSplashFrogBtn.addEventListener("click", () => {
+        pauseByUser();
+      });
+    }
 
     if (simPauseBtn) {
       updatePauseLabel();
@@ -357,8 +396,8 @@
         if (simGameLbl) simGameLbl.textContent = nextOn ? "Activo" : "Apagado";
         if (simStage.getAttribute("data-escena") === "splash") {
           setScene("menu");
-          syncCycle();
         }
+        pauseByUser();
       });
     });
 
@@ -371,11 +410,13 @@
           b.classList.toggle("is-on", on);
           b.setAttribute("aria-pressed", String(on));
         });
+        pauseByUser();
       });
     });
 
     if (simZoomBtn) {
       simZoomBtn.addEventListener("click", () => {
+        pauseByUser();
         const escena = simStage.getAttribute("data-escena") || "";
         if (escena === "personalizar") {
           const vista = simStage.getAttribute("data-pers-vista") || "estilos";
@@ -425,11 +466,17 @@
       dlBtn.setAttribute("rel", "noopener noreferrer");
       dlBtn.removeAttribute("aria-disabled");
       dlBtn.classList.remove("btn-disabled");
-      dlBtn.textContent = "Descargar RanitaxOS (.iso)";
+      dlBtn.textContent = "Descargar Ranitax OS (.iso)";
       if (dlStatus) {
-        dlStatus.textContent = "Descarga directa verificable con SHA-256 y GPG antes de grabar tu USB.";
+        dlStatus.textContent = "Imagen 2026.12.06 disponible en espejo público, verificable con SHA-256 y GPG.";
       }
     } else {
+      dlBtn.classList.add("btn-disabled");
+      dlBtn.setAttribute("aria-disabled", "true");
+      dlBtn.textContent = "ISO en preparación";
+      if (dlStatus) {
+        dlStatus.textContent = "La imagen oficial se está publicando en el espejo público. Mientras tanto puedes revisar el código en GitHub o unirte al Discord.";
+      }
       dlBtn.addEventListener("click", (ev) => ev.preventDefault());
     }
   }
