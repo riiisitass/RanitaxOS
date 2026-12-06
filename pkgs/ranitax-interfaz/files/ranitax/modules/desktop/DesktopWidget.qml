@@ -236,10 +236,13 @@ Rectangle {
             model: {
                 if (w.type !== "battery") return [];
                 const out = [];
-                if (w.hasLapBattery)
-                    out.push({ i: w.lapBattery.state === UPowerDeviceState.Charging ? "battery_charging_full" : "laptop",
-                               t: w.lapBattery.state === UPowerDeviceState.Charging ? "Este equipo (cargando)" : "Este equipo",
+                if (w.hasLapBattery) {
+                    const plugged = !UPower.onBattery;
+                    const full = w.lapBattery.state === UPowerDeviceState.FullyCharged || (plugged && w.lapBattery.percentage >= 0.99);
+                    out.push({ i: plugged ? "battery_charging_full" : "laptop",
+                               t: plugged ? (full ? "Este equipo (enchufado)" : "Este equipo (cargando)") : "Este equipo",
                                v: w.lapBattery.percentage });
+                }
                 for (const d of Bt.connected)
                     if (d.batteryAvailable) out.push({ i: "bluetooth_connected", t: d.name || "Dispositivo", v: d.battery });
                 return out;

@@ -26,7 +26,7 @@ Variants {
         readonly property bool anim: Settings.isAnimated(wall)
         readonly property var battery: UPower.displayDevice
         readonly property bool lowBattery: (battery?.isLaptopBattery ?? false) && (battery?.percentage ?? 1) < 0.2
-                                           && battery?.state !== UPowerDeviceState.Charging
+                                           && UPower.onBattery
         readonly property bool secondary: !Shell.isPrimaryScreen(modelData)
         readonly property bool paused: Shell.gameMode || (Wm.active?.fullscreen ?? false) || lowBattery || Shell.locked || secondary
         // radio del círculo que revela el fondo nuevo

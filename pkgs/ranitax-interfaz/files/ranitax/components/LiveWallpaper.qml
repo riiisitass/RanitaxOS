@@ -17,7 +17,7 @@ Item {
     readonly property bool software: Quickshell.env("QT_QUICK_BACKEND") === "software"
     readonly property var battery: UPower.displayDevice
     readonly property bool onLowBattery: (battery?.isLaptopBattery ?? false) && (battery?.percentage ?? 1) < 0.30
-                                         && battery?.state !== UPowerDeviceState.Charging
+                                         && UPower.onBattery
     // sin tarjeta gráfica (VM) o batería < 30 %: 20 fps y menos piezas
     readonly property bool lowPower: software || onLowBattery
                                      || Quickshell.env("RANITAX_VIRTUALBOX") === "1"

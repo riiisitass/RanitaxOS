@@ -13,8 +13,9 @@ Rectangle {
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery?.isLaptopBattery ?? false
     readonly property real batPct: battery?.percentage ?? 0
-    readonly property bool batCharging: battery?.state === UPowerDeviceState.Charging
-    readonly property color batAccent: batCharging ? Theme.tertiary : (batPct < 0.2 ? Theme.error : Theme.primary)
+    readonly property bool batPlugged: hasBattery && !UPower.onBattery
+    readonly property bool batCharging: batPlugged && battery?.state !== UPowerDeviceState.FullyCharged && batPct < 0.99
+    readonly property color batAccent: batPlugged ? Theme.tertiary : (batPct < 0.2 ? Theme.error : Theme.primary)
 
     implicitWidth: row.implicitWidth + (standalone ? 18 : 20)
     implicitHeight: standalone ? 40 : 34
@@ -74,6 +75,8 @@ Rectangle {
                         const p = root.batPct;
                         if (root.batCharging)
                             return "battery_charging_full";
+                        if (root.batPlugged)
+                            return "battery_full";
                         const level = Math.min(6, Math.floor(p * 7));
                         return p > 0.95 ? "battery_full" : "battery_" + level + "_bar";
                     }
