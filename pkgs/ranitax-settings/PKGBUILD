@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-settings
 pkgver=2026.12.03
-pkgrel=7
+pkgrel=8
 pkgdesc='Configuración base de RanitaxOS: zram, scx, ntsync, ufw, snapper, GPU y región'
 arch=('any')
 url='https://ranitaxos.invalid'
