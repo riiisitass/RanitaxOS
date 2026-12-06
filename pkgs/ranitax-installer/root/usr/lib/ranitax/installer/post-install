@@ -41,6 +41,10 @@ LIVE_PKGS=(
 # snap-pac no debe crear instantáneas de estos cambios del instalador.
 export SNAP_PAC_SKIP=y
 
+# Repositorio [ranitax] en internet: de ahí llegan las actualizaciones de RanitaxOS al sistema instalado.
+# El live usa la copia de la ISO (/opt/ranitax/repo); el sistema instalado no debe quedarse con esa copia congelada.
+RANITAX_REPO_URL=${RANITAX_REPO_URL:-https://github.com/riiisitass/RanitaxOS/releases/download/repo}
+
 msg "1. Bloqueando root"
 passwd -l root
 
@@ -112,7 +116,13 @@ if [[ -d $T/sys/firmware/efi ]]; then
     firmar || msg "Aviso: no se pudo firmar el arranque; se puede repetir con ribbit secureboot activar."
 fi
 
-msg "10. Llaves de pacman"
+msg "10. Repositorio de actualizaciones de RanitaxOS"
+sed -i "s|^Server = file:///opt/ranitax/repo\$|Server = $RANITAX_REPO_URL|" "$T/etc/pacman.conf"
+grep -qxF "Server = $RANITAX_REPO_URL" "$T/etc/pacman.conf"
+rm -rf -- "$T/opt/ranitax/repo"
+rmdir --ignore-fail-on-non-empty "$T/opt/ranitax" 2>/dev/null || true
+
+msg "10b. Llaves de pacman"
 pacman-key --init
 pacman-key --populate archlinux cachyos ranitax
 
