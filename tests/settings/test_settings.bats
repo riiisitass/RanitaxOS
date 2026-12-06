@@ -133,3 +133,9 @@ setup() {
         grep -qx "disable $u" "$PRESET" || { echo "falta disable $u"; return 1; }
     done
 }
+
+@test "grub-btrfsd no corre en la sesión en vivo (no hay Btrfs y saldría en systemctl --failed)" {
+    f=$R/usr/lib/systemd/system/grub-btrfsd.service.d/10-ranitax-vivo.conf
+    grep -qx '\[Unit\]' "$f"
+    grep -qx 'ConditionPathExists=!/run/archiso' "$f"
+}
