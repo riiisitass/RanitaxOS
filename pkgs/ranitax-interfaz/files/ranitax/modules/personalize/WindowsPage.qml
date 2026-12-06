@@ -91,6 +91,7 @@ ColumnLayout {
                     title: modelData.t
                     help: modelData.h
                     previewHeight: 84
+                    Layout.fillHeight: true
                     selected: Settings.windows.corners === modelData.v.windows.corners
                               && Settings.windows.shadows === modelData.v.windows.shadows
                               && Settings.windows.border === modelData.v.windows.border

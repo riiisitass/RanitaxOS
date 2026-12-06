@@ -135,14 +135,14 @@ Variants {
                     AppIcon {
                         anchors.fill: parent
                         size: 20
-                        name: activeApp.win ? Wm.iconFor(activeApp.win.appId) : ""
+                        name: Wm.winIcon(activeApp.win)
                     }
                 }
                 Txt {
                     Layout.leftMargin: 2
                     Layout.rightMargin: 6
                     Layout.maximumWidth: Math.max(80, bar.width * 0.25 - 40)
-                    text: activeApp.win ? Wm.nameFor(activeApp.win.appId) : ""
+                    text: Wm.winName(activeApp.win)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }

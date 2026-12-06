@@ -200,3 +200,19 @@ stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"
     run bash $SHOT zona
     [ "$(grep -c '^slurp$' "$LOG")" -eq 2 ]
 }
+
+# ------------------------------------------------------------ Capturas de la web (VM, 2026-12-06)
+
+@test "barra y dock: las ventanas propias del shell se distinguen por su título (la tienda no sale como Personalizar)" {
+    grep -q '"Ranitax Store": "ranitax-store"' $Q/services/Wm.qml
+    grep -q '"Personalizar": "ranitax-personalize"' $Q/services/Wm.qml
+    grep -q 'const id = root.winId(w);' $Q/services/Wm.qml
+    grep -q 'name: Wm.winIcon(activeApp.win)' $Q/modules/bar/Bar.qml
+    grep -q 'text: Wm.winName(activeApp.win)' $Q/modules/bar/Bar.qml
+    grep -q 'Wm.winIcon(winRow.modelData)' $Q/modules/bar/Dock.qml
+    grep -q 'title: "Ranitax Store"' $Q/modules/store/StoreWindow.qml
+}
+
+@test "Personalizar → Ventanas: las tarjetas de estilos rápidos tienen la misma altura" {
+    grep -A6 'id: decPreset' $P/WindowsPage.qml | grep -q 'Layout.fillHeight: true'
+}

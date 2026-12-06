@@ -22,9 +22,32 @@ Singleton {
     function entryFor(appId: string): var {
         return DesktopEntries.heuristicLookup(aliases[appId] ?? appId);
     }
-    // Las ventanas propias del shell (Personalizar) llegan como «org.quickshell».
+    // Las ventanas propias del shell llegan todas como «org.quickshell»: se distinguen por el título.
+    readonly property var shellEntries: ({ "Personalizar": "ranitax-personalize", "Ranitax Store": "ranitax-store" })
+    function winEntry(w: var): var {
+        if (w?.appId === "org.quickshell")
+            return root.shellEntries[w.title] ? DesktopEntries.byId(root.shellEntries[w.title]) : null;
+        return entryFor(w?.appId ?? "");
+    }
+    function winId(w: var): string {
+        const e = winEntry(w);
+        if (e) return e.id;
+        return w?.appId === "org.quickshell" ? "org.quickshell:" + (w.title ?? "") : (w?.appId ?? "");
+    }
+    function winIcon(w: var): string {
+        if (!w) return "";
+        if (w.appId === "org.quickshell")
+            return winEntry(w)?.icon ?? (w.title === "Papelera" ? "user-trash" : "ranitax-personalize");
+        return iconFor(w.appId);
+    }
+    function winName(w: var): string {
+        if (!w) return "";
+        if (w.appId === "org.quickshell") return winEntry(w)?.name ?? w.title ?? "";
+        return nameFor(w.appId);
+    }
     function iconFor(appId: string): string {
         if (appId === "org.quickshell") return "ranitax-personalize";
+        if (appId.startsWith("org.quickshell:")) return appId === "org.quickshell:Papelera" ? "user-trash" : "ranitax-personalize";
         return entryFor(appId)?.icon ?? appId;
     }
 
@@ -57,8 +80,8 @@ Singleton {
             // ventana que Hyprland ya cerró (closewindow) aunque el protocolo de Wayland aún no la quite
             const h = root.hyprOf(w);
             if (h && root._closed[root._addr(h)]) continue;
-            const e = root.entryFor(w.appId);
-            const id = e?.id ?? w.appId;
+            const e = root.winEntry(w);
+            const id = root.winId(w);
             const g = byId[id] ?? add(id, e, false);
             if (g.wins.indexOf(w) === -1)
                 g.wins.push(w);
@@ -219,6 +242,7 @@ Singleton {
 
     function nameFor(appId: string): string {
         if (appId === "org.quickshell") return "Personalizar";
+        if (appId.startsWith("org.quickshell:")) return appId.slice(15);
         return entryFor(appId)?.name ?? appId;
     }
 
