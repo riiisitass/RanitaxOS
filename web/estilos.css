@@ -429,6 +429,41 @@ kbd {
   100% { opacity: 0; transform: scale(2.15); }
 }
 
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-left: -5px;
+  margin-top: -5px;
+  opacity: 0;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+}
+
+.sp-1  { --dx: -78px; --dy: -46px; --sc: 1.2; --rot: 110deg; --delay: 0ms;   background-color: var(--primary-soft); }
+.sp-2  { --dx: -36px; --dy: -68px; --sc: 0.9; --rot: 150deg; --delay: 40ms;  background-color: var(--warn); }
+.sp-3  { --dx: 14px;  --dy: -72px; --sc: 1.3; --rot: 95deg;  --delay: 20ms;  background-color: var(--fg-strong); }
+.sp-4  { --dx: 68px;  --dy: -54px; --sc: 1.0; --rot: 170deg; --delay: 60ms;  background-color: var(--primary); }
+.sp-5  { --dx: 96px;  --dy: -12px; --sc: 1.1; --rot: 130deg; --delay: 30ms;  background-color: var(--primary-soft); }
+.sp-6  { --dx: 84px;  --dy: 38px;  --sc: 0.9; --rot: 160deg; --delay: 70ms;  background-color: var(--warn); }
+.sp-7  { --dx: 42px;  --dy: 62px;  --sc: 1.1; --rot: 120deg; --delay: 15ms;  background-color: var(--primary); }
+.sp-8  { --dx: -16px; --dy: 64px;  --sc: 0.9; --rot: 180deg; --delay: 55ms;  background-color: var(--fg-strong); }
+.sp-9  { --dx: -64px; --dy: 50px;  --sc: 1.2; --rot: 105deg; --delay: 25ms;  background-color: var(--primary-soft); }
+.sp-10 { --dx: -96px; --dy: 10px;  --sc: 1.0; --rot: 145deg; --delay: 45ms;  background-color: var(--warn); }
+.sp-11 { --dx: -54px; --dy: -74px; --sc: 0.8; --rot: 200deg; --delay: 85ms;  background-color: var(--primary); }
+.sp-12 { --dx: 54px;  --dy: -74px; --sc: 0.9; --rot: 190deg; --delay: 95ms;  background-color: var(--primary-soft); }
+
+.is-bursting .spark {
+  animation: spark-pop 760ms var(--ease-out) var(--delay) forwards;
+}
+
+@keyframes spark-pop {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg); }
+  18%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(var(--sc)) rotate(var(--rot)); }
+}
+
 /* Aparición suave al hacer scroll */
 .reveal {
   opacity: 1;
@@ -1751,6 +1786,7 @@ details[open] > *:not(summary) {
   }
 
   .frog-eye,
+  .spark,
   .ripple,
   .sim-splash-ring,
   .is-winking .frog-svg,
