@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: bienvenida del primer inicio (como Mint Welcome o Manjaro Hello). No aparece en el USB en vivo.
+# RanitaxOS: bienvenida del primer inicio. No aparece en el USB en vivo tras marcarla como vista.
 marca=${XDG_CONFIG_HOME:-$HOME/.config}/ranitax/bienvenida-vista
 [[ ${1:-} == --siempre ]] || { [[ -d /run/archiso || -e $marca ]] && exit 0; }
 # La interfaz trae su propia bienvenida (al iniciar sesión puede tardar unos segundos en estar lista).

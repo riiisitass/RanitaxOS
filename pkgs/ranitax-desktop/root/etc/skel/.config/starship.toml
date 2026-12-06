@@ -19,4 +19,4 @@ style = "#e0af68"
 
 [cmd_duration]
 style = "#565f89"
-format = "[⏱ $duration]($style) "
+format = "[$duration]($style) "

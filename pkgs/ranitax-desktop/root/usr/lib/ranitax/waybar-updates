@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: actualizaciones pendientes para Waybar (como el gestor de actualizaciones de Mint).
+# RanitaxOS: actualizaciones pendientes para Waybar.
 # checkupdates usa una base de datos aparte: nunca bloquea ni cambia la de pacman.
 n=$(checkupdates 2>/dev/null | wc -l)
 f=$(flatpak remote-ls --updates 2>/dev/null | wc -l)

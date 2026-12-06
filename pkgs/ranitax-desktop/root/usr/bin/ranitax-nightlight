@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: luz nocturna (pantalla más cálida por la noche), como Night Light de GNOME o Mint.
+# RanitaxOS: luz nocturna (pantalla más cálida por la noche con hyprsunset).
 # ranitax-nightlight toggle|on|off|status
 encendida() { pgrep -x hyprsunset >/dev/null; }
 # Con la interfaz abierta, la luz nocturna es suya (Personalizar → Pantalla): se le pide a ella.

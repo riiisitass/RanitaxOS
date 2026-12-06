@@ -43,7 +43,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
     -- En el USB en vivo no hay bloqueo ni hypridle: liveuser no tiene contraseña y quedaría encerrado.
     hl.exec_cmd("[ -d /run/archiso ] || [ \"$USER\" = liveuser ] || exec hypridle")
-    -- Interfaz (Quickshell, copia adaptada de Quantum Shell): barra, dock, fondo, paneles, notificaciones,
+    -- Interfaz (Quickshell): barra, dock, fondo, paneles, notificaciones,
     -- indicador de volumen y brillo, y bienvenida del primer inicio. Si falla, pasa a Waybar.
     hl.exec_cmd("ranitax-shell")
     -- Monitor principal elegido en Personalizar → Pantalla (display.primary).
@@ -124,7 +124,7 @@ hl.layer_rule({ name = "blur-rofi",   match = { namespace = "^rofi$" },   blur =
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 ---- Ventanas ----
--- Ventanas de ajustes y diálogos: flotantes y centradas, con un tamaño cómodo (como en GNOME o Mint).
+-- Ventanas de ajustes y diálogos: flotantes y centradas, con un tamaño cómodo.
 for _, r in ipairs({
     { "ajustes-sonido",     "^(org.pulseaudio.pavucontrol|pavucontrol)$", "900 600" },
     { "ajustes-bluetooth",  "^(blueman-manager|.blueman-manager-wrapped)$", "800 560" },
@@ -149,7 +149,7 @@ hl.window_rule({ name = "dialogos-archivo", match = { title = "^(Abrir archivo|G
 hl.window_rule({ name = "pip", match = { title = "^(Picture-in-Picture|Imagen en imagen)$" }, float = true, pin = true })
 
 ---- Atajos ----
--- Los de la interfaz son los de Quantum Linux (qs ipc). Los scripts ranitax-* hacen lo mismo y, con la
+-- Atajos de la interfaz (`qs -c ranitax ipc`). Los scripts ranitax-* hacen lo mismo y, con la
 -- interfaz clásica de respaldo, abren Rofi.
 local function shell(fn) return hl.dsp.exec_cmd("qs -c ranitax ipc call shell " .. fn) end
 -- Super solo (al soltarlo): menú de apps
@@ -188,14 +188,14 @@ hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("ranitax-screenshot editar"))
 for _, d in ipairs({ "left", "right", "up", "down" }) do
     hl.bind(mod .. " + " .. d, hl.dsp.focus({ direction = d }))
 end
-for i = 1, 5 do
+for i = 1, 9 do
     hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = i }))
     hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Volumen y brillo: la interfaz muestra el indicador en pantalla (como en Quantum).
+-- Volumen y brillo: la interfaz muestra el indicador en pantalla.
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })

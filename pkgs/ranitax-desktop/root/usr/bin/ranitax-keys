@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: chuleta de atajos de teclado (Super+F1), como la de Pop!_OS.
+# RanitaxOS: guía rápida de atajos de teclado (Super+F1).
 rofi -dmenu -i -p "Atajos" -no-custom -theme-str 'window { width: 640px; }' >/dev/null <<'LISTA' || true
 Super                     Aplicaciones
 Super + Enter             Terminal
