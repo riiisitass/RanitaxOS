@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Abrir AppImage
+Comment=Abre programas .AppImage con doble clic
+Exec=ranitax-appimage %f
+Icon=application-x-executable
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;
