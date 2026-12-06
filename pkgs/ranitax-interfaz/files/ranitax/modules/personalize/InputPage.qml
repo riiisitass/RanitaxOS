@@ -125,12 +125,78 @@ ColumnLayout {
             }
         }
         OptionRow {
+            title: "Botones laterales"
+            help: ({ native: "Atrás y Adelante, como en el navegador y en Archivos.",
+                     volume: "El de atrás baja el volumen y el de adelante lo sube.",
+                     media: "Canción anterior y siguiente.",
+                     workspaces: "Escritorio anterior y siguiente." })[page.m.sideButtons || "native"] ?? ""
+            Segmented {
+                options: [{ v: "native", t: "Atrás / Adelante", i: "arrow_back" }, { v: "volume", t: "Volumen", i: "volume_up" },
+                          { v: "media", t: "Música", i: "music_note" }, { v: "workspaces", t: "Escritorios", i: "view_carousel" }]
+                value: page.m.sideButtons || "native"
+                onPicked: v => Settings.set("mouse", "sideButtons", v)
+            }
+        }
+        OptionRow {
             title: "Modo zurdo"
             help: "Cambia el botón izquierdo por el derecho."
             advanced: true
             Toggle { checked: page.m.leftHanded; onToggled: v => Settings.set("mouse", "leftHanded", v) }
         }
         TryZone {}
+    }
+
+    // ---------------------------------------------------------------- DPI (mouse gamer)
+    // ranitax-mouse (ratbagd) lista los mouse que permiten cambiar el DPI: una línea
+    // «mouse<TAB>id<TAB>nombre<TAB>dpi<TAB>dpi posibles» por mouse. Sin ninguno, la sección no aparece.
+    property var gamingMice: []
+    Process {
+        id: miceInfo
+        running: true
+        command: ["ranitax-mouse", "info"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = [];
+                for (const l of text.split("\n")) {
+                    const f = l.split("\t");
+                    if (f[0] !== "mouse" || f.length < 5) continue;
+                    const dpis = f[4].split(",").map(Number).filter(n => n > 0);
+                    out.push({ id: f[1], name: f[2], dpi: Number(f[3]), dpis: dpis.length ? dpis : [Number(f[3])] });
+                }
+                page.gamingMice = out;
+            }
+        }
+    }
+    Process { id: dpiSetter; onExited: miceInfo.running = true }
+
+    Group {
+        title: "DPI del mouse"
+        help: "Sensibilidad del sensor. Se guarda en la memoria del propio mouse."
+        icon: "speed"
+        visible: page.gamingMice.length > 0
+
+        Repeater {
+            model: page.gamingMice
+            OptionRow {
+                id: mr
+                required property var modelData
+                readonly property int idx: Math.max(0, modelData.dpis.indexOf(modelData.dpi))
+                title: modelData.name
+                help: "Más DPI: el puntero avanza más con el mismo movimiento."
+                Slider {
+                    Layout.preferredWidth: 300
+                    from: 0; to: Math.max(1, mr.modelData.dpis.length - 1); step: 1
+                    value: mr.idx
+                    text: (mr.modelData.dpis[Math.round(value)] ?? mr.modelData.dpi) + " DPI"
+                    onMoved: v => {
+                        const dpi = mr.modelData.dpis[Math.round(v)];
+                        if (!dpi || dpi === mr.modelData.dpi || dpiSetter.running) return;
+                        dpiSetter.command = ["ranitax-mouse", "dpi", mr.modelData.id, String(dpi)];
+                        dpiSetter.running = true;
+                    }
+                }
+            }
+        }
     }
 
     // ---------------------------------------------------------------- touchpad

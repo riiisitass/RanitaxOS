@@ -57,7 +57,8 @@ FALLBACK_SETTINGS = {
     "keyboard": {"layout": "", "variant": "", "options": "grp:alt_shift_toggle"},
     "notifications": {"dnd": False},
     # Personalizar → Mouse y touchpad / Pantalla
-    "mouse": {"speed": 0, "accel": True, "natural": False, "scrollSpeed": 1.0, "leftHanded": False, "cursorSize": 24},
+    "mouse": {"speed": 0, "accel": True, "natural": False, "scrollSpeed": 1.0, "leftHanded": False, "cursorSize": 24,
+              "sideButtons": "native"},
     "touchpad": {"speed": 0, "tapToClick": True, "natural": True, "disableWhileTyping": True,
                  "scrollSpeed": 1.0, "clickMethod": "clickfinger"},
     "display": {"saturation": 1.0},
@@ -464,12 +465,30 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     if not w.get("tiling", True):
         # Ventanas flotantes por defecto (los diálogos ya flotan siempre)
         out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
+    out += side_buttons_lua(m)
     out += titlebars_lua(c, w)
     return "\n".join(out) + "\n"
 
 
 CURSOR_THEME = "Bibata-Modern-Classic"
 CURSOR_SIZES = (24, 32, 48)
+
+
+# Botones laterales del mouse (Personalizar → Teclado y mouse): «native» los deja como Atrás / Adelante de las apps.
+# mouse:275 es el de atrás (más cerca de la muñeca) y mouse:276 el de adelante. pcall: un error no rompe la config.
+SIDE_BUTTONS = {
+    "volume": ('hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")',
+               'hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")'),
+    "media": ('hl.dsp.exec_cmd("playerctl previous")', 'hl.dsp.exec_cmd("playerctl next")'),
+    "workspaces": ('hl.dsp.exec_cmd("ranitax-escritorio anterior")', 'hl.dsp.exec_cmd("ranitax-escritorio siguiente")'),
+}
+
+
+def side_buttons_lua(m):
+    pair = SIDE_BUTTONS.get(m.get("sideButtons", "native"))
+    if not pair:
+        return []
+    return [f'pcall(hl.bind, "mouse:275", {pair[0]})', f'pcall(hl.bind, "mouse:276", {pair[1]})']
 
 
 def cursor_size(m):

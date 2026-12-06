@@ -4,13 +4,13 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=23
+pkgrel=25
 pkgdesc="Interfaz de RanitaxOS (Quickshell)"
 arch=('any')
 url="https://ranitaxos.invalid"
 license=('GPL-3.0-or-later' 'Apache-2.0')
 depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimedia-ffmpeg' 'ffmpeg'
-         'hyprland' 'python' 'pacman-contrib' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
+         'hyprland' 'python' 'pacman-contrib' 'libratbag' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
          'networkmanager' 'bluez' 'upower' 'power-profiles-daemon' 'pipewire' 'wireplumber'
          'brightnessctl' 'cliphist' 'wl-clipboard' 'pam' 'kitty' 'thunar' 'mission-center'
          'udisks2' 'xdg-user-dirs' 'flatpak' 'util-linux' 'curl'
@@ -49,6 +49,7 @@ package() {
   install -Dm755 bin/ranitax-perfil "$pkgdir/usr/bin/ranitax-perfil"
   install -Dm755 bin/ranitax-apps-pendientes "$pkgdir/usr/bin/ranitax-apps-pendientes"
   install -Dm755 bin/ranitax-migrar "$pkgdir/usr/bin/ranitax-migrar"
+  install -Dm755 bin/ranitax-mouse "$pkgdir/usr/bin/ranitax-mouse"
   install -Dm644 autostart/ranitax-apps-pendientes.desktop "$pkgdir/etc/xdg/autostart/ranitax-apps-pendientes.desktop"
   # Personalizar y Ranitax Store en el menú de apps
   install -Dm644 files/ranitax/assets/ranitax-personalize.desktop "$pkgdir/usr/share/applications/ranitax-personalize.desktop"

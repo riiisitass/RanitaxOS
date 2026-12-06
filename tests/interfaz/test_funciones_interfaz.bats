@@ -289,3 +289,29 @@ print("ok")'
     grep -q 'adapter.sounds.pack === "quantum") { adapter.sounds.pack = "ranitax"' "$f"
     [ -f "$Q/styles/1-noche.json" ]
 }
+
+@test "dpi: ranitax-mouse lista los mouse de ratbagctl con su DPI y cambia el DPI (sin Piper ni Solaar)" {
+    b="$BATS_TEST_TMPDIR/bin"; mkdir -p "$b"
+    cat > "$b/ratbagctl" <<'R'
+#!/bin/sh
+echo "$*" >> "$BATS_TEST_TMPDIR/ratbag.log"
+case "$*" in
+    list) printf 'hollering-marmot:       Logitech G403 HERO\n' ;;
+    "hollering-marmot dpi get") echo "1600dpi" ;;
+    "hollering-marmot dpi get-all") echo "400 800 1600 3200 6400" ;;
+esac
+R
+    chmod +x "$b/ratbagctl"
+    PATH="$b:$PATH" run bash $I/bin/ranitax-mouse info
+    [ "$status" -eq 0 ]
+    [ "$output" = "$(printf 'mouse\thollering-marmot\tLogitech G403 HERO\t1600\t400,800,1600,3200,6400')" ]
+    PATH="$b:$PATH" run bash $I/bin/ranitax-mouse dpi hollering-marmot 3200
+    [ "$status" -eq 0 ]
+    grep -qx 'hollering-marmot dpi set 3200' "$BATS_TEST_TMPDIR/ratbag.log"
+    PATH="$b:$PATH" run bash $I/bin/ranitax-mouse dpi hollering-marmot "1; rm -rf ~"
+    [ "$status" -eq 2 ]
+    grep -q "'libratbag'" $I/PKGBUILD
+    grep -q 'install -Dm755 bin/ranitax-mouse' $I/PKGBUILD
+    grep -q '"ranitax-mouse", "info"' $P/InputPage.qml
+    grep -q 'Settings.set("mouse", "sideButtons", v)' $P/InputPage.qml
+}
