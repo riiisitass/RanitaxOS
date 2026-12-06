@@ -264,3 +264,14 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     [ "$status" -eq 0 ]
     ! called "plymouth-set-default-theme" || false
 }
+
+@test "el sistema instalado busca las actualizaciones de RanitaxOS en internet, no en la copia de la ISO" {
+    mkdir -p "$TARGET/opt/ranitax/repo"
+    touch "$TARGET/opt/ranitax/repo/ranitax.db"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    grep -A3 '^\[ranitax\]$' "$TARGET/etc/pacman.conf" | grep -qx 'Server = https://github.com/riiisitass/RanitaxOS/releases/download/repo'
+    grep -A3 '^\[ranitax\]$' "$TARGET/etc/pacman.conf" | grep -qx 'SigLevel = Required'
+    ! grep -q 'file:///opt/ranitax/repo$' "$TARGET/etc/pacman.conf"
+    [ ! -e "$TARGET/opt/ranitax/repo" ]
+}
