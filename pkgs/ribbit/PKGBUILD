@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ribbit
 pkgver=0.3.0
-pkgrel=6
+pkgrel=7
 pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás'
 arch=('any')
 url='https://ranitaxos.invalid'

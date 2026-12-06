@@ -59,8 +59,10 @@ _tienda_detalle() {
         return
     fi
     local info curada nombre resumen
-    info=$(LC_ALL=C pacman -Si "$2" 2>/dev/null) || info=$(LC_ALL=C pacman -Qi "$2" 2>/dev/null) ||
+    info=$(LC_ALL=C pacman -Si "$2" 2>/dev/null) || info=$(LC_ALL=C pacman -Qi "$2" 2>/dev/null) || {
+        ribbit_has_network || ribbit_die "$_TIENDA_SIN_RED"
         ribbit_die "El paquete «$2» no está en los repositorios."
+    }
     curada=$(awk -F'\t' -v id="$2" '$1 == "repo" && $2 == id' "$RIBBIT_LIB/tienda-curada.tsv")
     nombre=$(cut -f5 <<<"$curada")
     resumen=$(cut -f6 <<<"$curada")
@@ -71,6 +73,17 @@ _tienda_detalle() {
     ribbit_tsv campo licencia "$(_tienda_campo_pacman Licenses <<<"$info")"
     ribbit_tsv campo tamano "$(_tienda_campo_pacman 'Installed Size' <<<"$info")"
     ribbit_tsv campo web "$(_tienda_campo_pacman URL <<<"$info")"
+}
+
+# Sin internet no se puede buscar ni instalar: se dice eso (y no que la app «no está en los repositorios»).
+_TIENDA_SIN_RED="Sin conexión a internet — Conéctate a una red para buscar o instalar aplicaciones."
+_tienda_red_o_die() {
+    if command -v nmcli >/dev/null; then
+        case $(timeout 8 nmcli -t networking connectivity check 2>/dev/null) in
+            none | limited | portal) ribbit_paso_die "$_TIENDA_SIN_RED" ;;
+        esac
+    fi
+    ribbit_has_network || ribbit_paso_die "$_TIENDA_SIN_RED"
 }
 
 _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
@@ -86,6 +99,7 @@ _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
     fi
 
     ribbit_paso preparar "Preparando $id"
+    [[ $accion == instalar ]] && _tienda_red_o_die
     if [[ $origen == flatpak ]]; then
         command -v flatpak >/dev/null || ribbit_paso_die "Flatpak no está instalado."
         if [[ $accion == instalar ]]; then
@@ -122,6 +136,7 @@ _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
 _tienda_actualizar() {
     (($# == 0)) || _tienda_uso
     command -v flatpak >/dev/null || ribbit_die "Flatpak no está instalado."
+    ribbit_has_network || ribbit_die "$_TIENDA_SIN_RED"
     flatpak update --appstream --system flathub >/dev/null || ribbit_die "No se pudo descargar el catálogo de Flathub."
     rm -f "$(_tienda_cache)"
     _tienda_catalogo --tsv >/dev/null
