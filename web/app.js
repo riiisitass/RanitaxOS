@@ -330,21 +330,27 @@
 
   // Botones de copiar comandos
   document.querySelectorAll(".copy-btn[data-copy]").forEach((button) => {
+    const defaultLabel = button.textContent;
     button.addEventListener("click", async () => {
       const text = button.getAttribute("data-copy") || "";
       if (!text) return;
-      const prev = button.textContent;
+      window.clearTimeout(button._copyTimer);
       try {
         await navigator.clipboard.writeText(text);
         button.textContent = "Copiado";
+        button.classList.add("is-copied");
       } catch (_) {
         button.textContent = "Manual";
+        button.classList.remove("is-copied");
       }
-      window.setTimeout(() => { button.textContent = prev; }, 1600);
+      button._copyTimer = window.setTimeout(() => {
+        button.textContent = defaultLabel;
+        button.classList.remove("is-copied");
+      }, 1600);
     });
   });
 
-  // Lightbox de capturas
+  // Lightbox de capturas (bloqueo de scroll, foco accesible y swipe táctil)
   const shots = Array.from(document.querySelectorAll("[data-gallery] .shot"));
   const lb = document.getElementById("lightbox");
   const lbImg = document.getElementById("lb-img");
@@ -354,9 +360,12 @@
   const lbPrev = lb ? lb.querySelector(".lb-prev") : null;
   const lbNext = lb ? lb.querySelector(".lb-next") : null;
   let current = -1;
+  let lastTrigger = null;
 
-  function showShot(idx) {
+  function showShot(idx, trigger) {
     if (!lb || !lbImg || !shots.length) return;
+    const wasHidden = lb.hidden;
+    if (trigger) lastTrigger = trigger;
     current = (idx + shots.length) % shots.length;
     const item = shots[current];
     lbImg.src = item.getAttribute("data-full") || "";
@@ -364,15 +373,22 @@
     if (lbCap) lbCap.textContent = item.getAttribute("data-caption") || "";
     if (lbCounter) lbCounter.textContent = (current + 1) + " / " + shots.length;
     lb.hidden = false;
+    document.body.classList.add("lb-open");
+    if (wasHidden && lbClose) lbClose.focus();
   }
 
   function closeLightbox() {
-    if (!lb) return;
+    if (!lb || lb.hidden) return;
     lb.hidden = true;
+    document.body.classList.remove("lb-open");
     current = -1;
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus();
+    }
+    lastTrigger = null;
   }
 
-  shots.forEach((shot, i) => shot.addEventListener("click", () => showShot(i)));
+  shots.forEach((shot, i) => shot.addEventListener("click", () => showShot(i, shot)));
   if (lbClose) lbClose.addEventListener("click", closeLightbox);
   if (lbPrev) lbPrev.addEventListener("click", () => showShot(current - 1));
   if (lbNext) lbNext.addEventListener("click", () => showShot(current + 1));
@@ -380,6 +396,21 @@
     lb.addEventListener("click", (ev) => {
       if (ev.target === lb) closeLightbox();
     });
+    let touchStartX = 0;
+    let touchStartY = 0;
+    lb.addEventListener("touchstart", (ev) => {
+      if (ev.changedTouches.length !== 1) return;
+      touchStartX = ev.changedTouches[0].clientX;
+      touchStartY = ev.changedTouches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener("touchend", (ev) => {
+      if (lb.hidden || ev.changedTouches.length !== 1) return;
+      const dx = ev.changedTouches[0].clientX - touchStartX;
+      const dy = ev.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        showShot(dx < 0 ? current + 1 : current - 1);
+      }
+    }, { passive: true });
   }
   document.addEventListener("keydown", (ev) => {
     if (!lb || lb.hidden) return;

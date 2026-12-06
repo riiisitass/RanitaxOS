@@ -44,6 +44,10 @@ body {
   overflow-x: hidden;
 }
 
+body.lb-open {
+  overflow: hidden;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -933,7 +937,7 @@ kbd {
 }
 
 .sim-clip-centro {
-  clip-path: inset(4.9% 0.3% 53.3% 80.1% round 18px);
+  clip-path: inset(4.9% 0.3% 38.9% 80.1% round 18px);
 }
 
 /* Escena 4: Personalizar real (Estilos / Decoración) */
@@ -953,7 +957,7 @@ kbd {
 }
 
 .sim-clip-pers {
-  clip-path: inset(11.8% 18.2% 13.4% 18.2% round 16px);
+  clip-path: inset(15.7% 19.0% 11.2% 19.0% round 16px);
   transition: opacity 0.24s ease;
 }
 
@@ -986,7 +990,7 @@ kbd {
 }
 
 .sim-clip-tienda {
-  clip-path: inset(11.2% 18.0% 12.8% 18.0% round 16px);
+  clip-path: inset(18.7% 21.7% 14.1% 21.7% round 16px);
 }
 
 /* Escena 6: Menú de sesión real (tarjeta flotante + scrim suave) */
@@ -1018,7 +1022,7 @@ kbd {
 }
 
 .sim-clip-cal {
-  clip-path: inset(18.4% 22.4% 20.0% 22.4% round 16px);
+  clip-path: inset(18.7% 21.2% 14.1% 21.2% round 16px);
 }
 
 /* Barra de estado y controles bajo el simulador */
@@ -1234,12 +1238,13 @@ kbd {
   cursor: pointer;
   text-align: left;
   color: var(--fg);
-  transition: border-color 0.16s ease, transform 0.18s ease;
+  transition: border-color 0.16s ease, transform 0.18s ease, box-shadow 0.2s ease;
 }
 
 .shot:hover {
   border-color: var(--primary);
   transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(132, 185, 142, 0.14);
 }
 
 .shot img {
@@ -1269,12 +1274,13 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px;
-  transition: border-color 0.16s ease, transform 0.16s ease;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
   border-color: var(--primary);
   transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(132, 185, 142, 0.14);
 }
 
 .card-badge {
@@ -1371,11 +1377,18 @@ kbd {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .copy-btn:hover {
   border-color: var(--primary);
   color: var(--primary-soft);
+}
+
+.copy-btn.is-copied {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
 }
 
 .notice-card {
@@ -1477,6 +1490,29 @@ kbd {
   gap: 6px;
 }
 
+.trust-links {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.trust-links a,
+.footer-links a {
+  color: var(--fg-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 0.16s ease;
+}
+
+.trust-links a:hover,
+.footer-links a:hover {
+  color: var(--primary);
+}
+
 .verify-note {
   margin-top: 12px;
   margin-bottom: 20px;
@@ -1540,6 +1576,13 @@ kbd {
 
 .footer-inner p {
   margin: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
 }
 
 /* Lightbox */
@@ -1654,6 +1697,27 @@ kbd {
   .cards-grid,
   .gallery-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sim-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sim-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sim-scene-btn {
+    flex-shrink: 0;
+  }
+
+  .sim-hotspots {
+    display: none;
   }
 }
 
