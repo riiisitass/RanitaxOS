@@ -14,6 +14,7 @@ Rectangle {
     property bool strong: false
     property bool danger: false
     property bool enabled_: true
+    property string tooltip: ""          // texto breve que aparece debajo al dejar el mouse encima
     signal clicked
 
     implicitWidth: row.implicitWidth + 32
@@ -54,5 +55,33 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
+        onContainsMouseChanged: {
+            if (containsMouse && root.tooltip !== "") tipTimer.restart();
+            else { tipTimer.stop(); tipTimer.shown = false; }
+        }
+    }
+
+    Timer { id: tipTimer; property bool shown: false; interval: 500; onTriggered: shown = true }
+    Rectangle {
+        visible: tipTimer.shown && root.tooltip !== ""
+        z: 100
+        anchors.top: parent.bottom
+        anchors.topMargin: 8
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: tipTxt.width + 24
+        height: 32
+        radius: 8
+        color: Theme.surfaceHighest
+        border.width: 1
+        border.color: Theme.alpha(Theme.fg, 0.1)
+        Txt {
+            id: tipTxt
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, 280)
+            text: root.tooltip
+            font.pixelSize: Theme.textSmall
+            elide: Text.ElideRight
+            verticalAlignment: Text.AlignVCenter
+        }
     }
 }

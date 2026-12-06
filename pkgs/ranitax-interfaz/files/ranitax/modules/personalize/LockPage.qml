@@ -41,7 +41,14 @@ ColumnLayout {
         Settings.setMany({ lock: { [side]: a, [other]: b } });
     }
     function add(k: string, side: string): void { setSide(side, Array.from(Settings.lock[side]).concat([k])); }
-    function applyCity(): void { const c = cityIn.text.trim(); if (c !== (Settings.lock.city ?? "")) Settings.setPath("lock.city", c); cityIn.focus = false; }
+    // Escribir sin elegir de la lista también sirve (se busca por nombre, como antes)
+    function applyCity(): void {
+        const c = cityIn.text.trim();
+        const first = Weather.cityResults[0];
+        if (first) { Weather.chooseCity(first); cityIn.text = first.name; cityIn.focus = false; return; }
+        if (c !== (Settings.lock.city ?? "")) Settings.setMany({ lock: { city: c, cityLabel: "", cityLat: 0, cityLon: 0 } });
+        cityIn.focus = false;
+    }
 
     // vista previa real
     Group {
@@ -172,6 +179,8 @@ ColumnLayout {
                         clip: true
                         text: Settings.lock.city
                         onAccepted: page.applyCity()
+                        onTextEdited: citySearch.restart()
+                        Keys.onEscapePressed: { Weather.cityResults = []; focus = false; }
                         Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cityIn.text && !cityIn.activeFocus; text: "Desactivado"; color: Theme.fgMuted }
                     }
                 }
@@ -185,7 +194,63 @@ ColumnLayout {
                     icon: "close"
                     iconSize: 18
                     tooltip: "Desactivar clima"
-                    onClicked: { cityIn.text = ""; Settings.setPath("lock.city", ""); }
+                    onClicked: { cityIn.text = ""; Weather.clearCity(); }
+                }
+            }
+        }
+        Timer { id: citySearch; interval: 400; onTriggered: Weather.searchCities(cityIn.text) }
+
+        // Lista de ciudades encontradas: ciudad, región y país; al elegir una se guardan sus coordenadas exactas
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            visible: cityIn.activeFocus || Weather.cityResults.length > 0 || Weather.cityError !== "" || (Settings.lock.cityLabel ?? "") !== ""
+            Txt {
+                Layout.fillWidth: true
+                visible: (Settings.lock.cityLabel ?? "") !== "" && !Weather.cityResults.length
+                text: "Ubicación elegida: " + (Settings.lock.cityLabel ?? "")
+                color: Theme.fgMuted
+                font.pixelSize: Theme.textSmall
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
+            Txt {
+                Layout.fillWidth: true
+                visible: Weather.citySearching || Weather.cityError !== ""
+                text: Weather.citySearching ? "Buscando ciudades…" : Weather.cityError
+                color: Weather.cityError !== "" && !Weather.citySearching ? Theme.error : Theme.fgMuted
+                font.pixelSize: Theme.textSmall
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
+            Repeater {
+                model: Weather.cityResults
+                Rectangle {
+                    id: cityRow
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: 40
+                    radius: Theme.radiusSmall + 4
+                    color: cityArea.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12; anchors.rightMargin: 12
+                        spacing: 8
+                        Icon { text: "location_on"; size: 18; color: Theme.primary }
+                        Txt {
+                            Layout.fillWidth: true
+                            text: cityRow.modelData.label
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                    MouseArea {
+                        id: cityArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { Weather.chooseCity(cityRow.modelData); cityIn.text = cityRow.modelData.name; cityIn.focus = false; }
+                    }
                 }
             }
         }

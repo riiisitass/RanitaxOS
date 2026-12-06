@@ -51,8 +51,9 @@ ColumnLayout {
         ])
         stdout: StdioCollector {
             onStreamFinished: {
+                const sysDir = Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax";
                 page.walls = text.trim().split("\n").filter(s => s.length).map(p => ({
-                    origin: "sistema", path: p, preview: "", title: p.substring(p.lastIndexOf("/") + 1),
+                    origin: p.indexOf(sysDir + "/") === 0 ? "sistema" : "propio", path: p, preview: "", title: p.substring(p.lastIndexOf("/") + 1),
                     kind: Settings.isAnimated(p) ? "video" : "imagen"
                 }));
                 page.omittedCount = 0;
@@ -60,7 +61,13 @@ ColumnLayout {
         }
     }
 
-    readonly property var carouselWalls: [{ origin: "vivo", path: "ranitax:live", preview: "", title: "Charca viva", kind: "vivo" }].concat(page.walls)
+    // Dos pestañas: «Sistema» (fondos oficiales de RanitaxOS y la escena viva) y «Mis fondos» (descargados,
+    // elegidos, de tus carpetas o de Steam Workshop), cada una con su carrusel.
+    property string wallTab: "sistema"          // sistema | mine
+    readonly property var systemWalls: [{ origin: "vivo", path: "ranitax:live", preview: "", title: "Charca viva", kind: "vivo" }]
+        .concat(page.walls.filter(w => w.origin === "sistema"))
+    readonly property var myWalls: page.walls.filter(w => w.origin !== "sistema")
+    readonly property var carouselWalls: wallTab === "mine" ? myWalls : systemWalls
     property int carouselIdx: 0
     readonly property var focusedWall: carouselWalls.length > 0 ? carouselWalls[Math.max(0, Math.min(carouselIdx, carouselWalls.length - 1))] : null
 
@@ -72,9 +79,19 @@ ColumnLayout {
                 return;
             }
         }
+        carouselIdx = 0;
     }
 
-    onWallsChanged: syncCarouselToCurrent()
+    // la primera vez se abre la pestaña donde está el fondo actual
+    property bool _tabPicked: false
+    onWallsChanged: {
+        if (!_tabPicked && walls.length) {
+            _tabPicked = true;
+            if (myWalls.some(w => w.path === Settings.appearance.wallpaper)) wallTab = "mine";
+        }
+        syncCarouselToCurrent();
+    }
+    onWallTabChanged: syncCarouselToCurrent()
 
     // Se guarda desde el shell (al instante) y ranitax-tema recalcula los colores de forma asíncrona.
     function setWallpaper(path: string): void {
@@ -220,6 +237,13 @@ ColumnLayout {
         help: "Desliza o usa las flechas para explorar tus fondos. Al aplicarlo, la paleta se actualiza sin congelar la interfaz."
         icon: "wallpaper"
 
+        Segmented {
+            options: [{ v: "sistema", t: "Sistema", i: "verified" },
+                      { v: "mine", t: "Mis fondos" + (page.myWalls.length ? " (" + page.myWalls.length + ")" : ""), i: "photo_library" }]
+            value: page.wallTab
+            onPicked: v => page.wallTab = v
+        }
+
         // Indicadores de paginación arriba del carrusel
         RowLayout {
             Layout.fillWidth: true
@@ -263,6 +287,19 @@ ColumnLayout {
         Item {
             Layout.fillWidth: true
             implicitHeight: 224
+
+            Txt {
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 48, 460)
+                visible: page.carouselWalls.length === 0
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.WordWrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                color: Theme.fgMuted
+                text: "Aún no tienes fondos propios. Usa «Elegir imagen o video…», «Añadir carpeta…» o descárgalos con Super + W."
+            }
 
             ListView {
                 id: wallCarousel
@@ -322,7 +359,7 @@ ColumnLayout {
                         border.width: slot.isApplied || slot.isCurrent ? 3 : 1
                         border.color: slot.isApplied || slot.isCurrent ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
                         clip: true
-                        layer.enabled: true
+                        layer.enabled: Theme.clipLayers
                         layer.effect: RoundClip { radius: Theme.radiusLarge }
 
                         Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
@@ -538,6 +575,7 @@ ColumnLayout {
         nameFilters: ["Imágenes y fondos animados (*.png *.jpg *.jpeg *.webp *.gif *.mp4 *.webm *.mkv *.mov *.m4v)"]
         onAccepted: {
             page.setWallpaper(decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, "")));
+            page.wallTab = "mine";
             page.reloadWalls();
         }
     }
@@ -555,7 +593,7 @@ ColumnLayout {
         icon: "interests"
         GridLayout {
             Layout.fillWidth: true
-            columns: page.width > 760 ? 3 : 2
+            columns: Math.min(page.width > 760 ? 3 : 2, Math.max(1, Icons.packs.length))
             columnSpacing: 14; rowSpacing: 14
             Repeater {
                 model: Icons.packs
@@ -596,7 +634,7 @@ ColumnLayout {
             Layout.preferredHeight: 150
             radius: Theme.radiusLarge
             clip: true
-            layer.enabled: true; layer.effect: RoundClip { radius: Theme.radiusLarge }
+            layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: Theme.radiusLarge }
             color: Theme.surfaceHigh
             // El fondo vivo (la charca) no es una imagen: se dibuja su degradado de noche.
             readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"

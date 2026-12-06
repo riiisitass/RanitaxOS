@@ -36,10 +36,16 @@ Singleton {
         command: ["test", "-d", "/run/archiso"]
         onExited: code => found = code === 0
     }
-    // Personalizar se transparenta un momento al aplicar un fondo, para ver la animación del cambio
+    // Diseño estilo macOS (estilo «Muelle», o barra de menú pegada arriba con los botones de ventana a la izquierda):
+    // la esquina de arriba a la izquierda es solo el menú del sistema Ranitax; las apps se abren desde el Dock,
+    // Super o Ctrl + Esc.
+    readonly property bool macLayout: !Serp.on && (Settings.ui.style === "muelle"
+        || (Settings.layout.style === "split" && !Settings.layout.topBar.floating && Settings.windows.buttonsLeft
+            && Settings.dock.position !== "top"))
+    // Personalizar se oculta un momento al aplicar un fondo o un estilo, para ver la animación del cambio
     property bool wallpaperPeek: false
     function peekWallpaper(): void { wallpaperPeek = true; peekTimer.restart(); }
-    Timer { id: peekTimer; interval: 1800; onTriggered: root.wallpaperPeek = false }
+    Timer { id: peekTimer; interval: 1200; onTriggered: root.wallpaperPeek = false }
     // Búsqueda pendiente para Ranitax Store (la deja el lanzador al no encontrar una app instalada)
     property string storeQuery: ""
     signal snapRequested                    // diseños de ventanas (modules/snap)

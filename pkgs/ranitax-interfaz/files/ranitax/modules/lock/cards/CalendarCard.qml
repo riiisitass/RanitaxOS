@@ -13,7 +13,7 @@ LockCard {
     readonly property int days: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
     Txt {
         id: head
-        text: card.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
+        text: card.today.toLocaleDateString(Theme.locale, "MMMM yyyy")
         font.pixelSize: 18; font.weight: Font.Bold; color: Theme.fg
         font.capitalization: Font.Capitalize
     }

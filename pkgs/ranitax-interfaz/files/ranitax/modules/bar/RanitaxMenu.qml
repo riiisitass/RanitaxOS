@@ -166,7 +166,9 @@ PanelWindow {
             Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.alpha(Theme.fg, 0.08) }
 
             // Acciones rápidas más usadas
+            // con el diseño macOS esta esquina es solo el menú del sistema (las apps: Dock, Super o Ctrl + Esc)
             MenuRow {
+                visible: !Shell.macLayout
                 icon: "search"; label: "Aplicaciones y comandos"; hint: "Super"
                 onTriggered: win.runAndClose(() => Shell.toggleLauncher(false))
             }

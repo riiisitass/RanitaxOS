@@ -41,7 +41,7 @@ Rectangle {
 
     radius: 10 * k
     clip: true
-    layer.enabled: true; layer.effect: RoundClip { radius: 10 * root.k }
+    layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: 10 * root.k }
     gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: root.light ? Theme.surfaceHigh : Theme.surface }
@@ -98,7 +98,7 @@ Rectangle {
             border.width: 1
             border.color: modelData.on ? root.accent : Qt.rgba(0.5, 0.5, 0.6, 0.3)
             clip: true
-            layer.enabled: true; layer.effect: RoundClip { radius: root.cr }
+            layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: root.cr }
             Rectangle {
                 width: parent.width
                 height: 11 * root.k

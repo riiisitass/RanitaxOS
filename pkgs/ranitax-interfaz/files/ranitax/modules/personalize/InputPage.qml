@@ -59,7 +59,7 @@ ColumnLayout {
     component TryZone: Rectangle {
         Layout.fillWidth: true; Layout.preferredHeight: 120
         radius: 14; color: Theme.surfaceHigh; clip: true
-        layer.enabled: true; layer.effect: RoundClip { radius: 14 }
+        layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: 14 }
         border.width: 1; border.color: Theme.alpha(Theme.fg, 0.08)
         ListView {
             anchors.fill: parent; anchors.margins: 8

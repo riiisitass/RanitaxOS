@@ -442,6 +442,9 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         "    },",
         f"    animations = {{ enabled = {b(anims)} }},",
         "})",
+        # Tamaño del puntero (Personalizar → Teclado y mouse): para las apps que se abran desde ahora
+        f'hl.env("XCURSOR_SIZE", "{cursor_size(m)}")',
+        f'hl.env("HYPRCURSOR_SIZE", "{cursor_size(m)}")',
     ]
     if anims:
         out += [
@@ -466,14 +469,48 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     return "\n".join(out) + "\n"
 
 
+CURSOR_THEME = "Bibata-Modern-Classic"
+CURSOR_SIZES = (24, 32, 48)
+
+
+def cursor_size(m):
+    """Tamaño del puntero: Normal 24, Grande 32, Muy grande 48 (lo raro vuelve a 24)."""
+    v = m.get("cursorSize", 24)
+    return int(v) if isinstance(v, (int, float)) and int(v) in CURSOR_SIZES else 24
+
+
+def apply_input_live(s):
+    """Touchpad y puntero al instante, sin recargar ni reiniciar sesión: hyprctl keyword / setcursor y gsettings."""
+    if DEV or not shutil.which("hyprctl") or not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return
+    t, m = s["touchpad"], s["mouse"]
+    natural = "true" if t.get("natural", True) else "false"
+    size = str(cursor_size(m))
+    for cmd in (["hyprctl", "keyword", "input:touchpad:natural_scroll", natural],
+                ["hyprctl", "eval", f"hl.config({{ input = {{ touchpad = {{ natural_scroll = {natural} }} }} }})"],
+                ["hyprctl", "setcursor", CURSOR_THEME, size]):
+        try:
+            subprocess.run(cmd, capture_output=True, timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if shutil.which("gsettings"):
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", size], capture_output=True)
+    if shutil.which("systemctl"):
+        # apps que arranca systemd/D-Bus desde ahora (las de la sesión ya leen XCURSOR_SIZE de hyprland-tema.lua)
+        subprocess.run(["systemctl", "--user", "set-environment", f"XCURSOR_SIZE={size}", f"HYPRCURSOR_SIZE={size}"],
+                       capture_output=True)
+
+
 def write_hyprland(c, s):
     text = hyprland_lua(c, s, gamemode=(STATE / "gamemode").exists(), vm=in_vm())
     if HYPR_FILE.exists() and HYPR_FILE.read_text() == text:
+        apply_input_live(s)
         return
     HYPR_FILE.parent.mkdir(parents=True, exist_ok=True)
     HYPR_FILE.write_text(text)
     if not DEV and shutil.which("hyprctl") and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         subprocess.run(["hyprctl", "reload"], capture_output=True)
+    apply_input_live(s)
 
 
 def write_kitty(c):

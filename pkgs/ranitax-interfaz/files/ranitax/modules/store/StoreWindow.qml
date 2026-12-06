@@ -42,6 +42,24 @@ Scope {
             property string catalogErr: ""
             property bool refreshBusy: false
 
+            // ------------------------------------------------ conexión (NetworkManager)
+            // Sin internet se dice eso, en vez de «no está en los repositorios» o una búsqueda vacía.
+            property bool online: true
+            readonly property string offlineText: "Sin conexión a internet — Conéctate a una red para buscar o instalar aplicaciones."
+            Process {
+                id: netCheck
+                command: ["sh", "-c", "command -v nmcli >/dev/null || { echo full; exit 0; }; timeout 8 nmcli -t networking connectivity check 2>/dev/null || echo full"]
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        const st = text.trim().toLowerCase();
+                        win.online = !(st === "none" || st === "limited" || st === "portal");
+                    }
+                }
+            }
+            function checkNet(): void { if (!netCheck.running) netCheck.running = true; }
+            Timer { interval: 15000; repeat: true; running: true; triggeredOnStart: true; onTriggered: win.checkNet() }
+            onActiveQueryChanged: checkNet()
+
             property var selectedApp: null
             property var detailFields: ({})
             property bool detailBusy: false
@@ -129,6 +147,7 @@ Scope {
 
             function refreshAppStream(): void {
                 if (refreshBusy || catalogBusy) return;
+                if (!online) { catalogErr = offlineText; checkNet(); return; }
                 refreshBusy = true;
                 refreshProc.running = true;
             }
@@ -198,6 +217,17 @@ Scope {
 
             function runAppAction(app, action: string): void {
                 if (opBusy || !app) return;
+                if (action === "instalar" && !online) {
+                    opAppId = app.id;
+                    opAppName = app.nombre || app.id;
+                    opAction = action;
+                    opStatus = "err";
+                    opStepKey = "";
+                    opStepText = offlineText;
+                    opFinalText = offlineText;
+                    checkNet();
+                    return;
+                }
                 if (!/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(app.id || "")) {
                     opStatus = "err";
                     opFinalText = "Identificador de paquete inválido.";
@@ -820,15 +850,24 @@ Scope {
                         // Encabezado del listado
                         RowLayout {
                             Layout.fillWidth: true
+                            Icon {
+                                visible: !win.online
+                                text: "wifi_off"
+                                size: 16
+                                color: Theme.error
+                            }
                             Txt {
+                                Layout.fillWidth: true
                                 text: win.catalogBusy ? "Cargando catálogo…"
+                                    : !win.online ? win.offlineText
                                     : win.catalogErr ? win.catalogErr
                                     : win.filteredApps.length + (win.filteredApps.length === 1 ? " aplicación" : " aplicaciones")
                                 font.pixelSize: Theme.textSmall
                                 font.weight: Font.DemiBold
-                                color: win.catalogErr ? Theme.error : Theme.fgMuted
+                                color: (win.catalogErr || !win.online) ? Theme.error : Theme.fgMuted
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
                             }
-                            Item { Layout.fillWidth: true }
                         }
 
                         // Grilla virtualizada de 3 columnas (3 400+ apps sin costo de RAM)
@@ -927,8 +966,14 @@ Scope {
                             Txt {
                                 anchors.centerIn: parent
                                 visible: !win.catalogBusy && win.filteredApps.length === 0
-                                text: win.activeQuery !== "" ? "No hay coincidencias para «" + win.activeQuery + "»." : "Sin aplicaciones en esta sección."
-                                color: Theme.fgMuted
+                                width: Math.min(parent.width - 48, 520)
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 3
+                                elide: Text.ElideRight
+                                text: !win.online ? win.offlineText
+                                    : win.activeQuery !== "" ? "No hay coincidencias para «" + win.activeQuery + "»." : "Sin aplicaciones en esta sección."
+                                color: win.online ? Theme.fgMuted : Theme.error
                             }
                         }
                     }

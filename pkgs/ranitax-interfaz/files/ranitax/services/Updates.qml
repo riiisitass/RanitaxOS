@@ -70,15 +70,81 @@ Singleton {
     }
 
     function startUpdate(): void {
-        if (updateProc.running) return;
+        if (updateProc.running || netProc.running) return;
         warnings = [];
         logs = [];
         stepKey = "buscar";
-        stepText = "Solicitando autorización…";
+        stepText = "Revisando la conexión a internet…";
         finalText = "";
         updateStatus = "running";
         updating = true;
-        updateProc.running = true;
+        // Sin internet se avisa al instante, sin pedir contraseña ni lanzar pacman
+        netProc.running = true;
+    }
+
+    readonly property string offlineText: "Sin conexión a internet — Conéctate a una red para buscar o instalar actualizaciones."
+    function _fail(msg: string): void {
+        updating = false;
+        updateStatus = "err";
+        stepKey = "";
+        stepText = msg;
+        finalText = msg;
+        appendLog(msg);
+    }
+
+    // Cancelar (botón × o «Cancelar»): mata el sh que lanzó pkexec; ribbit lo nota y termina pacman limpiamente
+    // Mientras pacman instala paquetes no se corta (dejaría el sistema a medias): la ventana se cierra y la
+    // actualización termina sola en segundo plano.
+    readonly property bool canAbort: updating && ["", "buscar", "instantanea"].includes(stepKey)
+    function cancelUpdate(): void {
+        if (updating && !canAbort) {
+            dialogOpen = false;
+            Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "system-software-update",
+                                     "La actualización sigue en segundo plano",
+                                     "Se están instalando paquetes: cortarlo ahora dejaría el sistema a medias. Te avisaremos al terminar."]);
+            return;
+        }
+        netProc.running = false;
+        if (updateProc.running) {
+            root._cancelling = true;
+            updateProc.signal(15);
+            updateProc.running = false;
+        }
+        updating = false;
+        updateStatus = "cancelled";
+        stepText = "Actualización cancelada";
+        finalText = "Cancelado: no se aplicaron cambios.";
+        dialogOpen = false;
+    }
+    property bool _cancelling: false
+
+    // nmcli: «full» = hay internet; «none», «limited» o «portal» = no. Sin NetworkManager se intenta igual.
+    Process {
+        id: netProc
+        command: ["sh", "-c", "command -v nmcli >/dev/null || { echo full; exit 0; }; timeout 8 nmcli -t networking connectivity check 2>/dev/null || echo full"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!root.updating || root.updateStatus !== "running") return;
+                const st = text.trim().toLowerCase();
+                if (st === "none" || st === "limited" || st === "portal") {
+                    root._fail(root.offlineText);
+                    return;
+                }
+                root.stepText = "Solicitando autorización…";
+                updateProc.running = true;
+            }
+        }
+    }
+
+    // Nunca colgado: si en 3 minutos no pasa de «buscar» (pacman -Sy ya tiene su propio límite de 2), se corta
+    Timer {
+        running: root.updating && root.stepKey === "buscar"
+        interval: 180000
+        onTriggered: {
+            root.cancelUpdate();
+            root._fail("Los servidores no respondieron a tiempo. Revisa tu conexión a internet e inténtalo de nuevo.");
+            root.dialogOpen = true;
+        }
     }
 
     function openTerminalUpdate(): void {
@@ -156,7 +222,8 @@ Singleton {
 
     Process {
         id: updateProc
-        command: ["pkexec", "ribbit", "update", "--progreso"]
+        // pkexec se lanza desde un sh propio: para cancelar se mata ese sh (ribbit corre como root y vigila a su padre)
+        command: ["sh", "-c", "pkexec ribbit update --progreso & wait $!"]
         stdout: SplitParser {
             onRead: line => root.handleProgressLine(line)
         }
@@ -168,6 +235,10 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             root.updating = false;
+            if (root._cancelling) {
+                root._cancelling = false;
+                return;
+            }
             if (exitCode === 126 || exitCode === 127) {
                 root.updateStatus = "cancelled";
                 root.stepText = "Autorización cancelada";
@@ -192,8 +263,8 @@ Singleton {
     Process {
         id: proc
         // también las apps de Flatpak (p. ej. Sober/Roblox deja de funcionar si no se actualiza)
-        command: ["sh", "-c", "checkupdates 2>/dev/null; pacman -Sl ranitax 2>/dev/null | awk '{print \"#\" $2}'; "
-                  + "command -v flatpak >/dev/null && flatpak remote-ls --updates --app --columns=name,application,version 2>/dev/null "
+        command: ["sh", "-c", "timeout 90 checkupdates 2>/dev/null; pacman -Sl ranitax 2>/dev/null | awk '{print \"#\" $2}'; "
+                  + "command -v flatpak >/dev/null && timeout 60 flatpak remote-ls --updates --app --columns=name,application,version 2>/dev/null "
                   + "| awk -F'\\t' 'NF >= 2 {print \"@\" $1 \"\\t\" $2 \"\\t\" $3}'"]
         stdout: StdioCollector {
             onStreamFinished: {

@@ -1,21 +1,24 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.UPower
 import qs.services
 import qs.components
 
-// Un widget del escritorio: reloj, clima, notas o uso del PC. Se arrastra para moverlo (la posición se guarda como
-// fracción de la pantalla) y con clic derecho se quita. Viven en Settings.appearance.desktopWidgets.
+// Un widget del escritorio: reloj, clima, notas, uso del PC o batería y Bluetooth. Se arrastra para moverlo (la
+// posición se guarda como fracción de la pantalla al soltarlo) y se quita con la «×» que aparece al pasar el mouse
+// (o con clic derecho). Viven en Settings.appearance.desktopWidgets.
 // Idea tomada de Quantum Linux 2.0 (GPL-3.0-or-later, ver CREDITOS.md).
 Rectangle {
     id: w
     required property var data_           // {id, type, x, y, text}
     required property Item area
     signal menu(var data, real x, real y)
+    signal removeRequested(string id)
 
     readonly property string type: data_.type
     readonly property bool clock: type === "clock"
     width: clock ? 320 : type === "notes" ? 260 : type === "sysmon" ? 272 : 292
-    height: clock ? 152 : type === "notes" ? 220 : type === "sysmon" ? 152 : 128
+    height: clock ? 152 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
     x: Math.round((data_.x ?? 0.7) * Math.max(1, area.width - width))
     y: Math.round((data_.y ?? 0.1) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
@@ -29,20 +32,53 @@ Rectangle {
         Settings.set("appearance", "desktopWidgets", list);
     }
 
-    // mover
+    // mover: al soltar se guarda la posición (x, y) como fracción de la pantalla, así no vuelve a su lugar
+    // de antes aunque cambie la resolución
+    function savePosition(): void {
+        const fx = Math.max(0, Math.min(1, w.x / Math.max(1, w.area.width - w.width)));
+        const fy = Math.max(0, Math.min(1, w.y / Math.max(1, w.area.height - w.height)));
+        if (Math.abs(fx - (w.data_.x ?? -1)) < 0.0005 && Math.abs(fy - (w.data_.y ?? -1)) < 0.0005) return;
+        w.save({ x: fx, y: fy });
+    }
     DragHandler {
         id: drag
         target: w
         enabled: w.type !== "notes" || !note.activeFocus
         xAxis.minimum: 0; xAxis.maximum: w.area.width - w.width
         yAxis.minimum: 0; yAxis.maximum: w.area.height - w.height
-        onActiveChanged: if (!active) w.save({ x: w.x / Math.max(1, w.area.width - w.width), y: w.y / Math.max(1, w.area.height - w.height) })
+        onActiveChanged: if (!active) w.savePosition()
+        onCanceled: w.savePosition()
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: (p) => w.menu(w.data_, w.x + p.position.x, w.y + p.position.y)
     }
-    HoverHandler { cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.ArrowCursor }
+    HoverHandler { id: hov; cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.ArrowCursor }
+
+    // quitar: «×» en la esquina al pasar el mouse
+    Item {
+        z: 20
+        width: 36; height: 36
+        anchors.top: parent.top; anchors.right: parent.right
+        anchors.topMargin: -8; anchors.rightMargin: -8
+        visible: opacity > 0
+        opacity: (hov.hovered || closeArea.containsMouse) && !drag.active ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 28; height: 28; radius: 14
+            color: closeArea.containsMouse ? Theme.error : Theme.surfaceHighest
+            border.width: 1; border.color: Theme.alpha(Theme.fg, 0.12)
+            Icon { anchors.centerIn: parent; text: "close"; size: 16; color: closeArea.containsMouse ? Theme.surface : Theme.fg }
+        }
+        MouseArea {
+            id: closeArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: w.removeRequested(w.data_.id)
+        }
+    }
 
     // ------------------------------------------------------------ reloj
     ColumnLayout {
@@ -86,7 +122,13 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 4
             Txt { Layout.fillWidth: true; text: Weather.ready ? Math.round(Weather.temp) + "°" : "--"; font.pixelSize: 40; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
-            Txt { Layout.fillWidth: true; text: Weather.ready ? Weather.text : "Sin datos del clima"; color: Theme.fgMuted; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+            Txt { Layout.fillWidth: true; text: Weather.ready ? Weather.text : (Settings.lock.city ?? "") ? "Sin datos del clima" : "Toca para elegir tu ciudad"; color: Theme.fgMuted; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+            Txt {
+                Layout.fillWidth: true
+                visible: (Settings.lock.city ?? "") !== ""
+                text: Settings.lock.cityLabel || Settings.lock.city || ""
+                color: Theme.fgMuted; font.pixelSize: Theme.textSmall; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+            }
             Txt {
                 Layout.fillWidth: true
                 visible: Weather.ready
@@ -94,6 +136,16 @@ Rectangle {
                 color: Theme.fgMuted; font.pixelSize: Theme.textSmall; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
             }
         }
+    }
+
+    // sin ciudad: un toque abre Personalizar → Bloqueo, donde está el buscador de ciudades
+    HoverHandler {
+        enabled: w.type === "weather" && !(Settings.lock.city ?? "")
+        cursorShape: Qt.PointingHandCursor
+    }
+    TapHandler {
+        enabled: w.type === "weather" && !(Settings.lock.city ?? "")
+        onTapped: Shell.personalizePage("lock")
     }
 
     // ------------------------------------------------------------ notas
@@ -161,6 +213,63 @@ Rectangle {
                     }
                 }
             }
+        }
+    }
+
+    // ------------------------------------------------------------ batería y Bluetooth
+    // La batería del portátil (UPower) y la de los periféricos conectados por Bluetooth que la informan.
+    readonly property var lapBattery: UPower.displayDevice
+    readonly property bool hasLapBattery: lapBattery?.isLaptopBattery ?? false
+    ColumnLayout {
+        id: batteryCol
+        visible: w.type === "battery"
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.margins: 16
+        spacing: 8
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Icon { text: "battery_charging_full"; size: 20; fill: 1; color: Theme.primary }
+            Txt { Layout.fillWidth: true; text: "Batería"; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+        }
+        Repeater {
+            model: {
+                if (w.type !== "battery") return [];
+                const out = [];
+                if (w.hasLapBattery)
+                    out.push({ i: w.lapBattery.state === UPowerDeviceState.Charging ? "battery_charging_full" : "laptop",
+                               t: w.lapBattery.state === UPowerDeviceState.Charging ? "Este equipo (cargando)" : "Este equipo",
+                               v: w.lapBattery.percentage });
+                for (const d of Bt.connected)
+                    if (d.batteryAvailable) out.push({ i: "bluetooth_connected", t: d.name || "Dispositivo", v: d.battery });
+                return out;
+            }
+            ColumnLayout {
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 4
+                RowLayout {
+                    Layout.fillWidth: true
+                    Icon { text: modelData.i; size: 16; color: Theme.fgMuted }
+                    Txt { Layout.fillWidth: true; text: modelData.t; font.pixelSize: Theme.textSmall + 1; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+                    Txt { text: Math.round(modelData.v * 100) + " %"; font.pixelSize: Theme.textSmall + 1; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+                }
+                Rectangle {
+                    Layout.fillWidth: true; implicitHeight: 6; radius: 3; color: Theme.alpha(Theme.fg, 0.1)
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, modelData.v)); height: parent.height; radius: 3
+                        color: modelData.v < 0.2 ? Theme.error : Theme.primary
+                        Behavior on width { NumberAnimation { duration: 400 } }
+                    }
+                }
+            }
+        }
+        Txt {
+            Layout.fillWidth: true
+            visible: w.type === "battery" && !w.hasLapBattery && !Bt.connected.some(d => d.batteryAvailable)
+            text: "Sin batería ni periféricos Bluetooth que informen su carga."
+            color: Theme.fgMuted; font.pixelSize: Theme.textSmall
+            wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
         }
     }
 }

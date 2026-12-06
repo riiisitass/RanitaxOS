@@ -24,7 +24,7 @@ ColumnLayout {
             border.width: 1
             border.color: Theme.alpha(Theme.fg, 0.12)
             clip: true
-            layer.enabled: true; layer.effect: RoundClip { radius: wa.corner }
+            layer.enabled: Theme.clipLayers; layer.effect: RoundClip { radius: wa.corner }
             Rectangle {
                 width: parent.width; height: 24
                 color: Theme.surfaceHighest

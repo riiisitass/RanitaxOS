@@ -150,7 +150,11 @@ PanelWindow {
         readonly property bool fromTop: !Serp.on && Settings.dock.position === "top"
         // Personalizar → Menú Inicio: center (tarjeta sobre la barra) · corner (desde la esquina, como Windows 10)
         // · full (pantalla completa). En el portapapeles (Super + V) siempre la tarjeta.
-        readonly property string style: win.clipMode ? "center" : (Settings.layout.launcher || "center")
+        // Con el diseño macOS no se abre desde la esquina (esa es del menú Ranitax): sale sobre el Dock.
+        readonly property string style: {
+            const s = win.clipMode ? "center" : (Settings.layout.launcher || "center");
+            return s === "corner" && Shell.macLayout ? "center" : s;
+        }
         readonly property bool full: style === "full"
         x: full ? 40 : style === "corner" ? 12 : Math.round((parent.width - width) / 2)
         y: full ? (fromTop ? 78 : 40) : fromTop ? 78 : parent.height - height - 78

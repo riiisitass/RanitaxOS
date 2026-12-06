@@ -39,7 +39,7 @@ Item {
         }
         Txt {
             visible: root.dateShown
-            text: clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
+            text: clock.date.toLocaleDateString(Theme.locale, "ddd d MMM")
             font.weight: root.showDateIcon ? Font.Medium : Font.Normal
             color: root.showDateIcon ? Theme.fg : Theme.fgMuted
         }

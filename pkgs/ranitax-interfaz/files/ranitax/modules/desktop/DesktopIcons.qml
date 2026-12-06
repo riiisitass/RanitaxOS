@@ -195,7 +195,8 @@ PanelWindow {
     // ------------------------------------------------------------ widgets
     readonly property var widgetTypes: [
         { type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
-        { type: "notes", i: "sticky_note_2", t: "Notas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" }
+        { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
+        { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" }
     ]
     function addWidget(type: string, x: real, y: real): void {
         const list = (Settings.appearance.desktopWidgets ?? []).slice();
@@ -212,6 +213,7 @@ PanelWindow {
             data_: modelData
             area: win.contentItem
             onMenu: (d, x, y) => win.openMenu("\u0004", d, x, y)
+            onRemoveRequested: id => win.removeWidget(id)
         }
     }
 

@@ -2,17 +2,19 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.services
 import qs.components
 
 // Personalizar (Super + P): cambia cómo se ve y se comporta el escritorio.
 // Una portada con tu estilo y una tarjeta por sección; cada sección es una página corta con lo importante
-// primero y lo menos usado en «Más opciones». Los cambios se aplican al instante; «Deshacer» vuelve a como
-// estaba al abrirla. Es una ventana normal y solo existe mientras está abierta.
+// primero y lo menos usado en «Más opciones». Los cambios se aplican y guardan al instante; «Deshacer» revierte
+// el último cambio (y otra vez, el anterior). Es una ventana normal y solo existe mientras está abierta.
 Scope {
     LazyLoader {
         active: Shell.personalizeOpen
-        onActiveChanged: if (!active) Qt.callLater(gc)
+        // al cerrar se guarda todo lo pendiente (archivo de ajustes y tema que esperaba su turno)
+        onActiveChanged: if (!active) { Settings.flush(); Qt.callLater(gc); }
 
         FloatingWindow {
             id: win
@@ -27,8 +29,18 @@ Scope {
             implicitHeight: Math.min(780, Math.max(540, availH))
             minimumSize: Qt.size(Math.min(680, implicitWidth), Math.min(540, implicitHeight))
             maximumSize: Qt.size(Math.max(minimumSize.width, Math.min(1400, availW)), Math.max(minimumSize.height, availH))
-            // al aplicar un fondo la ventana se vuelve transparente un momento para ver la animación del cambio
-            color: Shell.wallpaperPeek ? "transparent" : Theme.surface
+            // Al aplicar un fondo o un estilo la ventana entera se oculta ~1,2 s (se manda al escritorio oculto de
+            // las minimizadas y vuelve sola): así se ve la animación limpia en el escritorio, sin una superficie negra.
+            color: Theme.surface
+            Connections {
+                target: Shell
+                function onWallpaperPeekChanged(): void {
+                    const w = Wm.shellWindow(win.title);
+                    if (!w) return;
+                    if (Shell.wallpaperPeek) Wm.minimize(w);
+                    else Wm.restore(w);
+                }
+            }
             visible: true
             onVisibleChanged: if (!visible) Shell.personalizeOpen = false
 
@@ -147,15 +159,41 @@ Scope {
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 0
-                opacity: Shell.wallpaperPeek ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
 
                 // ---------------------------------------------------- encabezado
                 RowLayout {
+                    id: header
                     z: 10
                     Layout.fillWidth: true
                     Layout.leftMargin: 24; Layout.rightMargin: 24; Layout.topMargin: 20; Layout.bottomMargin: 12
                     spacing: 12
+
+                    // Arrastrar el encabezado mueve la ventana (no tiene barra de título de Hyprland): primero se pide
+                    // al compositor un movimiento nativo (xdg_toplevel.move); si no lo acepta, se mueve con hyprctl.
+                    DragHandler {
+                        id: moveDrag
+                        target: null
+                        property bool system: false
+                        onActiveChanged: {
+                            if (!active) { moveTick.stop(); return; }
+                            const w = header.Window.window;
+                            system = false;
+                            try { system = !!(w && w.startSystemMove && w.startSystemMove()); } catch (e) { system = false; }
+                            if (!system) moveTick.start();
+                        }
+                    }
+                    // Respaldo: cada 50 ms mueve la ventana lo que el puntero se alejó del punto donde se tomó
+                    Timer {
+                        id: moveTick
+                        interval: 50
+                        repeat: true
+                        onTriggered: {
+                            const dx = Math.round(moveDrag.translation.x), dy = Math.round(moveDrag.translation.y);
+                            const h = Wm.hyprOf(Wm.shellWindow(win.title));
+                            if (!h || (Math.abs(dx) < 2 && Math.abs(dy) < 2)) return;
+                            Hyprland.dispatch(`hl.dsp.window.move({ x = ${dx}, y = ${dy}, relative = true, window = 'address:${Wm._addr(h)}' })`);
+                        }
+                    }
 
                     // cerrar / minimizar / maximizar (a la izquierda o a la derecha, según Personalizar → Ventanas)
                     WindowControls {
@@ -213,6 +251,7 @@ Scope {
                     }
                     PillButton {
                         text: "Deshacer"; icon: "undo"
+                        tooltip: "Deshacer último cambio"
                         enabled_: Settings.changed
                         onClicked: Settings.undo()
                     }

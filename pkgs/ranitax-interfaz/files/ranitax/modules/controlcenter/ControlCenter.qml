@@ -69,7 +69,13 @@ PanelWindow {
     // «Luz del teclado» solo existe si el portátil la tiene (KbdLight.available)
     readonly property var allTiles: ["dark", "dnd", "night", "game", "mode", "tiling", "dynamic", "kbd", "screenshot", "clipboard", "wallpapers"]
         .filter(t => t !== "kbd" || KbdLight.available)
-    readonly property var tiles: Array.from(Settings.controlCenter.tiles ?? []).filter(t => allTiles.includes(t))
+    readonly property var tiles: {
+        const raw = Array.from(Settings.controlCenter.tiles ?? []);
+        const list = raw.filter(t => allTiles.includes(t));
+        if (!KbdLight.available && raw.includes("kbd") && list.length === 8 && !list.includes("wallpapers"))
+            return list.concat(["wallpapers"]);
+        return list;
+    }
     readonly property var missing: allTiles.filter(t => !tiles.includes(t))
 
     function tileOn(id: string): bool {
