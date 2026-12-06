@@ -15,7 +15,7 @@ $code = $LASTEXITCODE
 
 Write-Host ""
 if ($code -eq 0) {
-    Write-Host "Listo. Si Windows pide reiniciar, reinicia y avisa a Claude." -ForegroundColor Green
+    Write-Host "Listo. Si Windows pide reiniciar, reinicia y vuelve a ejecutar este script." -ForegroundColor Green
     Write-Host "Si no lo pide, vuelve al chat y escribe: listo" -ForegroundColor Green
 } else {
     Write-Host "wsl --install terminó con código $code. Copia lo que salió arriba y pégalo en el chat." -ForegroundColor Yellow
