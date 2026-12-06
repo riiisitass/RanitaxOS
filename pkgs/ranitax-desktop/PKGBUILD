@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-desktop
 pkgver=2026.12.03
-pkgrel=17
+pkgrel=18
 pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -12,7 +12,7 @@ depends=(
   'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk' 'xdg-utils'
   'ranitax-interfaz' 'ranitax-hyprbars' 'waybar' 'rofi' 'swaync' 'libnotify' 'kitty' 'starship' 'fastfetch' 'thunar' 'librewolf'
   'network-manager-applet' 'pavucontrol' 'brightnessctl' 'grim' 'slurp' 'wl-clipboard'
-  # Lo que traen las distros grandes (Ubuntu, Fedora, Mint, Pop!_OS, Manjaro): apps básicas, USB y móviles en
+  # Aplicaciones de uso diario, USB y móviles en
   # Thunar, Bluetooth, tienda, capturas con edición, portapapeles, luz nocturna, indicador de volumen…
   'nm-connection-editor' 'blueman' 'gnome-disk-utility' 'baobab' 'btrfs-assistant'
   'gvfs' 'gvfs-mtp' 'gvfs-gphoto2' 'gvfs-smb' 'udisks2' 'ntfs-3g' 'fuse2' 'thunar-volman' 'thunar-archive-plugin' 'tumbler'

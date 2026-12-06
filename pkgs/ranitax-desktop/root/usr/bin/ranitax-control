@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: Centro de control (Super+I), como la Configuración de GNOME, Mint o Windows, en un solo menú.
+# RanitaxOS: Centro de control rápido y ajustes del sistema.
 # Con la interfaz abierta se usa su panel; si no (interfaz clásica de respaldo), el menú de Rofi de abajo.
 qs -c ranitax ipc call shell controlCenter >/dev/null 2>&1 && exit 0
 op=$(printf '%s\n' \

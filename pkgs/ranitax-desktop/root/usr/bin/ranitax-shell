@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RanitaxOS: arranca la interfaz (Quickshell, copia adaptada de Quantum Shell: barra, dock, fondo, paneles,
+# RanitaxOS: arranca la interfaz (Quickshell: barra, dock, fondo, paneles,
 # notificaciones y Personalizar). Antes aplica el estilo elegido (ranitax-tema) y le pasa sus íconos.
 # Si se cae, la vuelve a abrir. Si se cae 3 veces en menos de un minuto:
 #   1.º prueba otra vez dibujando por software (QT_QUICK_BACKEND=software): sirve cuando falla la gráfica
