@@ -22,17 +22,296 @@ namespace RanitaxInstaller
         public bool TimedOut;
     }
 
+    // Windows no deja quitarle a C: los MB que hacen falta (sin haber tocado ningún disco).
+    public sealed class ShrinkSpaceException : Exception
+    {
+        public readonly long AvailableMb;
+        public readonly long FreeMb;
+
+        public ShrinkSpaceException(long availableMb, long freeMb)
+            : base(BuildMessage(availableMb, freeMb))
+        {
+            AvailableMb = availableMb;
+            FreeMb = freeMb;
+        }
+
+        public bool LacksFreeSpace { get { return FreeMb >= 0 && FreeMb < IsoOps.RequiredShrinkMb + 1024; } }
+
+        private static string BuildMessage(long availableMb, long freeMb)
+        {
+            if (freeMb >= 0 && freeMb < IsoOps.RequiredShrinkMb + 1024)
+                return "Windows solo puede quitarle " + availableMb + " MB a C: y hacen falta " + IsoOps.RequiredShrinkMb +
+                       " MB. C: tiene muy poco espacio libre: libera al menos 6 GB y vuelve a intentarlo, o usa el modo «Grabar en pendrive USB». No se modificó ningún disco.";
+            return "Windows solo puede quitarle " + availableMb + " MB a C: y hacen falta " + IsoOps.RequiredShrinkMb +
+                   " MB. No es falta de espacio libre: hay archivos de sistema que no se pueden mover cerca del final de C:. No se modificó ningún disco.";
+        }
+    }
+
     public static class IsoOps
     {
         private const string PowerRegPath = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power";
         private const string HiberbootValueName = "HiberbootEnabled";
         private const string HiberbootBackupFile = "ranitax-hiberboot-orig.txt";
 
+        public const long RequiredShrinkMb = 5120;
+        private const string MemoryMgmtKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+        private const string PowerKey = @"SYSTEM\CurrentControlSet\Control\Power";
+        public const string ResumeTaskName = "RanitaxOS-continuar";
+
+        // Lo que el asistente cambió para poder reducir C: y debe devolver como estaba.
+        private static string FreeUpStateFile
+        {
+            get
+            {
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "RanitaxOS", "liberar-c.txt");
+            }
+        }
+
+        public static bool HasPendingFreeUp { get { return File.Exists(FreeUpStateFile); } }
+
+        private static RegistryKey OpenLocalMachine(string subKey, bool writable)
+        {
+            RegistryKey hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Default);
+            return hklm.OpenSubKey(subKey, writable);
+        }
+
+        private static string[] ReadPagingFiles()
+        {
+            using (RegistryKey k = OpenLocalMachine(MemoryMgmtKey, false))
+            {
+                object v = k == null ? null : k.GetValue("PagingFiles");
+                string[] arr = v as string[];
+                if (arr != null) return arr;
+                string s = v as string;
+                return string.IsNullOrEmpty(s) ? new string[0] : new[] { s };
+            }
+        }
+
+        private static void WritePagingFiles(string[] entries)
+        {
+            using (RegistryKey k = OpenLocalMachine(MemoryMgmtKey, true))
+            {
+                if (k == null) throw new InvalidOperationException("No se pudo abrir la configuración de memoria virtual del Registro.");
+                k.SetValue("PagingFiles", entries, RegistryValueKind.MultiString);
+            }
+        }
+
+        // «?:\pagefile.sys» es el archivo de paginación administrado por Windows, que vive en C:.
+        private static bool PagingEntryOnC(string entry)
+        {
+            string e = (entry ?? "").Trim();
+            return e.StartsWith("c:", StringComparison.OrdinalIgnoreCase) || e.StartsWith("?:", StringComparison.Ordinal);
+        }
+
+        private static int ReadHibernateEnabled()
+        {
+            using (RegistryKey k = OpenLocalMachine(PowerKey, false))
+            {
+                object v = k == null ? null : k.GetValue("HibernateEnabled");
+                return (v is int) ? (int)v : -1;
+            }
+        }
+
+        public static long CDriveFreeMb()
+        {
+            try { return new DriveInfo("C").AvailableFreeSpace / (1024L * 1024L); }
+            catch { return -1; }
+        }
+
+        // Cuántos MB deja quitarle Windows a C: («shrink querymax»); -1 si no se pudo saber.
+        public static async Task<long> QueryShrinkMaxMbAsync(Action<string> onLog, CancellationToken ct)
+        {
+            string queryScript = Path.Combine(Path.GetTempPath(), "ranitax-querymax.txt");
+            File.WriteAllText(queryScript, "select volume C\r\nshrink querymax\r\nexit", Encoding.ASCII);
+            try
+            {
+                ProcResult qRes = await RunProcessWithTimeoutAsync(SystemExe("diskpart.exe"), "/s \"" + queryScript + "\"", 180000, onLog, ct);
+                return (qRes.TimedOut || qRes.ExitCode != 0) ? -1 : ParseShrinkQueryMaxMb(qRes.StdOut);
+            }
+            finally
+            {
+                try { File.Delete(queryScript); } catch { }
+            }
+        }
+
+        // Quita lo que suele bloquear la reducción de C:. Guarda antes la configuración original.
+        // Devuelve true si hace falta reiniciar (se desactivó el archivo de paginación de C:).
+        public static async Task<bool> FreeUpShrinkSpaceAsync(Action<string> onLog, CancellationToken ct)
+        {
+            if (!File.Exists(FreeUpStateFile))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FreeUpStateFile));
+                File.WriteAllText(FreeUpStateFile,
+                    "HibernateEnabled=" + ReadHibernateEnabled() + "\r\n" +
+                    "HiberfilExisted=" + (File.Exists(@"C:\hiberfil.sys") ? "1" : "0") + "\r\n" +
+                    "PagingFiles=" + string.Join("|", ReadPagingFiles()) + "\r\n" +
+                    "PagingFilesChanged=0\r\n",
+                    new UTF8Encoding(false));
+            }
+
+            if (onLog != null) onLog("Apagando la hibernación (se volverá a activar al terminar)…");
+            await RunProcessWithTimeoutAsync(SystemExe("powercfg.exe"), "/h off", 30000, onLog, ct);
+
+            if (onLog != null) onLog("Borrando los puntos de restauración de C:…");
+            await RunProcessWithTimeoutAsync(SystemExe("vssadmin.exe"), "delete shadows /for=C: /all /quiet", 120000, onLog, ct);
+
+            long maxMb = await QueryShrinkMaxMbAsync(onLog, ct);
+            if (onLog != null) onLog("Windows ahora puede quitarle " + maxMb + " MB a C:.");
+            if (maxMb < 0 || maxMb >= RequiredShrinkMb) return false;
+
+            string[] paging = ReadPagingFiles();
+            List<string> keep = new List<string>();
+            bool onC = false;
+            foreach (string e in paging)
+            {
+                if (PagingEntryOnC(e)) onC = true;
+                else if (!string.IsNullOrWhiteSpace(e)) keep.Add(e);
+            }
+            if (!onC) return false;
+
+            if (onLog != null) onLog("Desactivando por un rato la memoria virtual de C: (se reactiva al terminar; requiere reiniciar)…");
+            WritePagingFiles(keep.ToArray());
+            string state = File.ReadAllText(FreeUpStateFile).Replace("PagingFilesChanged=0", "PagingFilesChanged=1");
+            File.WriteAllText(FreeUpStateFile, state, new UTF8Encoding(false));
+            return true;
+        }
+
+        // Tras reiniciar sin memoria virtual en C:, un pagefile.sys que quedó en el disco ya no está en uso:
+        // borrarlo para que no bloquee la reducción. Solo si fue el asistente quien la desactivó.
+        private static void TryDeleteUnusedPagefile(Action<string> onLog)
+        {
+            try
+            {
+                if (!HasPendingFreeUp || File.ReadAllText(FreeUpStateFile).IndexOf("PagingFilesChanged=1", StringComparison.Ordinal) < 0) return;
+                foreach (string e in ReadPagingFiles())
+                    if (PagingEntryOnC(e)) return;
+                const string pf = @"C:\pagefile.sys";
+                if (!File.Exists(pf)) return;
+                File.SetAttributes(pf, FileAttributes.Normal);
+                File.Delete(pf);
+                if (onLog != null) onLog("Se borró el pagefile.sys que ya no estaba en uso.");
+            }
+            catch (Exception ex)
+            {
+                if (onLog != null) onLog("No se pudo borrar pagefile.sys (" + ex.Message + "); se sigue igual.");
+            }
+        }
+
+        // Devuelve la hibernación y la memoria virtual a como estaban antes de FreeUpShrinkSpaceAsync.
+        public static async Task RestoreFreedUpSettingsAsync(Action<string> onLog)
+        {
+            if (!File.Exists(FreeUpStateFile)) return;
+            string hib = null, paging = null;
+            bool hiberfilExisted = false;
+            bool pagingChanged = false;
+            foreach (string line in File.ReadAllLines(FreeUpStateFile))
+            {
+                if (line.StartsWith("HibernateEnabled=")) hib = line.Substring(17);
+                else if (line.StartsWith("PagingFiles=")) paging = line.Substring(12);
+                else if (line == "PagingFilesChanged=1") pagingChanged = true;
+                else if (line == "HiberfilExisted=1") hiberfilExisted = true;
+            }
+
+            if (pagingChanged && paging != null)
+            {
+                try
+                {
+                    WritePagingFiles(paging.Length == 0 ? new string[0] : paging.Split('|'));
+                    if (onLog != null) onLog("Memoria virtual de C: restaurada (vuelve a funcionar desde el próximo arranque de Windows).");
+                }
+                catch (Exception ex)
+                {
+                    if (onLog != null) onLog("AVISO: no se pudo restaurar la memoria virtual: " + ex.Message + ". Actívala en Sistema → Configuración avanzada → Rendimiento → Memoria virtual.");
+                    return;
+                }
+            }
+            // Sin valor en el Registro, hiberfil.sys dice si la hibernación estaba en uso.
+            if (hib == "1" || (hib == "-1" && hiberfilExisted))
+            {
+                await RunProcessWithTimeoutAsync(SystemExe("powercfg.exe"), "/h on", 30000, onLog, CancellationToken.None);
+                if (onLog != null) onLog("Hibernación reactivada.");
+            }
+            try { File.Delete(FreeUpStateFile); } catch { }
+        }
+
+        // Tarea de un solo uso que vuelve a abrir el asistente (como administrador) al iniciar sesión.
+        public static async Task<bool> ScheduleResumeAfterLogonAsync(string isoPath, Action<string> onLog)
+        {
+            string exe = typeof(IsoOps).Assembly.Location;
+            string user = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
+            string args = "--mode=nousb --iso=\"" + isoPath + "\" --continuar";
+            string xml =
+                "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
+                "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
+                "  <RegistrationInfo><Description>Continúa la preparación de RanitaxOS tras reiniciar. Se borra sola.</Description></RegistrationInfo>\r\n" +
+                "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + System.Security.SecurityElement.Escape(user) + "</UserId><Delay>PT5S</Delay></LogonTrigger></Triggers>\r\n" +
+                "  <Principals><Principal id=\"Author\"><UserId>" + System.Security.SecurityElement.Escape(user) + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>\r\n" +
+                "  <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Enabled>true</Enabled></Settings>\r\n" +
+                "  <Actions Context=\"Author\"><Exec><Command>" + System.Security.SecurityElement.Escape(exe) + "</Command><Arguments>" + System.Security.SecurityElement.Escape(args) + "</Arguments></Exec></Actions>\r\n" +
+                "</Task>\r\n";
+            string xmlPath = Path.Combine(Path.GetTempPath(), "ranitax-continuar.xml");
+            File.WriteAllText(xmlPath, xml, Encoding.Unicode);
+            try
+            {
+                ProcResult r = await RunProcessWithTimeoutAsync(SystemExe("schtasks.exe"), "/create /tn " + ResumeTaskName + " /xml \"" + xmlPath + "\" /f", 30000, onLog, CancellationToken.None);
+                return !r.TimedOut && r.ExitCode == 0;
+            }
+            finally
+            {
+                try { File.Delete(xmlPath); } catch { }
+            }
+        }
+
+        public static void RemoveResumeTask()
+        {
+            try
+            {
+                RunProcessWithTimeoutAsync(SystemExe("schtasks.exe"), "/delete /tn " + ResumeTaskName + " /f", 15000, null, CancellationToken.None).Wait(16000);
+            }
+            catch { }
+        }
+
         public static string SystemExe(string name)
         {
             string sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
             string full = Path.Combine(sys, name);
             return File.Exists(full) ? full : name;
+        }
+
+        private static Encoding ConsoleOemEncoding()
+        {
+            try { return Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage); }
+            catch { return Encoding.Default; }
+        }
+
+        // Espacio que Windows puede quitarle a C: según «shrink querymax», en MB; -1 si no se pudo leer.
+        // Puede ser mucho menor que el espacio libre: el límite es el último archivo inamovible de C:
+        // (hiberfil.sys, pagefile.sys, instantáneas o la MFT).
+        internal static long ParseShrinkQueryMaxMb(string diskpartOutput)
+        {
+            if (string.IsNullOrEmpty(diskpartOutput)) return -1;
+            foreach (string raw in diskpartOutput.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string line = raw.Trim();
+                int colon = line.LastIndexOf(':');
+                if (colon < 0 || line.StartsWith("DISKPART", StringComparison.OrdinalIgnoreCase)) continue;
+                // «364 MB» o, con volúmenes grandes, «30 GB (30826 MB)»: el último valor es el más preciso.
+                MatchCollection all = Regex.Matches(line.Substring(colon + 1), @"(\d[\d., ]*)\s*(KB|MB|GB|TB|B)\b", RegexOptions.IgnoreCase);
+                if (all.Count == 0) continue;
+                Match m = all[all.Count - 1];
+                string digits = Regex.Replace(m.Groups[1].Value, @"[^\d]", "");
+                long n;
+                if (!long.TryParse(digits, out n)) continue;
+                switch (m.Groups[2].Value.ToUpperInvariant())
+                {
+                    case "B": return n / (1024 * 1024);
+                    case "KB": return n / 1024;
+                    case "MB": return n;
+                    case "GB": return n * 1024;
+                    default: return n * 1024 * 1024;
+                }
+            }
+            return -1;
         }
 
         public static Task<ProcResult> RunProcessWithTimeoutAsync(
@@ -55,7 +334,11 @@ namespace RanitaxInstaller
                     RedirectStandardInput = true,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
-                    CreateNoWindow = true
+                    CreateNoWindow = true,
+                    // diskpart, bcdedit y tar escriben en la página de códigos OEM de la consola
+                    // (850 en español): leerla así evita «versi¢n» o «tama¤o» en el registro.
+                    StandardOutputEncoding = ConsoleOemEncoding(),
+                    StandardErrorEncoding = ConsoleOemEncoding()
                 };
 
                 using (Process proc = new Process())
@@ -344,6 +627,15 @@ namespace RanitaxInstaller
             string letter = FindFreeDriveLetter();
             if (onStep != null) onStep("Reduciendo C: y creando partición temporal FAT32…");
             if (onProgress != null) onProgress(15);
+
+            TryDeleteUnusedPagefile(onLog);
+
+            // Antes de tocar el disco, preguntar cuánto deja reducir Windows.
+            if (onStep != null) onStep("Consultando cuánto espacio puede liberar Windows en C:…");
+            long maxMb = await QueryShrinkMaxMbAsync(onLog, ct);
+            if (maxMb >= 0 && maxMb < RequiredShrinkMb)
+                throw new ShrinkSpaceException(maxMb, CDriveFreeMb());
+            if (onStep != null) onStep("Reduciendo C: y creando partición temporal FAT32…");
 
             ulong beforeTotal;
             bool hasBefore = NativeWin32.TryGetCDriveTotalBytes(out beforeTotal);

@@ -2,7 +2,7 @@
 
 Asistente liviano para Windows 10/11 (incluyendo ediciones IoT Enterprise LTSC) con elevación automática (UAC), soporte para arrastrar y soltar `.iso` y cero dependencias externas:
 
-1. **Instalar directo en el PC sin pendrive USB (UEFI):** reduce 5,5 GB temporales desde `C:`, crea una partición FAT32 `RANITAXBOOT`, extrae la ISO con `tar.exe` nativo, ajusta `archisolabel=RANITAXBOOT` y programa un único arranque UEFI reversible (`bcdedit /set {fwbootmgr} bootsequence`) sin tocar el cargador de Windows.
+1. **Instalar directo en el PC sin pendrive USB (UEFI):** consulta antes con `shrink querymax` cuánto deja reducir Windows; si no alcanzan 5 GB, ofrece (con una advertencia) apagar la hibernación, borrar puntos de restauración y, si hace falta, desactivar un rato la memoria virtual y reiniciar: el asistente se reabre solo tras el reinicio y al terminar deja todo como estaba. Luego reduce 5,5 GB temporales desde `C:`, crea una partición FAT32 `RANITAXBOOT`, extrae la ISO con `tar.exe` nativo, ajusta `archisolabel=RANITAXBOOT` y programa un único arranque UEFI reversible (`bcdedit /set {fwbootmgr} bootsequence`) sin tocar el cargador de Windows.
 2. **Grabar en pendrive USB (UEFI y BIOS) en 1 clic:** sin Ventoy ni Rufus, con bloqueo/desmontaje Win32 y escritura directa a `\\.\PhysicalDriveN`.
 3. **Limpiar partición temporal:** detecta `RANITAXBOOT`, borra su entrada UEFI y devuelve los 5,5 GB a `C:`.
 

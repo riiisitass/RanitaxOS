@@ -1099,6 +1099,63 @@ namespace RanitaxInstaller
 
             PcDiagnostics d = await NativeWin32.RunDiagnosticCheckAsync();
             ApplyDiagnostics(d);
+
+            if (ResumeAfterReboot && !_resumeHandled && !_busy)
+            {
+                _resumeHandled = true;
+                UpdateStep2Summary();
+                if (_btnStart.IsEnabled)
+                {
+                    SwitchStep(1);
+                    StartExecution();
+                }
+                else
+                {
+                    await IsoOps.RestoreFreedUpSettingsAsync(AppendLog);
+                    SwitchStep(1);
+                    bool isoMissing = string.IsNullOrEmpty(_selectedIsoPath) || !File.Exists(_selectedIsoPath);
+                    MessageBox.Show(
+                        (isoMissing
+                            ? "No se encontró la ISO de RanitaxOS" + (string.IsNullOrEmpty(_preIso) ? "" : " en:\n" + _preIso) + "\n\nElige la ISO de nuevo y pulsa «Preparar instalación sin USB»."
+                            : "No se pudo continuar la preparación tras el reinicio: revisa los avisos de esta pantalla.") +
+                        "\n\nLa hibernación y la memoria virtual se dejaron como estaban.",
+                        "Continuar instalación",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                }
+            }
+        }
+
+        public bool ResumeAfterReboot;
+        private bool _resumeHandled;
+        private bool _resumeConfirmUsed;
+
+        private bool AskAutoFreeUp(ShrinkSpaceException sx)
+        {
+            MessageBoxResult r = MessageBox.Show(
+                string.Format(
+                    "Windows solo puede quitarle {0} MB a C: y hacen falta {1} MB.\n" +
+                    "No es falta de espacio: hay archivos de sistema fijos cerca del final del disco.\n\n" +
+                    "El asistente puede arreglarlo solo:\n\n" +
+                    "• Apagar la hibernación (se vuelve a activar al terminar).\n" +
+                    "• Borrar los puntos de restauración de C: (no se pueden recuperar).\n" +
+                    "• Si aún no alcanza, desactivar un rato la memoria virtual de C: y reiniciar el PC. " +
+                    "Tras el reinicio el asistente se abre solo y sigue; la memoria virtual se reactiva al terminar.\n\n" +
+                    "Tus archivos personales no se tocan. Guarda tu trabajo abierto por si hace falta reiniciar.\n\n" +
+                    "¿Dejar que el asistente lo arregle?",
+                    sx.AvailableMb, IsoOps.RequiredShrinkMb),
+                "Liberar espacio en C:",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            return r == MessageBoxResult.Yes;
+        }
+
+        private static string FinalShrinkError(long availableMb)
+        {
+            return "Aun después de liberar la hibernación, los puntos de restauración y la memoria virtual, Windows solo puede quitarle " +
+                   availableMb + " MB a C: (hacen falta " + IsoOps.RequiredShrinkMb + " MB). Lo más probable es que la tabla de archivos de NTFS (MFT) " +
+                   "esté al final del disco y Windows no la puede mover. Usa el modo «Grabar en pendrive USB». " +
+                   "La hibernación y la memoria virtual se dejaron como estaban.";
         }
 
         public void ApplyDiagnostics(PcDiagnostics d)
@@ -1609,12 +1666,18 @@ namespace RanitaxInstaller
             }
             else
             {
-                MessageBoxResult warn = MessageBox.Show(
-                    "Se reservarán ~5,5 GB temporales desde C: en una partición FAT32 llamada RANITAXBOOT y se programará el próximo reinicio para entrar al instalador.\n\nWindows permanecerá intacto.\n¿Continuar?",
-                    "Confirmar preparación sin USB",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-                if (warn != MessageBoxResult.Yes) return;
+                // Tras el reinicio automático ya se confirmó antes: seguir sin volver a preguntar.
+                bool resuming = ResumeAfterReboot && !_resumeConfirmUsed;
+                _resumeConfirmUsed = true;
+                if (!resuming)
+                {
+                    MessageBoxResult warn = MessageBox.Show(
+                        "Se reservarán ~5,5 GB temporales desde C: en una partición FAT32 llamada RANITAXBOOT y se programará el próximo reinicio para entrar al instalador.\n\nWindows permanecerá intacto.\n¿Continuar?",
+                        "Confirmar preparación sin USB",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+                    if (warn != MessageBoxResult.Yes) return;
+                }
             }
 
             _busy = true;
@@ -1634,13 +1697,78 @@ namespace RanitaxInstaller
                 if (_selectedMode == "nousb")
                 {
                     bool disableFast = _chkFastBoot.IsChecked == true;
-                    string guid = await IsoOps.PrepareNoUsbBootAsync(
-                        _selectedIsoPath,
-                        disableFast,
-                        delegate(string stepTxt) { Dispatcher.BeginInvoke(new Action(delegate { _progTitle.Text = stepTxt; })); },
-                        delegate(double pct) { Dispatcher.BeginInvoke(new Action(delegate { UpdateProgressBar(pct, true); })); },
-                        AppendLog,
-                        _cts.Token);
+                    Func<System.Threading.Tasks.Task<string>> prepare = delegate
+                    {
+                        return IsoOps.PrepareNoUsbBootAsync(
+                            _selectedIsoPath,
+                            disableFast,
+                            delegate(string stepTxt) { Dispatcher.BeginInvoke(new Action(delegate { _progTitle.Text = stepTxt; })); },
+                            delegate(double pct) { Dispatcher.BeginInvoke(new Action(delegate { UpdateProgressBar(pct, true); })); },
+                            AppendLog,
+                            _cts.Token);
+                    };
+
+                    string guid = null;
+                    bool waitingReboot = false;
+                    Exception failure = null;
+                    try
+                    {
+                        ShrinkSpaceException sx = null;
+                        try { guid = await prepare(); }
+                        catch (ShrinkSpaceException e1) { sx = e1; }
+
+                        if (sx != null)
+                        {
+                            AppendLog(sx.Message);
+                            // Si ya se liberó todo antes del reinicio, no hay nada más que probar.
+                            if (sx.LacksFreeSpace || IsoOps.HasPendingFreeUp)
+                                throw new InvalidOperationException(sx.LacksFreeSpace ? sx.Message : FinalShrinkError(sx.AvailableMb));
+                            if (!AskAutoFreeUp(sx))
+                                throw new InvalidOperationException(sx.Message + " Puedes volver a intentarlo y dejar que el asistente lo arregle, o usar el modo «Grabar en pendrive USB».");
+
+                            SetProgressState("Liberando espacio en C:…", "Hibernación, puntos de restauración y memoria virtual.", _lastPct, true);
+                            bool needReboot = await IsoOps.FreeUpShrinkSpaceAsync(AppendLog, _cts.Token);
+                            if (needReboot)
+                            {
+                                if (!await IsoOps.ScheduleResumeAfterLogonAsync(_selectedIsoPath, AppendLog))
+                                    throw new InvalidOperationException("No se pudo programar que el asistente se abra solo tras reiniciar.");
+                                waitingReboot = true;
+                                SetProgressState("Hace falta reiniciar", "Al volver a Windows el asistente se abrirá solo y seguirá donde quedó.", 100, false);
+                                UiAnim.AnimateBorder(_progCard, UiTheme.ColWarn, 200);
+                                AppendLog("Reinicio pendiente: el asistente continuará solo al iniciar sesión.");
+                                MessageBoxResult rb = MessageBox.Show(
+                                    "Para terminar de liberar espacio hay que reiniciar Windows.\n\nAl volver a iniciar sesión, el asistente se abrirá solo y seguirá con la preparación.\n\nGuarda tu trabajo. ¿Reiniciar ahora?",
+                                    "Reiniciar para continuar",
+                                    MessageBoxButton.YesNo,
+                                    MessageBoxImage.Question);
+                                if (rb == MessageBoxResult.Yes)
+                                {
+                                    Process.Start(new ProcessStartInfo { FileName = "shutdown.exe", Arguments = "/r /t 5", UseShellExecute = false, CreateNoWindow = true });
+                                    Close();
+                                }
+                            }
+                            else
+                            {
+                                ShrinkSpaceException sx2 = null;
+                                try { guid = await prepare(); }
+                                catch (ShrinkSpaceException e2) { sx2 = e2; }
+                                if (sx2 != null)
+                                    throw new InvalidOperationException(FinalShrinkError(sx2.AvailableMb));
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        failure = ex;
+                    }
+
+                    // Al terminar, fallar o cancelar, devolver hibernación y memoria virtual como estaban.
+                    if (!waitingReboot)
+                        await IsoOps.RestoreFreedUpSettingsAsync(AppendLog);
+                    if (failure != null)
+                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+                    if (waitingReboot)
+                        return;
 
                     SetProgressState("¡Instalador de RanitaxOS listo!", "Al reiniciar tu PC entrará directo al escritorio en vivo de RanitaxOS para instalar.", 100, false);
                     UiAnim.AnimateBorder(_progCard, UiTheme.ColPrimary, 240);
@@ -1726,6 +1854,8 @@ namespace RanitaxInstaller
             try
             {
                 await IsoOps.CleanNoUsbBootAsync(_diag.TempDriveLetter, AppendLog, CancellationToken.None);
+                IsoOps.RemoveResumeTask();
+                await IsoOps.RestoreFreedUpSettingsAsync(AppendLog);
                 SetProgressState("Limpieza completada", "La partición temporal fue eliminada y el espacio volvió a C:.", 100, false);
                 UiAnim.AnimateBorder(_progCard, UiTheme.ColPrimary, 240);
                 UiAnim.FrogHop(_logoBox);

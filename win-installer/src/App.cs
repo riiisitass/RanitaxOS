@@ -52,17 +52,22 @@ namespace RanitaxInstaller
 
             string preIso = null;
             string preMode = null;
+            bool resume = false;
             if (args != null)
             {
                 foreach (string a in args)
                 {
                     if (a.StartsWith("--iso=")) preIso = a.Substring(6).Trim('"');
                     else if (a.StartsWith("--mode=")) preMode = a.Substring(7);
+                    else if (a == "--continuar") resume = true;
                 }
             }
+            // La tarea que nos abrió tras el reinicio es de un solo uso.
+            if (resume) IsoOps.RemoveResumeTask();
 
             Application app = new Application();
             MainWindow win = new MainWindow(preIso, preMode);
+            win.ResumeAfterReboot = resume && preMode == "nousb";
             return app.Run(win);
         }
 
