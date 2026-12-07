@@ -11,8 +11,8 @@ Item {
     property real radius: 20
     property real bevel: Math.max(12, Math.min(32, Math.min(width, height) * 0.3))
     property real refr: bevel * 1.25
-    property real dim: 0.66
-    property real tint: 0.10
+    property real dim: 0.64
+    property real tint: 0.06
     property real glow: 0
     property bool liquid: !Atomic.weak        // la forma líquida (se apaga en PCs sin buena gráfica)
 

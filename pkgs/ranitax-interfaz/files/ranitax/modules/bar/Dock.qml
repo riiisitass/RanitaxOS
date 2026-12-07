@@ -275,7 +275,7 @@ Variants {
                    dock.hoverItem.mapToItem(dock.contentItem, dock.hoverItem.width / 2, 0).x - width / 2)) : 0
             y: dock.top ? card.y + card.height + 8 : card.y - height - 8
             radius: Theme.radius
-            color: Theme.alpha(Theme.surfaceHigh, 0.97)
+            color: Atomic.on ? "transparent" : Theme.alpha(Theme.surfaceHigh, 0.97)
             implicitWidth: bubbleCol.implicitWidth + 20
             implicitHeight: bubbleCol.implicitHeight + 16
             opacity: visible ? 1 : 0
@@ -371,7 +371,7 @@ Variants {
                    dock.menuItem.mapToItem(dock.contentItem, dock.menuItem.width / 2, 0).x - width / 2)) : 0
             y: dock.top ? card.y + card.height + 8 : card.y - height - 8
             radius: Theme.radius
-            color: Theme.alpha(Theme.surfaceHigh, 0.98)
+            color: Atomic.on ? "transparent" : Theme.alpha(Theme.surfaceHigh, 0.98)
             implicitWidth: 240
             implicitHeight: menuCol.implicitHeight + 12
 

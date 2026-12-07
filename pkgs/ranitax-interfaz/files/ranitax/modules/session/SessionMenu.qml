@@ -166,9 +166,9 @@ PanelWindow {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: Math.round(width * 0.30)
-                                    color: item.selected ? Theme.primaryContainer : Theme.alpha(Theme.surfaceContainer, 0.92)
+                                    color: item.selected ? Theme.primaryContainer : (Atomic.on ? Qt.rgba(1, 1, 1, 0.10) : Theme.alpha(Theme.surfaceContainer, 0.92))
                                     border.width: item.selected ? 2 : 1
-                                    border.color: item.selected ? Theme.primary : Theme.alpha(Theme.fg, 0.14)
+                                    border.color: item.selected ? Theme.primary : (Atomic.on ? Qt.rgba(1, 1, 1, 0.26) : Theme.alpha(Theme.fg, 0.14))
                                     Behavior on color { ColorAnimation { duration: Theme.anim } }
 
                                     Icon {

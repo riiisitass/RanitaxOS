@@ -310,11 +310,11 @@ Singleton {
             return;
         _push({ kind: "set", section, key, old: _clone(adapter[section][key]) });
         adapter[section][key] = value;
-        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
+        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
         file.writeAdapter();
         // la lista de fondos propios y los botones del centro de control no cambian el tema
-        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && section !== "controlCenter") applyTheme();
+        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && section !== "controlCenter") applyTheme();
     }
 
     // Cambia una clave anidada: setPath("layout.topBar.floating", false)
@@ -456,6 +456,7 @@ Singleton {
                 property bool workshopEnabled: true      // autodetección de Steam Workshop (Wallpaper Engine)
                 property bool desktopIcons: true         // íconos en el escritorio (carpeta Escritorio + Papelera)
                 property var desktopWidgets: []          // widgets del escritorio: {id, type: clock|weather|notes|sysmon, x, y, text}
+                property bool hideTopClockWithWidget: false
                 property string glassTint: ""            // color del vidrio de barras y paneles ("" = neutro, "accent" o #RRGGBB)
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
                 property real panelOpacity: 0.88

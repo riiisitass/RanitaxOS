@@ -109,3 +109,64 @@ setup() {
     ! grep -rq 'Qt\.locale("es_ES")' "$Q/"
     grep -q 'Theme.brandCyan' "$Q/modules/island/Island.qml"
 }
+
+@test "ventanas foco: fadeSwitch desactivado y pantalla completa siempre opaca en tema y skel" {
+    grep -qF 'hl.animation({ leaf = "fadeSwitch", enabled = false })' "$T"
+    grep -qF 'hl.window_rule({ name = "tema-pantalla-completa-opaca", match = { fullscreen = true }, opaque = true })' "$T"
+    grep -qF 'hl.animation({ leaf = "fadeSwitch", enabled = false })' "$D/etc/skel/.config/hypr/hyprland.lua"
+}
+
+@test "ranitax-grub-install: UEFI normal, fallback --no-nvram protegiendo Windows BOOTX64.EFI y disco limpio" {
+    local bin=$BATS_TEST_TMPDIR/bin efi=$BATS_TEST_TMPDIR/efi log=$BATS_TEST_TMPDIR/calls
+    mkdir -p "$bin" "$efi/EFI/BOOT"
+    cat > "$bin/grub-install" <<EOF
+#!/usr/bin/env bash
+echo "\$*" >> "$log"
+if [[ \${FAIL_NVRAM:-0} == 1 && " \$* " != *" --no-nvram "* ]]; then
+    exit 1
+fi
+exit 0
+EOF
+    chmod +x "$bin/grub-install"
+    export PATH=$bin:$PATH
+
+    # Caso 1: UEFI normal
+    run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
+    [ "$status" -eq 0 ]
+    grep -q -- '--disable-shim-lock --modules=' "$log"
+    ! grep -q -- '--no-nvram' "$log"
+
+    # Caso 2: falla NVRAM con BOOTX64.EFI de Windows presente -> --no-nvram sin --removable
+    : > "$log"
+    touch "$efi/EFI/BOOT/BOOTX64.EFI"
+    FAIL_NVRAM=1 run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
+    [ "$status" -eq 0 ]
+    grep -q -- '--no-nvram' "$log"
+    ! grep -q -- '--removable' "$log"
+
+    # Caso 3: falla NVRAM en disco limpio -> --no-nvram y además --removable
+    : > "$log"
+    rm -f "$efi/EFI/BOOT/BOOTX64.EFI"
+    FAIL_NVRAM=1 run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
+    [ "$status" -eq 0 ]
+    grep -q -- '--no-nvram --removable' "$log"
+}
+
+@test "reloj escritorio: pregunta al agregar widget y mantiene acceso al panel desde la barra" {
+    grep -q 'property bool hideTopClockWithWidget: false' "$Q/services/Settings.qml"
+    grep -q 'if (!Settings.appearance.hideTopClockWithWidget) return false;' "$Q/services/Shell.qml"
+    grep -q 'property bool clockPillPrompt: false' "$Q/modules/desktop/DesktopIcons.qml"
+    grep -q '"Ocultar reloj superior"' "$Q/modules/desktop/DesktopIcons.qml"
+    grep -q 'text: "space_dashboard"' "$Q/modules/island/Island.qml"
+    grep -q 'text: "Panel"' "$Q/modules/island/Island.qml"
+    ! grep -qE '^\s*visible:.*!yieldToDesktopClock' "$Q/modules/island/Island.qml"
+}
+
+@test "bienvenida cristal: usa GlassSheen estilo Apple sin losas blancas en Atomic" {
+    grep -q 'component GlassSheen: Item' "$Q/modules/welcome/Welcome.qml"
+    grep -q 'Atomic.blurUrl' "$Q/modules/welcome/Welcome.qml"
+    [ "$(grep -E 'Theme\.(surfaceContainer|surfaceHigh|surfaceHighest)' "$Q/modules/welcome/Welcome.qml" | grep -cvE 'Atomic\.on')" -eq 0 ]
+    grep -q 'color: Atomic.on ? "transparent" : Theme.alpha(Theme.surfaceHigh, 0.97)' "$Q/modules/bar/Dock.qml"
+    grep -q 'color: Atomic.on ? "transparent" : Theme.alpha(Theme.surfaceHigh, 0.98)' "$Q/modules/bar/Dock.qml"
+}
+

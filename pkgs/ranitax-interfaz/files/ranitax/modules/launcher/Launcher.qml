@@ -459,7 +459,7 @@ PanelWindow {
                 Layout.rightMargin: -18
                 Layout.bottomMargin: -18
                 implicitHeight: 60
-                color: Theme.alpha(Theme.surfaceLow, 0.9)
+                color: Atomic.on ? Qt.rgba(0, 0, 0, 0.22) : Theme.alpha(Theme.surfaceLow, 0.9)
                 bottomLeftRadius: card.radius
                 bottomRightRadius: card.radius
                 Rectangle { anchors.top: parent.top; width: parent.width; height: 1; color: Theme.alpha(Theme.fg, 0.06) }

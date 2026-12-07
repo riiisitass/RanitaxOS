@@ -51,7 +51,7 @@ Variants {
         // así nunca se pisan los dos
         readonly property bool yieldToDashboard: Shell.dashboardOpen && !!player && flash === "" && !notif
         readonly property bool yieldToDesktopClock: mode === "idle" && Shell.desktopClockVisibleOn(modelData)
-        visible: enabled_ && !(Wm.active?.fullscreen ?? false) && !yieldToDashboard && !yieldToDesktopClock
+        visible: enabled_ && !(Wm.active?.fullscreen ?? false) && !yieldToDashboard
         // sobre la barra de arriba (si no, la barra se queda con el mouse)
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "ranitax-island"
@@ -101,7 +101,7 @@ Variants {
         // en reposo la isla es el reloj: la barra de arriba deja solo la fecha (sin dos relojes a la vez)
         property string lastScreen: ""
         readonly property string screenName: modelData?.name ?? ""
-        readonly property bool showsClock: visible && mode === "idle"
+        readonly property bool showsClock: visible && mode === "idle" && !yieldToDesktopClock
         onScreenNameChanged: {
             if (lastScreen && lastScreen !== screenName) Shell.setIslandClock(lastScreen, false);
             lastScreen = screenName;
@@ -117,7 +117,8 @@ Variants {
             : "idle"
         // tamaño de cada forma
         readonly property size target: ({
-            idle: Qt.size(118, 34), music: Qt.size(250, 38), musicBig: Qt.size(430, 112),
+            idle: yieldToDesktopClock ? (hovered ? Qt.size(110, 32) : Qt.size(44, 28)) : Qt.size(118, 34),
+            music: Qt.size(250, 38), musicBig: Qt.size(430, 112),
             volume: Qt.size(320, 46), brightness: Qt.size(320, 46), game: Qt.size(300, 46),
             notif: Qt.size(440, (notif?.actions ?? []).filter(a => a.identifier !== "default").length ? 118 : 78)
         })[mode] ?? Qt.size(118, 34)
@@ -235,6 +236,7 @@ Variants {
             MouseArea {
                 anchors.fill: parent
                 z: -1
+                cursorShape: win.mode === "idle" ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: if (win.mode === "idle") Shell.toggleDashboard()
             }
             // HoverHandler y no el MouseArea de abajo: este sigue viendo el mouse cuando pasa sobre los botones
@@ -280,8 +282,26 @@ Variants {
                 when: "idle"
                 Row {
                     anchors.centerIn: parent
-                    spacing: 8
-                    Txt { anchors.verticalCenter: parent.verticalCenter; text: Qt.formatTime(clock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP"); color: "white"; font.weight: Font.Bold; font.pixelSize: 13 }
+                    spacing: win.yieldToDesktopClock ? 6 : 8
+                    Icon {
+                        visible: win.yieldToDesktopClock
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "space_dashboard"
+                        size: 16
+                        color: Qt.rgba(1, 1, 1, win.hovered ? 1.0 : 0.82)
+                    }
+                    Txt {
+                        visible: win.yieldToDesktopClock && win.hovered
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Panel"
+                        color: "white"; font.weight: Font.DemiBold; font.pixelSize: 12
+                    }
+                    Txt {
+                        visible: !win.yieldToDesktopClock
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Qt.formatTime(clock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
+                        color: "white"; font.weight: Font.Bold; font.pixelSize: 13
+                    }
                 }
             }
 

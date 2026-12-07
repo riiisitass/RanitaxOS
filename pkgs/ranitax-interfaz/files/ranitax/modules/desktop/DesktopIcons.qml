@@ -10,10 +10,13 @@ import qs.components
 // La superficie queda disponible en todas las pantallas para abrir el menú con clic derecho
 // incluso si los íconos están ocultos; los íconos y widgets se dibujan en la pantalla principal.
 Scope {
+    id: rootScope
+    signal addWidgetRequested(string type)
     IpcHandler {
         target: "desktop"
         function pin(id: string): void { Desktop.pinApp(id); }
         function newFolder(): void { Desktop.newFolder(); }
+        function addWidget(type: string): void { rootScope.addWidgetRequested(type); }
     }
 
     Variants {
@@ -30,7 +33,7 @@ Scope {
             WlrLayershell.namespace: "ranitax-desktop-icons"
             WlrLayershell.layer: WlrLayer.Bottom
             // las notas necesitan el teclado (solo cuando se hace clic en ellas)
-            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") || clockPillPrompt ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
@@ -296,6 +299,11 @@ Scope {
             }
 
             // ------------------------------------------------------------ widgets
+            property bool clockPillPrompt: false
+            Connections {
+                target: rootScope
+                function onAddWidgetRequested(type) { if (win.isPrimary) win.addWidget(type, 0.5, 0.2); }
+            }
             readonly property var widgetTypes: [
                 { type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
                 { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
@@ -303,11 +311,16 @@ Scope {
             ]
             function addWidget(type: string, x: real, y: real): void {
                 const list = (Settings.appearance.desktopWidgets ?? []).slice();
+                const hadClock = list.some(o => o.type === "clock");
                 list.push({ id: type + Date.now(), type: type, x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)), text: "" });
                 Settings.set("appearance", "desktopWidgets", list);
+                if (type === "clock" && !hadClock && !Serp.on && Settings.layout.topBar.island)
+                    win.clockPillPrompt = true;
             }
             function removeWidget(id: string): void {
-                Settings.set("appearance", "desktopWidgets", (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id));
+                const next = (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id);
+                Settings.set("appearance", "desktopWidgets", next);
+                if (!next.some(o => o.type === "clock")) win.clockPillPrompt = false;
             }
             Repeater {
                 // solo en la pantalla principal: en las demás ni se crean (sus relojes y consultas correrían dos veces)
@@ -341,9 +354,15 @@ Scope {
                     : win.menuFor === "\u0005" ? [
                         { i: "open_in_new", t: "Abrir " + win.selectedFiles().length + " elementos", f: () => win.openSelected() },
                         { i: "delete", t: "Mover " + win.selectedFiles().length + " a la papelera", f: () => win.trashSelected(), danger: true },
-                    ] : win.menuFor === "\u0004" ? [
-                        { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
-                    ] : onEmpty ? [
+                    ] : win.menuFor === "\u0004" ? (
+                        (win.menuItem && win.menuItem.type === "clock" && !Serp.on && Settings.layout.topBar.island ? [{
+                            i: Settings.appearance.hideTopClockWithWidget ? "visibility" : "visibility_off",
+                            t: Settings.appearance.hideTopClockWithWidget ? "Mostrar reloj superior" : "Ocultar reloj superior",
+                            f: () => Settings.set("appearance", "hideTopClockWithWidget", !Settings.appearance.hideTopClockWithWidget)
+                        }] : []).concat([
+                            { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
+                        ])
+                    ) : onEmpty ? [
                         { i: "widgets", t: "Widgets", f: () => win.openMenu("\u0003", null, win.menuAt.x, win.menuAt.y), keep: true },
                         { i: "create_new_folder", t: "Nueva carpeta", f: () => Desktop.newFolder() },
                         { i: "folder_open", t: "Abrir la carpeta Escritorio", f: () => Desktop.open(Desktop.dir, false) },
@@ -377,6 +396,81 @@ Scope {
                                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 // «Widgets» y «Volver» cambian el contenido del menú sin cerrarlo
                                 onClicked: { const f = row.modelData.f; if (!row.modelData.keep) win.closeMenu(); f(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------ diálogo opcional al agregar reloj
+            MouseArea {
+                anchors.fill: parent
+                visible: win.isPrimary && win.clockPillPrompt
+                z: 110
+                onClicked: win.clockPillPrompt = false
+            }
+            Card {
+                id: clockPromptCard
+                visible: win.isPrimary && win.clockPillPrompt
+                z: 120
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: Math.round(parent.height * 0.46)
+                width: Math.min(450, parent.width - 40)
+                height: promptCol.implicitHeight + 40
+                radius: Theme.radiusLarge
+                color: Atomic.on ? "transparent" : Theme.alpha(Theme.surface, 0.97)
+                focus: visible
+                Keys.onEscapePressed: win.clockPillPrompt = false
+
+                Column {
+                    id: promptCol
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
+                    spacing: 14
+
+                    Row {
+                        spacing: 12
+                        Rectangle {
+                            width: 38; height: 38; radius: 19
+                            color: Theme.alpha(Theme.primary, 0.18)
+                            border.width: 1; border.color: Theme.alpha(Theme.primary, 0.4)
+                            Icon { anchors.centerIn: parent; text: "schedule"; size: 20; color: Theme.primary }
+                        }
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Reloj superior en el escritorio"
+                            font.pixelSize: Theme.textLarge; font.weight: Font.Bold; color: Theme.fg
+                        }
+                    }
+
+                    Txt {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        color: Theme.fgMuted
+                        font.pixelSize: Theme.textNormal
+                        text: "¿Deseas ocultar el reloj de la barra superior mientras el widget esté visible en el escritorio? El panel de rendimiento, clima y widgets seguirá accesible desde la barra superior."
+                    }
+
+                    Row {
+                        anchors.right: parent.right
+                        spacing: 10
+                        Rectangle {
+                            width: keepTxt.implicitWidth + 28; height: 38; radius: 19
+                            color: Atomic.on ? Qt.rgba(1, 1, 1, keepMa.containsMouse ? 0.16 : 0.08)
+                                 : (keepMa.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh)
+                            border.width: 1; border.color: Theme.alpha(Theme.fg, 0.16)
+                            Txt { id: keepTxt; anchors.centerIn: parent; text: "Mantener visible"; font.weight: Font.DemiBold; color: Theme.fg }
+                            MouseArea {
+                                id: keepMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { Settings.set("appearance", "hideTopClockWithWidget", false); win.clockPillPrompt = false; }
+                            }
+                        }
+                        Rectangle {
+                            width: hideTxt.implicitWidth + 28; height: 38; radius: 19
+                            color: hideMa.containsMouse ? Theme.brandViolet : Theme.primary
+                            Txt { id: hideTxt; anchors.centerIn: parent; text: "Ocultar reloj superior"; font.weight: Font.Bold; color: Theme.primaryFg }
+                            MouseArea {
+                                id: hideMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { Settings.set("appearance", "hideTopClockWithWidget", true); win.clockPillPrompt = false; }
                             }
                         }
                     }

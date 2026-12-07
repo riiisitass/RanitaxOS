@@ -464,7 +464,7 @@ ColumnLayout {
                 visible: wallCarousel.currentIndex > 0
                 anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
                 width: 40; height: 40; radius: 20
-                color: prevArea.containsMouse ? Theme.surfaceHighest : Theme.alpha(Theme.surfaceContainer, 0.92)
+                color: prevArea.containsMouse ? Theme.surfaceHighest : (Atomic.on ? Theme.alpha(Theme.surface, 0.78) : Theme.alpha(Theme.surfaceContainer, 0.92))
                 border.width: 1; border.color: Theme.alpha(Theme.fg, 0.14)
                 Icon { anchors.centerIn: parent; text: "chevron_left"; size: 22; color: Theme.fg }
                 MouseArea {
@@ -477,7 +477,7 @@ ColumnLayout {
                 visible: wallCarousel.currentIndex < page.carouselWalls.length - 1
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 width: 40; height: 40; radius: 20
-                color: nextArea.containsMouse ? Theme.surfaceHighest : Theme.alpha(Theme.surfaceContainer, 0.92)
+                color: nextArea.containsMouse ? Theme.surfaceHighest : (Atomic.on ? Theme.alpha(Theme.surface, 0.78) : Theme.alpha(Theme.surfaceContainer, 0.92))
                 border.width: 1; border.color: Theme.alpha(Theme.fg, 0.14)
                 Icon { anchors.centerIn: parent; text: "chevron_right"; size: 22; color: Theme.fg }
                 MouseArea {

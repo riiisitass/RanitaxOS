@@ -116,6 +116,66 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
     }
 
+    // Capa de Cristal Líquido estilo Apple cuando Atomic.on está activo
+    component GlassSheen: Item {
+        id: gs
+        property real radius: 24
+        property bool selected: false
+        property bool hovered: false
+        property bool activePane: true
+        anchors.fill: parent
+        visible: Atomic.on
+
+        Loader {
+            anchors.fill: parent
+            active: Atomic.on && gs.activePane && win.visible
+            sourceComponent: Glass {
+                radius: gs.radius
+                bevel: Math.min(24, gs.radius * 0.85)
+                refr: 22
+                dim: Theme.dark ? (gs.selected ? 0.68 : gs.hovered ? 0.62 : 0.56) : (gs.selected ? 0.90 : 0.86)
+                tint: Theme.dark ? (gs.selected ? 0.05 : 0.03) : (gs.selected ? 0.18 : 0.14)
+                glow: gs.selected ? 0.24 : gs.hovered ? 0.12 : 0
+                liquid: false
+            }
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: gs.radius
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.0
+                    color: gs.selected ? Theme.alpha(Theme.primary, Theme.dark ? 0.20 : 0.16)
+                         : Qt.rgba(1, 1, 1, Theme.dark ? (gs.hovered ? 0.14 : 0.09) : (gs.hovered ? 0.30 : 0.22))
+                }
+                GradientStop {
+                    position: 0.42
+                    color: gs.selected ? Theme.alpha(Theme.primary, 0.06)
+                         : Qt.rgba(1, 1, 1, Theme.dark ? (gs.hovered ? 0.04 : 0.02) : 0.08)
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Theme.dark ? Qt.rgba(0, 0, 0, gs.selected ? 0.10 : 0.18) : Qt.rgba(1, 1, 1, 0.04)
+                }
+            }
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.topMargin: 1
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.max(0, parent.width - gs.radius * 1.4)
+            height: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.28; color: Qt.rgba(1, 1, 1, gs.selected ? 0.58 : 0.44) }
+                GradientStop { position: 0.50; color: Qt.rgba(1, 1, 1, gs.selected ? 0.72 : 0.58) }
+                GradientStop { position: 0.72; color: Qt.rgba(1, 1, 1, gs.selected ? 0.46 : 0.34) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
+    }
+
     // si en el paso 2 eligió fondo o colores, Serpantium los respeta (no pone su fondo rosado)
     property bool lookTouched: false
     function show(): void { lookTouched = false; stepDir = 1; step = 0; profileNote = ""; chosen = Settings.ui.style === "custom" ? "ranitax" : chosen; open = true; celebrate(); }
@@ -187,16 +247,16 @@ PanelWindow {
     Rectangle { anchors.fill: parent; color: Theme.surface; opacity: Math.min(1, win.progress * 1.4) }
     Image {
         anchors.fill: parent
-        opacity: (win.lowFx ? 0.35 : 0.55) * Math.min(1, win.progress * 1.4)
+        opacity: (Atomic.on ? (win.lowFx ? 0.56 : 0.72) : (win.lowFx ? 0.35 : 0.55)) * Math.min(1, win.progress * 1.4)
         fillMode: Image.PreserveAspectCrop
-        source: Settings.stillUrl(Settings.appearance.wallpaper)
+        source: Atomic.on && Atomic.blurUrl ? Atomic.blurUrl : Settings.stillUrl(Settings.appearance.wallpaper)
         sourceSize: Qt.size(960, 540)
         asynchronous: true
         cache: false
-        layer.enabled: !win.lowFx
+        layer.enabled: !win.lowFx && !(Atomic.on && Atomic.blurUrl !== "")
         layer.effect: MultiEffect { blurEnabled: true; blur: 1.0; blurMax: 64; saturation: -0.2 }
     }
-    Rectangle { anchors.fill: parent; color: Theme.alpha(Theme.surface, win.lowFx ? 0.68 : 0.54); opacity: Math.min(1, win.progress * 1.4) }
+    Rectangle { anchors.fill: parent; color: Atomic.on ? Theme.alpha(Theme.surface, win.lowFx ? 0.38 : 0.30) : Theme.alpha(Theme.surface, win.lowFx ? 0.68 : 0.54); opacity: Math.min(1, win.progress * 1.4) }
     // Halos suaves ambientales que respiran lentamente en el fondo (solo mientras está abierta)
     Item {
         anchors.fill: parent
@@ -447,14 +507,15 @@ PanelWindow {
                 readonly property int n: win.options.length
                 width: Math.min(400, (win.width - 160 - 28 * (n - 1)) / n)
                 height: Math.max(width * 1.1, info.y + info.implicitHeight + 26); radius: 28
-                color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : area.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
+                color: Atomic.on ? "transparent" : (on ? Theme.alpha(Theme.surfaceHighest, 0.94) : area.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9))
                 border.width: on ? 3 : 1
-                border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
+                border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, area.containsMouse ? 0.42 : 0.24) : Theme.alpha(Theme.fg, 0.1)
                 opacity: k
                 scale: area.pressed ? 0.97 : (on ? 1.03 : area.containsMouse ? 1.015 : 1)
                 transform: Translate { y: (1 - c.k) * 50 }
                 Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
                 Behavior on color { ColorAnimation { duration: 150 } }
+                GlassSheen { radius: c.radius; selected: c.on; hovered: area.containsMouse; activePane: win.step === 0 }
                 Mini { x: 18; y: 18; width: parent.width - 36; height: (parent.width - 36) * 0.6; kind: c.modelData.id }
                 Column {
                     id: info
@@ -507,15 +568,16 @@ PanelWindow {
                     required property var modelData
                     readonly property bool on: Settings.appearance.mode === modelData.v
                     width: 230; height: 70; radius: 35
-                    color: on ? Theme.primary : Theme.alpha(Theme.surfaceContainer, 0.9)
-                    border.width: 1; border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
+                    color: on ? Theme.primary : Atomic.on ? "transparent" : Theme.alpha(Theme.surfaceContainer, 0.9)
+                    border.width: 1; border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, 0.26) : Theme.alpha(Theme.fg, 0.12)
                     Behavior on color { ColorAnimation { duration: 150 } }
+                    GlassSheen { visible: Atomic.on && !m.on; radius: m.radius; selected: false; hovered: mMa.containsMouse; activePane: win.step === 1 }
                     Row {
                         anchors.centerIn: parent; spacing: 10
                         Icon { text: m.modelData.i; size: 24; fill: 1; color: m.on ? Theme.primaryFg : Theme.fg }
                         Txt { anchors.verticalCenter: parent.verticalCenter; text: m.modelData.n; font.pixelSize: 20; font.weight: Font.Bold; color: m.on ? Theme.primaryFg : Theme.fg }
                     }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "mode", m.modelData.v); } }
+                    MouseArea { id: mMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "mode", m.modelData.v); } }
                 }
             }
         }
@@ -531,8 +593,8 @@ PanelWindow {
                     required property string modelData
                     readonly property bool on: Settings.appearance.wallpaper === modelData
                     width: 260; height: 146; radius: 18
-                    color: Theme.surfaceContainer
-                    border.width: on ? 3 : 1; border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
+                    color: Atomic.on ? Qt.rgba(1, 1, 1, 0.08) : Theme.surfaceContainer
+                    border.width: on ? 3 : 1; border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, 0.24) : Theme.alpha(Theme.fg, 0.12)
                     scale: wa.pressed ? 0.95 : on ? 1.04 : 1
                     Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
                     clip: true
@@ -559,7 +621,7 @@ PanelWindow {
                     Item {
                         anchors.fill: parent
                         visible: w.modelData === "ranitax:live"
-                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: Theme.surface } GradientStop { position: 1; color: Theme.surfaceContainer } } }
+                        Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 15; gradient: Gradient { GradientStop { position: 0; color: Theme.surface } GradientStop { position: 1; color: Atomic.on ? Qt.rgba(1, 1, 1, 0.08) : Theme.surfaceContainer } } }
                         Image { anchors.centerIn: parent; width: 70; height: 70; source: Theme.mark; sourceSize: Qt.size(140, 140) }
                         Txt { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: "Charca viva"; color: "white"; font.pixelSize: 14; font.weight: Font.DemiBold }
                     }
@@ -576,8 +638,9 @@ PanelWindow {
                 id: dyn
                 readonly property bool on: Settings.appearance.dynamicColors
                 width: 300; height: 62; radius: 31
-                color: on ? Theme.alpha(Theme.primary, 0.2) : Theme.alpha(Theme.surfaceContainer, 0.9)
-                border.width: 1; border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
+                color: Atomic.on ? "transparent" : (on ? Theme.alpha(Theme.primary, 0.2) : Theme.alpha(Theme.surfaceContainer, 0.9))
+                border.width: 1; border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, 0.26) : Theme.alpha(Theme.fg, 0.12)
+                GlassSheen { radius: dyn.radius; selected: dyn.on; hovered: dynMa.containsMouse; activePane: win.step === 1 }
                 Row {
                     anchors.centerIn: parent; spacing: 10
                     Icon { text: "palette"; size: 22; fill: 1; color: Theme.fg }
@@ -588,7 +651,7 @@ PanelWindow {
                         Rectangle { width: 18; height: 18; radius: 9; y: 3; x: dyn.on ? 21 : 3; color: dyn.on ? Theme.primaryFg : Theme.fg; Behavior on x { NumberAnimation { duration: 150 } } }
                     }
                 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "dynamicColors", !dyn.on); } }
+                MouseArea { id: dynMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.lookTouched = true; Settings.set("appearance", "dynamicColors", !dyn.on); } }
             }
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -645,11 +708,12 @@ PanelWindow {
                 readonly property bool serp: modelData.id === "serpantium"
                 readonly property bool atomic: modelData.id === "atomic"
                 width: Math.min(520, (win.width - 260) / 3); height: width * 0.92; radius: 30
-                color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : sa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
+                color: Atomic.on ? "transparent" : (on ? Theme.alpha(Theme.surfaceHighest, 0.94) : sa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9))
                 border.width: on ? 3 : 1
-                border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
+                border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, sa.containsMouse ? 0.42 : 0.24) : Theme.alpha(Theme.fg, 0.1)
                 scale: sa.pressed ? 0.97 + 0.04 * fill : on ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+                GlassSheen { radius: sc.radius; selected: sc.on; hovered: sa.containsMouse; activePane: win.step === 2 }
 
                 // Serpantium se elige manteniendo presionado (como en Serpantinum): la tarjeta
                 // se llena de rosado y, al llenarse, una franja rosada barre la pantalla
@@ -692,18 +756,38 @@ PanelWindow {
                         anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(480, 270)
                         source: "file://" + win.wallDir + (sc.atomic ? "/thumbs/glass.jpg" : sc.serp ? "/thumbs/noche.jpg" : "/thumbs/charca.jpg")
                     }
-                    // Atomic: paneles translúcidos con brillo de cristal sobre el fondo
+                    // Atomic: paneles translúcidos con reflejo y bisel de cristal estilo Apple
                     Item {
                         anchors.fill: parent; visible: sc.atomic
-                        Rectangle { x: 8; y: 6; width: parent.width - 16; height: 16; radius: 8; color: Qt.rgba(1, 1, 1, 0.14); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35) }
+                        Rectangle {
+                            x: 8; y: 6; width: parent.width - 16; height: 16; radius: 8
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.18) }
+                                GradientStop { position: 1.0; color: Qt.rgba(0.05, 0.07, 0.12, 0.42) }
+                            }
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.42)
+                            Rectangle { anchors.top: parent.top; anchors.topMargin: 1; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width - 12; height: 1; color: Qt.rgba(1, 1, 1, 0.55) }
+                        }
                         Rectangle {
                             anchors.centerIn: parent; width: parent.width * 0.44; height: parent.height * 0.48; radius: 14
-                            color: Qt.rgba(1, 1, 1, 0.16); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.4)
-                            Grid { anchors.centerIn: parent; columns: 3; spacing: 8; Repeater { model: 6; Rectangle { width: 16; height: 16; radius: 5; color: Qt.rgba(1, 1, 1, 0.45) } } }
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.20) }
+                                GradientStop { position: 0.45; color: Qt.rgba(0.08, 0.10, 0.16, 0.34) }
+                                GradientStop { position: 1.0; color: Qt.rgba(0.04, 0.06, 0.10, 0.46) }
+                            }
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.44)
+                            Rectangle { anchors.top: parent.top; anchors.topMargin: 1; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width - 20; height: 1; color: Qt.rgba(1, 1, 1, 0.62) }
+                            Grid { anchors.centerIn: parent; columns: 3; spacing: 8; Repeater { model: 6; Rectangle { width: 16; height: 16; radius: 5; color: Qt.rgba(1, 1, 1, 0.34); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.35) } } }
                         }
                         Rectangle {
                             anchors.bottom: parent.bottom; anchors.bottomMargin: 10; anchors.horizontalCenter: parent.horizontalCenter
-                            width: 150; height: 26; radius: 13; color: Qt.rgba(1, 1, 1, 0.15); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.38)
+                            width: 150; height: 26; radius: 13
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.18) }
+                                GradientStop { position: 1.0; color: Qt.rgba(0.05, 0.07, 0.12, 0.42) }
+                            }
+                            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.42)
+                            Rectangle { anchors.top: parent.top; anchors.topMargin: 1; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width - 18; height: 1; color: Qt.rgba(1, 1, 1, 0.55) }
                         }
                     }
                     // Caelestial: barra arriba, dock flotante, panel de vidrio
@@ -826,11 +910,12 @@ PanelWindow {
                     readonly property bool on: Settings.sounds.enabled && Settings.sounds.pack === modelData.id
                     readonly property bool playing: Sounds.previewing === modelData.id
                     width: Math.min(330, (win.width - 380) / 4); height: 178; radius: 24
-                    color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : spa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
+                    color: Atomic.on ? "transparent" : (on ? Theme.alpha(Theme.surfaceHighest, 0.94) : spa.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9))
                     border.width: on ? 3 : 1
-                    border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
+                    border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, spa.containsMouse ? 0.42 : 0.24) : Theme.alpha(Theme.fg, 0.1)
                     scale: spa.pressed ? 0.97 : 1
                     Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+                    GlassSheen { radius: sp.radius; selected: sp.on; hovered: spa.containsMouse; activePane: win.step === 3 }
                     MouseArea {
                         id: spa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: {
@@ -888,10 +973,12 @@ PanelWindow {
         }
         // sin sonidos
         Rectangle {
+            id: offBtn
             anchors.horizontalCenter: parent.horizontalCenter
             width: offRow.implicitWidth + 40; height: 52; radius: 26
-            color: !Settings.sounds.enabled ? Theme.alpha(Theme.primary, 0.2) : offMa.containsMouse ? Theme.surfaceHigh : Theme.alpha(Theme.surfaceContainer, 0.9)
-            border.width: 1; border.color: !Settings.sounds.enabled ? Theme.primary : Theme.alpha(Theme.fg, 0.12)
+            color: Atomic.on ? "transparent" : (!Settings.sounds.enabled ? Theme.alpha(Theme.primary, 0.2) : offMa.containsMouse ? Theme.surfaceHigh : Theme.alpha(Theme.surfaceContainer, 0.9))
+            border.width: 1; border.color: !Settings.sounds.enabled ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, 0.26) : Theme.alpha(Theme.fg, 0.12)
+            GlassSheen { radius: offBtn.radius; selected: !Settings.sounds.enabled; hovered: offMa.containsMouse; activePane: win.step === 3 }
             Row {
                 id: offRow; anchors.centerIn: parent; spacing: 10
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "volume_off"; size: 22; color: Theme.fg }
@@ -923,11 +1010,12 @@ PanelWindow {
                 required property var modelData
                 readonly property bool on: win.pickedIcons === modelData.id
                 width: Math.min(440, (win.width - 320) / Math.min(3, Math.max(2, Icons.packs.length))); height: 230; radius: 24
-                color: on ? Theme.alpha(Theme.surfaceHighest, 0.94) : ica.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9)
+                color: Atomic.on ? "transparent" : (on ? Theme.alpha(Theme.surfaceHighest, 0.94) : ica.containsMouse ? Theme.alpha(Theme.surfaceHigh, 0.92) : Theme.alpha(Theme.surfaceContainer, 0.9))
                 border.width: on ? 3 : 1
-                border.color: on ? Theme.primary : Theme.alpha(Theme.fg, 0.1)
+                border.color: on ? Theme.primary : Atomic.on ? Qt.rgba(1, 1, 1, ica.containsMouse ? 0.42 : 0.24) : Theme.alpha(Theme.fg, 0.1)
                 scale: ica.pressed ? 0.97 : on ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                GlassSheen { radius: ic.radius; selected: ic.on; hovered: ica.containsMouse; activePane: win.step === 4 }
                 // muestra: los mismos íconos de cada paquete (imagen preparada al compilar)
                 Rectangle {
                     x: 16; y: 16; width: parent.width - 32; height: 120; radius: 16
@@ -1032,7 +1120,9 @@ PanelWindow {
         spacing: 18
         opacity: win.stage(5)
         Rectangle {
-            width: 170; height: 60; radius: 30; color: backMa.containsMouse ? Theme.alpha(Theme.fg, 0.08) : "transparent"; border.width: 1; border.color: Theme.alpha(Theme.fg, 0.22)
+            width: 170; height: 60; radius: 30
+            color: Atomic.on ? Qt.rgba(1, 1, 1, backMa.containsMouse ? 0.16 : 0.08) : (backMa.containsMouse ? Theme.alpha(Theme.fg, 0.08) : "transparent")
+            border.width: 1; border.color: Atomic.on ? Qt.rgba(1, 1, 1, 0.28) : Theme.alpha(Theme.fg, 0.22)
             scale: backMa.pressed ? 0.93 : 1
             Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
             Behavior on color { ColorAnimation { duration: 150 } }
@@ -1084,7 +1174,7 @@ PanelWindow {
         readonly property real band: win.width * 1.6
         readonly property real trail: win.width * 0.4
         readonly property real x0: -band + win.wipe * (win.width + band + trail)
-        Rectangle { x: parent.x0 - parent.trail; width: parent.trail; height: parent.height; color: Theme.surfaceHighest }
+        Rectangle { x: parent.x0 - parent.trail; width: parent.trail; height: parent.height; color: Atomic.on ? Theme.surface : Theme.surfaceHighest }
         Rectangle { x: parent.x0; width: parent.band; height: parent.height; color: Theme.primary }
         MouseArea { anchors.fill: parent }       // mientras pasa, no se toca nada
     }

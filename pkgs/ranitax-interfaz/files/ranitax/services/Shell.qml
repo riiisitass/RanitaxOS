@@ -89,6 +89,7 @@ Singleton {
     }
     function desktopClockVisibleOn(scr): bool {
         if (!scr || !isPrimaryScreen(scr)) return false;
+        if (!Settings.appearance.hideTopClockWithWidget) return false;
         const ws = Settings.appearance.desktopWidgets ?? [];
         return ws.some(o => o.type === "clock") && !Wm.hasVisibleOn(scr);
     }
