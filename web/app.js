@@ -505,7 +505,7 @@
       dlBtn.classList.remove("btn-disabled");
       dlBtn.textContent = "Descargar RanitaxOS (.iso)";
       if (dlStatus) {
-        dlStatus.textContent = "Imagen 2026.12.06 disponible en espejo público, verificable con SHA-256 y GPG.";
+        dlStatus.textContent = "Imagen 2026.12.07 disponible en espejo público, verificable con SHA-256 y GPG.";
       }
     } else {
       dlBtn.setAttribute("href", "#descarga");
