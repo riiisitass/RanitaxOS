@@ -25,7 +25,7 @@ PanelWindow {
 
     readonly property string user: Quickshell.env("USER") ?? ""
 
-    onOpenChanged: {
+    function syncOpen(): void {
         menuIndex = -1;
         enterAnim.to = open ? 1 : 0;
         enterAnim.duration = open ? 340 : 170;
@@ -41,6 +41,9 @@ PanelWindow {
         else
             Apps.refreshIfStale();
     }
+    onOpenChanged: syncOpen()
+    Component.onCompleted: if (open) syncOpen()
+    Component.onDestruction: Qt.callLater(gc)
 
     property string category: "all"
 

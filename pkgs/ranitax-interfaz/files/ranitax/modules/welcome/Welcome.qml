@@ -730,7 +730,7 @@ PanelWindow {
                         }
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 6; spacing: 4
-                            Rectangle { width: 48; height: 14; radius: 4; color: Serp.card; Txt { anchors.centerIn: parent; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 8; color: Serp.fg } }
+                            Rectangle { width: 48; height: 14; radius: 4; color: Serp.card; Txt { anchors.centerIn: parent; text: "23:40"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 8; color: Serp.fg } }
                             Rectangle { width: 30; height: 14; radius: 4; color: Serp.card }
                         }
                         Row {
@@ -740,12 +740,12 @@ PanelWindow {
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter; y: 26; width: parent.width * 0.55; height: parent.height * 0.5; radius: 10
                             color: Serp.bg; border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.08)
-                            Txt { x: parent.width * 0.38; anchors.verticalCenter: parent.verticalCenter; text: "23:40"; font.family: "JetBrains Mono"; font.pixelSize: 26; font.bold: true; color: Serp.fg }
+                            Txt { x: parent.width * 0.38; anchors.verticalCenter: parent.verticalCenter; text: "23:40"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 26; font.bold: true; color: Serp.fg }
                             Grid {
                                 x: 10; y: 12; columns: 7; spacing: 3
                                 Repeater { model: 28; Rectangle { width: 7; height: 7; radius: 2; color: index === 17 ? Theme.primary : Qt.rgba(1, 1, 1, 0.14) } }
                             }
-                            Txt { anchors.right: parent.right; anchors.rightMargin: 10; y: 10; text: "12°"; font.family: "JetBrains Mono"; font.pixelSize: 18; font.bold: true; color: Serp.fg }
+                            Txt { anchors.right: parent.right; anchors.rightMargin: 10; y: 10; text: "12°"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; font.bold: true; color: Serp.fg }
                         }
                     }
                 }
@@ -754,7 +754,7 @@ PanelWindow {
                     x: 30; y: pv.y + pv.height + 22; width: parent.width - 60; spacing: 10
                     Row {
                         spacing: 12
-                        Txt { text: sc.modelData.name; color: Theme.fg; font.pixelSize: 30; font.weight: Font.Bold; font.family: sc.serp ? "JetBrains Mono" : "Inter" }
+                        Txt { text: sc.modelData.name; color: Theme.fg; font.pixelSize: 30; font.weight: Font.Bold; font.family: sc.serp ? "JetBrainsMono Nerd Font" : "Inter" }
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: st.implicitWidth + 22; height: 28; radius: 14
@@ -787,7 +787,7 @@ PanelWindow {
                         Txt {
                             anchors.verticalCenter: parent.verticalCenter
                             text: sc.fill > 0 ? "Sigue presionando…" : "Mantén presionado para elegir"
-                            font.family: "JetBrains Mono"; font.pixelSize: 14; font.bold: true
+                            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.bold: true
                             color: sc.fill > 0 ? Theme.primaryFg : Theme.fg
                         }
                     }

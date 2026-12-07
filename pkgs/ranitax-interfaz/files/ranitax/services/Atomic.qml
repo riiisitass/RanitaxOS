@@ -18,7 +18,7 @@ Singleton {
     // poco. Solo se escucha el mouse mientras Atomic está activo y no hay un juego a pantalla completa.
     property point light: Qt.point(-0.6, -0.8)
     property point target: Qt.point(-0.6, -0.8)
-    readonly property bool follow: on && !weak && !Shell.gameMode && !(Wm.active?.fullscreen ?? false)
+    readonly property bool follow: on && !weak && !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !Shell.locked
     Process {
         running: root.follow
         command: [Quickshell.env("RANITAX_WM") || "ranitax-wm", "cursor"]

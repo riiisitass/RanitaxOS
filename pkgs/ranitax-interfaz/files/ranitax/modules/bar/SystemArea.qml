@@ -105,7 +105,7 @@ RowLayout {
                 id: clk
                 compact: root.compact
                 showDateIcon: root.segmented
-                hideTime: root.islandAware && !!Shell.islandClock[root.window?.screen?.name ?? ""]
+                hideTime: root.islandAware && !!Shell.islandClock[root.window?.screen?.name ?? ""] || (root.islandAware && Shell.desktopClockVisibleOn(root.window?.screen))
                 visible: root.showClock && (!hideTime || dateShown)
             }
             Rectangle {

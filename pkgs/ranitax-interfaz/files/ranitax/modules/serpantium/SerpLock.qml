@@ -91,7 +91,7 @@ Item {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Serp.cap(Qt.locale("es_ES").toString(clk.date, "dddd d 'de' MMMM"))
+            text: Serp.cap(Theme.locale.toString(clk.date, "dddd d 'de' MMMM"))
             font.family: Serp.font; font.pixelSize: 20; color: Qt.rgba(1, 1, 1, 0.75)
         }
     }

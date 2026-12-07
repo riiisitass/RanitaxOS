@@ -14,7 +14,7 @@ Rectangle {
     property bool popup: false
     // Muchas apps (y notify-send -i) mandan el ícono como "imagen": entonces
     // se usa como ícono y no como imagen grande.
-    readonly property string iconSource: notif.appIcon ? Quickshell.iconPath(notif.appIcon, true) : notif.image
+    readonly property string iconSource: notif.appIcon ? (Quickshell.iconPath(notif.appIcon, true) || Apps.iconPathFor(notif.appIcon) || notif.image) : notif.image
     readonly property bool bigImage: notif.appIcon !== "" && notif.image !== ""
 
     implicitHeight: content.implicitHeight + 24

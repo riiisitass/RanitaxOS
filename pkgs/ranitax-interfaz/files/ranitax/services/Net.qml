@@ -71,6 +71,39 @@ Singleton {
     property bool statusError: false
     property var tracked: null          // red con la que se está conectando
 
+    Timer {
+        id: scanTimeout
+        interval: 12000
+        onTriggered: if (root.scanning && root.networks.length === 0) root.scanning = false
+    }
+
+    onNetworksChanged: if (networks.length > 0) scanTimeout.stop()
+    onWifiEnabledChanged: {
+        if (!wifiEnabled) {
+            stopScan();
+            connecting = false;
+            pendingSsid = "";
+            password = "";
+            tracked = null;
+            setStatus("", false);
+        } else if (Shell.wifiPage) {
+            startScan();
+        }
+    }
+    onWifiChanged: {
+        if (!wifi && !connecting && !statusError && status.startsWith("Conectado a "))
+            setStatus("", false);
+    }
+    onWifiDeviceChanged: {
+        if (!wifiDevice && !demo) {
+            scanTimeout.stop();
+            scanning = false;
+            connecting = false;
+            tracked = null;
+            if (!statusError) setStatus("", false);
+        }
+    }
+
     // Tipo de seguridad: "open", "psk", "enterprise", "wep" o "unknown".
     function securityKind(net: var): string {
         const sec = net?.security ?? WifiSecurityType.Unknown;
@@ -116,13 +149,17 @@ Singleton {
             return;
         }
         const dev = wifiDevice;
-        if (!dev)
+        if (!dev || !wifiEnabled) {
+            scanning = false;
             return;
+        }
         dev.scannerEnabled = true;
         scanning = true;
+        scanTimeout.restart();
     }
 
     function stopScan(): void {
+        scanTimeout.stop();
         const dev = wifiDevice;
         if (!dev || demo)
             return;

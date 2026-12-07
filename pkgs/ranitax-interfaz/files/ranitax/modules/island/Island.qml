@@ -50,7 +50,8 @@ Variants {
         // con el panel de rendimiento/clima/widgets abierto, la música se aparta (el panel trae su propia tarjeta):
         // así nunca se pisan los dos
         readonly property bool yieldToDashboard: Shell.dashboardOpen && !!player && flash === "" && !notif
-        visible: enabled_ && !(Wm.active?.fullscreen ?? false) && !yieldToDashboard
+        readonly property bool yieldToDesktopClock: mode === "idle" && Shell.desktopClockVisibleOn(modelData)
+        visible: enabled_ && !(Wm.active?.fullscreen ?? false) && !yieldToDashboard && !yieldToDesktopClock
         // sobre la barra de arriba (si no, la barra se queda con el mouse)
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "ranitax-island"
@@ -349,7 +350,7 @@ Variants {
                                 anchors.fill: parent; anchors.margins: 6
                                 visible: status === Image.Ready && !Notifs.hasSymbol(win.notif)
                                 source: !win.notif || Notifs.hasSymbol(win.notif) ? ""
-                                        : (win.notif.appIcon ? Quickshell.iconPath(win.notif.appIcon, true) : win.notif.image)
+                                        : (win.notif.appIcon ? (Quickshell.iconPath(win.notif.appIcon, true) || Apps.iconPathFor(win.notif.appIcon) || win.notif.image) : win.notif.image)
                                 sourceSize: Qt.size(68, 68)
                                 fillMode: Image.PreserveAspectFit
                             }
@@ -407,7 +408,7 @@ Variants {
                 Row {
                     anchors.centerIn: parent
                     spacing: 10
-                    Icon { anchors.verticalCenter: parent.verticalCenter; text: "sports_esports"; size: 22; fill: 1; color: Shell.gameMode ? "#7FE3FF" : "white" }
+                    Icon { anchors.verticalCenter: parent.verticalCenter; text: "sports_esports"; size: 22; fill: 1; color: Shell.gameMode ? Theme.brandCyan : "white" }
                     Txt {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Shell.gameMode ? "Modo juego activado" : "Modo juego desactivado"
@@ -458,7 +459,7 @@ Variants {
                 }
             }
             QtObject { id: waves; property real t: 0 }
-            FrameAnimation { running: win.visible && !!win.player; onTriggered: waves.t += frameTime }
+            FrameAnimation { running: win.visible && !!win.player && (win.mode === "music" || win.mode === "musicBig") && !Shell.gameMode && !Shell.locked; onTriggered: waves.t += frameTime }
 
             Face {
                 when: "music"

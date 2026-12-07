@@ -113,6 +113,8 @@ Singleton {
     // Al cerrar una ventana se quita de inmediato del estado del dock: si quedaba una ventana «fantasma», el clic
     // intentaba enfocarla (sin efecto) en vez de abrir la app de nuevo.
     property var _closed: ({})          // direcciones cerradas (0x…) que aún podrían seguir en la lista de Wayland
+    property int _wsTick: 0
+    onActiveChanged: _wsTick++
     function _clean(addr: string): void {
         delete _origin[addr];
         _hidden = _hidden.filter(w => { const h = hyprOf(w); return h && _addr(h) !== addr; });
@@ -124,13 +126,21 @@ Singleton {
             if (n === "closewindow") {
                 const a = "0x" + String(event.data).split(",")[0].replace(/^0x/, "");
                 root._closed[a] = true;
+                root._wsTick++;
                 root._clean(a);
                 Hyprland.refreshToplevels();
                 Qt.callLater(root.updateGroups);
             } else if (n === "openwindow") {
                 const a = "0x" + String(event.data).split(",")[0].replace(/^0x/, "");
                 delete root._closed[a];
+                root._wsTick++;
                 Qt.callLater(root.updateGroups);
+            } else if (n === "workspace" || n === "workspacev2" || n === "focusedmon" || n === "focusedmonv2" || n === "activespecial") {
+                root._wsTick++;
+                Hyprland.refreshMonitors();
+            } else if (n === "movewindow" || n === "movewindowv2") {
+                root._wsTick++;
+                Hyprland.refreshToplevels();
             }
         }
     }
@@ -179,10 +189,10 @@ Singleton {
             Qt.callLater(root._keepReachable);
         }
     }
-    Timer { interval: 30000; repeat: true; running: true; triggeredOnStart: true; onTriggered: Hyprland.refreshMonitors() }
+    Timer { interval: 30000; repeat: true; running: !Shell.gameMode && !(root.active?.fullscreen ?? false) && !Shell.locked; triggeredOnStart: true; onTriggered: Hyprland.refreshMonitors() }
     function _hasTitlebar(cls: string): bool {
         if (!cls || cls === "org.quickshell") return false;
-        if (/^(org\.pulseaudio\.pavucontrol|org\.kde\..*)$/.test(cls)) return true;
+        if (/^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org\.vinegarhq\.Sober|space\.bigrat\.mocktail|org\.prismlauncher\..*|com\.obsproject\.Studio|org\.videolan\.VLC|org\.qbittorrent\.qBittorrent)$/.test(cls)) return true;
         if (/^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|[Gg]oogle-chrome|brave-browser|[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$/.test(cls))
             return false;
         return true;
@@ -289,6 +299,31 @@ Singleton {
     }
     function isMin(win: Toplevel): bool {
         return hyprOf(win)?.workspace?.name === minWs;
+    }
+    function hasVisibleOn(scr: var): bool {
+        void root._wsTick;
+        if (!scr) return root.windows.some(w => !root.isMin(w));
+        const mon = Hyprland.monitors.values.find(m => m.name === scr.name) ?? null;
+        const wsName = mon?.activeWorkspace?.name ?? mon?.lastIpcObject?.activeWorkspace?.name ?? Hyprland.focusedWorkspace?.name ?? "";
+        const monId = mon?.id ?? mon?.lastIpcObject?.id ?? -1;
+        for (let i = 0; i < root.windows.length; i++) {
+            const w = root.windows[i];
+            const h = root.hyprOf(w);
+            if (!h) {
+                const ws = w?.screens ?? [];
+                if (ws.some(s => s.name === scr.name)) return true;
+                continue;
+            }
+            const a = root._addr(h);
+            if (root._closed[a]) continue;
+            const wsn = String(h.workspace?.name ?? h.lastIpcObject?.workspace?.name ?? "");
+            if (wsn.startsWith("special:") || wsn === root.minWs) continue;
+            if (monId >= 0 && h.lastIpcObject && h.lastIpcObject.monitor !== undefined && h.lastIpcObject.monitor !== monId)
+                continue;
+            if (wsName && wsn && wsn !== wsName) continue;
+            return true;
+        }
+        return false;
     }
     function minimize(win: Toplevel): void {
         const h = hyprOf(win);

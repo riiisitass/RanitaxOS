@@ -99,7 +99,7 @@ Scope {
                         IconImage {
                             anchors.centerIn: parent
                             implicitSize: 16
-                            source: Quickshell.iconPath(app.modelData.icon, "application-x-executable")
+                            source: Quickshell.iconPath(app.modelData.icon, true) || Apps.iconPathFor(app.modelData.icon) || Quickshell.iconPath("application-x-executable", true)
                             opacity: app.running ? 1 : 0.5
                         }
                     }
@@ -114,7 +114,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 20; height: 20; radius: 10; color: Serp.bg
                     border.width: 1; border.color: Serp.pink
-                    RotationAnimation on rotation { running: root.player?.isPlaying ?? false; from: 0; to: 360; duration: 6000; loops: Animation.Infinite }
+                    RotationAnimation on rotation { running: (root.player?.isPlaying ?? false) && !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !Shell.locked; from: 0; to: 360; duration: 6000; loops: Animation.Infinite }
                     Image { anchors.fill: parent; source: root.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(40, 40) }
                     Rectangle { anchors.centerIn: parent; width: 5; height: 5; radius: 3; color: Serp.bg }
                 }
@@ -148,7 +148,7 @@ Scope {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     SText { anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: undefined; text: Qt.formatTime(clock.date, "HH:mm:ss"); font.pixelSize: 12; font.weight: Font.Bold }
-                    SText { anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: undefined; text: Serp.cap(Qt.locale("es_ES").toString(clock.date, "dddd d 'de' MMM")); font.pixelSize: 9; color: Serp.muted }
+                    SText { anchors.horizontalCenter: parent.horizontalCenter; anchors.verticalCenter: undefined; text: Serp.cap(Theme.locale.toString(clock.date, "dddd d 'de' MMM")); font.pixelSize: 9; color: Serp.muted }
                 }
             }
             Pill {
@@ -213,5 +213,5 @@ Scope {
         }
     }
 
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    SystemClock { id: clock; precision: SystemClock.Seconds; enabled: !Shell.locked }
 }

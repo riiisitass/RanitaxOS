@@ -205,7 +205,7 @@ PanelWindow {
                         required property string modelData
                         width: logView.width - 10
                         text: modelData
-                        font.family: "JetBrains Mono"
+                        font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: Theme.textSmall
                         color: modelData.startsWith("› ") ? Theme.primary
                              : modelData.startsWith("Aviso:") ? Theme.tertiary

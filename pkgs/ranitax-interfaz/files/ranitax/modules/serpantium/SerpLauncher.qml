@@ -118,7 +118,7 @@ PanelWindow {
                 IconImage {
                     x: 12; anchors.verticalCenter: parent.verticalCenter
                     implicitSize: 22
-                    source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+                    source: Quickshell.iconPath(row.modelData.icon, true) || Apps.iconPathFor(row.modelData.icon) || Quickshell.iconPath("application-x-executable", true)
                 }
                 Text {
                     x: 46; anchors.verticalCenter: parent.verticalCenter

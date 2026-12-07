@@ -220,7 +220,7 @@ PanelWindow {
         Column {
             id: cal
             x: 24; y: 22; width: 230; spacing: 10
-            readonly property var loc: Qt.locale("es_ES")
+            readonly property var loc: Theme.locale
             Item {
                 width: parent.width; height: 24
                 MouseArea { width: 24; height: 24; cursorShape: Qt.PointingHandCursor; onClicked: { const d = parent.parent.parent.shownMonth; parent.parent.parent.shownMonth = new Date(d.getFullYear(), d.getMonth() - 1, 1); }

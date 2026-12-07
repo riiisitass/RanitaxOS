@@ -11,8 +11,17 @@ Singleton {
     property var lastLaunch: ({})
     property int launchCooldown: 500
     property var extraEntries: []
+    property var iconPaths: ({})
     property double _lastScan: 0
     property bool _rescanQueued: false
+
+    function iconPathFor(name: string): string {
+        const raw = String(name || "").trim();
+        if (!raw) return "";
+        if (raw.startsWith("/")) return "file://" + raw;
+        const hit = iconPaths[raw] || iconPaths[raw.toLowerCase()];
+        return hit ? ("file://" + hit) : "";
+    }
 
     readonly property var all: {
         const base = DesktopEntries.applications.values
@@ -127,8 +136,39 @@ Singleton {
             + "  '/usr/local/share/applications',\n"
             + "  '/usr/share/applications',\n"
             + "]\n"
+            + "icon_roots = [\n"
+            + "  os.path.expanduser('~/.local/share/flatpak/exports/share/icons/hicolor'),\n"
+            + "  '/var/lib/flatpak/exports/share/icons/hicolor',\n"
+            + "  os.path.expanduser('~/.local/share/icons/hicolor'),\n"
+            + "  '/usr/share/icons/hicolor',\n"
+            + "  '/usr/share/pixmaps',\n"
+            + "]\n"
+            + "icon_subs = ('scalable/apps', '256x256/apps', '128x128/apps', '512x512/apps', '64x64/apps', '48x48/apps', '')\n"
+            + "icon_exts = ('.svg', '.png', '.webp', '.xpm')\n"
+            + "def resolve_icon(icon_name, aid):\n"
+            + "  if icon_name and os.path.isabs(icon_name) and os.path.isfile(icon_name):\n"
+            + "    return icon_name\n"
+            + "  names = []\n"
+            + "  for c in (icon_name, aid):\n"
+            + "    if c and c not in names: names.append(c)\n"
+            + "  for n in names:\n"
+            + "    has_ext = os.path.splitext(n)[1].lower() in icon_exts\n"
+            + "    for r in icon_roots:\n"
+            + "      if not os.path.isdir(r): continue\n"
+            + "      for sub in icon_subs:\n"
+            + "        base = os.path.join(r, sub) if sub else r\n"
+            + "        if not os.path.isdir(base): continue\n"
+            + "        if has_ext:\n"
+            + "          p = os.path.join(base, n)\n"
+            + "          if os.path.isfile(p): return p\n"
+            + "        else:\n"
+            + "          for ext in icon_exts:\n"
+            + "            p = os.path.join(base, n + ext)\n"
+            + "            if os.path.isfile(p): return p\n"
+            + "  return ''\n"
             + "seen = set()\n"
             + "out = []\n"
+            + "icons = {}\n"
             + "for d in dirs:\n"
             + "  if not os.path.isdir(d): continue\n"
             + "  try:\n"
@@ -153,6 +193,11 @@ Singleton {
             + "    if sec.get('Type', 'Application') != 'Application': continue\n"
             + "    if sec.get('NoDisplay', '').lower() == 'true' or sec.get('Hidden', '').lower() == 'true': continue\n"
             + "    seen.add(low)\n"
+            + "    ic = sec.get('Icon', '')\n"
+            + "    ic_path = resolve_icon(ic, aid)\n"
+            + "    if ic_path:\n"
+            + "      for k in (ic, ic.lower(), aid, low):\n"
+            + "        if k and k not in icons: icons[k] = ic_path\n"
             + "    name = sec.get('Name[es_CL]') or sec.get('Name[es]') or sec.get('Name') or aid\n"
             + "    out.append({\n"
             + "      'id': aid,\n"
@@ -161,20 +206,25 @@ Singleton {
             + "      'comment': sec.get('Comment[es]') or sec.get('Comment', ''),\n"
             + "      'keywords': sec.get('Keywords[es]') or sec.get('Keywords', ''),\n"
             + "      'categories': sec.get('Categories', ''),\n"
-            + "      'icon': sec.get('Icon', ''),\n"
+            + "      'icon': ic,\n"
             + "      'exec': sec.get('Exec', ''),\n"
             + "      'runInTerminal': sec.get('Terminal', '').lower() == 'true',\n"
             + "      'startupWMClass': sec.get('StartupWMClass', ''),\n"
             + "      'path': p,\n"
             + "      '_custom': True,\n"
             + "    })\n"
-            + "print(json.dumps(out, ensure_ascii=False))\n"
+            + "print(json.dumps({'entries': out, 'icons': icons}, ensure_ascii=False))\n"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    const parsed = JSON.parse(text || "[]");
-                    if (Array.isArray(parsed)) root.extraEntries = parsed;
+                    const parsed = JSON.parse(text || "{}");
+                    if (Array.isArray(parsed)) {
+                        root.extraEntries = parsed;
+                    } else if (parsed && typeof parsed === "object") {
+                        if (Array.isArray(parsed.entries)) root.extraEntries = parsed.entries;
+                        if (parsed.icons && typeof parsed.icons === "object") root.iconPaths = parsed.icons;
+                    }
                 } catch (e) {}
             }
         }

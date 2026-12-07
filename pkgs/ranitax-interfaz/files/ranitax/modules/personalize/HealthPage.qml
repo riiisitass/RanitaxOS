@@ -679,7 +679,7 @@ ColumnLayout {
                             required property string modelData
                             Layout.fillWidth: true
                             text: modelData
-                            font.family: "JetBrains Mono"
+                            font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: Theme.textSmall - 1
                             color: modelData.startsWith("› ") ? Theme.primary : Theme.fgMuted
                             wrapMode: Text.WrapAnywhere
@@ -717,7 +717,7 @@ ColumnLayout {
                         Txt {
                             Layout.fillWidth: true
                             text: modelData.path
-                            font.family: "JetBrains Mono"
+                            font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: Theme.textSmall
                             elide: Text.ElideMiddle
                         }

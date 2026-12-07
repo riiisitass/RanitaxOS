@@ -27,7 +27,7 @@ Singleton {
     Timer {
         interval: 1500
         repeat: true
-        running: root.active || root.users > 0
+        running: !Shell.locked && (root.active || (root.users > 0 && !Shell.gameMode && !(Wm.active?.fullscreen ?? false)))
         triggeredOnStart: true
         onTriggered: {
             stat.reload();

@@ -284,14 +284,15 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         visible: Net.hasDevice && Net.wifiEnabled && Net.networks.length === 0
-        implicitHeight: 84
+        implicitHeight: emptyCol.implicitHeight + 32
         radius: Theme.radius
         color: Theme.surfaceHigh
 
         ColumnLayout {
+            id: emptyCol
             anchors.fill: parent
             anchors.margins: 16
-            spacing: 6
+            spacing: 8
             Icon {
                 Layout.alignment: Qt.AlignHCenter
                 text: "wifi_find"
@@ -304,13 +305,20 @@ ColumnLayout {
                 text: Net.scanning ? "Buscando redes…" : "No hay redes a la vista"
                 color: Theme.fgMuted
             }
+            PillButton {
+                Layout.alignment: Qt.AlignHCenter
+                visible: !Net.scanning
+                icon: "refresh"
+                text: "Reintentar"
+                onClicked: Net.startScan()
+            }
         }
     }
 
     // ------------------------------------------------------ mensaje/error
     Rectangle {
         Layout.fillWidth: true
-        visible: Net.status !== ""
+        visible: Net.status !== "" && (Net.statusError || Net.demo || (Net.hasDevice && Net.wifiEnabled))
         implicitHeight: msgCol.implicitHeight + 20
         radius: Theme.radius
         color: Net.statusError ? Theme.alpha(Theme.error, 0.14) : Theme.alpha(Theme.primary, 0.12)

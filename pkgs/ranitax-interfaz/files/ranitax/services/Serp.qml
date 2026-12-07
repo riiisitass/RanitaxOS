@@ -23,7 +23,7 @@ Singleton {
     readonly property color pinkFg: Theme.primaryFg
     readonly property color fg: "#c0caf5"
     readonly property color muted: "#a9b1d6"
-    readonly property string font: "JetBrains Mono"
+    readonly property string font: "JetBrainsMono Nerd Font"
     readonly property string wallpaper: (Quickshell.env("RANITAX_WALLPAPERS") || "/usr/share/backgrounds/ranitax") + "/noche.png"
 
     // «viernes 30 de octubre» → «Viernes 30 de octubre»

@@ -603,6 +603,18 @@ PanelWindow {
                     onMoved: v => Audio.setVolume(v)
                     onIconClicked: Audio.toggleMute()
                 }
+                RowLayout {
+                    visible: !Audio.ready
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Icon { text: "volume_off"; size: 18; color: Theme.error }
+                    Txt { Layout.fillWidth: true; text: "Sin salida de audio"; font.pixelSize: Theme.textSmall; color: Theme.fgMuted }
+                    PillButton {
+                        icon: "refresh"
+                        text: "Reiniciar"
+                        onClicked: Quickshell.execDetached(["systemctl", "--user", "restart", "pipewire", "pipewire-pulse", "wireplumber"])
+                    }
+                }
                 QSlider {
                     Layout.fillWidth: true
                     visible: Brightness.available
@@ -613,6 +625,10 @@ PanelWindow {
 
                 // Música
                 Rectangle {
+                    id: musicCard
+                    readonly property string mediaArt: win.player === Media.player && Media.artUrl ? Media.artUrl : (win.player?.trackArtUrl ?? "")
+                    readonly property string mediaTitle: (win.player === Media.player && Media.title ? Media.title : win.player?.trackTitle) || "Sin título"
+                    readonly property string mediaArtist: (win.player === Media.player && Media.artist ? Media.artist : win.player?.trackArtist) || win.player?.identity || ""
                     Layout.fillWidth: true
                     visible: win.player !== null
                     implicitHeight: 64
@@ -633,13 +649,13 @@ PanelWindow {
                             clip: true
                             Image {
                                 anchors.fill: parent
-                                source: win.player?.trackArtUrl ?? ""
+                                source: musicCard.mediaArt
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                             }
                             Icon {
                                 anchors.centerIn: parent
-                                visible: !(win.player?.trackArtUrl)
+                                visible: !musicCard.mediaArt
                                 text: "music_note"
                                 color: Theme.fgMuted
                             }
@@ -647,8 +663,8 @@ PanelWindow {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 0
-                            Txt { Layout.fillWidth: true; text: win.player?.trackTitle || "Sin título"; elide: Text.ElideRight; font.weight: Font.DemiBold }
-                            Txt { Layout.fillWidth: true; text: win.player?.trackArtist || win.player?.identity || ""; elide: Text.ElideRight; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+                            Txt { Layout.fillWidth: true; text: musicCard.mediaTitle; elide: Text.ElideRight; font.weight: Font.DemiBold }
+                            Txt { Layout.fillWidth: true; text: musicCard.mediaArtist; elide: Text.ElideRight; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
                         }
                         IconButton { icon: "skip_previous"; iconSize: 18; onClicked: win.player.previous() }
                         IconButton {

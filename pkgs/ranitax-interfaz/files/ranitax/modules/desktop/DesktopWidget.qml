@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.UPower
 import qs.services
 import qs.components
@@ -88,7 +89,7 @@ Rectangle {
         Txt {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-            text: Qt.formatTime(clockTimer.now, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
+            text: Qt.formatTime(widgetClock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
             font.pixelSize: 84; font.weight: Font.Light
             color: "white"; elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
@@ -96,22 +97,21 @@ Rectangle {
         Txt {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-            text: Qt.locale("es_CL").toString(clockTimer.now, "dddd d 'de' MMMM")
+            text: Theme.locale.toString(widgetClock.date, "dddd d 'de' MMMM")
             font.pixelSize: 20; font.weight: Font.Medium
             color: Qt.rgba(1, 1, 1, 0.85); elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
         }
     }
-    Timer {
-        id: clockTimer
-        property date now: new Date()
-        interval: 15000; running: w.clock; repeat: true; triggeredOnStart: true
-        onTriggered: now = new Date()
+    SystemClock {
+        id: widgetClock
+        precision: SystemClock.Minutes
+        enabled: w.clock
     }
 
     // ------------------------------------------------------------ clima
     Component.onCompleted: if (w.type === "weather") Weather.refresh()
-    Timer { interval: 30 * 60 * 1000; repeat: true; running: w.type === "weather"; onTriggered: Weather.refresh() }
+    Timer { interval: 30 * 60 * 1000; repeat: true; running: w.type === "weather" && !Shell.locked && !Shell.gameMode; onTriggered: Weather.refresh() }
     RowLayout {
         visible: w.type === "weather"
         anchors.fill: parent; anchors.margins: 20

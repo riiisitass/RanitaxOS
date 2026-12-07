@@ -76,7 +76,7 @@ Item {
     onVisibleChanged: if (visible) { update(); startPop(); }
     Component.onCompleted: { update(); startPop(); }
     // por si se mueve dentro de la ventana (animaciones de abrir y cerrar)
-    Timer { running: root.visible; interval: 250; repeat: true; onTriggered: root.update() }
+    Timer { running: root.visible && !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !Shell.locked; interval: 250; repeat: true; onTriggered: root.update() }
 
     Image { id: blurTex; visible: false; source: Atomic.blurUrl; asynchronous: true; cache: true }
     Image { id: sharpTex; visible: false; source: Atomic.sharpUrl; asynchronous: true; cache: true }

@@ -31,13 +31,19 @@ Singleton {
         return map[stepKey] ?? (updating ? 0.08 : 0.0);
     }
 
+    function sanitizeLog(s: string): string {
+        return String(s || "").replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
+    }
+
     function appendLog(line: string): void {
-        const next = logs.concat([line]);
+        const clean = sanitizeLog(line);
+        if (!clean) return;
+        const next = logs.concat([clean]);
         logs = next.length > 400 ? next.slice(next.length - 400) : next;
     }
 
     function handleProgressLine(raw: string): void {
-        const line = (raw || "").replace(/\r$/, "");
+        const line = sanitizeLog((raw || "").replace(/\r$/, ""));
         if (!line) return;
         const parts = line.split("\t");
         const kind = parts[0];
@@ -176,7 +182,7 @@ Singleton {
         }
         return out.length ? out.join(", ") : "";
     }
-    Timer { interval: 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.checkReboot() }
+    Timer { interval: 60000; running: !Shell.gameMode && !(Wm.active?.fullscreen ?? false) && !Shell.locked; repeat: true; triggeredOnStart: true; onTriggered: root.checkReboot() }
     Timer {     // «Más tarde»: vuelve a preguntar a las 2 horas
         interval: 60000; running: root.rebootNeeded && !root.rebootAsk; repeat: true
         onTriggered: if (Date.now() >= root.snoozedUntil) root.rebootAsk = true
@@ -280,14 +286,16 @@ Singleton {
     Process {
         id: proc
         // también las apps de Flatpak (p. ej. Sober/Roblox deja de funcionar si no se actualiza)
-        command: ["sh", "-c", "timeout 90 checkupdates 2>/dev/null; pacman -Sl ranitax 2>/dev/null | awk '{print \"#\" $2}'; "
+        command: ["sh", "-c", "timeout 90 checkupdates 2>/dev/null; cu=$?; printf '!CU=%s\\n' \"$cu\"; pacman -Sl ranitax 2>/dev/null | awk '{print \"#\" $2}'; "
                   + "command -v flatpak >/dev/null && timeout 60 flatpak remote-ls --updates --app --columns=name,application,version 2>/dev/null "
                   + "| awk -F'\\t' 'NF >= 2 {print \"@\" $1 \"\\t\" $2 \"\\t\" $3}'"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const ranitax = {};
                 const items = [];
+                let cuCode = -1;
                 for (const line of text.split("\n")) {
+                    if (line.startsWith("!CU=")) { cuCode = parseInt(line.slice(4), 10); continue; }
                     if (line.startsWith("#")) { ranitax[line.slice(1)] = true; continue; }
                     if (line.startsWith("@")) {                    // Flatpak: nombre, id, versión nueva
                         const f = line.slice(1).split("\t");
@@ -306,18 +314,18 @@ Singleton {
                 if (Shell.live) return;
                 // Durante la bienvenida no se avisa: al terminarla, Welcome llama a checkFirstBoot()
                 if (Settings.loaded && !Settings.ui.welcomed) return;
+                const cuOk = (cuCode === 0 || cuCode === 2);
                 if (!Settings.ui.firstBootUpdatePrompted) {
-                    if (root.count > 0) {
+                    if (root.ranitaxCount > 0) {
                         Settings.setUi("firstBootUpdatePrompted", true);
                         root.notifiedFor = root.count;
-                        const extra = root.ranitaxCount > 0 ? ", incluidas " + root.ranitaxCount + " mejoras de RanitaxOS" : "";
                         Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "system-software-update",
                                                  "Hay una actualización disponible para RanitaxOS",
-                                                 root.count + " paquetes pendientes" + extra + ". Pulsa «Actualizar ahora» para aplicarlos."]);
+                                                 root.ranitaxCount + " mejoras de RanitaxOS (" + root.count + " paquetes en total). Pulsa «Actualizar ahora» para aplicarlas."]);
                         root.dialogOpen = true;
                         return;
                     }
-                    if (Net.online) Settings.setUi("firstBootUpdatePrompted", true);
+                    if (cuOk) Settings.setUi("firstBootUpdatePrompted", true);
                 }
                 if (root.count > 0 && root.count !== root.notifiedFor) {
                     root.notifiedFor = root.count;

@@ -298,7 +298,7 @@ BUTTON_SIZE = {"small": 12, "medium": 15, "large": 18}
 # Steam y Electron. Excepciones con id al revés pero sin barra propia: pavucontrol y las apps de KDE/Qt.
 CSD_CLASSES = (r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|[Gg]oogle-chrome|brave-browser|"
                r"[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$")
-CSD_EXCEPTIONS = r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*)$"
+CSD_EXCEPTIONS = r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org\.vinegarhq\.Sober|space\.bigrat\.mocktail|org\.prismlauncher\..*|com\.obsproject\.Studio|org\.videolan\.VLC|org\.qbittorrent\.qBittorrent)$"
 ACT_CLOSE = "hyprctl dispatch 'hl.dsp.window.close()'"
 ACT_MIN = "hyprctl dispatch \"hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false })\""
 ACT_MAX = "hyprctl dispatch \"hl.dsp.window.fullscreen({ mode = 'maximized' })\""
@@ -440,11 +440,13 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         f"        dim_inactive = {b(dim > 0)},",
         f"        dim_strength = {dim if dim > 0 else 0.1:.2f},",
         "    },",
-        f"    animations = {{ enabled = {b(anims)} }},",
+        "    xwayland = { force_zero_scaling = true },",
+    f"    animations = {{ enabled = {b(anims)} }},",
         "})",
         # Tamaño del puntero (Personalizar → Teclado y mouse): para las apps que se abran desde ahora
         f'hl.env("XCURSOR_SIZE", "{cursor_size(m)}")',
         f'hl.env("HYPRCURSOR_SIZE", "{cursor_size(m)}")',
+        'hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")',
     ]
     if anims:
         out += [
@@ -519,14 +521,32 @@ def apply_input_live(s):
                        capture_output=True)
 
 
+def ensure_hyprbars_loaded(s):
+    """Carga hyprbars.so vía hyprctl si las barras están activas y el plugin aún no está cargado."""
+    if DEV or not s.get("windows", {}).get("titlebars", True):
+        return False
+    if not shutil.which("hyprctl") or not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return False
+    if not Path(HYPRBARS).is_file():
+        return False
+    try:
+        pl = subprocess.run(["hyprctl", "plugin", "list"], capture_output=True, text=True, timeout=5)
+        if "hyprbars" in (pl.stdout or ""):
+            return False
+        ld = subprocess.run(["hyprctl", "plugin", "load", HYPRBARS], capture_output=True, text=True, timeout=5)
+        return ld.returncode == 0 and "ok" in (ld.stdout or "").lower()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def write_hyprland(c, s):
     text = hyprland_lua(c, s, gamemode=(STATE / "gamemode").exists(), vm=in_vm())
-    if HYPR_FILE.exists() and HYPR_FILE.read_text() == text:
-        apply_input_live(s)
-        return
-    HYPR_FILE.parent.mkdir(parents=True, exist_ok=True)
-    HYPR_FILE.write_text(text)
-    if not DEV and shutil.which("hyprctl") and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+    changed = not HYPR_FILE.exists() or HYPR_FILE.read_text() != text
+    if changed:
+        HYPR_FILE.parent.mkdir(parents=True, exist_ok=True)
+        HYPR_FILE.write_text(text)
+    loaded = ensure_hyprbars_loaded(s)
+    if (changed or loaded) and not DEV and shutil.which("hyprctl") and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         subprocess.run(["hyprctl", "reload"], capture_output=True)
     apply_input_live(s)
 

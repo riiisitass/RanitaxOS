@@ -57,7 +57,8 @@ Scope {
                 }
             }
             function checkNet(): void { if (!netCheck.running) netCheck.running = true; }
-            Timer { interval: 15000; repeat: true; running: true; triggeredOnStart: true; onTriggered: win.checkNet() }
+            Timer { interval: 45000; repeat: true; running: win.visible; triggeredOnStart: true; onTriggered: win.checkNet() }
+            Connections { target: Net; function onOnlineChanged() { win.checkNet(); } }
             onActiveQueryChanged: checkNet()
 
             property var selectedApp: null
@@ -179,13 +180,19 @@ Scope {
                 Apps.reload();
             }
 
+            function sanitizeLog(s: string): string {
+                return String(s || "").replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
+            }
+
             function appendOpLog(line: string): void {
-                const next = opLogs.concat([line]);
+                const clean = sanitizeLog(line);
+                if (!clean) return;
+                const next = opLogs.concat([clean]);
                 opLogs = next.length > 160 ? next.slice(next.length - 160) : next;
             }
 
             function handleOpLine(raw: string): void {
-                const line = (raw || "").replace(/\r$/, "");
+                const line = sanitizeLog((raw || "").replace(/\r$/, ""));
                 if (!line) return;
                 const p = line.split("\t");
                 if (p[0] === "paso") {
@@ -769,7 +776,7 @@ Scope {
                                         required property string modelData
                                         Layout.fillWidth: true
                                         text: modelData
-                                        font.family: "JetBrains Mono"
+                                        font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: Theme.textSmall - 1
                                         color: modelData.startsWith("› ") ? Theme.primary : Theme.fgMuted
                                         elide: Text.ElideRight

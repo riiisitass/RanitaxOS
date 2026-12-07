@@ -13,7 +13,9 @@ Item {
 
     readonly property string path: {
         const own = root.name ? Quickshell.iconPath(root.name, true) : "";
-        return own || Quickshell.iconPath("application-x-executable", true);
+        if (own) return own;
+        const resolved = root.name ? Apps.iconPathFor(root.name) : "";
+        return resolved || Quickshell.iconPath("application-x-executable", true);
     }
 
     implicitWidth: size

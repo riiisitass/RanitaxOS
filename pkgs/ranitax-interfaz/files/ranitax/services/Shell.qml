@@ -87,6 +87,11 @@ Singleton {
     function showChromeOn(scr): bool {
         return !(Settings.display?.primaryOnly ?? false) || isPrimaryScreen(scr);
     }
+    function desktopClockVisibleOn(scr): bool {
+        if (!scr || !isPrimaryScreen(scr)) return false;
+        const ws = Settings.appearance.desktopWidgets ?? [];
+        return ws.some(o => o.type === "clock") && !Wm.hasVisibleOn(scr);
+    }
 
     function closeAll(): void {
         launcherOpen = false;
