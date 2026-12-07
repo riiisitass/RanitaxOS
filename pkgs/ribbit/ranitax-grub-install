@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # grub-install para RanitaxOS. En UEFI mete en grubx64.efi todos los módulos que usa el arranque: con
 # Secure Boot activo, GRUB entra en lockdown y no carga módulos del disco. Sin shim (llaves propias de sbctl),
-# --disable-shim-lock. En BIOS es un grub-install normal.
+# --disable-shim-lock. Si el firmware bloquea o llena la NVRAM, reintenta con --no-nvram (y --removable solo si no
+# existe un BOOTX64.EFI previo de Windows). En BIOS es un grub-install normal.
 set -euo pipefail
 
 MODULOS=(
@@ -12,9 +13,54 @@ MODULOS=(
     gcry_sha256 gcry_sha512 pbkdf2
 )
 
+is_efi=0
+has_no_nvram=0
+efi_dir=/boot/efi
+prev=""
 for a in "$@"; do
-    if [[ $a == --target=x86_64-efi ]]; then
-        exec grub-install --disable-shim-lock --modules="${MODULOS[*]}" "$@"
-    fi
+    case $a in
+        --target=x86_64-efi) is_efi=1 ;;
+        --no-nvram) has_no_nvram=1 ;;
+        --efi-directory=*) efi_dir=${a#--efi-directory=} ;;
+    esac
+    [[ $prev == --target && $a == x86_64-efi ]] && is_efi=1
+    [[ $prev == --efi-directory ]] && efi_dir=$a
+    prev=$a
 done
-exec grub-install "$@"
+
+((is_efi)) || exec grub-install "$@"
+
+moddir=/usr/lib/grub/x86_64-efi
+mods_ok=()
+if [[ -d $moddir ]]; then
+    for m in "${MODULOS[@]}"; do
+        [[ -f $moddir/$m.mod ]] && mods_ok+=("$m")
+    done
+fi
+((${#mods_ok[@]})) || mods_ok=("${MODULOS[@]}")
+
+base=(grub-install --disable-shim-lock --modules="${mods_ok[*]}")
+if "${base[@]}" "$@"; then
+    exit 0
+else
+    rc=$?
+fi
+
+if ((has_no_nvram)); then
+    exit "$rc"
+fi
+
+echo "ranitax-grub-install: fallo al escribir en NVRAM UEFI; reintentando con --no-nvram." >&2
+"${base[@]}" --no-nvram "$@" || exit $?
+
+# En disco sin BOOTX64.EFI previo (sin Windows), añade ruta removible como respaldo si el firmware ignora NVRAM.
+has_fallback_efi=0
+if [[ -d $efi_dir ]]; then
+    shopt -s nullglob
+    hits=("$efi_dir"/[Ee][Ff][Ii]/[Bb][Oo][Oo][Tt]/[Bb][Oo][Oo][Tt][Xx]64.[Ee][Ff][Ii])
+    shopt -u nullglob
+    ((${#hits[@]} > 0)) && has_fallback_efi=1
+fi
+if ((!has_fallback_efi)); then
+    "${base[@]}" --no-nvram --removable "$@" || true
+fi

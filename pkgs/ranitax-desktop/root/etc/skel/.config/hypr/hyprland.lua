@@ -107,6 +107,7 @@ hl.animation({ leaf = "windows",    enabled = true, speed = 2,   bezier = "rana"
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.5, bezier = "default", style = "popin 80%" })
 hl.animation({ leaf = "border",     enabled = true, speed = 2.5, bezier = "default" })
 hl.animation({ leaf = "fade",       enabled = true, speed = 2,   bezier = "default" })
+hl.animation({ leaf = "fadeSwitch", enabled = false })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2,   bezier = "rana", style = "slide" })
 -- Minimizar y restaurar desde el dock (escritorio especial «minimizadas»): entra con fundido en vez de aparecer de golpe.
 hl.curve("suave", { type = "bezier", points = { {0.25, 0.1}, {0.25, 1} } })

@@ -454,6 +454,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
             f'hl.animation({{ leaf = "windows",    enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(open_style)} }})',
             f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "default", style = "popin 80%" }})',
             f'hl.animation({{ leaf = "fade",       enabled = true, speed = {sp(2.5)}, bezier = "default" }})',
+            'hl.animation({ leaf = "fadeSwitch", enabled = false })',
             f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(ws_style)} }})',
         ]
         if border_style == "animated":
@@ -464,6 +465,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         out.append(f'hl.layer_rule({{ name = "tema-vidrio", match = {{ namespace = {lua_str("^(" + "|".join(names) + ")$")} }}, '
                    'blur = true, ignore_alpha = 0.05 })')
     out.append('hl.layer_rule({ name = "tema-sin-anim", match = { namespace = "^ranitax-(background|desktop-icons|splash|trail)$" }, no_anim = true })')
+    out.append('hl.window_rule({ name = "tema-pantalla-completa-opaca", match = { fullscreen = true }, opaque = true })')
     if not w.get("tiling", True):
         # Ventanas flotantes por defecto (los diálogos ya flotan siempre)
         out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
