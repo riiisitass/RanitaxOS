@@ -32,6 +32,7 @@
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   background-color: var(--bg);
   color: var(--fg);
@@ -1507,11 +1508,14 @@ details[open] > *:not(summary) {
 }
 
 .cmd-box code {
+  min-width: 0;
   border: none;
   background: transparent;
   padding: 0;
-  overflow-x: auto;
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.45;
 }
 
 .copy-btn {
