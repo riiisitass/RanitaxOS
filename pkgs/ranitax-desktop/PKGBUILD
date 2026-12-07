@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-desktop
 pkgver=2026.12.03
-pkgrel=20
+pkgrel=21
 pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -21,7 +21,7 @@ depends=(
   'pacman-contrib'
   # Tema
   'qt6ct' 'kvantum' 'papirus-icon-theme' 'papirus-folders' 'bibata-cursor-theme-bin'
-  'inter-font' 'ttf-jetbrains-mono-nerd' 'noto-fonts-emoji'
+  'inter-font' 'ttf-jetbrains-mono-nerd' 'noto-fonts-emoji' 'noto-fonts' 'ttf-dejavu' 'wqy-microhei'
   # Juegos
   'steam' 'steam-devices' 'heroic-games-launcher-bin' 'lutris' 'wine-staging' 'winetricks'
   'gamemode' 'lib32-gamemode' 'mangohud' 'lib32-mangohud' 'gamescope'

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# RanitaxOS: muestra el saludo ASCII en sesiones interactivas de Kitty y abre la shell del usuario.
+if [[ -t 1 && $# -eq 0 && -z ${RANITAX_KITTY_GREETED:-} ]]; then
+    export RANITAX_KITTY_GREETED=1
+    printf '\n'
+    printf '   \033[38;2;132;185;142m(\033[38;2;238;242;255mo\033[38;2;132;185;142m)--(\033[38;2;238;242;255mo\033[38;2;132;185;142m)\033[0m   \033[1;38;2;132;185;142mRanitax\033[38;2;238;242;255mOS\033[0m\n'
+    printf '  \033[38;2;132;185;142m(\033[38;2;247;118;142m*\033[38;2;132;185;142m \033[38;2;182;220;188m\\__/\033[38;2;132;185;142m \033[38;2;247;118;142m*\033[38;2;132;185;142m)\033[0m  \033[38;2;169;177;214mArch Linux · Hyprland\033[0m\n'
+    printf '   \033[38;2;132;185;142m^^\033[38;2;182;220;188m`--´\033[38;2;132;185;142m^^\033[0m\n\n'
+fi
+sh=${SHELL:-/bin/bash}
+case ${sh##*/} in
+    ranitax-kitty-shell) sh=/bin/bash ;;
+esac
+exec "$sh" "$@"
