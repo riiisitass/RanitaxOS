@@ -22,6 +22,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HOME = Path.home()
@@ -293,6 +294,12 @@ def lua_str(v):
 # si no coinciden, las ventanas quedan sin barra pero nada se rompe.
 HYPRBARS = "/usr/lib/hyprland-plugins/hyprbars.so"
 HYPRBARS_VERSION = "/usr/share/ranitax/hyprbars-hyprland"
+# Huella del Hyprland con el que se compiló el del paquete. Si Arch actualizó hyprland (o sus bibliotecas) antes que
+# ranitax-hyprbars, ranitax-hyprbars-local lo recompila en el equipo, en segundo plano, y se usa ese.
+HYPRBARS_BUILD = os.environ.get("RANITAX_HYPRBARS_BUILD", "/usr/share/ranitax/hyprbars-build")
+HYPRBARS_LOCAL = DATA_HOME / "ranitax" / "hyprbars"
+HYPRBARS_DEPS = ("hyprland", "aquamarine", "hyprgraphics", "hyprutils", "hyprlang", "hyprcursor")
+HYPRBARS_RETRY = 6 * 3600
 BUTTON_SIZE = {"small": 12, "medium": 15, "large": 18}
 # Apps que ya dibujan su propia barra (CSD): libadwaita/Flatpak (id al revés: org.gnome.Calculator…), navegadores,
 # Steam y Electron. Excepciones con id al revés pero sin barra propia: pavucontrol y las apps de KDE/Qt.
@@ -302,6 +309,53 @@ CSD_EXCEPTIONS = r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org
 ACT_CLOSE = "hyprctl dispatch 'hl.dsp.window.close()'"
 ACT_MIN = "hyprctl dispatch \"hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false })\""
 ACT_MAX = "hyprctl dispatch \"hl.dsp.window.fullscreen({ mode = 'maximized' })\""
+
+
+def hypr_stack():
+    """«paquete versión» de Hyprland y sus bibliotecas instaladas, ordenado."""
+    text = os.environ.get("RANITAX_HYPR_STACK")
+    if text is None:
+        try:
+            text = subprocess.run(["pacman", "-Q", *HYPRBARS_DEPS], capture_output=True, text=True, timeout=10).stdout
+        except (OSError, subprocess.SubprocessError):
+            text = ""
+    return "\n".join(sorted(l.strip() for l in text.splitlines() if l.strip()))
+
+
+def hyprbars_rebuild(key):
+    """Lanza ranitax-hyprbars-local en segundo plano (no si falló hace poco)."""
+    if DEV or not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") or not shutil.which("ranitax-hyprbars-local"):
+        return
+    fail = HYPRBARS_LOCAL / f"{key}.fallo"
+    try:
+        if fail.exists() and time.time() - fail.stat().st_mtime < HYPRBARS_RETRY:
+            return
+        HYPRBARS_LOCAL.mkdir(parents=True, exist_ok=True)
+        with open(HYPRBARS_LOCAL / "compilar.log", "a") as log:
+            subprocess.Popen(["ranitax-hyprbars-local", key], stdin=subprocess.DEVNULL, stdout=log,
+                             stderr=subprocess.STDOUT, start_new_session=True)
+    except OSError:
+        pass
+
+
+def hyprbars_plugin(rebuild=True):
+    """Ruta del hyprbars que sirve para el Hyprland instalado: el del paquete, uno recompilado aquí o "" si
+    todavía no hay (entonces se lanza la recompilación)."""
+    try:
+        built = Path(HYPRBARS_BUILD).read_text()
+    except OSError:
+        return HYPRBARS                       # paquete sin huella (anterior): como antes
+    now = hypr_stack()
+    built = "\n".join(sorted(l.strip() for l in built.splitlines() if l.strip()))
+    if not now or now == built:
+        return HYPRBARS
+    key = hashlib.sha256(now.encode()).hexdigest()[:16]
+    local = HYPRBARS_LOCAL / key / "hyprbars.so"
+    if local.is_file():
+        return str(local)
+    if rebuild:
+        hyprbars_rebuild(key)
+    return ""
 
 
 def titlebars_lua(c, w):
@@ -327,16 +381,24 @@ def titlebars_lua(c, w):
     # hyprbars pone el primer botón en el extremo: a la izquierda cerrar-minimizar-maximizar (como macOS),
     # a la derecha minimizar-maximizar-cerrar (como Windows); por eso a la derecha se agregan al revés.
     order = ("close", "min", "max") if left else ("close", "max", "min")
-    out = [
-        "-- Barras de título con botones (ranitax-hyprbars)",
-        "do",
-        f"    local f = io.open({lua_str(HYPRBARS_VERSION)})",
-        '    local v = f and f:read("l")',
-        "    if f then f:close() end",
-        # Se pide en CADA recarga: hl.plugin.load es declarativo y Hyprland descarga el plugin que no se pidió
-        # (y recarga otra vez); saltárselo cuando ya está cargado hace un bucle de recargas que tumba Hyprland.
-        # En la primera pasada hl.plugin.hyprbars aún no existe: Hyprland carga el plugin y recarga sola.
-        f"    if v == hl.version() then pcall(hl.plugin.load, {lua_str(HYPRBARS)}) end",
+    plugin = hyprbars_plugin(rebuild=bool(w.get("titlebars", True)))
+    out = ["-- Barras de título con botones (ranitax-hyprbars)", "do"]
+    # Se pide en CADA recarga: hl.plugin.load es declarativo y Hyprland descarga el plugin que no se pidió
+    # (y recarga otra vez); saltárselo cuando ya está cargado hace un bucle de recargas que tumba Hyprland.
+    # En la primera pasada hl.plugin.hyprbars aún no existe: Hyprland carga el plugin y recarga sola.
+    if plugin == HYPRBARS:
+        out += [
+            f"    local f = io.open({lua_str(HYPRBARS_VERSION)})",
+            '    local v = f and f:read("l")',
+            "    if f then f:close() end",
+            f"    if v == hl.version() then pcall(hl.plugin.load, {lua_str(HYPRBARS)}) end",
+        ]
+    elif plugin:
+        # recompilado en este equipo para el Hyprland instalado
+        out.append(f"    pcall(hl.plugin.load, {lua_str(plugin)})")
+    else:
+        out.append("    -- hyprbars se está recompilando para este Hyprland (ranitax-hyprbars-local)")
+    out += [
         "    if hl.plugin.hyprbars then",
         "        hl.config({ plugin = { hyprbars = {",
         f"            enabled = {'true' if w.get('titlebars', True) else 'false'}, bar_height = {height},",
@@ -528,13 +590,14 @@ def ensure_hyprbars_loaded(s):
         return False
     if not shutil.which("hyprctl") or not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         return False
-    if not Path(HYPRBARS).is_file():
+    plugin = hyprbars_plugin(rebuild=False)
+    if not plugin or not Path(plugin).is_file():
         return False
     try:
         pl = subprocess.run(["hyprctl", "plugin", "list"], capture_output=True, text=True, timeout=5)
         if "hyprbars" in (pl.stdout or ""):
             return False
-        ld = subprocess.run(["hyprctl", "plugin", "load", HYPRBARS], capture_output=True, text=True, timeout=5)
+        ld = subprocess.run(["hyprctl", "plugin", "load", plugin], capture_output=True, text=True, timeout=5)
         return ld.returncode == 0 and "ok" in (ld.stdout or "").lower()
     except (OSError, subprocess.SubprocessError):
         return False

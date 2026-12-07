@@ -154,6 +154,37 @@ setup() {
     grep -qF 'name = "barra-propia-no"' "$f"
 }
 
+@test "hyprbars: con el Hyprland con el que se compiló el paquete usa el del paquete" {
+    printf 'hyprland 0.57.2-3
+hyprgraphics 0.8.0-1
+' > "$BATS_TEST_TMPDIR/build"
+    RANITAX_HYPRBARS_BUILD="$BATS_TEST_TMPDIR/build" RANITAX_HYPR_STACK=$'hyprgraphics 0.8.0-1
+hyprland 0.57.2-3' run $TEMA apply
+    [ "$status" -eq 0 ]
+    grep -qF 'if v == hl.version() then pcall(hl.plugin.load, "/usr/lib/hyprland-plugins/hyprbars.so") end' "$S/hyprland-tema.lua"
+}
+
+@test "hyprbars: Arch actualizó hyprland y ya hay uno recompilado en el equipo: carga ese" {
+    printf 'hyprland 0.57.2-3
+' > "$BATS_TEST_TMPDIR/build"
+    key=$(printf 'hyprland 0.57.2-4' | sha256sum | cut -c1-16)
+    mkdir -p "$XDG_DATA_HOME/ranitax/hyprbars/$key" && touch "$XDG_DATA_HOME/ranitax/hyprbars/$key/hyprbars.so"
+    RANITAX_HYPRBARS_BUILD="$BATS_TEST_TMPDIR/build" RANITAX_HYPR_STACK='hyprland 0.57.2-4' run $TEMA apply
+    [ "$status" -eq 0 ]
+    grep -qF "pcall(hl.plugin.load, \"$XDG_DATA_HOME/ranitax/hyprbars/$key/hyprbars.so\")" "$S/hyprland-tema.lua"
+    ! grep -q '/usr/lib/hyprland-plugins/hyprbars.so' "$S/hyprland-tema.lua" || false
+}
+
+@test "hyprbars: Arch actualizó hyprland y aún no hay uno recompilado: no carga el desfasado" {
+    printf 'hyprland 0.57.2-3
+' > "$BATS_TEST_TMPDIR/build"
+    RANITAX_HYPRBARS_BUILD="$BATS_TEST_TMPDIR/build" RANITAX_HYPR_STACK='hyprland 0.57.2-4' run $TEMA apply
+    [ "$status" -eq 0 ]
+    grep -qF 'hyprbars se está recompilando para este Hyprland' "$S/hyprland-tema.lua"
+    ! grep -q 'hl.plugin.load' "$S/hyprland-tema.lua" || false
+    grep -qF 'if hl.plugin.hyprbars then' "$S/hyprland-tema.lua"
+}
+
 @test "barras de título elegidas: estilo mínimo, grandes, a la izquierda; y apagadas" {
     run $TEMA set windows.buttonStyle minimal
     run $TEMA set windows.buttonSize large
