@@ -129,6 +129,7 @@ PanelWindow {
         if (Settings.ui.profile) Profiles.applyExtras(Settings.ui.profile, !win.live);
         // si hay una NVIDIA sin su driver, se ofrece instalarlo apenas termina la bienvenida
         Quickshell.execDetached(["ranitax-centro", "drivers"]);
+        if (!win.live) Updates.checkFirstBoot();
         applyIcons();
         finishAnim.start();
     }

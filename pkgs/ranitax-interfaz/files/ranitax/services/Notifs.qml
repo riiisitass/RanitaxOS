@@ -46,6 +46,11 @@ Singleton {
         persistenceSupported: true
 
         onNotification: n => {
+            // ROG Control Center / supergfx emiten ráfagas "dGPU status change" o "GPU mode" al despertar/dormir RTD3.
+            if (/rog control|supergfx/i.test(n.appName || "") && /dgpu status|gpu mode/i.test(n.summary || "")) {
+                n.dismiss();
+                return;
+            }
             n.tracked = true;
             if ((!root.dnd && !Shell.gameMode) || n.urgency === NotificationUrgency.Critical) {
                 root.popups = [n, ...root.popups].slice(0, 5);

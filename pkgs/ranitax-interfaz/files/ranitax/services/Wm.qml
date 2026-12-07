@@ -20,7 +20,8 @@ Singleton {
     // Ventanas cuyo id no coincide con su .desktop (Steam abre su interfaz como steamwebhelper)
     readonly property var aliases: ({ "steamwebhelper": "steam", "Steam": "steam", "steam_app_default": "steam" })
     function entryFor(appId: string): var {
-        return DesktopEntries.heuristicLookup(aliases[appId] ?? appId);
+        const k = aliases[appId] ?? appId;
+        return DesktopEntries.byId(k) ?? DesktopEntries.heuristicLookup(k) ?? Apps.lookup(k);
     }
     // Las ventanas propias del shell llegan todas como «org.quickshell»: se distinguen por el título.
     readonly property var shellEntries: ({ "Personalizar": "ranitax-personalize", "Ranitax Store": "ranitax-store" })
@@ -100,6 +101,10 @@ Singleton {
         function onValuesChanged(): void { root.updateGroups(); }
     }
     Connections {
+        target: Apps
+        function onExtraEntriesChanged(): void { root.updateGroups(); }
+    }
+    Connections {
         target: Settings.dock
         function onPinnedChanged(): void { root.updateGroups(); }
     }
@@ -175,6 +180,13 @@ Singleton {
         }
     }
     Timer { interval: 30000; repeat: true; running: true; triggeredOnStart: true; onTriggered: Hyprland.refreshMonitors() }
+    function _hasTitlebar(cls: string): bool {
+        if (!cls || cls === "org.quickshell") return false;
+        if (/^(org\.pulseaudio\.pavucontrol|org\.kde\..*)$/.test(cls)) return true;
+        if (/^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|[Gg]oogle-chrome|brave-browser|[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$/.test(cls))
+            return false;
+        return true;
+    }
     function _keepReachable(): void {
         const titleH = (Settings.windows.titlebars ?? true) ? (Settings.windows.titleHeight ?? 34) : 0;
         const seen = {};
@@ -188,7 +200,7 @@ Singleton {
             const mo = mon?.lastIpcObject;
             if (!mo) continue;
             const reservedTop = (mo.reserved ?? [0, 0, 0, 0])[1] ?? 0;
-            const minY = Math.round(mo.y + reservedTop + (o.class === "org.quickshell" ? 0 : titleH));
+            const minY = Math.round(mo.y + reservedTop + (_hasTitlebar(String(o.class ?? "")) ? titleH : 0));
             const y = o.at[1];
             const still = _lastY[a] === y;
             _lastY[a] = y;
@@ -240,10 +252,26 @@ Singleton {
         Settings.setPinned(list);
     }
 
+    function prettyId(appId: string): string {
+        const raw = String(appId || "").replace(/\.desktop$/, "").trim();
+        if (!raw) return "";
+        let seg = raw;
+        if (raw.indexOf(".") >= 0) {
+            const parts = raw.split(".").filter(p => p.length > 0);
+            if (parts.length > 0) {
+                seg = parts[parts.length - 1];
+                if (/^(client|desktop|app|main|bin|gtk|qt)$/i.test(seg) && parts.length >= 2)
+                    seg = parts[parts.length - 2];
+            }
+        }
+        seg = seg.replace(/[-_]+/g, " ").trim();
+        return seg ? seg.charAt(0).toUpperCase() + seg.slice(1) : raw;
+    }
+
     function nameFor(appId: string): string {
         if (appId === "org.quickshell") return "Personalizar";
         if (appId.startsWith("org.quickshell:")) return appId.slice(15);
-        return entryFor(appId)?.name ?? appId;
+        return entryFor(appId)?.name ?? prettyId(appId);
     }
 
     // ---------------------------------------------------------------- minimizar
@@ -268,6 +296,7 @@ Singleton {
         _origin[_addr(h)] = h.workspace?.name ?? "";
         Hyprland.dispatch(`hl.dsp.window.move({ workspace = '${minWs}', window = 'address:${_addr(h)}', follow = false })`);
     }
+    function minimizeActive(): void { if (active && !isMin(active)) minimize(active); }
     function restore(win: Toplevel): void {
         const h = hyprOf(win);
         if (!h) return;

@@ -6,279 +6,367 @@ import Quickshell.Widgets
 import qs.services
 import qs.components
 
-// Íconos del escritorio (pantalla principal), como en Windows: clic para seleccionar, doble clic para abrir,
-// arrastrar para moverlos de casilla y clic derecho para el menú. También los widgets (reloj, clima, notas, uso del PC).
-// Van encima del fondo y debajo de las ventanas.
-PanelWindow {
-    id: win
-
-    readonly property var widgets: Settings.appearance.desktopWidgets ?? []
-    screen: Quickshell.screens[0]
-    visible: (Desktop.enabled && Desktop.dir !== "") || widgets.length > 0
-    WlrLayershell.namespace: "ranitax-desktop-icons"
-    WlrLayershell.layer: WlrLayer.Bottom
-    // las notas necesitan el teclado (solo cuando se hace clic en ellas)
-    WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    readonly property int cellW: 96
-    readonly property int cellH: 108
-    readonly property int pad: 14
-    readonly property int rows: Math.max(1, Math.floor((height - 2 * pad) / cellH))
-    readonly property int cols: Math.max(1, Math.floor((width - 2 * pad) / cellW))
-    // se recalcula cuando cambian los archivos o las casillas guardadas
-    property var slots: ({})
-    function relayout(): void { slots = Desktop.layout(rows); }
-    onRowsChanged: relayout()
-    Connections { target: Desktop.files; function onCountChanged() { win.relayout(); } }
-    Connections { target: Desktop; function onDirChanged() { win.relayout(); } }
-    Timer { interval: 400; running: true; onTriggered: win.relayout() }   // la carpeta termina de leerse
-
-    property string selected: ""
-    // menú: "" = cerrado; si no, a qué ícono pertenece ("" de escritorio vacío → "\u0002")
-    property string menuFor: ""
-    property var menuItem: null
-    property point menuAt: Qt.point(0, 0)
-    function openMenu(key: string, item: var, x: real, y: real): void {
-        menuFor = key; menuItem = item;
-        menuAt = Qt.point(Math.min(x, width - menu.width - 8), Math.min(y, height - menu.height - 8));
-    }
-    function closeMenu(): void { menuFor = ""; menuItem = null; }
-
-    // escritorio vacío: quitar la selección y menú del escritorio
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onPressed: e => {
-            win.selected = "";
-            if (e.button === Qt.RightButton) win.openMenu("\u0002", null, e.x, e.y);
-            else win.closeMenu();
-        }
-    }
-
-    // ------------------------------------------------------------ un ícono
-    component DeskIcon: Item {
-        id: ic
-        property string key: ""           // nombre del archivo (o la Papelera)
-        property string path: ""
-        property string title: ""
-        property string iconName: ""
-        property string thumb: ""
-        property bool isDesktopFile: false
-        readonly property var slot: win.slots[key] ?? [0, 0]
-        readonly property real homeX: win.pad + slot[0] * win.cellW
-        readonly property real homeY: win.pad + slot[1] * win.cellH
-        readonly property bool on: win.selected === key
-        visible: Desktop.enabled && Desktop.dir !== ""
-        width: win.cellW; height: win.cellH
-        x: homeX
-        y: homeY
-        z: area.drag.active ? 10 : 0
-        Behavior on x { enabled: !area.drag.active; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on y { enabled: !area.drag.active; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        opacity: area.drag.active ? 0.8 : 1
-
-        Rectangle {
-            anchors.fill: parent; anchors.margins: 3
-            radius: Theme.radiusSmall
-            color: ic.on ? Theme.alpha(Theme.primary, 0.32) : area.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-            border.width: ic.on ? 1 : 0
-            border.color: Theme.alpha(Theme.primary, 0.7)
-        }
-        Item {
-            id: pic
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 8; width: 52; height: 52
-            AppIcon { anchors.centerIn: parent; size: 48; name: ic.iconName; visible: ic.thumb === "" }
-            ClippingRectangle {
-                visible: ic.thumb !== ""
-                anchors.centerIn: parent
-                width: 52; height: 40; radius: 6
-                color: "transparent"
-                border.width: 2; border.color: "white"
-                Image { anchors.fill: parent; source: ic.thumb; sourceSize: Qt.size(104, 80); fillMode: Image.PreserveAspectCrop; asynchronous: true }
-            }
-        }
-        // nombre con sombra, legible sobre cualquier fondo
-        Txt {
-            x: 5; y: pic.y + pic.height + 7; width: parent.width - 8
-            horizontalAlignment: Text.AlignHCenter
-            text: ic.title; color: Qt.rgba(0, 0, 0, 0.75)
-            font.pixelSize: Theme.textSmall; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
-        }
-        Txt {
-            x: 4; y: pic.y + pic.height + 6; width: parent.width - 8
-            horizontalAlignment: Text.AlignHCenter
-            text: ic.title; color: "white"
-            font.pixelSize: Theme.textSmall; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
-        }
-
-        MouseArea {
-            id: area
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            drag.target: ic
-            drag.threshold: 8
-            onPressed: e => {
-                win.selected = ic.key;
-                if (e.button === Qt.RightButton) {
-                    const p = ic.mapToItem(win.contentItem, e.x, e.y);
-                    win.openMenu(ic.key, ic, p.x, p.y);
-                } else win.closeMenu();
-            }
-            onDoubleClicked: e => { if (e.button === Qt.LeftButton) Desktop.open(ic.path, ic.isDesktopFile); }
-            onReleased: {
-                if (!drag.active && ic.x === ic.homeX && ic.y === ic.homeY) return;
-                // a la casilla más cercana
-                const c = Math.max(0, Math.min(win.cols - 1, Math.round((ic.x - win.pad) / win.cellW)));
-                const r = Math.max(0, Math.min(win.rows - 1, Math.round((ic.y - win.pad) / win.cellH)));
-                Desktop.move(ic.key, c, r, win.slots);
-                win.relayout();
-                ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
-            }
-        }
-    }
-
-    // ------------------------------------------------------------ los íconos
-    DeskIcon {
-        key: "\u0001papelera"
-        path: "trash"
-        title: "Papelera"
-        iconName: Desktop.trashFull ? "user-trash-full" : "user-trash"
-    }
-    Repeater {
-        model: Desktop.files
-        DeskIcon {
-            id: f
-            required property string fileName
-            required property string filePath
-            required property bool fileIsDir
-            required property string fileSuffix
-            readonly property string ext: fileSuffix.toLowerCase()
-            key: fileName
-            path: filePath
-            isDesktopFile: !fileIsDir && ext === "desktop"
-            // los .desktop muestran el nombre y el ícono de la app
-            title: isDesktopFile ? (entry.name || fileName.replace(/\.desktop$/, "")) : fileName
-            iconName: fileIsDir ? "folder" : isDesktopFile ? entry.icon : Desktop.iconForSuffix(ext)
-            thumb: !fileIsDir && ["png", "jpg", "jpeg", "webp", "gif", "bmp"].includes(ext) ? "file://" + filePath : ""
-
-            QtObject {
-                id: entry
-                property string name: ""
-                property string icon: "application-x-executable"
-            }
-            FileView {
-                path: f.isDesktopFile ? f.filePath : ""
-                printErrors: false
-                onLoaded: {
-                    const t = text();
-                    const sec = t.split(/^\[/m).find(s => s.startsWith("Desktop Entry]")) ?? t;
-                    const loc = Qt.locale().name;                 // p. ej. es_CL
-                    const get = k => {
-                        for (const key of [k + "[" + loc + "]", k + "[" + loc.split("_")[0] + "]", k]) {
-                            const m = sec.match(new RegExp("^" + key.replace(/[\[\]]/g, "\\$&") + "=(.*)$", "m"));
-                            if (m) return m[1].trim();
-                        }
-                        return "";
-                    };
-                    entry.name = get("Name");
-                    entry.icon = get("Icon") || "application-x-executable";
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------ widgets
-    readonly property var widgetTypes: [
-        { type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
-        { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
-        { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" }
-    ]
-    function addWidget(type: string, x: real, y: real): void {
-        const list = (Settings.appearance.desktopWidgets ?? []).slice();
-        list.push({ id: type + Date.now(), type: type, x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)), text: "" });
-        Settings.set("appearance", "desktopWidgets", list);
-    }
-    function removeWidget(id: string): void {
-        Settings.set("appearance", "desktopWidgets", (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id));
-    }
-    Repeater {
-        model: win.widgets
-        DesktopWidget {
-            required property var modelData
-            data_: modelData
-            area: win.contentItem
-            onMenu: (d, x, y) => win.openMenu("\u0004", d, x, y)
-            onRemoveRequested: id => win.removeWidget(id)
-        }
-    }
-
-    // ------------------------------------------------------------ menú de clic derecho
-    Rectangle {
-        id: menu
-        visible: win.menuFor !== ""
-        x: win.menuAt.x; y: win.menuAt.y
-        width: 230
-        height: col.implicitHeight + 12
-        radius: Theme.radius
-        color: Theme.alpha(Theme.surface, 0.97)
-        border.width: 1; border.color: Theme.outlineVariant
-        z: 100
-        readonly property bool onTrash: win.menuFor === "\u0001papelera"
-        readonly property bool onEmpty: win.menuFor === "\u0002"
-        // "\u0003": widgets para agregar · "\u0004": un widget
-        readonly property var items: win.menuFor === "\u0003" ? win.widgetTypes.map(o => ({ i: o.i, t: "Agregar " + o.t.toLowerCase(),
-                    f: () => win.addWidget(o.type, win.menuAt.x / Math.max(1, win.width - 260), win.menuAt.y / Math.max(1, win.height - 200)) }))
-                    .concat([{ i: "arrow_back", t: "Volver", f: () => win.openMenu("\u0002", null, win.menuAt.x, win.menuAt.y), keep: true }])
-            : win.menuFor === "\u0004" ? [
-                { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
-            ] : onEmpty ? [
-                { i: "widgets", t: "Widgets", f: () => win.openMenu("\u0003", null, win.menuAt.x, win.menuAt.y), keep: true },
-                { i: "create_new_folder", t: "Nueva carpeta", f: () => Desktop.newFolder() },
-                { i: "folder_open", t: "Abrir la carpeta Escritorio", f: () => Desktop.open(Desktop.dir, false) },
-                { i: "wallpaper", t: "Cambiar fondo de pantalla", f: () => Shell.toggleWallpapers() },
-                { i: "palette", t: "Personalizar", f: () => Shell.personalize() },
-            ] : onTrash ? [
-                { i: "open_in_new", t: "Abrir", f: () => Desktop.open("trash", false) },
-                { i: "delete_forever", t: "Vaciar la papelera", f: () => Desktop.emptyTrash(), danger: true },
-            ] : [
-                { i: "open_in_new", t: "Abrir", f: () => Desktop.open(win.menuItem.path, win.menuItem.isDesktopFile) },
-                { i: "folder_open", t: "Mostrar en Archivos", f: () => Desktop.showInFiles(win.menuItem.path) },
-                { i: "delete", t: "Mover a la papelera", f: () => Desktop.toTrash(win.menuItem.path), danger: true },
-            ]
-        Column {
-            id: col
-            x: 6; y: 6; width: parent.width - 12
-            Repeater {
-                model: menu.items
-                Rectangle {
-                    id: row
-                    required property var modelData
-                    width: col.width; height: 38; radius: Theme.radiusSmall
-                    color: rowArea.containsMouse ? Theme.surfaceHigh : "transparent"
-                    Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.i; size: 19
-                           color: row.modelData.danger ? Theme.error : Theme.fgMuted }
-                    Txt { x: 42; width: parent.width - 50; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
-                          anchors.verticalCenter: parent.verticalCenter; text: row.modelData.t
-                          color: row.modelData.danger ? Theme.error : Theme.fg }
-                    MouseArea {
-                        id: rowArea
-                        anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        // «Widgets» y «Volver» cambian el contenido del menú sin cerrarlo
-                        onClicked: { const f = row.modelData.f; if (!row.modelData.keep) win.closeMenu(); f(); }
-                    }
-                }
-            }
-        }
-    }
-
+// Íconos y menú contextual del escritorio (clic derecho, selección tipo Windows y widgets).
+// La superficie queda disponible en todas las pantallas para abrir el menú con clic derecho
+// incluso si los íconos están ocultos; los íconos y widgets se dibujan en la pantalla principal.
+Scope {
     IpcHandler {
         target: "desktop"
         function pin(id: string): void { Desktop.pinApp(id); }
         function newFolder(): void { Desktop.newFolder(); }
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: win
+
+            required property ShellScreen modelData
+            readonly property bool isPrimary: Shell.isPrimaryScreen(modelData)
+            readonly property var widgets: Settings.appearance.desktopWidgets ?? []
+            screen: modelData
+            visible: true
+            WlrLayershell.namespace: "ranitax-desktop-icons"
+            WlrLayershell.layer: WlrLayer.Bottom
+            // las notas necesitan el teclado (solo cuando se hace clic en ellas)
+            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock
+            anchors { top: true; bottom: true; left: true; right: true }
+            color: "transparent"
+
+            readonly property int cellW: 96
+            readonly property int cellH: 108
+            readonly property int pad: 14
+            readonly property int rows: Math.max(1, Math.floor((height - 2 * pad) / cellH))
+            readonly property int cols: Math.max(1, Math.floor((width - 2 * pad) / cellW))
+            // se recalcula cuando cambian los archivos o las casillas guardadas
+            property var slots: ({})
+            function relayout(): void { slots = Desktop.layout(rows); }
+            onRowsChanged: relayout()
+            Connections { target: Desktop.files; function onCountChanged() { win.relayout(); } }
+            Connections { target: Desktop; function onDirChanged() { win.relayout(); } }
+            Timer { interval: 400; running: true; onTriggered: win.relayout() }   // la carpeta termina de leerse
+
+            property string selected: ""
+            property var selectedKeys: []
+            property bool selActive: false
+            property real selX1: 0
+            property real selY1: 0
+            property real selX2: 0
+            property real selY2: 0
+
+            // menú: "" = cerrado; si no, a qué ícono pertenece ("" de escritorio vacío → "\u0002")
+            property string menuFor: ""
+            property var menuItem: null
+            property point menuAt: Qt.point(0, 0)
+            function openMenu(key: string, item: var, x: real, y: real): void {
+                menuFor = key; menuItem = item;
+                menuAt = Qt.point(Math.max(8, Math.min(x, width - menu.width - 8)),
+                                  Math.max(8, Math.min(y, height - menu.height - 8)));
+            }
+            function closeMenu(): void { menuFor = ""; menuItem = null; }
+            Connections { target: Wm; function onActiveChanged() { if (Wm.active) win.closeMenu(); } }
+            Connections { target: Shell; function onLauncherOpenChanged() { if (Shell.launcherOpen) win.closeMenu(); } }
+
+            function updateSelection(): void {
+                if (!win.isPrimary || !Desktop.enabled || Desktop.dir === "") {
+                    win.selectedKeys = [];
+                    return;
+                }
+                const rx = Math.min(selX1, selX2);
+                const ry = Math.min(selY1, selY2);
+                const rw = Math.abs(selX2 - selX1);
+                const rh = Math.abs(selY2 - selY1);
+                if (rw <= 4 && rh <= 4) {
+                    win.selectedKeys = [];
+                    return;
+                }
+                const hits = [];
+                const keys = Object.keys(win.slots);
+                for (let i = 0; i < keys.length; i++) {
+                    const k = keys[i];
+                    const s = win.slots[k];
+                    if (!s) continue;
+                    const ix = win.pad + s[0] * win.cellW + 3;
+                    const iy = win.pad + s[1] * win.cellH + 3;
+                    const iw = win.cellW - 6;
+                    const ih = win.cellH - 6;
+                    if (ix < rx + rw && ix + iw > rx && iy < ry + rh && iy + ih > ry)
+                        hits.push(k);
+                }
+                win.selectedKeys = hits;
+            }
+
+            // escritorio vacío: selección con recuadro estilo Windows y menú contextual
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPressed: e => {
+                    win.selected = "";
+                    if (e.button === Qt.RightButton) {
+                        win.selectedKeys = [];
+                        win.selActive = false;
+                        win.openMenu("\u0002", null, e.x, e.y);
+                    } else {
+                        win.closeMenu();
+                        win.selectedKeys = [];
+                        win.selX1 = e.x;
+                        win.selY1 = e.y;
+                        win.selX2 = e.x;
+                        win.selY2 = e.y;
+                        win.selActive = true;
+                    }
+                }
+                onPositionChanged: e => {
+                    if (!win.selActive || !(e.buttons & Qt.LeftButton)) return;
+                    win.selX2 = Math.max(0, Math.min(win.width, e.x));
+                    win.selY2 = Math.max(0, Math.min(win.height, e.y));
+                    win.updateSelection();
+                }
+                onReleased: {
+                    if (win.selActive) {
+                        if (Math.abs(win.selX2 - win.selX1) <= 4 && Math.abs(win.selY2 - win.selY1) <= 4)
+                            win.selectedKeys = [];
+                        win.selActive = false;
+                    }
+                }
+                onCanceled: { win.selActive = false; win.selectedKeys = []; }
+            }
+
+            // Recuadro de selección múltiple (colores RanitaxOS)
+            Rectangle {
+                z: 50
+                x: Math.min(win.selX1, win.selX2)
+                y: Math.min(win.selY1, win.selY2)
+                width: Math.abs(win.selX2 - win.selX1)
+                height: Math.abs(win.selY2 - win.selY1)
+                visible: win.selActive && (width > 4 || height > 4)
+                radius: 4
+                color: Theme.alpha(Theme.primary, 0.22)
+                border.width: 1
+                border.color: Theme.alpha(Theme.primary, 0.85)
+            }
+
+            // ------------------------------------------------------------ un ícono
+            component DeskIcon: Item {
+                id: ic
+                property string key: ""           // nombre del archivo (o la Papelera)
+                property string path: ""
+                property string title: ""
+                property string iconName: ""
+                property string thumb: ""
+                property bool isDesktopFile: false
+                readonly property var slot: win.slots[key] ?? [0, 0]
+                readonly property real homeX: win.pad + slot[0] * win.cellW
+                readonly property real homeY: win.pad + slot[1] * win.cellH
+                readonly property bool on: win.selected === key || win.selectedKeys.indexOf(key) >= 0
+                visible: win.isPrimary && Desktop.enabled && Desktop.dir !== ""
+                width: win.cellW; height: win.cellH
+                x: homeX
+                y: homeY
+                z: area.drag.active ? 10 : 0
+                Behavior on x { enabled: !area.drag.active; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: !area.drag.active; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                opacity: area.drag.active ? 0.8 : 1
+
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 3
+                    radius: Theme.radiusSmall
+                    color: ic.on ? Theme.alpha(Theme.primary, 0.32) : area.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    border.width: ic.on ? 1 : 0
+                    border.color: Theme.alpha(Theme.primary, 0.7)
+                }
+                Item {
+                    id: pic
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 8; width: 52; height: 52
+                    AppIcon { anchors.centerIn: parent; size: 48; name: ic.iconName; visible: ic.thumb === "" }
+                    ClippingRectangle {
+                        visible: ic.thumb !== ""
+                        anchors.centerIn: parent
+                        width: 52; height: 40; radius: 6
+                        color: "transparent"
+                        border.width: 2; border.color: "white"
+                        Image { anchors.fill: parent; source: ic.thumb; sourceSize: Qt.size(104, 80); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                    }
+                }
+                // nombre con sombra, legible sobre cualquier fondo
+                Txt {
+                    x: 5; y: pic.y + pic.height + 7; width: parent.width - 8
+                    horizontalAlignment: Text.AlignHCenter
+                    text: ic.title; color: Qt.rgba(0, 0, 0, 0.75)
+                    font.pixelSize: Theme.textSmall; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                }
+                Txt {
+                    x: 4; y: pic.y + pic.height + 6; width: parent.width - 8
+                    horizontalAlignment: Text.AlignHCenter
+                    text: ic.title; color: "white"
+                    font.pixelSize: Theme.textSmall; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                }
+
+                MouseArea {
+                    id: area
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    drag.target: ic
+                    drag.threshold: 8
+                    onPressed: e => {
+                        win.selected = ic.key;
+                        win.selectedKeys = [];
+                        if (e.button === Qt.RightButton) {
+                            const p = ic.mapToItem(win.contentItem, e.x, e.y);
+                            win.openMenu(ic.key, ic, p.x, p.y);
+                        } else win.closeMenu();
+                    }
+                    onDoubleClicked: e => { if (e.button === Qt.LeftButton) Desktop.open(ic.path, ic.isDesktopFile); }
+                    onReleased: {
+                        if (!drag.active && ic.x === ic.homeX && ic.y === ic.homeY) return;
+                        // a la casilla más cercana
+                        const c = Math.max(0, Math.min(win.cols - 1, Math.round((ic.x - win.pad) / win.cellW)));
+                        const r = Math.max(0, Math.min(win.rows - 1, Math.round((ic.y - win.pad) / win.cellH)));
+                        Desktop.move(ic.key, c, r, win.slots);
+                        win.relayout();
+                        ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------ los íconos
+            DeskIcon {
+                key: "\u0001papelera"
+                path: "trash"
+                title: "Papelera"
+                iconName: Desktop.trashFull ? "user-trash-full" : "user-trash"
+            }
+            Repeater {
+                model: Desktop.files
+                DeskIcon {
+                    id: f
+                    required property string fileName
+                    required property string filePath
+                    required property bool fileIsDir
+                    required property string fileSuffix
+                    readonly property string ext: fileSuffix.toLowerCase()
+                    key: fileName
+                    path: filePath
+                    isDesktopFile: !fileIsDir && ext === "desktop"
+                    // los .desktop muestran el nombre y el ícono de la app
+                    title: isDesktopFile ? (entry.name || fileName.replace(/\.desktop$/, "")) : fileName
+                    iconName: fileIsDir ? "folder" : isDesktopFile ? entry.icon : Desktop.iconForSuffix(ext)
+                    thumb: !fileIsDir && ["png", "jpg", "jpeg", "webp", "gif", "bmp"].includes(ext) ? "file://" + filePath : ""
+
+                    QtObject {
+                        id: entry
+                        property string name: ""
+                        property string icon: "application-x-executable"
+                    }
+                    FileView {
+                        path: f.isDesktopFile ? f.filePath : ""
+                        printErrors: false
+                        onLoaded: {
+                            const t = text();
+                            const sec = t.split(/^\[/m).find(s => s.startsWith("Desktop Entry]")) ?? t;
+                            const loc = Qt.locale().name;                 // p. ej. es_CL
+                            const get = k => {
+                                for (const key of [k + "[" + loc + "]", k + "[" + loc.split("_")[0] + "]", k]) {
+                                    const m = sec.match(new RegExp("^" + key.replace(/[\[\]]/g, "\\$&") + "=(.*)$", "m"));
+                                    if (m) return m[1].trim();
+                                }
+                                return "";
+                            };
+                            entry.name = get("Name");
+                            entry.icon = get("Icon") || "application-x-executable";
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------------ widgets
+            readonly property var widgetTypes: [
+                { type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
+                { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
+                { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" }
+            ]
+            function addWidget(type: string, x: real, y: real): void {
+                const list = (Settings.appearance.desktopWidgets ?? []).slice();
+                list.push({ id: type + Date.now(), type: type, x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)), text: "" });
+                Settings.set("appearance", "desktopWidgets", list);
+            }
+            function removeWidget(id: string): void {
+                Settings.set("appearance", "desktopWidgets", (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id));
+            }
+            Repeater {
+                model: win.widgets
+                DesktopWidget {
+                    required property var modelData
+                    visible: win.isPrimary
+                    data_: modelData
+                    area: win.contentItem
+                    onMenu: (d, x, y) => win.openMenu("\u0004", d, x, y)
+                    onRemoveRequested: id => win.removeWidget(id)
+                }
+            }
+
+            // ------------------------------------------------------------ menú de clic derecho
+            Rectangle {
+                id: menu
+                visible: win.menuFor !== ""
+                x: win.menuAt.x; y: win.menuAt.y
+                width: 230
+                height: col.implicitHeight + 12
+                radius: Theme.radius
+                color: Theme.alpha(Theme.surface, 0.97)
+                border.width: 1; border.color: Theme.outlineVariant
+                z: 100
+                readonly property bool onTrash: win.menuFor === "\u0001papelera"
+                readonly property bool onEmpty: win.menuFor === "\u0002"
+                // "\u0003": widgets para agregar · "\u0004": un widget
+                readonly property var items: win.menuFor === "\u0003" ? win.widgetTypes.map(o => ({ i: o.i, t: "Agregar " + o.t.toLowerCase(),
+                            f: () => win.addWidget(o.type, win.menuAt.x / Math.max(1, win.width - 260), win.menuAt.y / Math.max(1, win.height - 200)) }))
+                            .concat([{ i: "arrow_back", t: "Volver", f: () => win.openMenu("\u0002", null, win.menuAt.x, win.menuAt.y), keep: true }])
+                    : win.menuFor === "\u0004" ? [
+                        { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
+                    ] : onEmpty ? [
+                        { i: "widgets", t: "Widgets", f: () => win.openMenu("\u0003", null, win.menuAt.x, win.menuAt.y), keep: true },
+                        { i: "create_new_folder", t: "Nueva carpeta", f: () => Desktop.newFolder() },
+                        { i: "folder_open", t: "Abrir la carpeta Escritorio", f: () => Desktop.open(Desktop.dir, false) },
+                        { i: "wallpaper", t: "Cambiar fondo de pantalla", f: () => Shell.toggleWallpapers() },
+                        { i: "palette", t: "Personalizar", f: () => Shell.personalize() },
+                    ] : onTrash ? [
+                        { i: "open_in_new", t: "Abrir", f: () => Desktop.open("trash", false) },
+                        { i: "delete_forever", t: "Vaciar la papelera", f: () => Desktop.emptyTrash(), danger: true },
+                    ] : [
+                        { i: "open_in_new", t: "Abrir", f: () => Desktop.open(win.menuItem.path, win.menuItem.isDesktopFile) },
+                        { i: "folder_open", t: "Mostrar en Archivos", f: () => Desktop.showInFiles(win.menuItem.path) },
+                        { i: "delete", t: "Mover a la papelera", f: () => Desktop.toTrash(win.menuItem.path), danger: true },
+                    ]
+                Column {
+                    id: col
+                    x: 6; y: 6; width: parent.width - 12
+                    Repeater {
+                        model: menu.items
+                        Rectangle {
+                            id: row
+                            required property var modelData
+                            width: col.width; height: 38; radius: Theme.radiusSmall
+                            color: rowArea.containsMouse ? Theme.surfaceHigh : "transparent"
+                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.i; size: 19
+                                   color: row.modelData.danger ? Theme.error : Theme.fgMuted }
+                            Txt { x: 42; width: parent.width - 50; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+                                  anchors.verticalCenter: parent.verticalCenter; text: row.modelData.t
+                                  color: row.modelData.danger ? Theme.error : Theme.fg }
+                            MouseArea {
+                                id: rowArea
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                // «Widgets» y «Volver» cambian el contenido del menú sin cerrarlo
+                                onClicked: { const f = row.modelData.f; if (!row.modelData.keep) win.closeMenu(); f(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

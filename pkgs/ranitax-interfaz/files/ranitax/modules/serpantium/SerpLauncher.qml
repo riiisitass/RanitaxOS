@@ -29,7 +29,7 @@ PanelWindow {
         anim.duration = Math.max(1, (open ? 320 : 150) * Theme.animMult);
         anim.easing.type = open ? Easing.OutBack : Easing.InCubic;
         anim.restart();
-        if (open) { search.text = ""; sel = 0; search.forceActiveFocus(); }
+        if (open) { search.text = ""; sel = 0; search.forceActiveFocus(); Apps.refreshIfStale(); }
     }
     NumberAnimation { id: anim; target: win; property: "k" }
     onResultsChanged: sel = 0

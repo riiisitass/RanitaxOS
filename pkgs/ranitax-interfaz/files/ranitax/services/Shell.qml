@@ -225,6 +225,8 @@ Singleton {
         function snapLayouts(): void { root.snapRequested(); }
         function sound(name: string): void { Sounds.play(name); }
         function lock(): void { root.lock(); }
+        function minimize(): void { Wm.minimizeActive(); }
+        function toggleDesktop(): void { Wm.toggleDesktop(); }
         function gameMode(): void { root.setGameMode(!root.gameMode); }
         function appSlot(n: int): void { Wm.activateSlot(n); }
         function brightnessUp(): void { Brightness.step(0.05); }

@@ -90,10 +90,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (app.running) Wm.toggle(app.modelData.wins[0]);
-                            else if (app.modelData.entry) Apps.launch(app.modelData.entry);
-                        }
+                        onClicked: Wm.activateGroup(app.modelData)
                         Rectangle {
                             anchors.fill: parent; radius: 6
                             color: app.focused ? Serp.pink : app.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
@@ -195,6 +192,12 @@ Scope {
                 color: active ? Serp.cardHi : (root.battery?.percentage ?? 1) < 0.2 ? Qt.rgba(0.9, 0.3, 0.35, 0.35) : hovered ? Serp.cardHi : Serp.pill
                 SIcon { text: !UPower.onBattery ? "battery_charging_full" : "battery_full"; fill: 1 }
                 SText { text: Math.round((root.battery?.percentage ?? 0) * 100) + "%" }
+            }
+            Pill {
+                visible: Updates.count > 0 && !Shell.live
+                onClicked: Updates.dialogOpen = true
+                SIcon { text: "system_update_alt"; color: Serp.pink }
+                SText { text: String(Updates.count); color: Serp.pink }
             }
             Pill {
                 visible: Updates.rebootNeeded && !Updates.rebootAsk

@@ -140,11 +140,31 @@ Variants {
                 }
                 Txt {
                     Layout.leftMargin: 2
-                    Layout.rightMargin: 6
+                    Layout.rightMargin: 4
                     Layout.maximumWidth: Math.max(80, bar.width * 0.25 - 40)
                     text: Wm.winName(activeApp.win)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
+                }
+                Rectangle {
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
+                    Layout.rightMargin: 2
+                    radius: 6
+                    color: minArea.containsMouse ? Theme.alpha(Theme.fg, 0.12) : "transparent"
+                    Icon {
+                        anchors.centerIn: parent
+                        text: "remove"
+                        size: 15
+                        color: minArea.containsMouse ? Theme.fg : Theme.fgMuted
+                    }
+                    MouseArea {
+                        id: minArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: if (activeApp.win) Wm.minimize(activeApp.win)
+                    }
                 }
             }
         }

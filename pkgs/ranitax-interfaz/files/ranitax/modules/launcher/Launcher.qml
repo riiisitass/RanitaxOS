@@ -38,6 +38,8 @@ PanelWindow {
         search.forceActiveFocus();
         if (clipMode)
             Clipboard.refresh();
+        else
+            Apps.refreshIfStale();
     }
 
     property string category: "all"

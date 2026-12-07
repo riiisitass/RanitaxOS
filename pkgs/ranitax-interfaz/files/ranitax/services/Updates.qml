@@ -165,9 +165,9 @@ Singleton {
 
     // Nombres que entiende cualquiera, para el aviso
     function friendly(): string {
-        const names = { "linux-zen": "el kernel", "linux": "el kernel", "mesa": "los drivers de video", "nvidia-open-dkms": "el driver de NVIDIA",
-                        "ranitax-interfaz": "el escritorio", "hyprland": "el gestor de ventanas", "systemd": "el sistema base",
-                        "glibc": "el sistema base", "firefox": "Firefox", "steam": "Steam" };
+        const names = { "linux-cachyos": "el kernel", "linux-cachyos-lts": "el kernel LTS", "mesa": "los drivers de video",
+                        "nvidia-open": "el driver de NVIDIA", "ranitax-interfaz": "el escritorio", "hyprland": "el gestor de ventanas",
+                        "systemd": "el sistema base", "glibc": "el sistema base", "librewolf": "LibreWolf", "steam": "Steam" };
         const out = [];
         for (const p of rebootPackages) {
             const n = names[p] ?? (p.startsWith("ranitax-") ? "las apps de RanitaxOS" : null);
@@ -195,10 +195,19 @@ Singleton {
     }
 
     function check(): void {
+        if (Shell.live) {
+            checking = false;
+            return;
+        }
         if (!proc.running) {
             checking = true;
             proc.running = true;
         }
+    }
+
+    function checkFirstBoot(): void {
+        if (!Shell.live && !Settings.ui.firstBootUpdatePrompted)
+            check();
     }
 
     // Abre el actualizador con registro de progreso en vivo (pkexec ribbit update --progreso)
@@ -207,9 +216,16 @@ Singleton {
         if (!updating) startUpdate();
     }
 
-    // primera revisión 2 min después de iniciar sesión, luego cada 3 horas
-    Timer { interval: 120000; running: true; onTriggered: root.check() }
-    Timer { interval: 3 * 3600 * 1000; running: true; repeat: true; onTriggered: root.check() }
+    // primera revisión rápida (15 s) en primer inicio si aún no se avisó, luego 2 min y cada 3 horas
+    Timer { interval: !Settings.ui.firstBootUpdatePrompted ? 15000 : 120000; running: !Shell.live; onTriggered: root.check() }
+    Timer { interval: 3 * 3600 * 1000; running: !Shell.live; repeat: true; onTriggered: root.check() }
+    Connections {
+        target: Net
+        function onOnlineChanged(): void {
+            if (Net.online && !Shell.live && !Settings.ui.firstBootUpdatePrompted)
+                root.check();
+        }
+    }
 
     // ribbit/actualizador avisa al terminar: qs -c ranitax ipc call updates check
     IpcHandler {
@@ -257,6 +273,7 @@ Singleton {
             }
             root.check();
             root.checkReboot();
+            if (exitCode === 0) Apps.reload();
         }
     }
 
@@ -280,12 +297,26 @@ Singleton {
                     const m = line.match(/^(\S+) (\S+) -> (\S+)/);
                     if (m) items.push({ name: m[1], from: m[2], to: m[3] });
                 }
-                for (const it of items) it.ranitax = !!ranitax[it.name];
+                for (const it of items) it.ranitax = !!ranitax[it.name] || /^(ranitax-|ribbit$)/.test(it.name);
                 items.sort((a, b) => (b.ranitax - a.ranitax) || a.name.localeCompare(b.name));
                 root.list = items;
                 root.count = items.length;
                 root.ranitaxCount = items.filter(i => i.ranitax).length;
                 root.checking = false;
+                if (Shell.live) return;
+                if (!Settings.ui.firstBootUpdatePrompted) {
+                    if (root.count > 0) {
+                        Settings.setUi("firstBootUpdatePrompted", true);
+                        root.notifiedFor = root.count;
+                        const extra = root.ranitaxCount > 0 ? ", incluidas " + root.ranitaxCount + " mejoras de RanitaxOS" : "";
+                        Quickshell.execDetached(["notify-send", "-a", "RanitaxOS", "-i", "system-software-update",
+                                                 "Hay una actualización disponible para RanitaxOS",
+                                                 root.count + " paquetes pendientes" + extra + ". Pulsa «Actualizar ahora» para aplicarlos."]);
+                        root.dialogOpen = true;
+                        return;
+                    }
+                    if (Net.online) Settings.setUi("firstBootUpdatePrompted", true);
+                }
                 if (root.count > 0 && root.count !== root.notifiedFor) {
                     root.notifiedFor = root.count;
                     const extra = root.ranitaxCount > 0 ? ", con " + root.ranitaxCount + " mejoras de RanitaxOS" : "";

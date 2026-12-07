@@ -526,7 +526,7 @@ Singleton {
                 property bool natural: true
                 property bool disableWhileTyping: true
                 property real scrollSpeed: 1.0
-                property string clickMethod: "clickfinger"   // clickfinger (dos dedos) | button-areas (esquina)
+                property string clickMethod: "button-areas"   // clickfinger (dos dedos) | button-areas (esquina)
             }
             property JsonObject notifications: JsonObject {
                 property bool dnd: false
@@ -597,6 +597,7 @@ Singleton {
             }
             property JsonObject ui: JsonObject {
                 property bool welcomed: false            // ya pasó por la bienvenida del primer inicio
+                property bool firstBootUpdatePrompted: false
                 property string shell: "caelestial"      // caelestial | atomic (de cristal) | serpantium
                 property bool filesPinned: false         // ya se cambió Nautilus por Archivos en la barra
                 property string serpApps: "bar"          // Serpantium: apps en la barra de arriba (bar) o en un dock abajo (dock)

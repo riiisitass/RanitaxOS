@@ -166,7 +166,7 @@ Scope {
             // Abre una app instalada: su .desktop (repo o Flatpak) y, si aún no aparece, flatpak run
             function launchApp(app): void {
                 if (!app) return;
-                const e = DesktopEntries.byId(app.id) ?? DesktopEntries.heuristicLookup(app.id)
+                const e = Apps.lookup(app.id) ?? DesktopEntries.byId(app.id) ?? DesktopEntries.heuristicLookup(app.id)
                           ?? DesktopEntries.heuristicLookup(app.nombre || "");
                 if (e) Apps.launch(e);
                 else if (app.origen === "flatpak") Quickshell.execDetached(["flatpak", "run", app.id]);

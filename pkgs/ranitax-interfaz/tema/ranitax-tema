@@ -60,7 +60,7 @@ FALLBACK_SETTINGS = {
     "mouse": {"speed": 0, "accel": True, "natural": False, "scrollSpeed": 1.0, "leftHanded": False, "cursorSize": 24,
               "sideButtons": "native"},
     "touchpad": {"speed": 0, "tapToClick": True, "natural": True, "disableWhileTyping": True,
-                 "scrollSpeed": 1.0, "clickMethod": "clickfinger"},
+                 "scrollSpeed": 1.0, "clickMethod": "button-areas"},
     "display": {"saturation": 1.0},
 }
 
@@ -296,8 +296,8 @@ HYPRBARS_VERSION = "/usr/share/ranitax/hyprbars-hyprland"
 BUTTON_SIZE = {"small": 12, "medium": 15, "large": 18}
 # Apps que ya dibujan su propia barra (CSD): libadwaita/Flatpak (id al revés: org.gnome.Calculator…), navegadores,
 # Steam y Electron. Excepciones con id al revés pero sin barra propia: pavucontrol y las apps de KDE/Qt.
-CSD_CLASSES = (r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|chromium|[Gg]oogle-chrome|brave-browser|"
-               r"[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|[Ee]lectron|gnome-disks)$")
+CSD_CLASSES = (r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|[Gg]oogle-chrome|brave-browser|"
+               r"[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$")
 CSD_EXCEPTIONS = r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*)$"
 ACT_CLOSE = "hyprctl dispatch 'hl.dsp.window.close()'"
 ACT_MIN = "hyprctl dispatch \"hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false })\""
@@ -380,7 +380,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     op = max(0.6, min(1.0, float(a.get("windowOpacity", 0.9))))
     glass = {**FALLBACK_SETTINGS["appearance"]["glass"], **(a.get("glass") or {})}
     win_op = op if glass.get("windows") and op < 0.995 else 1.0
-    clickfinger = t.get("clickMethod", "clickfinger") == "clickfinger"
+    clickfinger = t.get("clickMethod", "button-areas") == "clickfinger"
     b = lambda v: "true" if v else "false"
     gaps = int(num(w.get("gaps"), 0, 30, 10))
     shadow = SHADOWS.get(w.get("shadows"), SHADOWS["soft"]) if "shadows" in w and w.get("shadows") in SHADOWS \
@@ -551,7 +551,11 @@ def write_kitty(c):
         "color6": "#4fd8ff", "color14": "#8ae5ff",
         "color7": c["on_surface_variant"], "color15": c["on_surface"],
     }
-    body = "\n".join(f"{k} {v}" for k, v in names.items())
+    lines = [f"{k} {v}" for k, v in names.items()]
+    lines.append("map ctrl+v paste_from_clipboard")
+    if Path("/usr/bin/ranitax-kitty-shell").exists():
+        lines.append("shell /usr/bin/ranitax-kitty-shell")
+    body = "\n".join(lines)
     write_if_ours(CONFIG / "kitty" / "ranitax-tema.conf", f"# {MARKER}\n{body}\n")
     if not DEV:
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], capture_output=True)

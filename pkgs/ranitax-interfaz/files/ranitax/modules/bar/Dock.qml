@@ -72,7 +72,7 @@ Variants {
         // Ocultado inteligente: con ventanas flotantes la barra no reserva espacio y se esconde sola cuando la
         // ventana activa de esta pantalla está maximizada (así no le quita alto a LibreWolf maximizado)
         readonly property bool intelli: (Settings.dock.intellihide ?? true) && !Settings.windows.tiling
-        readonly property bool covered: intelli && !!Wm.active && (Wm.active.maximized || Wm.active.fullscreen)
+        readonly property bool covered: intelli && !dock.top && !!Wm.active && (Wm.active.maximized || Wm.active.fullscreen)
                                         && (Wm.active.screens?.[0]?.name ?? "") === (modelData?.name ?? "")
         property bool hovering: false
         readonly property bool revealed: (!autohide && !covered) || hovering || popup || Shell.launcherOpen
@@ -394,6 +394,10 @@ Variants {
                         { icon: "add", text: "Nueva ventana", show: !!menu.g.entry, run: () => Apps.launch(menu.g.entry) },
                         { icon: menu.g.pinned ? "keep_off" : "keep", text: menu.g.pinned ? "Quitar de la barra" : "Fijar en la barra",
                           show: !!menu.g.entry, run: () => Wm.togglePin(menu.g.id) },
+                        { icon: menu.g.wins.every(w => Wm.isMin(w)) ? "open_in_full" : "remove",
+                          text: menu.g.wins.every(w => Wm.isMin(w)) ? "Restaurar" : "Minimizar",
+                          show: menu.g.wins.length > 0,
+                          run: () => menu.g.wins.every(w => Wm.isMin(w)) ? Wm.restore(menu.g.wins[0]) : menu.g.wins.forEach(w => Wm.minimize(w)) },
                         { icon: "close", text: menu.g.wins.length > 1 ? "Cerrar todas las ventanas" : "Cerrar ventana",
                           show: menu.g.wins.length > 0, run: () => menu.g.wins.forEach(w => w.close()) },
                     ].filter(o => o.show) : []

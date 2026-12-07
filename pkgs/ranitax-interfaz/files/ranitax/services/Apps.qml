@@ -10,11 +10,29 @@ Singleton {
 
     property var lastLaunch: ({})
     property int launchCooldown: 500
+    property var extraEntries: []
+    property double _lastScan: 0
+    property bool _rescanQueued: false
 
-    readonly property var all: DesktopEntries.applications.values
-        .filter(a => !a.noDisplay)
-        .slice()
-        .sort((a, b) => a.name.localeCompare(b.name, "es"))
+    readonly property var all: {
+        const base = DesktopEntries.applications.values
+            .filter(a => !a.noDisplay)
+            .slice();
+        if (extraEntries.length > 0) {
+            const seen = {};
+            for (let i = 0; i < base.length; i++)
+                seen[String(base[i].id || "").toLowerCase()] = true;
+            for (let i = 0; i < extraEntries.length; i++) {
+                const e = extraEntries[i];
+                const k = String(e.id || "").toLowerCase();
+                if (k && !seen[k]) {
+                    seen[k] = true;
+                    base.push(e);
+                }
+            }
+        }
+        return base.sort((a, b) => a.name.localeCompare(b.name, "es"));
+    }
     // lo que muestra el menú de apps: sin las que se quitaron con clic derecho → «Quitar del menú» (siguen instaladas)
     readonly property var hidden: Settings.ui.hiddenApps ?? []
     readonly property var menu: hidden.length ? all.filter(a => hidden.indexOf(a.id) < 0) : all
@@ -60,12 +78,119 @@ Singleton {
         return out;
     }
 
-    // Tras instalar o quitar apps: vuelve a leer los .desktop (si esta versión de Quickshell no vigila las carpetas sola)
-    function reload(): void {
-        if (typeof DesktopEntries.rescan === "function") DesktopEntries.rescan();
+    function lookup(appId: string): var {
+        const raw = String(appId || "").trim();
+        if (!raw) return null;
+        const low = raw.toLowerCase();
+        const noExt = low.replace(/\.desktop$/, "");
+        const check = (list, exact) => {
+            for (let i = 0; i < list.length; i++) {
+                const a = list[i];
+                const id = String(a.id || "").toLowerCase();
+                const idNoExt = id.replace(/\.desktop$/, "");
+                const wm = String(a.startupWMClass || a.startupClass || "").toLowerCase();
+                if (id === low || idNoExt === noExt || (wm && wm === low)) return a;
+                if (!exact && (idNoExt.endsWith("." + noExt) || idNoExt === noExt.split(".").pop())) return a;
+            }
+            return null;
+        };
+        const nativeList = DesktopEntries.applications.values;
+        return check(nativeList, true) ?? check(extraEntries, true) ?? check(nativeList, false) ?? check(extraEntries, false);
     }
 
-    function launch(app: DesktopEntry): void {
+    // Tras instalar o quitar apps: vuelve a leer los .desktop (incluidos Flatpak recién creados).
+    function reload(): void {
+        if (typeof DesktopEntries.rescan === "function") DesktopEntries.rescan();
+        _lastScan = Date.now();
+        if (scanProc.running) {
+            _rescanQueued = true;
+            return;
+        }
+        scanProc.running = true;
+    }
+
+    function refreshIfStale(): void {
+        if ((Date.now() - _lastScan) > 8000) reload();
+    }
+
+    Component.onCompleted: reload()
+
+    Process {
+        id: scanProc
+        command: [
+            "python3", "-c",
+            "import json, os, configparser\n"
+            + "dirs = [\n"
+            + "  os.path.expanduser('~/.local/share/applications'),\n"
+            + "  os.path.expanduser('~/.local/share/flatpak/exports/share/applications'),\n"
+            + "  '/var/lib/flatpak/exports/share/applications',\n"
+            + "  '/usr/local/share/applications',\n"
+            + "  '/usr/share/applications',\n"
+            + "]\n"
+            + "seen = set()\n"
+            + "out = []\n"
+            + "for d in dirs:\n"
+            + "  if not os.path.isdir(d): continue\n"
+            + "  try:\n"
+            + "    names = sorted(os.listdir(d))\n"
+            + "  except OSError:\n"
+            + "    continue\n"
+            + "  for fn in names:\n"
+            + "    if not fn.endswith('.desktop'): continue\n"
+            + "    aid = fn[:-8]\n"
+            + "    low = aid.lower()\n"
+            + "    if low in seen: continue\n"
+            + "    p = os.path.join(d, fn)\n"
+            + "    if not os.path.isfile(p): continue\n"
+            + "    cp = configparser.ConfigParser(interpolation=None)\n"
+            + "    cp.optionxform = str\n"
+            + "    try:\n"
+            + "      cp.read(p, encoding='utf-8')\n"
+            + "    except Exception:\n"
+            + "      continue\n"
+            + "    if not cp.has_section('Desktop Entry'): continue\n"
+            + "    sec = cp['Desktop Entry']\n"
+            + "    if sec.get('Type', 'Application') != 'Application': continue\n"
+            + "    if sec.get('NoDisplay', '').lower() == 'true' or sec.get('Hidden', '').lower() == 'true': continue\n"
+            + "    seen.add(low)\n"
+            + "    name = sec.get('Name[es_CL]') or sec.get('Name[es]') or sec.get('Name') or aid\n"
+            + "    out.append({\n"
+            + "      'id': aid,\n"
+            + "      'name': name,\n"
+            + "      'genericName': sec.get('GenericName[es]') or sec.get('GenericName', ''),\n"
+            + "      'comment': sec.get('Comment[es]') or sec.get('Comment', ''),\n"
+            + "      'keywords': sec.get('Keywords[es]') or sec.get('Keywords', ''),\n"
+            + "      'categories': sec.get('Categories', ''),\n"
+            + "      'icon': sec.get('Icon', ''),\n"
+            + "      'exec': sec.get('Exec', ''),\n"
+            + "      'runInTerminal': sec.get('Terminal', '').lower() == 'true',\n"
+            + "      'startupWMClass': sec.get('StartupWMClass', ''),\n"
+            + "      'path': p,\n"
+            + "      '_custom': True,\n"
+            + "    })\n"
+            + "print(json.dumps(out, ensure_ascii=False))\n"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text || "[]");
+                    if (Array.isArray(parsed)) root.extraEntries = parsed;
+                } catch (e) {}
+            }
+        }
+        onExited: {
+            if (root._rescanQueued) {
+                root._rescanQueued = false;
+                root.reload();
+            }
+        }
+    }
+
+    function _cleanExec(raw: string): string {
+        return String(raw || "").replace(/%[uUfFdDnNickvm]/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function launch(app: var): void {
         if (!app)
             return;
         const key = app.id || app.name || "";
@@ -80,8 +205,17 @@ Singleton {
         if (app.runInTerminal) {
             if (app.command && app.command.length > 0)
                 Quickshell.execDetached(["kitty", "-e", ...app.command]);
-            else
-                Quickshell.execDetached(["kitty", "-e", app.exec || ""]);
+            else {
+                const c = _cleanExec(app.exec);
+                if (c) Quickshell.execDetached(["kitty", "-e", "sh", "-c", c]);
+            }
+        } else if (app._custom || typeof app.execute !== "function") {
+            if (app.path)
+                Quickshell.execDetached(["gio", "launch", app.path]);
+            else {
+                const c = _cleanExec(app.exec);
+                if (c) Quickshell.execDetached(c.split(/\s+/));
+            }
         } else {
             try {
                 app.execute();
@@ -89,7 +223,7 @@ Singleton {
                 if (app.command && app.command.length > 0)
                     Quickshell.execDetached(app.command);
                 else if (app.exec)
-                    Quickshell.execDetached(app.exec.split(/\s+/));
+                    Quickshell.execDetached(_cleanExec(app.exec).split(/\s+/));
             }
         }
     }
@@ -98,9 +232,11 @@ Singleton {
     // sesión (WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP…) y no como hijo de la interfaz. Se usa cuando el dock tenía
     // una ventana que ya no existe. Si Hyprland no responde «ok», se lanza como siempre.
     function _quote(a: string): string { return "'" + String(a).replace(/'/g, "'\\''") + "'"; }
-    function launchFresh(app: DesktopEntry): void {
+    function launchFresh(app: var): void {
         if (!app) return;
-        const argv = app.command && app.command.length > 0 ? app.command : (app.exec ? app.exec.split(/\s+/) : []);
+        const argv = app.command && app.command.length > 0 ? app.command
+            : (app._custom && app.path) ? ["gio", "launch", app.path]
+            : (app.exec ? _cleanExec(app.exec).split(/\s+/) : []);
         if (!argv.length || app.runInTerminal) { launch(app); return; }
         const cmd = argv.map(_quote).join(" ");
         if (cmd.indexOf("]==]") >= 0) { launch(app); return; }
