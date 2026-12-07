@@ -304,6 +304,8 @@ Singleton {
                 root.ranitaxCount = items.filter(i => i.ranitax).length;
                 root.checking = false;
                 if (Shell.live) return;
+                // Durante la bienvenida no se avisa: al terminarla, Welcome llama a checkFirstBoot()
+                if (Settings.loaded && !Settings.ui.welcomed) return;
                 if (!Settings.ui.firstBootUpdatePrompted) {
                     if (root.count > 0) {
                         Settings.setUi("firstBootUpdatePrompted", true);

@@ -7,8 +7,16 @@ if [[ -t 1 && $# -eq 0 && -z ${RANITAX_KITTY_GREETED:-} ]]; then
     printf '  \033[38;2;132;185;142m(\033[38;2;247;118;142m*\033[38;2;132;185;142m \033[38;2;182;220;188m\\__/\033[38;2;132;185;142m \033[38;2;247;118;142m*\033[38;2;132;185;142m)\033[0m  \033[38;2;169;177;214mArch Linux · Hyprland\033[0m\n'
     printf '   \033[38;2;132;185;142m^^\033[38;2;182;220;188m`--´\033[38;2;132;185;142m^^\033[0m\n\n'
 fi
-sh=${SHELL:-/bin/bash}
+# La shell de inicio del usuario (bash, zsh, fish…) según passwd; $SHELL solo si passwd no responde.
+sh=$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)
+[[ -n $sh ]] || sh=${SHELL:-}
 case ${sh##*/} in
-    ranitax-kitty-shell) sh=/bin/bash ;;
+    '' | ranitax-kitty-shell) sh=/bin/bash ;;
 esac
+[[ -x $sh ]] || sh=/bin/bash
+# Kitty solo activa su integración con la shell (saltar entre comandos, abrir pestañas en la misma carpeta…)
+# si lanza la shell él mismo; desde un envoltorio como este, eso lo hace «kitten run-shell».
+if [[ $# -eq 0 && -n ${KITTY_PID:-} ]] && command -v kitten >/dev/null; then
+    exec kitten run-shell --shell="$sh"
+fi
 exec "$sh" "$@"

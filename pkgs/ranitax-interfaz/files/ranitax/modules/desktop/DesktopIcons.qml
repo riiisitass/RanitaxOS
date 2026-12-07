@@ -66,6 +66,15 @@ Scope {
                                   Math.max(8, Math.min(y, height - menu.height - 8)));
             }
             function closeMenu(): void { menuFor = ""; menuItem = null; }
+            // archivos de la selección múltiple (sin la papelera, que no se abre ni se borra en grupo)
+            function selectedFiles(): var { return selectedKeys.filter(k => !k.startsWith("\u0001")); }
+            function openSelected(): void {
+                for (const k of selectedFiles()) Desktop.open(Desktop.dir + "/" + k, /\.desktop$/i.test(k));
+            }
+            function trashSelected(): void {
+                for (const k of selectedFiles()) Desktop.toTrash(Desktop.dir + "/" + k);
+                selectedKeys = [];
+            }
             Connections { target: Wm; function onActiveChanged() { if (Wm.active) win.closeMenu(); } }
             Connections { target: Shell; function onLauncherOpenChanged() { if (Shell.launcherOpen) win.closeMenu(); } }
 
@@ -213,11 +222,14 @@ Scope {
                     drag.target: ic
                     drag.threshold: 8
                     onPressed: e => {
+                        // clic derecho sobre un ícono de una selección múltiple: menú para todos los seleccionados
+                        const multi = e.button === Qt.RightButton && win.selectedFiles().length > 1
+                                      && win.selectedKeys.indexOf(ic.key) >= 0;
                         win.selected = ic.key;
-                        win.selectedKeys = [];
+                        if (!multi) win.selectedKeys = [];
                         if (e.button === Qt.RightButton) {
                             const p = ic.mapToItem(win.contentItem, e.x, e.y);
-                            win.openMenu(ic.key, ic, p.x, p.y);
+                            win.openMenu(multi ? "\u0005" : ic.key, ic, p.x, p.y);
                         } else win.closeMenu();
                     }
                     onDoubleClicked: e => { if (e.button === Qt.LeftButton) Desktop.open(ic.path, ic.isDesktopFile); }
@@ -298,10 +310,10 @@ Scope {
                 Settings.set("appearance", "desktopWidgets", (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id));
             }
             Repeater {
-                model: win.widgets
+                // solo en la pantalla principal: en las demás ni se crean (sus relojes y consultas correrían dos veces)
+                model: win.isPrimary ? win.widgets : []
                 DesktopWidget {
                     required property var modelData
-                    visible: win.isPrimary
                     data_: modelData
                     area: win.contentItem
                     onMenu: (d, x, y) => win.openMenu("\u0004", d, x, y)
@@ -322,11 +334,14 @@ Scope {
                 z: 100
                 readonly property bool onTrash: win.menuFor === "\u0001papelera"
                 readonly property bool onEmpty: win.menuFor === "\u0002"
-                // "\u0003": widgets para agregar · "\u0004": un widget
+                // "\u0003": widgets para agregar · "\u0004": un widget · "\u0005": varios íconos seleccionados
                 readonly property var items: win.menuFor === "\u0003" ? win.widgetTypes.map(o => ({ i: o.i, t: "Agregar " + o.t.toLowerCase(),
                             f: () => win.addWidget(o.type, win.menuAt.x / Math.max(1, win.width - 260), win.menuAt.y / Math.max(1, win.height - 200)) }))
                             .concat([{ i: "arrow_back", t: "Volver", f: () => win.openMenu("\u0002", null, win.menuAt.x, win.menuAt.y), keep: true }])
-                    : win.menuFor === "\u0004" ? [
+                    : win.menuFor === "\u0005" ? [
+                        { i: "open_in_new", t: "Abrir " + win.selectedFiles().length + " elementos", f: () => win.openSelected() },
+                        { i: "delete", t: "Mover " + win.selectedFiles().length + " a la papelera", f: () => win.trashSelected(), danger: true },
+                    ] : win.menuFor === "\u0004" ? [
                         { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
                     ] : onEmpty ? [
                         { i: "widgets", t: "Widgets", f: () => win.openMenu("\u0003", null, win.menuAt.x, win.menuAt.y), keep: true },

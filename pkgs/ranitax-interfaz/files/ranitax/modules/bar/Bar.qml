@@ -160,7 +160,9 @@ Variants {
                     }
                     MouseArea {
                         id: minArea
+                        // se ve de 24 px, pero se puede tocar en 36×36 (mínimo de la guía de diseño)
                         anchors.fill: parent
+                        anchors.margins: -6
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: if (activeApp.win) Wm.minimize(activeApp.win)
