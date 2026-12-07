@@ -1,0 +1,30 @@
+# Instalar RanitaxOS desde Windows
+
+Asistente liviano para Windows 10/11 (incluyendo ediciones IoT Enterprise LTSC) con elevación automática (UAC), soporte para arrastrar y soltar `.iso` y cero dependencias externas:
+
+1. **Instalar directo en el PC sin pendrive USB (UEFI):** reduce 5,5 GB temporales desde `C:`, crea una partición FAT32 `RANITAXBOOT`, extrae la ISO con `tar.exe` nativo, ajusta `archisolabel=RANITAXBOOT` y programa un único arranque UEFI reversible (`bcdedit /set {fwbootmgr} bootsequence`) sin tocar el cargador de Windows.
+2. **Grabar en pendrive USB (UEFI y BIOS) en 1 clic:** sin Ventoy ni Rufus, con bloqueo/desmontaje Win32 y escritura directa a `\\.\PhysicalDriveN`.
+3. **Limpiar partición temporal:** detecta `RANITAXBOOT`, borra su entrada UEFI y devuelve los 5,5 GB a `C:`.
+
+## Por qué no se cuelga en hardware modesto (Celeron + HDD + LTSC)
+
+- **Diagnóstico inicial en < 0,5 s:** usa llamadas Win32 nativas (`GlobalMemoryStatusEx`, `GetDiskFreeSpaceExW`, `GetFirmwareType`, Registro y `DeviceIoControl`) en lugar de PowerShell/WMI síncrono.
+- **Sin escaneo lento del HDD al abrir:** no ejecuta `Get-PartitionSupportedSize` en la pantalla «Analizando tu PC».
+- **Tolerancia a LTSC:** `manage-bde` corre con tiempo límite estricto de 3,5 s y cierre inmediato de `stdin` para evitar bloqueos cuando el servicio BitLocker está ausente.
+
+## Compilación
+
+Requiere Windows (usa `.NET Framework 4.8` incluido en el sistema, cero descargas externas):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File win-installer\build.ps1
+```
+
+Genera `out\Instalar-RanitaxOS.exe`.
+
+## Pruebas CLI de diagnóstico (sin modificar discos)
+
+```powershell
+.\out\Instalar-RanitaxOS.exe --diag out\win-installer\diag.txt
+.\out\Instalar-RanitaxOS.exe --check-iso out\ranitaxos-2026.12.06-x86_64.iso out\win-installer\iso-check.txt
+```
