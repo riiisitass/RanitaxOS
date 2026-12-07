@@ -8,15 +8,21 @@
     return reducedMotionQuery.matches;
   }
 
-  // Barra de progreso de lectura (CSSOM --scroll-ratio)
+  // Barra de progreso de lectura (CSSOM --scroll-ratio) y elevación de navbar
   const progressBar = document.getElementById("scroll-progress");
-  if (progressBar) {
+  const topbar = document.querySelector(".topbar");
+  if (progressBar || topbar) {
     let ticking = false;
     const updateScroll = () => {
       ticking = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      progressBar.style.setProperty("--scroll-ratio", ratio.toFixed(4));
+      if (progressBar) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        progressBar.style.setProperty("--scroll-ratio", ratio.toFixed(4));
+      }
+      if (topbar) {
+        topbar.classList.toggle("is-scrolled", window.scrollY > 24);
+      }
     };
     window.addEventListener("scroll", () => {
       if (!ticking) {
@@ -118,6 +124,17 @@
         window.requestAnimationFrame(updateEyes);
       }
     }, { passive: true });
+  }
+
+  // Foco radial sutil en tarjetas de características (solo puntero fino)
+  if (finePointerQuery.matches && !prefersReducedMotion()) {
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("pointermove", (ev) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (ev.clientX - rect.left).toFixed(1) + "px");
+        card.style.setProperty("--my", (ev.clientY - rect.top).toFixed(1) + "px");
+      }, { passive: true });
+    });
   }
 
   // Ondas y guiño de la ranita solo al hacer clic
@@ -270,6 +287,18 @@
     let inView = false;
     let simTimer = 0;
 
+    function restartActiveTick() {
+      simBtns.forEach((b) => b.classList.remove("is-ticking"));
+      if (userPaused || prefersReducedMotion()) return;
+      const activeBtn = simBtns[sceneIdx];
+      if (!activeBtn) return;
+      window.requestAnimationFrame(() => {
+        if (!userPaused && simBtns[sceneIdx] === activeBtn) {
+          activeBtn.classList.add("is-ticking");
+        }
+      });
+    }
+
     function setScene(name) {
       const i = scenes.indexOf(name);
       if (i >= 0) sceneIdx = i;
@@ -290,6 +319,7 @@
       if (simZoomBtn) {
         simZoomBtn.hidden = currentName === "splash";
       }
+      restartActiveTick();
     }
 
     function updatePauseLabel() {
@@ -309,7 +339,14 @@
       stopCycle();
       const paused = userPaused || hoverPaused || focusPaused || !inView || document.hidden || prefersReducedMotion();
       simStage.setAttribute("data-paused", String(paused));
+      if (simWrapper) simWrapper.setAttribute("data-paused", String(paused));
+      if (userPaused || prefersReducedMotion()) {
+        simBtns.forEach((b) => b.classList.remove("is-ticking"));
+      }
       if (paused) return;
+      if (simBtns[sceneIdx] && !simBtns[sceneIdx].classList.contains("is-ticking")) {
+        restartActiveTick();
+      }
       simTimer = window.setInterval(() => {
         setScene(scenes[(sceneIdx + 1) % scenes.length]);
       }, 4500);

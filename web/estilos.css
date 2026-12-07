@@ -119,9 +119,16 @@ kbd {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(26, 27, 38, 0.92);
+  background-color: rgba(26, 27, 38, 0.88);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.topbar.is-scrolled {
+  background-color: rgba(26, 27, 38, 0.96);
+  border-bottom-color: rgba(132, 185, 142, 0.22);
+  box-shadow: 0 12px 32px rgba(26, 27, 38, 0.56);
 }
 
 .topbar-inner {
@@ -233,9 +240,28 @@ kbd {
 }
 
 .btn-primary {
+  overflow: hidden;
   background-color: var(--primary);
   color: var(--bg);
   box-shadow: 0 8px 24px rgba(132, 185, 142, 0.22);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(238, 242, 255, 0.36) 50%, transparent 78%);
+  transform: translate3d(-135%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  animation: btn-shine 0.72s var(--ease-out);
+}
+
+@keyframes btn-shine {
+  from { transform: translate3d(-135%, 0, 0) skewX(-20deg); }
+  to   { transform: translate3d(135%, 0, 0) skewX(-20deg); }
 }
 
 .btn-primary:hover {
@@ -322,10 +348,26 @@ kbd {
 }
 
 .pill-dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background-color: var(--primary);
+}
+
+.pill-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--primary);
+  opacity: 0;
+  animation: dot-ping 2.6s var(--ease-out) infinite;
+}
+
+@keyframes dot-ping {
+  0%   { opacity: 0.7; transform: scale(0.75); }
+  75%, 100% { opacity: 0; transform: scale(2.1); }
 }
 
 /* Ranita viva (ojos siguen cursor + parpadeo + salto + guiño) */
@@ -495,20 +537,43 @@ kbd {
   100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(var(--sc)) rotate(var(--rot)); }
 }
 
-/* Aparición suave al hacer scroll */
+/* Aparición suave con blur-in al hacer scroll y en el Hero */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-copy > .pill { animation: hero-rise 0.72s var(--ease-out) 0ms both; }
+.hero-copy > h1 { animation: hero-rise 0.78s var(--ease-out) 80ms both; }
+.hero-copy > .lead { animation: hero-rise 0.78s var(--ease-out) 150ms both; }
+.hero-copy > .hero-actions { animation: hero-rise 0.78s var(--ease-out) 220ms both; }
+.hero-copy > .metrics { animation: hero-rise 0.78s var(--ease-out) 300ms both; }
+.hero-media { animation: hero-rise 0.85s var(--ease-out) 160ms both; }
+
 .reveal {
   opacity: 1;
+  filter: none;
   transform: translate3d(0, 0, 0);
-  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  transition: opacity 0.65s var(--ease-out), filter 0.65s var(--ease-out), transform 0.65s var(--ease-out);
 }
 
 .js-anim .reveal {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  filter: blur(5px);
+  transform: translate3d(0, 20px, 0);
 }
 
 .js-anim .reveal.is-visible {
   opacity: 1;
+  filter: none;
   transform: translate3d(0, 0, 0);
 }
 
@@ -516,6 +581,7 @@ kbd {
 .hero {
   position: relative;
   padding: 64px 0 58px;
+  overflow: hidden;
 }
 
 .hero-glow {
@@ -525,6 +591,19 @@ kbd {
   background:
     radial-gradient(640px 360px at 22% 16%, rgba(132, 185, 142, 0.14), transparent 70%),
     radial-gradient(560px 340px at 82% 24%, rgba(122, 162, 247, 0.1), transparent 72%);
+}
+
+.hero-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(132, 185, 142, 0.045) 0 1px,
+    transparent 1px 44px
+  );
+  mask-image: radial-gradient(75% 75% at 50% 30%, var(--bg) 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(75% 75% at 50% 30%, var(--bg) 0%, transparent 80%);
 }
 
 .hero-grid {
@@ -573,12 +652,19 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.metrics > div:hover {
+  border-color: rgba(132, 185, 142, 0.45);
+  transform: translateY(-2px);
 }
 
 .metrics dt {
   color: var(--primary);
   font-weight: 800;
   font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .metrics dd {
@@ -709,6 +795,8 @@ kbd {
 
 .sim-scene-btn,
 .sim-pause-btn {
+  position: relative;
+  overflow: hidden;
   padding: 8px 14px;
   border-radius: 999px;
   background-color: var(--bg);
@@ -717,7 +805,7 @@ kbd {
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.16s var(--ease-out), color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+  transition: border-color 0.16s var(--ease-out), color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), transform 0.16s var(--ease-out);
 }
 
 .sim-scene-btn:hover,
@@ -730,6 +818,35 @@ kbd {
   background-color: var(--primary);
   border-color: var(--primary);
   color: var(--bg);
+}
+
+.sim-scene-btn::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: rgba(26, 27, 38, 0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sim-scene-btn.is-active.is-ticking::after {
+  opacity: 1;
+  animation: sim-tab-progress 4.5s linear forwards;
+}
+
+.sim-wrapper[data-paused="true"] .sim-scene-btn.is-active.is-ticking::after {
+  animation-play-state: paused;
+}
+
+@keyframes sim-tab-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
 .sim-pause-btn[aria-pressed="true"] {
@@ -1160,40 +1277,64 @@ kbd {
 }
 
 .card {
+  position: relative;
+  overflow: hidden;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px;
-  transition: border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out), box-shadow 0.22s var(--ease-out);
+  transition: border-color 0.2s var(--ease-out), transform 0.22s var(--ease-out), box-shadow 0.24s var(--ease-out);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(132, 185, 142, 0.13), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-out);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .js-anim .cards-grid .card {
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
+  filter: blur(4px);
+  transform: translate3d(0, 16px, 0);
   transition:
-    opacity 0.42s var(--ease-out),
-    transform 0.42s var(--ease-out),
-    border-color 0.18s var(--ease-out),
-    box-shadow 0.22s var(--ease-out);
+    opacity 0.55s var(--ease-out),
+    filter 0.55s var(--ease-out),
+    transform 0.55s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.24s var(--ease-out);
 }
 
 .js-anim .cards-grid.is-visible .card {
   opacity: 1;
+  filter: none;
   transform: translate3d(0, 0, 0);
 }
 
-.js-anim .cards-grid.is-visible .card:nth-child(2) { transition-delay: 45ms; }
-.js-anim .cards-grid.is-visible .card:nth-child(3) { transition-delay: 90ms; }
-.js-anim .cards-grid.is-visible .card:nth-child(4) { transition-delay: 135ms; }
-.js-anim .cards-grid.is-visible .card:nth-child(5) { transition-delay: 180ms; }
-.js-anim .cards-grid.is-visible .card:nth-child(6) { transition-delay: 225ms; }
+.js-anim .cards-grid.is-visible .card:nth-child(2) { transition-delay: 55ms; }
+.js-anim .cards-grid.is-visible .card:nth-child(3) { transition-delay: 110ms; }
+.js-anim .cards-grid.is-visible .card:nth-child(4) { transition-delay: 165ms; }
+.js-anim .cards-grid.is-visible .card:nth-child(5) { transition-delay: 220ms; }
+.js-anim .cards-grid.is-visible .card:nth-child(6) { transition-delay: 275ms; }
 
 .card:hover,
 .js-anim .cards-grid.is-visible .card:hover {
   transition-delay: 0ms;
   border-color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(132, 185, 142, 0.14);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(132, 185, 142, 0.14);
 }
 
 .card-badge {
@@ -1340,11 +1481,29 @@ kbd {
 }
 
 .install-steps-3 li {
+  position: relative;
   counter-increment: install-step;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.install-steps-3 li:hover {
+  border-color: rgba(132, 185, 142, 0.48);
+  transform: translateY(-2px);
+}
+
+.install-steps-3 li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 25px;
+  right: -15px;
+  width: 15px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(132, 185, 142, 0.5), rgba(132, 185, 142, 0.16));
+  pointer-events: none;
 }
 
 .install-steps-3 strong {
@@ -1540,6 +1699,13 @@ details[open] > *:not(summary) {
   background-color: var(--primary);
   border-color: var(--primary);
   color: var(--bg);
+  animation: copy-pop 280ms var(--ease-spring);
+}
+
+@keyframes copy-pop {
+  0%   { transform: scale(0.92); }
+  55%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
 }
 
 .mini-cmds {
@@ -1853,6 +2019,10 @@ details[open] > *:not(summary) {
   .install-steps-3 {
     grid-template-columns: 1fr;
   }
+
+  .install-steps-3 li:not(:last-child)::after {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1968,6 +2138,16 @@ details[open] > *:not(summary) {
   .frog-eye,
   .spark,
   .ripple,
+  .pill-dot::after,
+  .btn-primary:hover::after,
+  .hero-copy > .pill,
+  .hero-copy > h1,
+  .hero-copy > .lead,
+  .hero-copy > .hero-actions,
+  .hero-copy > .metrics,
+  .hero-media,
+  .sim-scene-btn.is-active.is-ticking::after,
+  .copy-btn.is-copied,
   .sim-splash-ring,
   .is-winking .frog-svg,
   details[open] > *:not(summary),
@@ -1979,8 +2159,13 @@ details[open] > *:not(summary) {
   .js-anim .reveal,
   .js-anim .cards-grid .card {
     opacity: 1;
+    filter: none;
     transform: none;
     transition: none;
+  }
+
+  .card::before {
+    display: none;
   }
 
   .btn,
