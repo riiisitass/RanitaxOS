@@ -74,11 +74,11 @@ setup() {
     grep -q 'Shell.desktopClockVisibleOn' "$Q/modules/bar/SystemArea.qml"
 }
 
-@test "xwayland y electron: Wayland nativo y force_zero_scaling en skel, launch y tema" {
+@test "xwayland y electron: Wayland nativo en skel, launch y tema, sin force_zero_scaling" {
     grep -q 'ELECTRON_OZONE_PLATFORM_HINT' "$D/etc/skel/.config/hypr/hyprland.lua"
     grep -q 'ELECTRON_OZONE_PLATFORM_HINT' "$D/usr/bin/ranitax-hypr-launch"
     grep -q 'ELECTRON_OZONE_PLATFORM_HINT' "$T"
-    grep -q 'xwayland = { force_zero_scaling = true }' "$T"
+    [ -z "$(grep -F force_zero_scaling "$T")" ]
 }
 
 @test "actualizaciones seguras: solo ranitaxCount > 0 abre dialogOpen y valida exit code real de checkupdates" {

@@ -14,9 +14,9 @@ setup() {
 
 stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
 
-@test "Hyprland: el mouse no salta al restaurar, XWayland nítido y animación suave al minimizar/restaurar" {
+@test "Hyprland: el mouse no salta al restaurar, XWayland escalado y animación suave al minimizar/restaurar" {
     grep -qF 'cursor = { no_warps = true },' "$H"
-    grep -qF 'xwayland = { force_zero_scaling = true },' "$H"
+    [ -z "$(grep -F force_zero_scaling "$H")" ]
     grep -qF 'hl.animation({ leaf = "specialWorkspace"' "$H"
     grep -qF 'hl.animation({ leaf = "windowsMove"' "$H"
     grep -qF 'hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })' "$H"

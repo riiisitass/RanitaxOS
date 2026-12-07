@@ -92,8 +92,6 @@ hl.config({
     dwindle = { preserve_split = true },
     -- Restaurar una ventana desde el dock no lleva el mouse al centro de la ventana.
     cursor = { no_warps = true },
-    -- Steam y demás apps X11 sin borrosidad con escala > 1 (se dibujan a resolución nativa).
-    xwayland = { force_zero_scaling = true },
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,

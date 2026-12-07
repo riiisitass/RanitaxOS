@@ -440,8 +440,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         f"        dim_inactive = {b(dim > 0)},",
         f"        dim_strength = {dim if dim > 0 else 0.1:.2f},",
         "    },",
-        "    xwayland = { force_zero_scaling = true },",
-    f"    animations = {{ enabled = {b(anims)} }},",
+        f"    animations = {{ enabled = {b(anims)} }},",
         "})",
         # Tamaño del puntero (Personalizar → Teclado y mouse): para las apps que se abran desde ahora
         f'hl.env("XCURSOR_SIZE", "{cursor_size(m)}")',
