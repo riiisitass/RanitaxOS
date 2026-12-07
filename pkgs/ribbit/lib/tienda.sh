@@ -86,6 +86,18 @@ _tienda_red_o_die() {
     ribbit_has_network || ribbit_paso_die "$_TIENDA_SIN_RED"
 }
 
+# Ajustes puntuales para Flatpaks sensibles a Wayland con gráfica híbrida/NVIDIA.
+_tienda_post_install_flatpak() {
+    local id=$1
+    case $id in
+        org.vinegarhq.Sober)
+            if [[ -e /dev/dri/ranitax-dgpu || -d /proc/driver/nvidia ]]; then
+                flatpak override --user --nosocket=wayland --socket=x11 org.vinegarhq.Sober 2>/dev/null || true
+            fi
+            ;;
+    esac
+}
+
 _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
     local accion=$1; shift
     (($# == 2 || $# == 3)) || _tienda_uso
@@ -109,6 +121,7 @@ _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
             ribbit_paso instalar "Instalando $id"
             ribbit_run flatpak install --system -y --noninteractive flathub "$id" ||
                 ribbit_paso_die "No se pudo instalar $id."
+            _tienda_post_install_flatpak "$id"
         else
             ribbit_paso instalar "Desinstalando $id"
             ribbit_run flatpak uninstall -y --noninteractive "$id" || ribbit_paso_die "No se pudo desinstalar $id."

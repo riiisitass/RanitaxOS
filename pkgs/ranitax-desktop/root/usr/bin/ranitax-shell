@@ -40,6 +40,12 @@ if [[ -z ${QSG_RENDER_LOOP:-} && ${mem:-0} -gt 0 && $mem -lt 4194304 ]]; then
 fi
 
 ranitax-tema apply >/dev/null 2>&1
+if [[ -e /dev/dri/ranitax-dgpu || -d /proc/driver/nvidia ]] && command -v flatpak >/dev/null 2>&1; then
+    _sober_ov=${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/overrides/org.vinegarhq.Sober
+    if [[ ! -e $_sober_ov ]] && flatpak info org.vinegarhq.Sober >/dev/null 2>&1; then
+        flatpak override --user --nosocket=wayland --socket=x11 org.vinegarhq.Sober 2>/dev/null || true
+    fi &
+fi
 rm -f "$marca"
 fallos=()
 while true; do

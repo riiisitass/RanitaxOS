@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-settings
 pkgver=2026.12.03
-pkgrel=9
+pkgrel=10
 pkgdesc='Configuración base de RanitaxOS: zram, scx, ntsync, ufw, snapper, GPU y región'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -24,6 +24,7 @@ backup=(
   etc/sudoers.d/10-ranitax-pwfeedback
   etc/ufw/applications.d/ranitax
   etc/systemd/logind.conf.d/10-ranitax-tapa.conf
+  etc/NetworkManager/conf.d/ranitax-wifi.conf
 )
 install=ranitax-settings.install
 

@@ -37,7 +37,7 @@ for _, m in ipairs(hl.get_monitors and hl.get_monitors() or {}) do escalar(m) en
 
 ---- Arranque de la sesión ----
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE XDG_DATA_DIRS && systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- Programas de /etc/xdg/autostart (applet de red, ribbit steam dgpu…)
     hl.exec_cmd("systemctl --user start xdg-desktop-autostart.target")
@@ -59,6 +59,7 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 -- En VirtualBox (lo detecta ranitax-hypr-launch) las apps dibujan por software: su 3D tumba kitty, Steam y la VM.
 if os.getenv("RANITAX_APPS_GL_SOFTWARE") == "1" then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
