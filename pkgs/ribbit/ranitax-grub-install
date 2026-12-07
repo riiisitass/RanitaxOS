@@ -40,7 +40,29 @@ fi
 ((${#mods_ok[@]})) || mods_ok=("${MODULOS[@]}")
 
 base=(grub-install --disable-shim-lock --modules="${mods_ok[*]}")
+
+# Respaldo en la ruta removible (EFI/BOOT/BOOTX64.EFI), nunca encima de uno ajeno (el de Windows). La marca
+# ranitax-respaldo dice que es nuestro: se actualiza al reinstalar y post-install y ribbit secureboot lo firman.
+respaldo() {  # siempre|si-es-nuestro
+    local modo=$1 hits=() ours=0
+    shift
+    if [[ -d $efi_dir ]]; then
+        shopt -s nullglob
+        hits=("$efi_dir"/[Ee][Ff][Ii]/[Bb][Oo][Oo][Tt]/[Bb][Oo][Oo][Tt][Xx]64.[Ee][Ff][Ii])
+        shopt -u nullglob
+    fi
+    if ((${#hits[@]})); then
+        [[ -f ${hits[0]%/*}/ranitax-respaldo ]] || return 0
+        ours=1
+    fi
+    [[ $modo == siempre ]] || ((ours)) || return 0
+    if "${base[@]}" --no-nvram --removable "$@"; then
+        mkdir -p "$efi_dir/EFI/BOOT" && touch "$efi_dir/EFI/BOOT/ranitax-respaldo" || true
+    fi
+}
+
 if "${base[@]}" "$@"; then
+    respaldo si-es-nuestro "$@"
     exit 0
 else
     rc=$?
@@ -52,15 +74,4 @@ fi
 
 echo "ranitax-grub-install: fallo al escribir en NVRAM UEFI; reintentando con --no-nvram." >&2
 "${base[@]}" --no-nvram "$@" || exit $?
-
-# En disco sin BOOTX64.EFI previo (sin Windows), añade ruta removible como respaldo si el firmware ignora NVRAM.
-has_fallback_efi=0
-if [[ -d $efi_dir ]]; then
-    shopt -s nullglob
-    hits=("$efi_dir"/[Ee][Ff][Ii]/[Bb][Oo][Oo][Tt]/[Bb][Oo][Oo][Tt][Xx]64.[Ee][Ff][Ii])
-    shopt -u nullglob
-    ((${#hits[@]} > 0)) && has_fallback_efi=1
-fi
-if ((!has_fallback_efi)); then
-    "${base[@]}" --no-nvram --removable "$@" || true
-fi
+respaldo siempre "$@"

@@ -425,7 +425,7 @@ Scope {
                 Column {
                     id: promptCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
-                    spacing: 14
+                    spacing: 12
 
                     Row {
                         spacing: 12
@@ -437,6 +437,9 @@ Scope {
                         }
                         Txt {
                             anchors.verticalCenter: parent.verticalCenter
+                            width: promptCol.width - 50
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
                             text: "Reloj superior en el escritorio"
                             font.pixelSize: Theme.textLarge; font.weight: Font.Bold; color: Theme.fg
                         }
@@ -445,6 +448,8 @@ Scope {
                     Txt {
                         width: parent.width
                         wrapMode: Text.WordWrap
+                        maximumLineCount: 4
+                        elide: Text.ElideRight
                         color: Theme.fgMuted
                         font.pixelSize: Theme.textNormal
                         text: "¿Deseas ocultar el reloj de la barra superior mientras el widget esté visible en el escritorio? El panel de rendimiento, clima y widgets seguirá accesible desde la barra superior."
@@ -452,7 +457,7 @@ Scope {
 
                     Row {
                         anchors.right: parent.right
-                        spacing: 10
+                        spacing: 8
                         Rectangle {
                             width: keepTxt.implicitWidth + 28; height: 38; radius: 19
                             color: Atomic.on ? Qt.rgba(1, 1, 1, keepMa.containsMouse ? 0.16 : 0.08)

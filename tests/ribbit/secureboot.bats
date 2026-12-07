@@ -103,6 +103,7 @@ registrar() {
     called "sbctl sign -s /boot/efi/EFI/RanitaxOS/grubx64.efi"
     called "sbctl sign -s /boot/vmlinuz-linux-cachyos"
     called "sbctl sign-all"
+    ! called "sbctl sign -s /boot/efi/EFI/BOOT/BOOTX64.EFI" || false
 }
 
 @test "activar quita el atributo inmutable de las llaves que ya existen antes de enrolar" {

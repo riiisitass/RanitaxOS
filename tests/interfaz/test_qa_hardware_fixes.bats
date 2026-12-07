@@ -134,7 +134,7 @@ EOF
     run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
     [ "$status" -eq 0 ]
     grep -q -- '--disable-shim-lock --modules=' "$log"
-    ! grep -q -- '--no-nvram' "$log"
+    ! grep -q -- '--no-nvram' "$log" || false
 
     # Caso 2: falla NVRAM con BOOTX64.EFI de Windows presente -> --no-nvram sin --removable
     : > "$log"
@@ -142,7 +142,8 @@ EOF
     FAIL_NVRAM=1 run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
     [ "$status" -eq 0 ]
     grep -q -- '--no-nvram' "$log"
-    ! grep -q -- '--removable' "$log"
+    ! grep -q -- '--removable' "$log" || false
+    [ ! -e "$efi/EFI/BOOT/ranitax-respaldo" ]
 
     # Caso 3: falla NVRAM en disco limpio -> --no-nvram y además --removable
     : > "$log"
@@ -150,6 +151,23 @@ EOF
     FAIL_NVRAM=1 run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
     [ "$status" -eq 0 ]
     grep -q -- '--no-nvram --removable' "$log"
+    [ -f "$efi/EFI/BOOT/ranitax-respaldo" ]
+
+    # Caso 4: reinstalación con NVRAM sana y respaldo propio -> también se actualiza el respaldo
+    : > "$log"
+    touch "$efi/EFI/BOOT/BOOTX64.EFI"
+    run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
+    [ "$status" -eq 0 ]
+    grep -q -- '--no-nvram --removable' "$log"
+
+    ! grep -qE 'siempre|si-es-nuestro' "$log" || false
+
+    # Caso 5: NVRAM sana sin respaldo -> no se crea ninguno
+    : > "$log"
+    rm -rf "$efi/EFI/BOOT"
+    run "$R/ranitax-grub-install" --target=x86_64-efi --efi-directory="$efi" --bootloader-id=RanitaxOS
+    [ "$status" -eq 0 ]
+    ! grep -q -- '--removable' "$log" || false
 }
 
 @test "reloj escritorio: pregunta al agregar widget y mantiene acceso al panel desde la barra" {

@@ -107,8 +107,10 @@ msg "9. Firmando GRUB y los kernels con llaves propias (Secure Boot)"
 if [[ -d $T/sys/firmware/efi ]]; then
     firmar() {
         sbctl create-keys || return 1
-        local f
-        for f in "$T/boot/efi/EFI/RanitaxOS/grubx64.efi" "$T"/boot/vmlinuz-*; do
+        local f efi=("$T/boot/efi/EFI/RanitaxOS/grubx64.efi")
+        # respaldo de ranitax-grub-install en la ruta removible (solo si es nuestro, nunca el de Windows)
+        [[ -f $T/boot/efi/EFI/BOOT/ranitax-respaldo ]] && efi+=("$T/boot/efi/EFI/BOOT/BOOTX64.EFI")
+        for f in "${efi[@]}" "$T"/boot/vmlinuz-*; do
             [[ -f $f ]] || continue
             sbctl sign -s "$f" || return 1
         done

@@ -77,6 +77,18 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     called "sbctl sign -s $TARGET/boot/vmlinuz-linux-cachyos"
     called "sbctl sign -s $TARGET/boot/vmlinuz-linux-cachyos-lts"
     ! called "sbctl enroll-keys" || false
+    ! called "sbctl sign -s $TARGET/boot/efi/EFI/BOOT/BOOTX64.EFI" || false
+}
+
+@test "en UEFI firma también el respaldo EFI/BOOT/BOOTX64.EFI solo si es de ranitax-grub-install" {
+    mkdir -p "$TARGET/sys/firmware/efi" "$TARGET/boot/efi/EFI/RanitaxOS" "$TARGET/boot/efi/EFI/BOOT"
+    : > "$TARGET/boot/efi/EFI/RanitaxOS/grubx64.efi"
+    : > "$TARGET/boot/efi/EFI/BOOT/BOOTX64.EFI"
+    : > "$TARGET/boot/efi/EFI/BOOT/ranitax-respaldo"
+    run bash "$POST"
+    echo "$output"; cat "$CALLS"
+    [ "$status" -eq 0 ]
+    called "sbctl sign -s $TARGET/boot/efi/EFI/BOOT/BOOTX64.EFI"
 }
 
 @test "si sbctl falla la instalación sigue; en BIOS no se firma nada" {
