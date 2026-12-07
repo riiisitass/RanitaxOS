@@ -135,6 +135,10 @@ if ((TESTING)); then
     for d in pkgs/testing/*/; do build_dir "${d%/}" "$TREPO" ranitax-testing; done
 fi
 
+# Un plugin de Hyprland desfasado no carga (ventanas sin botones): no se deja publicar así.
+msg "Comprobando ranitax-hyprbars contra el Hyprland de Arch"
+bash scripts/check-hyprbars.sh "$REPO" || die "ranitax-hyprbars desfasado: no se copia a out/ (ver arriba)."
+
 msg "Copiando el repositorio a out/"
 rm -rf out/repo && cp -rL "$REPO" out/repo
 if ((TESTING)); then
