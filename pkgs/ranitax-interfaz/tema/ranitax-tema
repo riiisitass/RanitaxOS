@@ -846,7 +846,7 @@ def write_login(s):
 
 
 KNOWN_TOP_KEYS = {"ai", "appearance", "clock", "controlCenter", "display", "dock", "keyboard",
-                  "layout", "lock", "mouse", "notifications", "sounds", "touchpad", "ui", "windows"}
+                  "layout", "lock", "mouse", "notifications", "osd", "sounds", "touchpad", "ui", "windows"}
 
 
 def check(s):

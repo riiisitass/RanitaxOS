@@ -129,15 +129,16 @@ RowLayout {
                 Behavior on scale { NumberAnimation { duration: Theme.animFast } }
             }
 
-            // Indicador de app abierta o en foco
+            // Indicador de app abierta o en foco: raya (por defecto), punto o ninguno (Personalizar → Barra)
             Rectangle {
+                readonly property string ind: Settings.dock.indicator ?? "bar"
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 2
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: btn.running
-                width: btn.focused ? 18 : btn.g.wins.length > 1 ? 10 : 6
-                height: 3
-                radius: 1.5
+                visible: btn.running && ind !== "none"
+                width: ind === "dot" ? (btn.focused ? 8 : 6) : (btn.focused ? 18 : btn.g.wins.length > 1 ? 10 : 6)
+                height: ind === "dot" ? width : 3
+                radius: ind === "dot" ? width / 2 : 1.5
                 color: btn.focused ? Theme.primary : Theme.fgMuted
                 Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }

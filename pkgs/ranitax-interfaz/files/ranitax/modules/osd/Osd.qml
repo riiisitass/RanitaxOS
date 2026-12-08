@@ -24,13 +24,15 @@ PanelWindow {
         : value < 0.34 ? "brightness_5" : value < 0.67 ? "brightness_6" : "brightness_7"
 
     readonly property bool islandOn: !Serp.on && Settings.layout.topBar.island && Shell.showChromeOn(Wm.screen)
+    // dónde aparece la píldora (Personalizar → OSD): abajo (por defecto), al centro o arriba
+    readonly property string pos: Settings.osd.position ?? "bottom"
     visible: !islandOn && (shown || progress > 0.001)
     screen: Wm.screen
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "ranitax-osd"
     exclusionMode: ExclusionMode.Ignore
-    anchors { bottom: true }
-    margins { bottom: 84 }
+    anchors { top: win.pos !== "bottom"; bottom: win.pos !== "top" }
+    margins { top: 84; bottom: 84 }
     implicitWidth: 360
     implicitHeight: 110
     color: "transparent"
@@ -38,6 +40,11 @@ PanelWindow {
 
     function show(k: string): void {
         if (!armed)
+            return;
+        // respeta qué eventos muestran OSD (Personalizar → OSD)
+        if (k === "volume" && !(Settings.osd.volume ?? true))
+            return;
+        if (k === "brightness" && !(Settings.osd.brightness ?? true))
             return;
         kind = k;
         shown = true;
@@ -70,14 +77,17 @@ PanelWindow {
     Card {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        anchors.top: win.pos === "top" ? parent.top : undefined
+        anchors.bottom: win.pos === "bottom" ? parent.bottom : undefined
+        anchors.verticalCenter: win.pos === "center" ? parent.verticalCenter : undefined
         width: 330
         height: 64
         radius: height / 2
         color: Theme.alpha(Theme.surface, 0.92)
         opacity: Math.min(1, win.progress * 1.5)
         scale: 0.8 + 0.2 * win.progress
-        transform: Translate { y: (1 - win.progress) * 36 }
+        // entra deslizándose hacia el centro desde el borde donde está anclada
+        transform: Translate { y: (1 - win.progress) * (win.pos === "top" ? -36 : 36) }
 
         RowLayout {
             anchors.fill: parent

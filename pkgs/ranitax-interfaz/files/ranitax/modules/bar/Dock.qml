@@ -270,6 +270,8 @@ Variants {
             id: bubble
             readonly property var g: dock.hoverGroup
             readonly property bool many: g !== null && g.wins.length > 1
+            // lista de ventanas al pasar el mouse (Personalizar → Barra). Si se apaga, solo se ve el nombre.
+            readonly property bool showList: many && (Settings.dock.previews ?? true)
             visible: g !== null && dock.menuGroup === null && dock.hoverItem !== null
             x: dock.hoverItem ? Math.max(8, Math.min(dock.width - width - 8,
                    dock.hoverItem.mapToItem(dock.contentItem, dock.hoverItem.width / 2, 0).x - width / 2)) : 0
@@ -286,7 +288,7 @@ Variants {
                 anchors.centerIn: parent
                 spacing: 2
                 RowLayout {
-                    visible: !bubble.many
+                    visible: !bubble.showList
                     spacing: 8
                     Txt {
                         text: bubble.g ? (bubble.g.wins.length === 1 && bubble.g.wins[0].title ? bubble.g.wins[0].title : bubble.g.name) : ""
@@ -307,7 +309,7 @@ Variants {
                 }
                 // varias ventanas: lista para elegir una, como en Windows
                 Repeater {
-                    model: bubble.many ? bubble.g.wins : []
+                    model: bubble.showList ? bubble.g.wins : []
                     Rectangle {
                         id: winRow
                         required property var modelData

@@ -54,6 +54,8 @@ Scope {
                 { id: "widgets", t: "Widgets", i: "widgets", h: "Ajusta cada widget del escritorio: tamaño, opacidad, estilo de tarjeta, acento y formato.", c: widgetsPage },
                 { id: "windows", t: "Ventanas", i: "web_asset", h: "Esquinas, botones y animaciones de las ventanas.", c: windowsPage, preview: true },
                 { id: "lock", t: "Pantalla de bloqueo", i: "lock", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
+                { id: "notifications", t: "Notificaciones", i: "notifications", h: "Dónde aparecen, cuánto duran, si se agrupan y qué muestran.", c: notificationsPage },
+                { id: "osd", t: "Indicador en pantalla", i: "tune", h: "La píldora de volumen y brillo: dónde aparece y para qué eventos.", c: osdPage },
                 { id: "modes", t: "Modos", i: "self_improvement", h: "Relajación, Concentración, Noche o los tuyos: cambian varias cosas a la vez.", c: modesPage },
                 { id: "sounds", t: "Sonidos", i: "music_note", h: "Los sonidos del sistema y su volumen.", c: soundsPage },
                 { id: "display", t: "Pantalla", i: "brightness_6", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
@@ -64,7 +66,7 @@ Scope {
             // Menú lateral: tres grupos con nombres cortos (n) en vez de once entradas sueltas
             readonly property var navGroups: [
                 { t: "Apariencia", ids: ["profile", "styles", "colors", "windows", "lock"] },
-                { t: "Escritorio", ids: ["bar", "launcher", "desktop", "modes", "sounds"] },
+                { t: "Escritorio", ids: ["bar", "launcher", "desktop", "notifications", "osd", "modes", "sounds"] },
                 { t: "Sistema", ids: ["display", "input", "migrate", "health"] },
             ]
             readonly property var navShort: ({ colors: "Fondo y colores", bar: "Barra de tareas", lock: "Bloqueo", input: "Teclado y mouse", health: "Salud", migrate: "Desde Windows" })
@@ -118,7 +120,12 @@ Scope {
                 ["modo modos relajación concentración noche", "modes", "Modos rápidos"],
                 ["windows migrar pasar archivos favoritos ntfs", "migrate", "Pasar desde Windows"],
                 ["widgets widget reloj clima notas bateria agregar quitar", "desktop", "Widgets del escritorio"],
-                ["widgets widget tamaño opacidad acento formato unidad celsius fahrenheit ajustar", "widgets", "Ajustes de cada widget"]
+                ["widgets widget tamaño opacidad acento formato unidad celsius fahrenheit ajustar", "widgets", "Ajustes de cada widget"],
+                ["notificaciones avisos emergentes posición duración agrupar privacidad contenido no molestar dnd", "notifications", "Notificaciones"],
+                ["osd indicador volumen brillo píldora pantalla posición", "osd", "Indicador en pantalla (OSD)"],
+                ["densidad barra compacta espaciosa relleno aire", "bar", "Densidad de la barra"],
+                ["indicador ventana abierta punto raya dock foco", "bar", "Indicador de ventana del dock"],
+                ["vista previa ventanas dock pasar mouse lista", "bar", "Lista de ventanas del dock"]
             ]
             readonly property var results: {
                 const q = search.text.trim().toLowerCase();
@@ -147,6 +154,8 @@ Scope {
             Component { id: widgetsPage; WidgetsPage {} }
             Component { id: windowsPage; WindowsPage {} }
             Component { id: lockPage; LockPage {} }
+            Component { id: notificationsPage; NotificationsPage {} }
+            Component { id: osdPage; OsdPage {} }
             Component { id: soundsPage; SoundsPage {} }
             Component { id: displayPage; DisplayPage {} }
             Component { id: inputPage; InputPage {} }

@@ -105,6 +105,28 @@ ColumnLayout {
                     onPicked: v => Settings.set("dock", "size", v)
                 }
             }
+            OptionRow {
+                title: "Densidad"; icon: "density_medium"
+                help: "Cuánto aire tiene la barra de arriba alrededor de sus elementos."
+                Segmented {
+                    options: [{ v: "compact", t: "Compacta" }, { v: "normal", t: "Normal" }, { v: "spacious", t: "Espaciosa" }]
+                    value: Settings.appearance.barDensity ?? "normal"
+                    onPicked: v => Settings.set("appearance", "barDensity", v)
+                }
+            }
+            OptionRow {
+                title: "Indicador de ventana abierta"; icon: "radio_button_checked"
+                Segmented {
+                    options: [{ v: "bar", t: "Raya" }, { v: "dot", t: "Punto" }, { v: "none", t: "Ninguno" }]
+                    value: Settings.dock.indicator ?? "bar"
+                    onPicked: v => Settings.set("dock", "indicator", v)
+                }
+            }
+            OptionRow {
+                title: "Lista de ventanas al pasar el mouse"; icon: "preview"
+                help: "Con una app de varias ventanas, muestra cuáles están abiertas (como en Windows)."
+                Toggle { checked: Settings.dock.previews ?? true; onToggled: c => Settings.set("dock", "previews", c) }
+            }
         }
         Group {
             Layout.alignment: Qt.AlignTop

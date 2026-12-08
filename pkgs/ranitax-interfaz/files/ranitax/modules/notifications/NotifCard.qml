@@ -12,6 +12,9 @@ Rectangle {
 
     required property Notification notif
     property bool popup: false
+    // mostrar el cuerpo/imagen (vista previa de contenido). En el historial siempre va; en el emergente lo
+    // controla Personalizar → Notificaciones.
+    property bool preview: true
     // Muchas apps (y notify-send -i) mandan el ícono como "imagen": entonces
     // se usa como ícono y no como imagen grande.
     readonly property string iconSource: notif.appIcon ? (Quickshell.iconPath(notif.appIcon, true) || Apps.iconPathFor(notif.appIcon) || notif.image) : notif.image
@@ -96,7 +99,7 @@ Rectangle {
 
             Txt {
                 Layout.fillWidth: true
-                visible: text !== ""
+                visible: text !== "" && root.preview
                 text: root.notif.body
                 textFormat: Text.StyledText
                 wrapMode: Text.Wrap
@@ -109,7 +112,7 @@ Rectangle {
             Image {
                 Layout.fillWidth: true
                 Layout.preferredHeight: visible ? 140 : 0
-                visible: root.bigImage && status === Image.Ready
+                visible: root.bigImage && status === Image.Ready && root.preview
                 source: root.notif.image
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true

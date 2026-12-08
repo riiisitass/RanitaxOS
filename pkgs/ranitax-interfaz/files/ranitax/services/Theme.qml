@@ -119,6 +119,8 @@ Singleton {
         : [0.33, 1.0, 0.68, 1.0, 1.0, 1.0]
     // claridad del cristal (Atomic) de las píldoras de la barra
     readonly property real glassClarity: Math.max(0.5, Math.min(1, Settings.appearance?.glassClarity ?? 0.84))
+    // densidad de la barra de tareas (Personalizar → Barra): relleno vertical extra alrededor del contenido
+    readonly property int barDensityPad: ({ compact: -6, normal: 0, spacious: 8 })[Settings.appearance?.barDensity ?? "normal"] ?? 0
 
     function alpha(base: color, a: real): color {
         return Qt.rgba(base.r, base.g, base.b, a);

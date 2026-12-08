@@ -15,6 +15,7 @@ Singleton {
     property alias windows: adapter.windows
     property alias keyboard: adapter.keyboard
     property alias notifications: adapter.notifications
+    property alias osd: adapter.osd
     property alias dock: adapter.dock
     property alias layout: adapter.layout
     property alias clock: adapter.clock
@@ -495,6 +496,7 @@ Singleton {
                 property real glassClarity: 0.84         // cristal Atomic de la barra: 0.6 (oscuro) … 1 (claro)
                 property bool blur: true
                 property real textScale: 1.0
+                property string barDensity: "normal"     // compact | normal | spacious (relleno de la barra de tareas)
                 // Efecto vidrio (Personalizar): qué partes son translúcidas con desenfoque
                 property JsonObject glass: JsonObject {
                     property bool bar: true
@@ -565,6 +567,16 @@ Singleton {
             }
             property JsonObject notifications: JsonObject {
                 property bool dnd: false
+                property string position: "top-right"   // top-right | top-left | top-center | bottom-right | bottom-left
+                property real durationFactor: 1.0        // multiplica el tiempo en pantalla (0.5 = la mitad, 2 = el doble)
+                property bool group: true                // agrupar varias de la misma app en una sola tarjeta apilada
+                property bool showPreview: true          // mostrar el contenido (cuerpo) en el emergente
+            }
+            // Indicador en pantalla de volumen y brillo (modules/osd)
+            property JsonObject osd: JsonObject {
+                property string position: "bottom"       // bottom | center | top
+                property bool volume: true               // mostrar OSD al cambiar el volumen
+                property bool brightness: true           // mostrar OSD al cambiar el brillo
             }
             // Centro de control: botones rápidos de la cuadrícula, en orden (se quitan y añaden con «Editar»).
             // dark · dnd · night · game · tiling · dynamic · screenshot · clipboard · wallpapers
@@ -592,6 +604,8 @@ Singleton {
                 property bool showDesktop: false         // botón «Mostrar escritorio»
                 property bool showSysmon: false          // uso del procesador y la memoria
                 property bool showWeather: false         // clima
+                property string indicator: "bar"         // bar | dot | none (indicador de ventana abierta bajo el ícono)
+                property bool previews: true             // al pasar el mouse por una app con varias ventanas, lista sus ventanas
                 // orden de los elementos; los que van después de «apps» se alinean a la derecha
                 property var order: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"]
             }

@@ -23,7 +23,7 @@ Variants {
         visible: allowed && Settings.layout.style !== "single" && Settings.dock.position !== "top"
         WlrLayershell.namespace: "ranitax-bar"
         anchors { top: true; left: true; right: true }
-        implicitHeight: floating ? 54 : 46
+        implicitHeight: (floating ? 54 : 46) + Theme.barDensityPad
         // cristal de las píldoras de la barra: más claro que el de los paneles, para que se vea el fondo detrás
         readonly property real barGlassDim: Theme.glassClarity
         // solo se reserva hasta el borde de abajo de las píldoras (el resto de la franja es aire transparente)

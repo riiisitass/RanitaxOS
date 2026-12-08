@@ -53,7 +53,19 @@ Singleton {
             }
             n.tracked = true;
             if ((!root.dnd && !Shell.gameMode) || n.urgency === NotificationUrgency.Critical) {
-                root.popups = [n, ...root.popups].slice(0, 5);
+                let stack = [n, ...root.popups];
+                // Agrupar por app (Personalizar → Notificaciones): solo la más reciente de cada app queda como
+                // emergente; las anteriores salen del apilado pero siguen en el historial del centro de control.
+                if (Settings.notifications.group ?? true) {
+                    const seen = {};
+                    stack = stack.filter(p => {
+                        const key = p.appName || "";
+                        if (seen[key]) return false;
+                        seen[key] = true;
+                        return true;
+                    });
+                }
+                root.popups = stack.slice(0, 5);
                 Sounds.play("notification");
             }
             n.closed.connect(() => root.dismissPopup(n));
