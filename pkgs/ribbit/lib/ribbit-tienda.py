@@ -243,13 +243,33 @@ def cmd_detalle(a):
     return 1
 
 
+def cmd_colecciones(a):
+    """Colecciones curadas para la portada de la Store (líneas «coleccion<TAB>clave<TAB>título<TAB>id,id,…»).
+    «destacados» se calcula de la columna destacada; el resto son filas «coleccion» de la lista curada."""
+    curada = leer_curada(a.curada)
+    destacados = [c["id"] for c in curada if c["destacada"] == "1" and c["origen"] in ("repo", "flatpak")]
+    if destacados:
+        print("coleccion\tdestacados\tDestacados\t" + ",".join(destacados))
+    for c in curada:
+        if c["origen"] != "coleccion":
+            continue
+        clave, titulo, ids = c["id"], c["destacada"], c["categoria"]
+        if clave and titulo and ids:
+            print(f"coleccion\t{clave}\t{limpio(titulo)}\t{ids}")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("orden", choices=("catalogo", "detalle"))
+    p.add_argument("orden", choices=("catalogo", "detalle", "colecciones"))
     for op in ("--root", "--curada", "--cache", "--appstream", "--flatpaks", "--paquetes", "--propietarios", "--id"):
         p.add_argument(op, default="")
     a = p.parse_args()
-    return cmd_catalogo(a) or 0 if a.orden == "catalogo" else cmd_detalle(a)
+    if a.orden == "catalogo":
+        return cmd_catalogo(a) or 0
+    if a.orden == "colecciones":
+        return cmd_colecciones(a)
+    return cmd_detalle(a)
 
 
 if __name__ == "__main__":

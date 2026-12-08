@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # ribbit tienda: datos y acciones de Ranitax Store (TSV para la interfaz).
 #   catalogo --tsv                              «app<TAB>origen<TAB>id<TAB>nombre<TAB>resumen<TAB>categoria<TAB>instalada<TAB>destacada<TAB>icono»
+#   colecciones --tsv                           «coleccion<TAB>clave<TAB>título<TAB>id,id,…» (portada: destacados + colecciones curadas)
 #   detalle <origen> <id> --tsv                 «campo<TAB>clave<TAB>valor»
 #   instalar|desinstalar <origen> <id> [--progreso]
 #   actualizar                                  Refresca el AppStream de Flathub y rehace la caché.
@@ -10,7 +11,7 @@ _TIENDA_APPSTREAM=var/lib/flatpak/appstream/flathub/x86_64/active/appstream.xml
 # Paquetes que la tienda nunca desinstala.
 _TIENDA_PROTEGIDOS='^(base|base-devel|linux-firmware|linux-cachyos.*|ribbit|ranitax-.*|pacman|systemd|grub|sbctl|hyprland|quickshell|calamares|sddm)$'
 
-_tienda_uso() { ribbit_say err "Uso: ribbit tienda catalogo --tsv | detalle <origen> <id> --tsv | instalar|desinstalar <origen> <id> [--progreso] | actualizar"; exit 2; }
+_tienda_uso() { ribbit_say err "Uso: ribbit tienda catalogo --tsv | colecciones --tsv | detalle <origen> <id> --tsv | instalar|desinstalar <origen> <id> [--progreso] | actualizar"; exit 2; }
 
 _tienda_cache() { echo "${XDG_CACHE_HOME:-$HOME/.cache}/ranitax/tienda.tsv"; }
 
@@ -46,6 +47,12 @@ _tienda_catalogo() {
     _tienda_py catalogo --root "$RIBBIT_ROOT" --curada "$RIBBIT_LIB/tienda-curada.tsv" --cache "$(_tienda_cache)" \
         --appstream "$(_tienda_appstream)" --flatpaks "$tmp/flatpaks" --paquetes "$tmp/paquetes" \
         --propietarios "$tmp/propietarios"
+}
+
+# Colecciones curadas de la portada: «coleccion<TAB>clave<TAB>título<TAB>id,id,…» (no necesita red ni caché).
+_tienda_colecciones() {
+    [[ ${1:-} == --tsv && $# -eq 1 ]] || _tienda_uso
+    _tienda_py colecciones --curada "$RIBBIT_LIB/tienda-curada.tsv"
 }
 
 # Campo de «pacman -Si/-Qi» (en inglés con LC_ALL=C).
@@ -161,6 +168,7 @@ cmd_tienda() {
     (($#)) && shift
     case $orden in
         catalogo) _tienda_catalogo "$@" ;;
+        colecciones) _tienda_colecciones "$@" ;;
         detalle) _tienda_detalle "$@" ;;
         instalar | desinstalar) _tienda_accion "$orden" "$@" ;;
         actualizar) _tienda_actualizar "$@" ;;

@@ -25,6 +25,25 @@ fila() { grep -P "^app\t[a-z]+\t$1\t" <<<"$output"; }
     ! grep -q org.freedesktop.Platform <<<"$output" || false
 }
 
+@test "colecciones: destacados (de la columna destacada) y las curadas del TSV" {
+    run "$RIBBIT" tienda colecciones --tsv
+    echo "$output"
+    [ "$status" -eq 0 ]
+    # cada línea es «coleccion» con 4 campos y una lista de ids no vacía
+    local l
+    while IFS= read -r l; do
+        [[ $l == coleccion$'\t'* ]] || { echo "mala línea: $l"; return 1; }
+        [ "$(awk -F'\t' '{print NF}' <<<"$l")" -eq 4 ]
+        [ -n "$(awk -F'\t' '{print $4}' <<<"$l")" ]
+    done <<<"$output"
+    # destacados sale de la columna destacada (steam=1) y las colecciones curadas existen
+    grep -qP '^coleccion\tdestacados\tDestacados\t' <<<"$output"
+    grep -qP '^coleccion\tdestacados\t[^\t]*\t.*steam' <<<"$output"
+    grep -qxF $'coleccion\tesenciales\tEsenciales RanitaxOS\tlibreoffice-fresh,code,vlc,gimp,qbittorrent' <<<"$output"
+    grep -qP '^coleccion\tgaming\tGaming\tsteam,' <<<"$output"
+    grep -qP '^coleccion\tcreatividad\tCreatividad\tgimp,' <<<"$output"
+}
+
 @test "catalogo: cada línea tiene 9 campos y las conocidas son app o aviso" {
     run "$RIBBIT" tienda catalogo --tsv
     [ "$status" -eq 0 ]

@@ -21,6 +21,7 @@ Scope {
             Component.onDestruction: {
                 if (opProc.running) opProc.running = false;
                 if (catalogProc.running) catalogProc.running = false;
+                if (colProc.running) colProc.running = false;
                 if (detailProc.running) detailProc.running = false;
                 if (refreshProc.running) refreshProc.running = false;
                 Qt.callLater(gc);
@@ -101,6 +102,16 @@ Scope {
                 return list.slice(0, 6);
             }
 
+            // colecciones curadas de la portada (ribbit tienda colecciones): [{clave, titulo, ids:[...]}]
+            property var collections: []
+            // colección elegida en Inicio ("" = ninguna); filtra la rejilla por sus ids, en su orden
+            property string collection: ""
+            readonly property var collectionIds: {
+                if (collection === "") return null;
+                const c = collections.find(x => x.clave === collection);
+                return c ? c.ids : [];
+            }
+
             readonly property var filteredApps: {
                 const q = activeQuery.trim().toLowerCase();
                 const words = q ? q.split(/\s+/) : [];
@@ -126,6 +137,12 @@ Scope {
                     out.push(a);
                 }
                 if (sec === "inicio" && words.length === 0) {
+                    // colección elegida: solo sus apps, en el orden de la colección
+                    if (collectionIds !== null) {
+                        const byId = {};
+                        for (const a of out) byId[a.id] = a;
+                        return collectionIds.map(id => byId[id]).filter(a => a !== undefined);
+                    }
                     // las del banner de Destacados no se repiten en la lista
                     const shown = featuredApps.slice(0, 3).map(a => a.origen + "/" + a.id);
                     for (let i = out.length - 1; i >= 0; i--)
@@ -153,6 +170,7 @@ Scope {
                 catalogBusy = true;
                 catalogErr = "";
                 catalogProc.running = true;
+                if (!colProc.running) colProc.running = true;
             }
 
             function refreshAppStream(): void {
@@ -371,6 +389,24 @@ Scope {
                     win.catalogBusy = false;
                     if (code !== 0 && win.catalog.length === 0 && !win.catalogErr)
                         win.catalogErr = "No se pudo cargar el catálogo de ribbit tienda.";
+                }
+            }
+
+            // colecciones curadas de la portada (líneas «coleccion<TAB>clave<TAB>título<TAB>id,id,…»)
+            Process {
+                id: colProc
+                command: ["ribbit", "tienda", "colecciones", "--tsv"]
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        const cols = [];
+                        const lines = text.split(/\r?\n/);
+                        for (let i = 0; i < lines.length; i++) {
+                            const p = lines[i].split("\t");
+                            if (p[0] === "coleccion" && p.length >= 4 && p[3])
+                                cols.push({ clave: p[1], titulo: p[2], ids: p[3].split(",").filter(x => x) });
+                        }
+                        win.collections = cols;
+                    }
                 }
             }
 
@@ -877,6 +913,27 @@ Scope {
                                             }
                                         }
                                     }
+                                }
+                            }
+                        }
+
+                        // Colecciones curadas (Inicio, sin búsqueda): filtran la rejilla por la colección elegida
+                        Flow {
+                            Layout.fillWidth: true
+                            visible: win.section === "inicio" && win.activeQuery.trim() === "" && win.collections.length > 0
+                            spacing: 8
+                            Repeater {
+                                model: [{ clave: "", titulo: "Todo" }].concat(win.collections)
+                                Rectangle {
+                                    id: colChip
+                                    required property var modelData
+                                    readonly property bool on: win.collection === modelData.clave
+                                    implicitWidth: colChipTxt.implicitWidth + 28; implicitHeight: 34; radius: 17
+                                    color: on ? Theme.primaryContainer : colChipArea.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
+                                    border.width: on ? 0 : 1; border.color: Theme.alpha(Theme.fg, 0.1)
+                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                    Txt { id: colChipTxt; anchors.centerIn: parent; text: colChip.modelData.titulo; font.pixelSize: Theme.textSmall + 1; font.weight: Font.DemiBold; color: colChip.on ? Theme.primaryContainerFg : Theme.fg }
+                                    MouseArea { id: colChipArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.collection = colChip.modelData.clave }
                                 }
                             }
                         }
