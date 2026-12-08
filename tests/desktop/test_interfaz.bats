@@ -187,12 +187,16 @@ exit 0'
     ! grep -P '[\x{1F000}-\x{1FFFF}\x{2600}-\x{27BF}]' "$f" || false
 }
 
-@test "un solo reloj arriba: con la isla en reposo la barra muestra solo la fecha" {
+@test "un solo reloj arriba: el reloj vive al centro (isla o reloj propio de la barra)" {
     grep -q 'Shell.setIslandClock(screenName, showsClock)' "$Q/modules/island/Island.qml"
     # al cerrarse o cambiar de pantalla la isla suelta el reloj (monitores secundarios)
     grep -q 'Component.onDestruction: Shell.setIslandClock(lastScreen, false)' "$Q/modules/island/Island.qml"
-    grep -q 'islandAware: true' "$Q/modules/bar/Bar.qml"
-    grep -q 'hideTime: root.islandAware && !!Shell.islandClock' "$Q/modules/bar/SystemArea.qml"
+    # sin isla, la barra pone su reloj al centro (Loader: apagado no cuesta nada)
+    grep -q 'active: !bar.islandOn && !bar.desktopClock' "$Q/modules/bar/Bar.qml"
+    grep -q 'sourceComponent: CenterClock' "$Q/modules/bar/Bar.qml"
+    # la derecha solo muestra la hora mientras la isla está ocupada (música, aviso)
+    grep -q 'readonly property bool islandBusy: islandOn && !Shell.islandClock' "$Q/modules/bar/Bar.qml"
+    grep -q 'clockMode: bar.islandBusy && !bar.desktopClock ? "time" : "none"' "$Q/modules/bar/Bar.qml"
     grep -q 'visible: !root.hideTime' "$Q/modules/bar/Clock.qml"
 }
 

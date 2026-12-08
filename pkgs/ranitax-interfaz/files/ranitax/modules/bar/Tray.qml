@@ -42,7 +42,7 @@ RowLayout {
 
             Rectangle {
                 anchors.fill: parent
-                radius: height / 2
+                radius: Math.max(4, Theme.barRadius - 4)
                 color: item.containsMouse ? Theme.alpha(Theme.fg, 0.1) : "transparent"
             }
 

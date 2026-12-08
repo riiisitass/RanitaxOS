@@ -62,7 +62,7 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"; }
     grep -q 'property bool intellihide: true' "$Q/services/Settings.qml"
     grep -q '"intellihide": true' "$I/tema/settings.json"
     grep -q 'Settings.set("dock", "intellihide", c)' "$Q/modules/personalize/TaskbarPage.qml"
-    grep -q 'exclusiveZone: visible ? (floating ? 50 : implicitHeight) : 0' "$Q/modules/bar/Bar.qml"
+    grep -q 'exclusiveZone: visible ? (floating ? Math.round(implicitHeight / 2 + 3 + Theme.barPillHeight / 2) : implicitHeight) : 0' "$Q/modules/bar/Bar.qml"
 }
 
 @test "música: la píldora usa el reproductor estable con espera de 400 ms (sin alternar al cambiar de pista)" {

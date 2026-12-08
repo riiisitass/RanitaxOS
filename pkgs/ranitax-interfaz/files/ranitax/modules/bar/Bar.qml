@@ -5,8 +5,8 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Barra superior: app activa | bandeja, estado, hora y apagado. Flotante (secciones
-// sueltas) o pegada (franja completa), según Personalizar. Con el modo «una sola
+// Barra superior: píldora de RanitaxOS y app activa | reloj al centro | bandeja, estado,
+// avisos y apagado. Flotante (píldoras sueltas) o pegada (franja completa), según Personalizar. Con el modo «una sola
 // barra» no se muestra: todo va en la barra de tareas (Dock.qml).
 Variants {
     model: Quickshell.screens
@@ -24,10 +24,8 @@ Variants {
         WlrLayershell.namespace: "ranitax-bar"
         anchors { top: true; left: true; right: true }
         implicitHeight: (floating ? 54 : 46) + Theme.barDensityPad
-        // cristal de las píldoras de la barra: más claro que el de los paneles, para que se vea el fondo detrás
-        readonly property real barGlassDim: Theme.glassClarity
         // solo se reserva hasta el borde de abajo de las píldoras (el resto de la franja es aire transparente)
-        exclusiveZone: visible ? (floating ? 50 : implicitHeight) : 0
+        exclusiveZone: visible ? (floating ? Math.round(implicitHeight / 2 + 3 + Theme.barPillHeight / 2) : implicitHeight) : 0
         color: "transparent"
 
         // franja completa (modo pegada)
@@ -38,104 +36,90 @@ Variants {
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.alpha(Theme.fg, 0.08) }
         }
 
-        component Section: Card {
-            radius: 13
-            glassOn: Atomic.on && bar.floating
-            glassDim: bar.barGlassDim
-            color: bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
-            border.width: bar.floating && !glassOn ? 1 : 0
-            border.color: Theme.alpha(Theme.fg, 0.10)
-            implicitHeight: 40
-            implicitWidth: row.implicitWidth + 12
-            default property alias content: row.data
-            RowLayout {
-                id: row
-                anchors.centerIn: parent
-                spacing: 4
-            }
-        }
+        // El centro es el lugar del reloj: con la isla encendida la isla es el reloj; sin ella,
+        // la barra pone el suyo. Con el reloj grande del escritorio a la vista no hace falta ninguno.
+        readonly property bool islandOn: !Serp.on && Settings.layout.topBar.island
+        readonly property bool desktopClock: Shell.desktopClockVisibleOn(modelData)
+        // la isla ocupada (música, aviso) no muestra la hora: mientras tanto va a la derecha
+        readonly property bool islandBusy: islandOn && !Shell.islandClock[modelData?.name ?? ""]
 
-        // Izquierda: menú propio de RanitaxOS (rana interactiva) + indicador de Modo Juego + app activa
-        RowLayout {
+        // Izquierda: una sola píldora con el menú RanitaxOS, el Modo Juego y la app activa
+        BarGroup {
+            id: leftGroup
+            floating: bar.floating
             anchors.left: parent.left
             anchors.leftMargin: bar.floating ? 10 : 6
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: bar.floating ? 3 : 0
-            spacing: 6
 
             // Botón principal RanitaxOS (abre RanitaxMenu.qml)
-            Card {
+            BarSegment {
                 id: ranitaxBtn
                 readonly property bool open: Shell.ranitaxMenuOpen
-                radius: 13
-                glassOn: Atomic.on && bar.floating
-                glassDim: bar.barGlassDim
-                stateColor: open ? Theme.alpha(Theme.primary, 0.22) : menuArea.containsMouse ? Theme.alpha(Theme.fg, 0.08) : "transparent"
-                color: open ? Theme.alpha(Theme.primary, 0.22)
-                     : menuArea.containsMouse ? Theme.surfaceHigh
-                     : (bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
-                border.width: glassOn ? 0 : (open ? 1 : (bar.floating ? 1 : 0))
-                border.color: open ? Theme.primary : Theme.alpha(Theme.fg, 0.10)
-                implicitHeight: 40
-                implicitWidth: btnRow.implicitWidth + 18
-                Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                RowLayout {
-                    id: btnRow
-                    anchors.centerIn: parent
-                    spacing: 6
-                    Image {
-                        Layout.preferredWidth: 20; Layout.preferredHeight: 20
-                        source: Theme.mark
-                        sourceSize: Qt.size(48, 48)
-                        fillMode: Image.PreserveAspectFit
-                        cache: false
-                    }
-                    Txt {
-                        text: "Ranitax"
-                        font.weight: Font.Bold
-                        color: ranitaxBtn.open ? Theme.primary : Theme.fg
-                    }
-                    Icon {
-                        text: ranitaxBtn.open ? "expand_less" : "expand_more"
-                        size: 16
-                        color: ranitaxBtn.open ? Theme.primary : Theme.fgMuted
+                padH: 12
+                active: open
+                tone: Theme.primary
+                neutral: false
+                onClicked: Shell.toggleRanitaxMenu()
+                Image {
+                    Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                    source: Theme.mark
+                    sourceSize: Qt.size(48, 48)
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    rotation: ranitaxBtn.hovered ? -8 : 0
+                    Behavior on rotation {
+                        NumberAnimation { duration: Theme.anim; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springBezier }
                     }
                 }
-                MouseArea {
-                    id: menuArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Shell.toggleRanitaxMenu()
+                Txt {
+                    Layout.maximumWidth: 90
+                    text: "Ranitax"
+                    font.weight: Font.Bold
+                    color: ranitaxBtn.open ? Theme.primary : Theme.fg
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Icon {
+                    text: "expand_more"
+                    size: 16
+                    color: ranitaxBtn.open ? Theme.primary : Theme.fgMuted
+                    rotation: ranitaxBtn.open ? 180 : 0
+                    Behavior on rotation {
+                        NumberAnimation { duration: Theme.anim; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springBezier }
+                    }
                 }
             }
 
-            // Insignia activa cuando Modo Juego está encendido
-            Card {
+            // Modo Juego encendido: tramo con el acento; al tocarlo se apaga
+            BarDivider { visible: gameSeg.visible }
+            BarSegment {
+                id: gameSeg
                 visible: Shell.gameMode
-                radius: height / 2
-                color: Theme.alpha(Theme.primary, 0.18)
-                border.width: 1
-                border.color: Theme.alpha(Theme.primary, 0.5)
-                implicitHeight: 36
-                implicitWidth: gmRow.implicitWidth + 16
-                RowLayout {
-                    id: gmRow; anchors.centerIn: parent; spacing: 5
-                    Icon { text: "sports_esports"; size: 16; fill: 1; color: Theme.primary }
-                    Txt { text: "Juego"; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: Theme.primary }
-                }
-                MouseArea {
-                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                    onClicked: Shell.setGameMode(false)
+                active: true
+                tone: Theme.primary
+                neutral: false
+                onClicked: Shell.setGameMode(false)
+                Icon { text: "sports_esports"; size: 16; fill: 1; color: Theme.primary }
+                Txt {
+                    Layout.maximumWidth: 70
+                    text: "Juego"
+                    font.pixelSize: Theme.textSmall
+                    font.weight: Font.Bold
+                    color: Theme.primary
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
                 }
             }
 
             // App activa (solo cuando hay una ventana abierta)
-            Section {
+            BarDivider { visible: activeApp.visible }
+            BarSegment {
                 id: activeApp
                 readonly property var win: Wm.active && !Wm.isMin(Wm.active) ? Wm.active : null
                 visible: Settings.layout.topBar.showApp && !!win
+                interactive: false
+                padH: 8
                 Item {
                     implicitWidth: 22
                     implicitHeight: 22
@@ -146,19 +130,18 @@ Variants {
                     }
                 }
                 Txt {
-                    Layout.leftMargin: 2
-                    Layout.rightMargin: 4
                     Layout.maximumWidth: Math.max(80, bar.width * 0.25 - 40)
                     text: Wm.winName(activeApp.win)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
                 }
                 Rectangle {
                     Layout.preferredWidth: 24
                     Layout.preferredHeight: 24
-                    Layout.rightMargin: 2
                     radius: 6
                     color: minArea.containsMouse ? Theme.alpha(Theme.fg, 0.12) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
                     Icon {
                         anchors.centerIn: parent
                         text: "remove"
@@ -178,6 +161,15 @@ Variants {
             }
         }
 
+        // Centro: reloj propio de la barra cuando no hay isla (Loader: sin isla apagada no cuesta nada)
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: bar.floating ? 3 : 0
+            active: !bar.islandOn && !bar.desktopClock
+            sourceComponent: CenterClock { floating: bar.floating }
+        }
+
         // Derecha: tarjetas modulares RanitaxOS (bandeja, estado + insignia batería, fecha + notificaciones, botón de sesión)
         SystemArea {
             anchors.right: parent.right
@@ -186,7 +178,8 @@ Variants {
             anchors.verticalCenterOffset: bar.floating ? 3 : 0
             window: bar
             compact: bar.width < 1300
-            islandAware: true
+            // la hora vive al centro; a la derecha solo aparece mientras la isla está ocupada
+            clockMode: bar.islandBusy && !bar.desktopClock ? "time" : "none"
             segmented: true
             floating: bar.floating
         }

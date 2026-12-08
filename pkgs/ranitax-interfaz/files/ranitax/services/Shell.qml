@@ -23,6 +23,7 @@ Singleton {
     property bool storeOpen: false
     property bool ranitaxMenuOpen: false
     property bool calendarOpen: false          // desplegable de la fecha (barra de arriba)
+    property string calendarAnchor: "right"    // dónde nace el desplegable: "center" (reloj central) o "right"
     property bool gameMode: false
     property int _preGamePower: -1
     // El centro de control mostrando la lista de redes Wi-Fi
@@ -149,10 +150,13 @@ Singleton {
         wallpapersOpen = opening;
     }
 
-    function toggleCalendar(): void {
+    function toggleCalendar(anchor: string): void {
         if (Serp.on) { toggleDashboard(); return; }
-        const opening = !calendarOpen;
+        const where = anchor === "center" ? "center" : "right";
+        // abierto desde el otro reloj: se cambia de lugar en vez de cerrarse
+        const opening = !calendarOpen || calendarAnchor !== where;
         closeAll();
+        calendarAnchor = where;
         calendarOpen = opening;
     }
 

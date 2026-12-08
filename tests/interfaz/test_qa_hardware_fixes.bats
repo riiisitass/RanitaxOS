@@ -87,7 +87,7 @@ setup() {
     grep -q 'function hasVisibleOn' "$Q/services/Wm.qml"
     grep -q 'function desktopClockVisibleOn' "$Q/services/Shell.qml"
     grep -q 'yieldToDesktopClock' "$Q/modules/island/Island.qml"
-    grep -q 'Shell.desktopClockVisibleOn' "$Q/modules/bar/SystemArea.qml"
+    grep -q 'Shell.desktopClockVisibleOn' "$Q/modules/bar/Bar.qml"
 }
 
 @test "xwayland y electron: Wayland nativo en skel, launch y tema, sin force_zero_scaling" {
@@ -259,7 +259,8 @@ EOF
 }
 
 @test "fecha de la barra: abre su calendario al lado; isla como manilla; ajustes del reloj; ayuda tras la «i»" {
-    grep -q 'onClicked: Shell.toggleCalendar()' "$Q/modules/bar/Clock.qml"
+    grep -q 'onClicked: Shell.toggleCalendar("right")' "$Q/modules/bar/Clock.qml"
+    grep -q 'onClicked: Shell.toggleCalendar("center")' "$Q/modules/bar/CenterClock.qml"
     grep -q 'CalendarPopup {}' "$Q/shell.qml"
     [ -f "$Q/components/MonthCalendar.qml" ]
     grep -q 'text: "Abrir el panel"' "$Q/modules/island/Island.qml"

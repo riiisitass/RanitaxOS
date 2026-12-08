@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Desplegable de la fecha: se abre junto a ella (arriba a la derecha; abajo si la barra va abajo) con el
+// Desplegable de la fecha: se abre junto al reloj que lo pidió (centro o derecha; abajo si la barra va abajo) con el
 // calendario del mes y un acceso al panel del medio. Cargado bajo LazyPanel (0 RAM cerrado).
 PanelWindow {
     id: win
@@ -15,6 +15,8 @@ PanelWindow {
     // barra abajo (estilo «una sola barra» o dock arriba): el desplegable sube desde abajo
     readonly property bool fromBottom: Settings.layout.style === "single" && Settings.dock.position !== "top"
     readonly property bool floatingBar: Atomic.on || Settings.layout.topBar.floating
+    // abierto desde el reloj central de la barra: baja centrado bajo él
+    readonly property bool centered: Shell.calendarAnchor === "center" && !fromBottom
 
     visible: open || progress > 0.001
     screen: Wm.screen
@@ -45,8 +47,9 @@ PanelWindow {
 
     Card {
         id: card
-        x: parent.width - width - 10
-        y: win.fromBottom ? parent.height - height - Math.round(76 * Theme.dockScale) - 8 : (win.floatingBar ? 58 : 50)
+        x: win.centered ? Math.round((parent.width - width) / 2) : parent.width - width - 10
+        y: win.fromBottom ? parent.height - height - Math.round(76 * Theme.dockScale) - 8
+                          : (win.floatingBar ? 58 : 50) + Math.max(0, Theme.barDensityPad)
         width: 324
         implicitHeight: col.implicitHeight + 32
         radius: Theme.radiusLarge
@@ -55,7 +58,7 @@ PanelWindow {
         border.color: Theme.alpha(Theme.fg, 0.1)
         opacity: Math.min(1, win.progress)
         scale: 0.94 + 0.06 * win.progress
-        transformOrigin: win.fromBottom ? Item.BottomRight : Item.TopRight
+        transformOrigin: win.fromBottom ? Item.BottomRight : (win.centered ? Item.Top : Item.TopRight)
         transform: Translate { y: (1 - win.progress) * (win.fromBottom ? 10 : -10) }
         focus: true
         Keys.onEscapePressed: Shell.calendarOpen = false

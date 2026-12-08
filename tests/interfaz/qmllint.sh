@@ -6,11 +6,9 @@
 #   - qs.*     : la raíz de la config de Quickshell, importable como módulo «qs».
 #   - Quickshell*: los provee el paquete quickshell.
 #
-# En el equipo/builder con quickshell instalado, qmllint resuelve TODO y este script
-# puede exigir que no haya ni un aviso (QMLLINT_STRICT=1). Donde quickshell NO está
-# (p. ej. WSL sin el paquete, CI mínima), los tipos de Quickshell/qs no se resuelven y
-# qmllint llena la salida de avisos de import; eso no es un fallo del código, así que por
-# defecto solo son FATALES los errores que NO dependen de resolver tipos externos:
+# qmllint no resuelve los tipos de «qs.*» (ni con quickshell instalado: los arma Quickshell al
+# cargar), así que llena la salida de avisos de import que no son fallos del código. Por eso
+# por defecto solo son FATALES los errores que NO dependen de resolver tipos externos:
 # errores de sintaxis (lexer/parser). Un binding roto de verdad (coma de más, llave sin
 # cerrar, token inesperado) se caza siempre.
 #
@@ -47,15 +45,10 @@ for d in /usr/lib/qt6/qml /usr/lib/x86_64-linux-gnu/qt6/qml "$("$QMLLINT" --help
     [ -n "$d" ] && [ -d "$d" ] && IMPORTS+=(-I "$d")
 done
 
-# quickshell instalado -> modo estricto automático (salvo que se pida lo contrario).
-STRICT="${QMLLINT_STRICT:-}"
-if [ -z "$STRICT" ]; then
-    if [ -d /usr/lib/qt6/qml/Quickshell ] || [ -d /usr/lib/x86_64-linux-gnu/qt6/qml/Quickshell ]; then
-        STRICT=1
-    else
-        STRICT=0
-    fi
-fi
+# Modo estricto solo si se pide. Aun con quickshell instalado, qmllint no resuelve los módulos «qs.*»
+# (Quickshell los arma al cargar la configuración) y llena la salida de avisos falsos de import; la
+# comprobación de tipos de verdad es cargar la interfaz con qs: tests/interfaz/cargar-interfaz.sh.
+STRICT="${QMLLINT_STRICT:-0}"
 
 # Errores de sintaxis: no dependen de resolver tipos externos.
 SYNTAX='Expected token|Unexpected token|Syntax error|Unterminated|Expected a qualified name|Expected expression'

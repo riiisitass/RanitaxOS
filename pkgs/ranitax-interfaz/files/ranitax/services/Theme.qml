@@ -80,6 +80,11 @@ Singleton {
     readonly property int radius: corners === "sharp" ? 10 : (corners === "round" ? 20 : 16)
     readonly property int radiusLarge: corners === "sharp" ? 14 : (corners === "round" ? 28 : 24)
     readonly property int gap: 10
+    // Píldoras de la barra superior (grupos continuos de tramos): radio según las esquinas elegidas.
+    // Con «redondeadas» la píldora es una cápsula, como la isla.
+    readonly property int barRadius: corners === "sharp" ? 8 : (corners === "round" ? 20 : 14)
+    // Alto de esas píldoras: crece con la densidad «espaciosa», nunca baja de 40 (tramos de 36 px clicables)
+    readonly property int barPillHeight: 40 + Math.max(0, Math.round(barDensityPad / 2))
     // Tamaño de la barra de tareas (Personalizar): pequeño / mediano / grande
     readonly property real dockScale: Settings.dock?.size === "small" ? 0.92 : (Settings.dock?.size === "large" ? 1.28 : 1.12)
     readonly property real panelOpacity: Settings.appearance?.panelOpacity ?? 0.86

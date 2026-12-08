@@ -119,8 +119,9 @@ Variants {
         readonly property size target: ({
             // con un reloj grande en el escritorio la isla queda como una «manilla» discreta (estilo iPhone):
             // al pasar el mouse crece y dice qué abre
-            idle: yieldToDesktopClock ? (hovered ? Qt.size(164, 34) : Qt.size(76, 18)) : Qt.size(118, 34),
-            music: Qt.size(250, 38), musicBig: Qt.size(430, 112),
+            idle: yieldToDesktopClock ? (hovered ? Qt.size(164, 34) : Qt.size(76, 18))
+                                      : Qt.size(Math.max(118, idleRow.implicitWidth + 32), 36),
+            music: Qt.size(260, 38), musicBig: Qt.size(440, 136),
             volume: Qt.size(320, 46), brightness: Qt.size(320, 46), game: Qt.size(300, 46),
             notif: Qt.size(440, (notif?.actions ?? []).filter(a => a.identifier !== "default").length ? 118 : 78)
         })[mode] ?? Qt.size(118, 34)
@@ -198,8 +199,10 @@ Variants {
             y: 0
             width: win.target.width
             height: win.target.height
-            radius: Math.min(height / 2, 30)
-            color: Atomic.on ? "transparent" : Theme.surface
+            radius: Math.min(height / 2, Theme.corners === "sharp" ? 14 : 30)
+            // la isla siempre es oscura (texto claro encima): en el modo claro se usa el color del texto
+            // como fondo; antes era Theme.surface y en modo claro el texto blanco no se leía
+            color: Atomic.on ? "transparent" : (Theme.dark ? Theme.surface : Theme.fg)
             // Atomic: la isla es de Cristal Cuántico y brilla más mientras se transforma
             Loader {
                 anchors.fill: parent
@@ -283,6 +286,7 @@ Variants {
             Face {
                 when: "idle"
                 Row {
+                    id: idleRow
                     anchors.centerIn: parent
                     spacing: win.yieldToDesktopClock ? 6 : 8
                     // en reposo: solo una rayita clara (la manilla); al pasar el mouse, «Abrir el panel»
@@ -307,11 +311,27 @@ Variants {
                         color: "white"; font.weight: Font.DemiBold; font.pixelSize: 12
                         verticalAlignment: Text.AlignVCenter
                     }
+                    // el reloj central de la barra: la hora grande y, al lado, la fecha
                     Txt {
                         visible: !win.yieldToDesktopClock
                         anchors.verticalCenter: parent.verticalCenter
                         text: Qt.formatTime(clock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
-                        color: "white"; font.weight: Font.Bold; font.pixelSize: 13
+                        color: "white"; font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 1
+                        font.features: ({ "tnum": 1 })
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    Rectangle {
+                        visible: !win.yieldToDesktopClock && Settings.clock.showDate
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 4; height: 4; radius: 2
+                        color: Theme.primary
+                    }
+                    Txt {
+                        visible: !win.yieldToDesktopClock && Settings.clock.showDate
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: clock.date.toLocaleDateString(Theme.locale, "ddd d MMM")
+                        color: Qt.rgba(1, 1, 1, 0.7); font.weight: Font.Medium; font.pixelSize: Theme.textSmall + 1
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
@@ -485,12 +505,25 @@ Variants {
                         width: 3; radius: 1.5
                         color: Shell.tint(index, [Theme.brandCyan, Theme.brandIndigo, Theme.brandViolet, Theme.brandCyan][index])
                         Behavior on color { ColorAnimation { duration: 900 } }
-                        height: 6 + 10 * Math.abs(Math.sin(waves.t * (3 + index * 1.3) + index))
+                        // en pausa quedan bajas y quietas (antes seguían bailando sin sonido)
+                        height: win.player?.isPlaying ? 6 + 10 * Math.abs(Math.sin(waves.t * (3 + index * 1.3) + index)) : 4
+                        Behavior on height { enabled: !(win.player?.isPlaying ?? false); NumberAnimation { duration: Theme.anim } }
                     }
                 }
             }
             QtObject { id: waves; property real t: 0 }
-            FrameAnimation { running: win.visible && !!win.player && (win.mode === "music" || win.mode === "musicBig") && !Shell.gameMode && !Shell.locked; onTriggered: waves.t += frameTime }
+            FrameAnimation {
+                running: win.visible && (win.player?.isPlaying ?? false) && (win.mode === "music" || win.mode === "musicBig")
+                         && !Shell.gameMode && !Shell.locked
+                onTriggered: waves.t += frameTime
+            }
+            // m:ss (o h:mm:ss) para el tiempo de la pista
+            function fmtTime(sec: real): string {
+                const t = Math.max(0, Math.floor(sec));
+                const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), ss = t % 60;
+                const s2 = (ss < 10 ? "0" : "") + ss;
+                return h > 0 ? h + ":" + (m < 10 ? "0" : "") + m + ":" + s2 : m + ":" + s2;
+            }
 
             Face {
                 when: "music"
@@ -501,10 +534,15 @@ Variants {
                     Art { Layout.preferredWidth: 28; Layout.preferredHeight: 28 }
                     Txt {
                         Layout.fillWidth: true
-                        text: win.tTitle || win.player?.identity || ""
+                        text: (win.tTitle || win.player?.identity || "") + (win.tArtist ? "  ·  " + win.tArtist : "")
                         color: "white"; font.weight: Font.DemiBold; font.pixelSize: 13; elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
                     }
-                    Bars {}
+                    Icon {
+                        visible: !(win.player?.isPlaying ?? true)
+                        text: "pause"; size: 16; fill: 1; color: Qt.rgba(1, 1, 1, 0.7)
+                    }
+                    Bars { visible: win.player?.isPlaying ?? false }
                 }
             }
 
@@ -515,52 +553,115 @@ Variants {
                     anchors.fill: parent
                     anchors.margins: 14
                     spacing: 14
-                    Art { Layout.preferredWidth: 82; Layout.preferredHeight: 82; radius: 18 }
+                    Art { Layout.preferredWidth: 104; Layout.preferredHeight: 104; radius: 20 }
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 4
-                        Txt { Layout.fillWidth: true; text: win.tTitle || "Sin título"; color: "white"; font.weight: Font.Bold; font.pixelSize: 15; elide: Text.ElideRight }
-                        Txt { Layout.fillWidth: true; text: win.tArtist || win.player?.identity || ""; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 12; elide: Text.ElideRight }
+                        Layout.fillHeight: true
+                        spacing: 2
+                        Txt { Layout.fillWidth: true; text: win.tTitle || "Sin título"; color: "white"; font.weight: Font.Bold; font.pixelSize: 15; elide: Text.ElideRight; maximumLineCount: 1 }
+                        Txt { Layout.fillWidth: true; text: win.tArtist || win.player?.identity || ""; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 12; elide: Text.ElideRight; maximumLineCount: 1 }
                         Item { Layout.fillHeight: true }
-                        // barra de progreso con seek (clic para saltar). Posición real vía Media; el seek depende
-                        // del reproductor (canSeek). No verificado en vivo (sin Quickshell en este contenedor).
-                        Rectangle {
+                        // progreso con búsqueda: clic o arrastre (mientras se arrastra se ve dónde caerá)
+                        RowLayout {
+                            id: scrub
                             Layout.fillWidth: true
-                            Layout.bottomMargin: 4
                             visible: Media.length > 0
-                            implicitHeight: 4
-                            radius: 2
-                            color: Qt.rgba(1, 1, 1, 0.18)
-                            Rectangle {
-                                width: parent.width * Math.max(0, Math.min(1, Media.length > 0 ? Media.position / Media.length : 0))
-                                height: parent.height
-                                radius: 2
-                                color: "white"
-                                Behavior on width { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                            spacing: 8
+                            property real dragFrac: -1
+                            readonly property real frac: dragFrac >= 0 ? dragFrac
+                                : Math.max(0, Math.min(1, Media.length > 0 ? Media.position / Media.length : 0))
+                            Txt {
+                                Layout.preferredWidth: 38
+                                text: pill.fmtTime(scrub.frac * Media.length)
+                                color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 11
+                                font.features: ({ "tnum": 1 })
+                                horizontalAlignment: Text.AlignRight
                             }
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.topMargin: -7; anchors.bottomMargin: -7
-                                enabled: Media.canSeek
-                                cursorShape: Media.canSeek ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                onClicked: e => Media.seekFraction(e.x / width)
+                            Item {
+                                Layout.fillWidth: true
+                                implicitHeight: 14
+                                Rectangle {
+                                    id: track
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width
+                                    height: scrubArea.containsMouse || scrubArea.pressed ? 6 : 4
+                                    radius: height / 2
+                                    color: Qt.rgba(1, 1, 1, 0.18)
+                                    Behavior on height { NumberAnimation { duration: Theme.animFast } }
+                                    Rectangle {
+                                        width: parent.width * scrub.frac
+                                        height: parent.height
+                                        radius: parent.radius
+                                        gradient: Gradient {
+                                            orientation: Gradient.Horizontal
+                                            GradientStop { position: 0; color: Shell.tint(0, Theme.brandCyan) }
+                                            GradientStop { position: 1; color: Shell.tint(2, Theme.brandViolet) }
+                                        }
+                                        Behavior on width { enabled: scrub.dragFrac < 0; NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                                    }
+                                }
+                                // perilla: aparece al pasar el mouse o al arrastrar
+                                Rectangle {
+                                    visible: Media.canSeek
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: parent.width * scrub.frac - width / 2
+                                    width: 12; height: 12; radius: 6
+                                    color: "white"
+                                    scale: scrubArea.containsMouse || scrubArea.pressed ? 1 : 0
+                                    Behavior on scale {
+                                        NumberAnimation { duration: Theme.anim; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springBezier }
+                                    }
+                                }
+                                MouseArea {
+                                    id: scrubArea
+                                    anchors.fill: parent
+                                    anchors.topMargin: -6; anchors.bottomMargin: -6
+                                    enabled: Media.canSeek
+                                    hoverEnabled: true
+                                    cursorShape: Media.canSeek ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                    function fracAt(x: real): real { return Math.max(0, Math.min(1, x / width)); }
+                                    onPressed: e => scrub.dragFrac = fracAt(e.x)
+                                    onPositionChanged: e => { if (pressed) scrub.dragFrac = fracAt(e.x); }
+                                    onReleased: e => { Media.seekFraction(fracAt(e.x)); scrub.dragFrac = -1; }
+                                    onCanceled: scrub.dragFrac = -1
+                                }
+                            }
+                            Txt {
+                                Layout.preferredWidth: 38
+                                text: pill.fmtTime(Media.length)
+                                color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 11
+                                font.features: ({ "tnum": 1 })
                             }
                         }
                         RowLayout {
-                            spacing: 6
+                            spacing: 4
                             Repeater {
                                 model: [
-                                    { i: "skip_previous", f: () => win.player?.previous() },
-                                    { i: win.player?.isPlaying ? "pause" : "play_arrow", f: () => win.player?.togglePlaying(), big: true },
-                                    { i: "skip_next", f: () => win.player?.next() },
+                                    { i: "skip_previous", f: () => win.player?.previous(), ok: win.player?.canGoPrevious ?? true },
+                                    { i: win.player?.isPlaying ? "pause" : "play_arrow", f: () => win.player?.togglePlaying(), big: true, ok: true },
+                                    { i: "skip_next", f: () => win.player?.next(), ok: win.player?.canGoNext ?? true },
                                 ]
                                 Rectangle {
                                     id: ctl
                                     required property var modelData
-                                    implicitWidth: modelData.big ? 40 : 32; implicitHeight: implicitWidth; radius: implicitWidth / 2
+                                    // 36 px mínimo clicable; el de reproducir, 44
+                                    implicitWidth: modelData.big ? 44 : 36; implicitHeight: implicitWidth; radius: implicitWidth / 2
+                                    opacity: modelData.ok ? 1 : 0.35
                                     color: modelData.big ? "white" : ctlArea.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
-                                    Icon { anchors.centerIn: parent; text: ctl.modelData.i; size: ctl.modelData.big ? 24 : 22; fill: 1; color: ctl.modelData.big ? Theme.surface : "white" }
-                                    MouseArea { id: ctlArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ctl.modelData.f() }
+                                    scale: ctlArea.pressed ? 0.88 : 1
+                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                    Behavior on scale {
+                                        NumberAnimation { duration: Theme.anim; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springBezier }
+                                    }
+                                    Icon { anchors.centerIn: parent; text: ctl.modelData.i; size: ctl.modelData.big ? 26 : 22; fill: 1; color: ctl.modelData.big ? Theme.surface : "white" }
+                                    MouseArea {
+                                        id: ctlArea
+                                        anchors.fill: parent
+                                        enabled: ctl.modelData.ok
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: ctl.modelData.f()
+                                    }
                                 }
                             }
                             Item { Layout.fillWidth: true }

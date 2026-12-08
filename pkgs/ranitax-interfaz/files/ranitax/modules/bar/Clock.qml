@@ -9,6 +9,7 @@ Item {
     property bool compact: false
     property bool hideTime: false        // la hora ya se ve en otro lado (la isla): solo la fecha
     property bool showDateIcon: false
+    property bool clickable: true        // dentro de un tramo de la barra el clic lo maneja el tramo
     readonly property bool dateShown: !compact && Settings.clock.showDate
     visible: !hideTime || dateShown
     implicitWidth: row.implicitWidth + 14
@@ -47,8 +48,9 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        enabled: root.clickable
         cursorShape: Qt.PointingHandCursor
         // la fecha abre su calendario al lado (el panel del medio se abre desde la isla o desde el calendario)
-        onClicked: Shell.toggleCalendar()
+        onClicked: Shell.toggleCalendar("right")
     }
 }

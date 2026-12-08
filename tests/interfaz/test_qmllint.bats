@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # MÓDULO 6: compuerta de QML. tests/interfaz/qmllint.sh corre qmllint sobre TODOS los .qml
 # de la interfaz. Aquí se comprueba que pasa limpio, que caza un binding roto a propósito,
-# y —si quickshell está instalado— que el modo estricto resuelve tipos sin avisos.
+# y —si quickshell y Wayland están— que la interfaz carga de verdad (cargar-interfaz.sh).
 
 setup() {
     cd "$BATS_TEST_DIRNAME/../.." || exit 1
@@ -53,10 +53,10 @@ QML
     [ "$status" -eq 0 ]
 }
 
-@test "con quickshell instalado, el modo estricto resuelve tipos sin avisos" {
-    [ -d /usr/lib/qt6/qml/Quickshell ] || [ -d /usr/lib/x86_64-linux-gnu/qt6/qml/Quickshell ] \
-        || skip "quickshell no instalado: el chequeo estricto de tipos corre en el builder"
-    run env QMLLINT_STRICT=1 bash "$SH"
+@test "con quickshell y Wayland, la interfaz carga de verdad sin errores de QML" {
+    command -v qs >/dev/null || skip "quickshell no instalado: la carga real corre donde esté qs"
+    [ -n "${WAYLAND_DISPLAY:-}" ] || skip "sin sesión Wayland (WSLg la trae)"
+    run bash tests/interfaz/cargar-interfaz.sh 50
     echo "$output"
     [ "$status" -eq 0 ]
 }

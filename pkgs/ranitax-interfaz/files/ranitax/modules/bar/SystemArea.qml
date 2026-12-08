@@ -3,133 +3,122 @@ import QtQuick.Layouts
 import qs.services
 import qs.components
 
-// Zona del sistema: bandeja, actualizaciones, estado, hora, notificaciones y apagado.
-// La usan la barra superior y, en el modo «una sola barra», la barra de tareas.
+// Zona del sistema: avisos (actualizaciones, reinicio) y una píldora continua con bandeja,
+// estado, hora (si toca), notificaciones y apagado. La usan la barra superior (segmented) y,
+// en el modo «una sola barra», la barra de tareas (sin fondo propio: se funde con el dock).
 RowLayout {
     id: root
 
     required property var window
     property bool compact: false
     property bool showClock: true
-    property bool islandAware: false     // barra de arriba: si la isla muestra la hora, aquí solo la fecha
-    property bool segmented: false       // barra superior: tarjetas modulares independientes RanitaxOS
+    // qué parte del reloj va aquí: "full" (hora y fecha), "time" (solo la hora) o "none".
+    // La barra superior lleva el reloj al centro y solo lo pide aquí mientras la isla está ocupada.
+    property string clockMode: showClock ? "full" : "none"
+    property bool segmented: false       // barra superior: píldoras propias (flotantes o pegadas)
     property bool floating: true
-    // píldoras de cristal (Atomic, barra flotante en tarjetas): mismo cristal claro que la izquierda de la barra
-    readonly property bool glassPills: Atomic.on && segmented && floating
-    readonly property real glassDim: Theme.glassClarity
     spacing: segmented ? 6 : 4
 
-    // Bandeja del sistema (solo visible cuando hay íconos activos)
-    Card {
-        visible: trayItem.visible
-        glassOn: root.glassPills
-        glassDim: root.glassDim
-        implicitWidth: root.segmented ? trayItem.implicitWidth + 12 : trayItem.implicitWidth
-        implicitHeight: root.segmented ? 40 : 34
-        radius: 13
-        color: root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
-        border.width: root.segmented && root.floating && !glassOn ? 1 : 0
-        border.color: Theme.alpha(Theme.fg, 0.10)
-        Tray {
-            id: trayItem
-            anchors.centerIn: parent
-            window: root.window
-            showDivider: !root.segmented
-            visible: Settings.dock.showTray && items.length > 0
-        }
-    }
-
-    // actualizaciones disponibles
-    Rectangle {
-        visible: Updates.count > 0 && Settings.dock.showUpdates
-        implicitWidth: updRow.implicitWidth + 18
-        implicitHeight: root.segmented ? 40 : 34
-        radius: root.segmented ? 13 : 17
-        color: updArea.containsMouse ? Theme.alpha(Theme.primary, 0.28) : Theme.alpha(Theme.primary, 0.16)
-        border.width: root.segmented ? 1 : 0
+    // Aviso con el acento (actualizaciones, reinicio pendiente): va fuera de la píldora para destacar
+    component Alert: Rectangle {
+        id: alert
+        property string icon: ""
+        property string label: ""
+        signal activated()
+        implicitWidth: alertRow.implicitWidth + 24
+        implicitHeight: root.segmented ? Theme.barPillHeight : 36
+        radius: Theme.barRadius
+        color: alertArea.containsMouse ? Theme.alpha(Theme.primary, 0.28) : Theme.alpha(Theme.primary, 0.16)
+        border.width: 1
         border.color: Theme.alpha(Theme.primary, 0.40)
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         RowLayout {
-            id: updRow
+            id: alertRow
             anchors.centerIn: parent
             spacing: 6
-            Icon { text: "system_update_alt"; size: 18; fill: 1; color: Theme.primary }
-            Txt { text: Updates.count; font.weight: Font.Bold; color: Theme.primary }
+            scale: alertArea.pressed ? 0.92 : 1
+            Behavior on scale {
+                NumberAnimation { duration: Theme.anim; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springBezier }
+            }
+            Icon { text: alert.icon; size: 18; fill: 1; color: Theme.primary }
+            Txt {
+                Layout.maximumWidth: 110
+                text: alert.label
+                font.weight: Font.Bold
+                color: Theme.primary
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
         }
         MouseArea {
-            id: updArea
+            id: alertArea
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: Updates.update()
+            onClicked: alert.activated()
         }
+    }
+
+    Alert {
+        visible: Updates.count > 0 && Settings.dock.showUpdates
+        icon: "system_update_alt"
+        label: String(Updates.count)
+        onActivated: Updates.update()
     }
 
     // «Más tarde» en el aviso de reinicio: queda este botón para reiniciar cuando quieras
-    Rectangle {
+    Alert {
         visible: Updates.rebootNeeded && !Updates.rebootAsk
-        implicitWidth: rbRow.implicitWidth + 22
-        implicitHeight: root.segmented ? 40 : 34
-        radius: root.segmented ? 13 : 17
-        color: rbArea.containsMouse ? Theme.alpha(Theme.primary, 0.28) : Theme.alpha(Theme.primary, 0.16)
-        border.width: root.segmented ? 1 : 0
-        border.color: Theme.alpha(Theme.primary, 0.40)
-        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-        RowLayout {
-            id: rbRow
-            anchors.centerIn: parent
-            spacing: 6
-            Icon { text: "restart_alt"; size: 18; fill: 1; color: Theme.primary }
-            Txt { text: "Reiniciar"; font.weight: Font.Bold; color: Theme.primary }
-        }
-        MouseArea {
-            id: rbArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Updates.rebootAsk = true
-        }
+        icon: "restart_alt"
+        label: "Reiniciar"
+        onActivated: Updates.rebootAsk = true
     }
 
-    // Bloque 1: Estado del sistema (Red, BT, Audio + insignia verde de batería)
-    Status { standalone: root.segmented; floating: root.floating; glassOn: root.glassPills; glassDim: root.glassDim }
+    BarGroup {
+        floating: root.segmented && root.floating
 
-    // Bloque 2: Calendario + Notificaciones en su propia tarjeta modular
-    Card {
-        glassOn: root.glassPills
-        glassDim: root.glassDim
-        implicitWidth: calNotifRow.implicitWidth + (root.segmented ? 10 : 0)
-        implicitHeight: root.segmented ? 40 : 34
-        radius: 13
-        color: root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
-        border.width: root.segmented && root.floating && !glassOn ? 1 : 0
-        border.color: Theme.alpha(Theme.fg, 0.10)
-        RowLayout {
-            id: calNotifRow
-            anchors.centerIn: parent
-            spacing: 2
+        // Bandeja del sistema (solo con íconos activos)
+        BarSegment {
+            id: traySeg
+            visible: trayItem.visible
+            interactive: false
+            padH: 4
+            Tray {
+                id: trayItem
+                window: root.window
+                showDivider: false
+                visible: Settings.dock.showTray && items.length > 0
+            }
+        }
+        BarDivider { visible: traySeg.visible }
+
+        // Red, Bluetooth, volumen y batería
+        Status {}
+
+        // Hora (y fecha en la barra de tareas): abre el calendario junto a ella
+        BarDivider { visible: clockSeg.visible }
+        BarSegment {
+            id: clockSeg
+            visible: root.clockMode !== "none"
+            padH: 4
+            active: Shell.calendarOpen && Shell.calendarAnchor === "right"
+            onClicked: Shell.toggleCalendar("right")
             Clock {
-                id: clk
-                compact: root.compact
+                clickable: false
+                compact: root.compact || root.clockMode === "time"
                 showDateIcon: root.segmented
-                hideTime: root.islandAware && !!Shell.islandClock[root.window?.screen?.name ?? ""] || (root.islandAware && Shell.desktopClockVisibleOn(root.window?.screen))
-                visible: root.showClock && (!hideTime || dateShown)
             }
-            Rectangle {
-                visible: root.segmented && clk.visible
-                implicitWidth: 1
-                implicitHeight: 16
-                color: Theme.alpha(Theme.fg, 0.12)
-            }
+        }
+
+        // Notificaciones: abren el centro de control
+        BarDivider {}
+        BarSegment {
+            padH: 8
+            active: Shell.controlCenterOpen
+            onClicked: Shell.toggleControlCenter()
             Item {
-                implicitWidth: 32
-                implicitHeight: 32
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 9
-                    color: notifArea.containsMouse ? Theme.alpha(Theme.fg, 0.10) : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                }
+                implicitWidth: 20
+                implicitHeight: 20
                 Icon {
                     anchors.centerIn: parent
                     size: 18
@@ -138,49 +127,30 @@ RowLayout {
                 }
                 Rectangle {
                     visible: Notifs.count > 0
-                    width: 7; height: 7; radius: 4
+                    width: 8; height: 8; radius: 4
                     anchors.top: parent.top; anchors.right: parent.right
-                    anchors.topMargin: 5; anchors.rightMargin: 5
                     color: Theme.primary
-                }
-                MouseArea {
-                    id: notifArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Shell.toggleControlCenter()
+                    border.width: 1
+                    border.color: Theme.panelBase
                 }
             }
         }
-    }
 
-    // Bloque 3: Botón independiente de sesión/apagado
-    Card {
-        glassOn: root.glassPills
-        glassDim: root.glassDim
-        stateColor: Shell.sessionOpen || pwrArea.containsMouse ? Theme.alpha(Theme.error, 0.18) : "transparent"
-        implicitWidth: root.segmented ? 40 : 34
-        implicitHeight: root.segmented ? 40 : 34
-        radius: root.segmented ? 13 : height / 2
-        color: Shell.sessionOpen || pwrArea.containsMouse
-            ? Theme.alpha(Theme.error, 0.18)
-            : (root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
-        border.width: glassOn ? 0 : root.segmented ? (Shell.sessionOpen || pwrArea.containsMouse || root.floating ? 1 : 0) : 0
-        border.color: Shell.sessionOpen || pwrArea.containsMouse ? Theme.alpha(Theme.error, 0.55) : Theme.alpha(Theme.fg, 0.10)
-        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-        Behavior on border.color { ColorAnimation { duration: Theme.animFast } }
-        Icon {
-            anchors.centerIn: parent
-            size: 18
-            text: "power_settings_new"
-            color: Shell.sessionOpen || pwrArea.containsMouse ? Theme.error : Theme.fg
-        }
-        MouseArea {
-            id: pwrArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
+        // Sesión y apagado: tono de alerta al pasar el mouse
+        BarDivider {}
+        BarSegment {
+            id: pwrSeg
+            padH: 8
+            tone: Theme.error
+            neutral: false
+            active: Shell.sessionOpen
             onClicked: Shell.toggleSession()
+            Icon {
+                size: 18
+                text: "power_settings_new"
+                color: pwrSeg.active || pwrSeg.hovered ? Theme.error : Theme.fg
+                Behavior on color { ColorAnimation { duration: Theme.animFast } }
+            }
         }
     }
 }

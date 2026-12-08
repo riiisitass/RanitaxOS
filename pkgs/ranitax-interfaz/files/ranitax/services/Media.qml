@@ -39,7 +39,11 @@ Singleton {
     onRawTitleChanged: trackTimer.restart()
     onRawArtistChanged: trackTimer.restart()
     onRawArtChanged: trackTimer.restart()
-    onPlayerChanged: commitTrack()
+    // un solo manejador: QML no admite dos para la misma señal en un objeto (Media no cargaba)
+    onPlayerChanged: {
+        position = player ? player.position : 0;
+        commitTrack();
+    }
     Timer { id: trackTimer; interval: 400; onTriggered: root.commitTrack() }
 
     // ---------------------------------------------------- progreso y búsqueda (scrubber de la isla)
@@ -54,7 +58,6 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root.position = root.player ? root.player.position : 0
     }
-    onPlayerChanged: position = player ? player.position : 0
     // lleva la reproducción a una fracción 0..1 de la pista
     function seekFraction(frac: real): void {
         if (player && player.canSeek && player.length > 0) {
