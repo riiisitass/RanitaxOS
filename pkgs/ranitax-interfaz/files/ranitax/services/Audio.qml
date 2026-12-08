@@ -46,4 +46,10 @@ Singleton {
         function onVolumesChanged() { root.changed(); }
         function onMutedChanged() { root.changed(); }
     }
+    // silenciar/activar el micrófono (también desde una tecla) muestra su propio OSD
+    signal micChanged
+    Connections {
+        target: root.source?.audio ?? null
+        function onMutedChanged() { root.micChanged(); }
+    }
 }

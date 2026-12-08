@@ -19,8 +19,10 @@ PanelWindow {
 
     // demo >= 0: valor de mentira para videos (qs ipc call osd demo volume 0.6)
     property real demo: -1
-    readonly property real value: demo >= 0 ? demo : kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : Brightness.value
+    readonly property bool isMic: kind === "mic"
+    readonly property real value: demo >= 0 ? demo : kind === "volume" ? (Audio.muted ? 0 : Audio.volume) : kind === "mic" ? 0 : Brightness.value
     readonly property string glyph: kind === "volume" ? Audio.icon
+        : kind === "mic" ? (Audio.micMuted ? "mic_off" : "mic")
         : value < 0.34 ? "brightness_5" : value < 0.67 ? "brightness_6" : "brightness_7"
 
     readonly property bool islandOn: !Serp.on && Settings.layout.topBar.island && Shell.showChromeOn(Wm.screen)
@@ -46,6 +48,8 @@ PanelWindow {
             return;
         if (k === "brightness" && !(Settings.osd.brightness ?? true))
             return;
+        if (k === "mic" && !(Settings.osd.mic ?? true))
+            return;
         kind = k;
         shown = true;
         bump.restart();
@@ -65,6 +69,7 @@ PanelWindow {
     onProgressChanged: if (progress < 0.001 && !shown) demo = -1
 
     Connections { target: Audio; function onChanged() { win.show("volume"); Sounds.play("volume"); } }
+    Connections { target: Audio; function onMicChanged() { win.show("mic"); } }
     Connections { target: Brightness; function onChanged() { win.show("brightness"); } }
 
     // Para probar: qs ipc call osd test volume|brightness
@@ -122,19 +127,21 @@ PanelWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     Txt {
-                        text: win.kind === "volume" ? (Audio.muted ? "Silenciado" : "Volumen") : "Brillo"
+                        text: win.kind === "volume" ? (Audio.muted ? "Silenciado" : "Volumen")
+                            : win.kind === "mic" ? "Micrófono" : "Brillo"
                         font.weight: Font.DemiBold
                     }
                     Item { Layout.fillWidth: true }
                     Txt {
-                        text: Math.round(win.value * 100) + "%"
+                        text: win.isMic ? (Audio.micMuted ? "Silenciado" : "Activo") : Math.round(win.value * 100) + "%"
                         font.weight: Font.Bold
                         color: Theme.primary
                     }
                 }
 
-                // barra con degradado y un punto brillante en la punta
+                // barra con degradado y un punto brillante en la punta (el micrófono es on/off, sin barra)
                 Rectangle {
+                    visible: !win.isMic
                     Layout.fillWidth: true
                     implicitHeight: 10
                     radius: 5

@@ -23,13 +23,16 @@ PanelWindow {
     color: Theme.alpha(Theme.scrim, 0.34 * Math.min(1, progress))
 
     readonly property var actions: [
-        { icon: "lock", label: "Bloquear", hint: "Super + L", say: "Bloquea la sesión actual.", run: () => Shell.lock() },
-        { icon: "logout", label: "Cerrar sesión", hint: "", say: "Cierra la sesión y vuelve al inicio.", run: () => Wm.logout() },
-        { icon: "bedtime", label: "Suspender", hint: "", say: "Suspende el equipo en memoria.", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
-        { icon: "restart_alt", label: "Reiniciar", hint: "", say: "Reinicia el sistema.", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
-        { icon: "power_settings_new", label: "Apagar", hint: "", say: "Apaga el equipo de forma segura.", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
+        { icon: "lock", label: "Bloquear", hint: "Super + L", say: "Bloquea la sesión actual.", confirm: false, run: () => Shell.lock() },
+        { icon: "logout", label: "Cerrar sesión", hint: "", say: "Cierra la sesión y vuelve al inicio.", confirm: true, run: () => Wm.logout() },
+        { icon: "bedtime", label: "Suspender", hint: "", say: "Suspende el equipo en memoria.", confirm: false, run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
+        { icon: "restart_alt", label: "Reiniciar", hint: "", say: "Reinicia el sistema.", confirm: true, run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+        { icon: "power_settings_new", label: "Apagar", hint: "", say: "Apaga el equipo de forma segura.", confirm: true, run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
     ]
     property int current: 0
+    // confirmación con cuenta atrás (Dialog.qml de la Fase 0) para las acciones que interrumpen el trabajo
+    property int pendingIndex: -1
+    property int confirmSecs: 10
     // Los botones se achican en pantallas angostas
     readonly property int buttonSize: Math.max(68, Math.min(112, Math.floor((width - 220) / actions.length) - 34))
     readonly property string user: Quickshell.env("USER") ?? ""
@@ -49,11 +52,47 @@ PanelWindow {
     function stage(i: int): real { return Math.max(0, Math.min(1, (progress - 0.1 - (i + 1) * 0.08) / 0.4)); }
 
     function run(i: int): void {
+        // las acciones que interrumpen (cerrar sesión, reiniciar, apagar) piden confirmación con cuenta atrás
+        if (actions[i].confirm) {
+            pendingIndex = i;
+            confirmSecs = 10;
+            confirmDialog.open();
+            countdown.restart();
+            return;
+        }
         Shell.sessionOpen = false;
         actions[i].run();
     }
+    function doPending(): void {
+        countdown.stop();
+        if (pendingIndex < 0) return;
+        const a = actions[pendingIndex];
+        Shell.sessionOpen = false;
+        a.run();
+    }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
+
+    // La confirmación corre sola a los 10 s (útil si la pediste y te alejaste); Cancelar la detiene.
+    Timer {
+        id: countdown
+        interval: 1000
+        repeat: true
+        onTriggered: { win.confirmSecs--; if (win.confirmSecs <= 0) confirmDialog.accept(); }
+    }
+    Dialog {
+        id: confirmDialog
+        anchors.fill: parent
+        z: 1000
+        title: win.pendingIndex >= 0 ? win.actions[win.pendingIndex].label + " el equipo" : ""
+        message: win.pendingIndex >= 0 ? win.actions[win.pendingIndex].say : ""
+        icon: win.pendingIndex >= 0 ? win.actions[win.pendingIndex].icon : ""
+        danger: true
+        acceptText: (win.pendingIndex >= 0 ? win.actions[win.pendingIndex].label : "Aceptar") + " (" + win.confirmSecs + ")"
+        cancelText: "Cancelar"
+        onAccepted: win.doPending()
+        onRejected: countdown.stop()
+    }
 
     MouseArea {
         anchors.fill: parent

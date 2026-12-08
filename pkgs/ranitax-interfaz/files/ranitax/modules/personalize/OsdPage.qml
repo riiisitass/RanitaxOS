@@ -30,5 +30,9 @@ ColumnLayout {
             title: "Al cambiar el brillo"; icon: "brightness_6"
             Toggle { checked: Settings.osd.brightness ?? true; onToggled: c => Settings.set("osd", "brightness", c) }
         }
+        OptionRow {
+            title: "Al silenciar el micrófono"; icon: "mic_off"
+            Toggle { checked: Settings.osd.mic ?? true; onToggled: c => Settings.set("osd", "mic", c) }
+        }
     }
 }

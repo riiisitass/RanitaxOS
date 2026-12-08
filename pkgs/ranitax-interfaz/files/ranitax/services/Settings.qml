@@ -578,6 +578,7 @@ Singleton {
                 property string position: "bottom"       // bottom | center | top
                 property bool volume: true               // mostrar OSD al cambiar el volumen
                 property bool brightness: true           // mostrar OSD al cambiar el brillo
+                property bool mic: true                  // mostrar OSD al silenciar/activar el micrófono
             }
             // Centro de control: botones rápidos de la cuadrícula, en orden (se quitan y añaden con «Editar»).
             // dark · dnd · night · game · tiling · dynamic · screenshot · clipboard · wallpapers
