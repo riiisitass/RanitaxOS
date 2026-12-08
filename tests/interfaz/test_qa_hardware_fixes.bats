@@ -191,7 +191,7 @@ EOF
     grep -q 'if (!Settings.appearance.hideTopClockWithWidget) return false;' "$Q/services/Shell.qml"
     grep -q 'property bool clockPillPrompt: false' "$Q/modules/desktop/DesktopIcons.qml"
     grep -q '"Ocultar reloj superior"' "$Q/modules/desktop/DesktopIcons.qml"
-    grep -q 'text: "space_dashboard"' "$Q/modules/island/Island.qml"
+    grep -q 'text: "widgets"' "$Q/modules/island/Island.qml"
     grep -q 'text: "Panel"' "$Q/modules/island/Island.qml"
     ! grep -qE '^\s*visible:.*!yieldToDesktopClock' "$Q/modules/island/Island.qml"
 }
@@ -204,3 +204,24 @@ EOF
     grep -q 'color: Atomic.on ? "transparent" : Theme.alpha(Theme.surfaceHigh, 0.98)' "$Q/modules/bar/Dock.qml"
 }
 
+
+@test "dock con la ranita del menú, sin «Instalar el sistema» duplicado ni herramientas técnicas en el menú" {
+    grep -q 'readonly property string startMark: mark' "$Q/services/Theme.qml"
+    grep -q 'a.id !== "calamares"' "$Q/services/Apps.qml"
+    for id in xfce4-about lstopo qv4l2 blueman-adapters thunar-settings; do grep -q "\"$id\"" "$Q/services/Apps.qml"; done
+}
+
+@test "ventanas: la Store trae botones propios y Heroic recibe barra de hyprbars" {
+    grep -q 'WindowControls {' "$Q/modules/store/StoreWindow.qml"
+    grep -q 'onClose: Shell.storeOpen = false' "$Q/modules/store/StoreWindow.qml"
+    ! grep -q 'Hh\]eroic' pkgs/ranitax-interfaz/tema/ranitax-tema || false
+    ! grep -q 'Hh\]eroic' "$Q/services/Wm.qml" || false
+}
+
+@test "reloj del escritorio: estilo bloqueo por defecto, fino, tamaño y fecha desde su menú" {
+    local w=$Q/modules/desktop/DesktopWidget.qml
+    grep -q 'data_.style ?? "bloqueo"' "$w"
+    grep -q 'RollDigit {' "$w"
+    grep -q 'function clockOptions' "$Q/modules/desktop/DesktopIcons.qml"
+    [ -f "$Q/components/RollDigit.qml" ]
+}

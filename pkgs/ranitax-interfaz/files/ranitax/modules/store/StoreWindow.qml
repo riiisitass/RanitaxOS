@@ -458,6 +458,15 @@ Scope {
                         anchors.margins: 14
                         spacing: 6
 
+                        // cerrar / minimizar / maximizar a la izquierda (Personalizar → Ventanas). Hyprbars no le pone
+                        // barra a las ventanas del shell (clase org.quickshell): los botones van dentro, como en Personalizar
+                        WindowControls {
+                            visible: Settings.windows.buttonsLeft
+                            Layout.bottomMargin: 8
+                            title: win.title
+                            onClose: Shell.storeOpen = false
+                        }
+
                         // Identidad Ranitax Store
                         RowLayout {
                             Layout.fillWidth: true
@@ -600,6 +609,15 @@ Scope {
                     Layout.fillHeight: true
                     Layout.margins: 20
                     spacing: 14
+
+                    // botones de ventana a la derecha (si no van a la izquierda, en la barra lateral)
+                    WindowControls {
+                        visible: !Settings.windows.buttonsLeft
+                        Layout.alignment: Qt.AlignRight
+                        Layout.topMargin: -6
+                        title: win.title
+                        onClose: Shell.storeOpen = false
+                    }
 
                     // Buscador (Ctrl+F) y filtros de origen
                     RowLayout {

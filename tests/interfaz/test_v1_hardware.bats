@@ -93,7 +93,7 @@ stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"
     grep -q 'margins.left: musicOn' $Q/modules/dashboard/DashboardZone.qml
     grep -q 'yieldToDashboard' $Q/modules/island/Island.qml
     grep -q 'hovered && !Shell.dashboardOpen ? "musicBig"' $Q/modules/island/Island.qml
-    grep -q 'text: "space_dashboard"' $Q/modules/island/Island.qml
+    grep -q 'text: "widgets"' $Q/modules/island/Island.qml
 }
 
 # ------------------------------------------------------------ Personalizar

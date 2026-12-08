@@ -286,7 +286,9 @@ Variants {
                     Icon {
                         visible: win.yieldToDesktopClock
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "space_dashboard"
+                        // reloj grande en el escritorio: la píldora queda como acceso al panel
+                        text: "widgets"
+                        fill: 1
                         size: 16
                         color: Qt.rgba(1, 1, 1, win.hovered ? 1.0 : 0.82)
                     }

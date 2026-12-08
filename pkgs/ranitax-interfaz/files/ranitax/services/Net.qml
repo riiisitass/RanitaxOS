@@ -34,7 +34,7 @@ Singleton {
     }
     readonly property string icon: {
         if (wired)
-            return "lan";
+            return "settings_ethernet";
         if (!wifiEnabled)
             return "wifi_off";
         if (!wifi)

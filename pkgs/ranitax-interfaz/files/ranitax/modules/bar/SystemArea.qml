@@ -14,16 +14,21 @@ RowLayout {
     property bool islandAware: false     // barra de arriba: si la isla muestra la hora, aquí solo la fecha
     property bool segmented: false       // barra superior: tarjetas modulares independientes RanitaxOS
     property bool floating: true
+    // píldoras de cristal (Atomic, barra flotante en tarjetas): mismo cristal claro que la izquierda de la barra
+    readonly property bool glassPills: Atomic.on && segmented && floating
+    readonly property real glassDim: 0.84
     spacing: segmented ? 6 : 4
 
     // Bandeja del sistema (solo visible cuando hay íconos activos)
-    Rectangle {
+    Card {
         visible: trayItem.visible
+        glassOn: root.glassPills
+        glassDim: root.glassDim
         implicitWidth: root.segmented ? trayItem.implicitWidth + 12 : trayItem.implicitWidth
         implicitHeight: root.segmented ? 40 : 34
         radius: 13
         color: root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
-        border.width: root.segmented && root.floating ? 1 : 0
+        border.width: root.segmented && root.floating && !glassOn ? 1 : 0
         border.color: Theme.alpha(Theme.fg, 0.10)
         Tray {
             id: trayItem
@@ -87,15 +92,17 @@ RowLayout {
     }
 
     // Bloque 1: Estado del sistema (Red, BT, Audio + insignia verde de batería)
-    Status { standalone: root.segmented; floating: root.floating }
+    Status { standalone: root.segmented; floating: root.floating; glassOn: root.glassPills; glassDim: root.glassDim }
 
     // Bloque 2: Calendario + Notificaciones en su propia tarjeta modular
-    Rectangle {
+    Card {
+        glassOn: root.glassPills
+        glassDim: root.glassDim
         implicitWidth: calNotifRow.implicitWidth + (root.segmented ? 10 : 0)
         implicitHeight: root.segmented ? 40 : 34
         radius: 13
         color: root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
-        border.width: root.segmented && root.floating ? 1 : 0
+        border.width: root.segmented && root.floating && !glassOn ? 1 : 0
         border.color: Theme.alpha(Theme.fg, 0.10)
         RowLayout {
             id: calNotifRow
@@ -148,14 +155,17 @@ RowLayout {
     }
 
     // Bloque 3: Botón independiente de sesión/apagado
-    Rectangle {
+    Card {
+        glassOn: root.glassPills
+        glassDim: root.glassDim
+        stateColor: Shell.sessionOpen || pwrArea.containsMouse ? Theme.alpha(Theme.error, 0.18) : "transparent"
         implicitWidth: root.segmented ? 40 : 34
         implicitHeight: root.segmented ? 40 : 34
         radius: root.segmented ? 13 : height / 2
         color: Shell.sessionOpen || pwrArea.containsMouse
             ? Theme.alpha(Theme.error, 0.18)
             : (root.segmented && root.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
-        border.width: root.segmented ? (Shell.sessionOpen || pwrArea.containsMouse || root.floating ? 1 : 0) : 0
+        border.width: glassOn ? 0 : root.segmented ? (Shell.sessionOpen || pwrArea.containsMouse || root.floating ? 1 : 0) : 0
         border.color: Shell.sessionOpen || pwrArea.containsMouse ? Theme.alpha(Theme.error, 0.55) : Theme.alpha(Theme.fg, 0.10)
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         Behavior on border.color { ColorAnimation { duration: Theme.animFast } }

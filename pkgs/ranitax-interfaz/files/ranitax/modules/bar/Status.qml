@@ -5,8 +5,11 @@ import qs.services
 import qs.components
 
 // Red, Bluetooth, volumen y batería: un clic abre el centro de control.
-Rectangle {
+// Es Card para poder llevar cristal en la barra flotante de Atomic (glassOn lo decide SystemArea).
+Card {
     id: root
+    glassOn: false
+    stateColor: Shell.controlCenterOpen ? Theme.alpha(Theme.primary, 0.20) : area.containsMouse ? Theme.alpha(Theme.fg, 0.08) : "transparent"
 
     property bool standalone: false
     property bool floating: true
@@ -27,7 +30,7 @@ Rectangle {
         : area.containsMouse
             ? (standalone ? Theme.surfaceHigh : Theme.alpha(Theme.fg, 0.10))
             : (standalone && floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
-    border.width: standalone ? (Shell.controlCenterOpen || floating ? 1 : 0) : 0
+    border.width: glassOn ? 0 : standalone ? (Shell.controlCenterOpen || floating ? 1 : 0) : 0
     border.color: Shell.controlCenterOpen ? Theme.primary : Theme.alpha(Theme.fg, 0.10)
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
     Behavior on border.color { ColorAnimation { duration: Theme.animFast } }

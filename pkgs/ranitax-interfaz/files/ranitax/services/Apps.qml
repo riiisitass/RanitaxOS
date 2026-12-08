@@ -24,11 +24,12 @@ Singleton {
     }
 
     readonly property var all: {
+        // calamares.desktop («Instalar el sistema») duplica a «Instalar RanitaxOS» (ranitax-install): se oculta
         const base = DesktopEntries.applications.values
-            .filter(a => !a.noDisplay)
+            .filter(a => !a.noDisplay && a.id !== "calamares" && a.id !== "io.calamares.calamares")
             .slice();
         if (extraEntries.length > 0) {
-            const seen = {};
+            const seen = { "calamares": true, "io.calamares.calamares": true };
             for (let i = 0; i < base.length; i++)
                 seen[String(base[i].id || "").toLowerCase()] = true;
             for (let i = 0; i < extraEntries.length; i++) {
@@ -44,7 +45,12 @@ Singleton {
     }
     // lo que muestra el menú de apps: sin las que se quitaron con clic derecho → «Quitar del menú» (siguen instaladas)
     readonly property var hidden: Settings.ui.hiddenApps ?? []
-    readonly property var menu: hidden.length ? all.filter(a => hidden.indexOf(a.id) < 0) : all
+    // herramientas técnicas que traen los paquetes y confunden en el menú (siguen instaladas y abren por comando);
+    // las cubren Personalizar, Mission Center, Celluloid, Bluetooth y Archivos
+    readonly property var clutter: ["blueman-adapters", "kvantummanager", "lftp", "lstopo", "mpv", "nvtop", "qt6ct",
+        "qv4l2", "qvidcap", "rofi", "rofi-theme-selector", "stoken-gui", "stoken-gui-small", "thunar-bulk-rename",
+        "thunar-settings", "thunar-volman-settings", "vim", "xfce4-about", "xgps", "xgpsspeed"]
+    readonly property var menu: all.filter(a => hidden.indexOf(a.id) < 0 && clutter.indexOf(a.id) < 0)
     function hide(id: string): void {
         if (id && hidden.indexOf(id) < 0) Settings.setUi("hiddenApps", hidden.concat([id]));
     }

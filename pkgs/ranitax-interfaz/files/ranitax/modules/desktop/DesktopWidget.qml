@@ -17,8 +17,12 @@ Rectangle {
 
     readonly property string type: data_.type
     readonly property bool clock: type === "clock"
-    width: clock ? 320 : type === "notes" ? 260 : type === "sysmon" ? 272 : 292
-    height: clock ? 152 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
+    // reloj: estilo «bloqueo» (como la pantalla de bloqueo, por defecto) o «fino»; tamaño s/m/l; fecha sí/no
+    readonly property string clockStyle: data_.style ?? "bloqueo"
+    readonly property real clockScale: ({ s: 0.75, m: 1, l: 1.3 })[data_.size ?? "m"] ?? 1
+    readonly property bool clockDate: data_.showDate ?? true
+    width: clock ? Math.max(200, clockBox.implicitWidth + 40) : type === "notes" ? 260 : type === "sysmon" ? 272 : 292
+    height: clock ? clockBox.implicitHeight + 24 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
     x: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
     y: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
@@ -81,24 +85,82 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ reloj
-    ColumnLayout {
+    Column {
+        id: clockBox
         visible: w.clock
         anchors.centerIn: parent
-        width: parent.width
-        spacing: 0
+        spacing: Math.round(4 * w.clockScale)
+
+        // «bloqueo»: horas gruesas en el acento y minutos al lado; cada dígito rueda al cambiar
+        Row {
+            visible: w.clockStyle === "bloqueo"
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: Math.round(10 * w.clockScale)
+            Row {
+                Repeater {
+                    model: 2
+                    RollDigit {
+                        required property int index
+                        ch: Qt.formatDateTime(widgetClock.date, Settings.clock.format24h ? "HH" : "hh").charAt(index)
+                        color: Theme.primary
+                        font.family: Theme.font
+                        font.pixelSize: Math.round(112 * w.clockScale)
+                        font.weight: Font.Black
+                        font.letterSpacing: -3
+                        font.features: { "tnum": 1 }
+                    }
+                }
+            }
+            Column {
+                anchors.top: parent.top
+                anchors.topMargin: Math.round(16 * w.clockScale)
+                spacing: 4
+                Row {
+                    Repeater {
+                        model: 2
+                        RollDigit {
+                            required property int index
+                            ch: Qt.formatDateTime(widgetClock.date, "mm").charAt(index)
+                            color: "white"
+                            font.family: Theme.font
+                            font.pixelSize: Math.round(56 * w.clockScale)
+                            font.weight: Font.Black
+                            font.letterSpacing: -2
+                            font.features: { "tnum": 1 }
+                        }
+                    }
+                }
+                Txt {
+                    visible: !Settings.clock.format24h
+                    text: widgetClock.date.getHours() < 12 ? "AM" : "PM"
+                    font.pixelSize: Math.round(20 * w.clockScale)
+                    font.weight: Font.Black
+                    color: "white"
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
+        // «fino»: la hora en una línea, delgada
         Txt {
-            Layout.fillWidth: true
+            visible: w.clockStyle === "fino"
+            anchors.horizontalCenter: parent.horizontalCenter
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
             text: Qt.formatTime(widgetClock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
-            font.pixelSize: 84; font.weight: Font.Light
+            font.pixelSize: Math.round(84 * w.clockScale); font.weight: Font.Light
             color: "white"; elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
         }
         Txt {
-            Layout.fillWidth: true
+            visible: w.clockDate
+            anchors.horizontalCenter: parent.horizontalCenter
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-            text: Theme.locale.toString(widgetClock.date, "dddd d 'de' MMMM")
-            font.pixelSize: 20; font.weight: Font.Medium
+            text: w.clockStyle === "bloqueo"
+                ? widgetClock.date.toLocaleDateString(Theme.locale, "dddd • d MMM").toUpperCase()
+                : Theme.locale.toString(widgetClock.date, "dddd d 'de' MMMM")
+            font.pixelSize: Math.round((w.clockStyle === "bloqueo" ? 16 : 20) * w.clockScale)
+            font.weight: w.clockStyle === "bloqueo" ? Font.Bold : Font.Medium
+            font.letterSpacing: w.clockStyle === "bloqueo" ? 1 : 0
             color: Qt.rgba(1, 1, 1, 0.85); elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
         }

@@ -18,6 +18,11 @@ opts=(-i vm/ranitax-test -p "$port" -o StrictHostKeyChecking=no -o UserKnownHost
 [[ -f vm/ranitax-test ]] || { echo "Falta la llave vm/ranitax-test" >&2; exit 1; }
 [[ -d $src ]] || { echo "Falta $src" >&2; exit 1; }
 
+# ranitax-tema (reglas de Hyprland: hyprbars, ventanas…): si cambió, se copia y se vuelve a aplicar
+if ! ssh "${opts[@]}" "$user@127.0.0.1" 'cat /usr/bin/ranitax-tema' 2>/dev/null | cmp -s - pkgs/ranitax-interfaz/tema/ranitax-tema; then
+    ssh "${opts[@]}" "$user@127.0.0.1" 'sudo install -m755 /dev/stdin /usr/bin/ranitax-tema && export XDG_RUNTIME_DIR=/run/user/$(id -u) HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/$(id -u)/hypr | head -1) && ranitax-tema apply >/dev/null && echo "  copiado: ranitax-tema (y aplicado)"'         < pkgs/ranitax-interfaz/tema/ranitax-tema
+fi
+
 # El repo se desempaqueta en /tmp (tmpfs, aparte del espacio del live) y se compara archivo por archivo.
 tar -C "$src" -cf - . | ssh "${opts[@]}" "$user@127.0.0.1" '
     set -e
@@ -56,7 +61,7 @@ tar -C "$src" -cf - . | ssh "${opts[@]}" "$user@127.0.0.1" '
     hyprctl dispatch "hl.dsp.exec_cmd(\"qs -c ranitax\")" >/dev/null
     sleep 4
     if pgrep -x qs >/dev/null; then
-        echo "Listo: $n archivo(s) y barra reiniciada."
+        echo "Listo: $n archivo(s) y barra reiniciada (la pantalla parpadea en negro un momento: es normal)."
         qs -c ranitax log 2>/dev/null | grep -E " ERROR|is not a type|Cannot assign" | tail -5 || true
     else
         echo "La barra no arrancó: revisa con «qs -c ranitax» en la VM." >&2

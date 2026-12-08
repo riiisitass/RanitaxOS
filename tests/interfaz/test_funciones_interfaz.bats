@@ -130,7 +130,7 @@ stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"
 @test "Menú Inicio: tres estilos, apps quitadas del menú y vuelta atrás" {
     grep -q 'const s = win.clipMode ? "center" : (Settings.layout.launcher || "center");' "$Q/modules/launcher/Launcher.qml"
     grep -q '"Quitar del menú"' "$Q/modules/launcher/Launcher.qml"
-    grep -q 'readonly property var menu: hidden.length ? all.filter' "$Q/services/Apps.qml"
+    grep -q 'readonly property var menu: all.filter(a => hidden.indexOf(a.id) < 0' "$Q/services/Apps.qml"
     grep -q 'function unhideAll' "$Q/services/Apps.qml"
     for v in center corner full; do grep -q "{ v: \"$v\"" "$P/LauncherPage.qml" || { echo "falta $v"; return 1; }; done
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["layout"]["launcher"] == "center"' $I/tema/settings.json

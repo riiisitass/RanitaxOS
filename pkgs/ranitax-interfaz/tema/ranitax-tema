@@ -302,9 +302,10 @@ HYPRBARS_DEPS = ("hyprland", "aquamarine", "hyprgraphics", "hyprutils", "hyprlan
 HYPRBARS_RETRY = 6 * 3600
 BUTTON_SIZE = {"small": 12, "medium": 15, "large": 18}
 # Apps que ya dibujan su propia barra (CSD): libadwaita/Flatpak (id al revés: org.gnome.Calculator…), navegadores,
-# Steam y Electron. Excepciones con id al revés pero sin barra propia: pavucontrol y las apps de KDE/Qt.
+# Steam y Electron. Excepciones sin barra propia: pavucontrol, las apps de KDE/Qt y Heroic (en Wayland, Electron
+# sin decoraciones no dibuja botones: quedaba sin cerrar/minimizar/maximizar).
 CSD_CLASSES = (r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|[Gg]oogle-chrome|brave-browser|"
-               r"[Ss]team|steamwebhelper|[Hh]eroic|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$")
+               r"[Ss]team|steamwebhelper|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$")
 CSD_EXCEPTIONS = r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org\.vinegarhq\.Sober|space\.bigrat\.mocktail|org\.prismlauncher\..*|com\.obsproject\.Studio|org\.videolan\.VLC|org\.qbittorrent\.qBittorrent)$"
 ACT_CLOSE = "hyprctl dispatch 'hl.dsp.window.close()'"
 ACT_MIN = "hyprctl dispatch \"hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false })\""

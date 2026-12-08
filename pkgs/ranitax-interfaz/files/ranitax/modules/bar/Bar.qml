@@ -24,6 +24,8 @@ Variants {
         WlrLayershell.namespace: "ranitax-bar"
         anchors { top: true; left: true; right: true }
         implicitHeight: floating ? 54 : 46
+        // cristal de las píldoras de la barra: más claro que el de los paneles, para que se vea el fondo detrás
+        readonly property real barGlassDim: 0.84
         // solo se reserva hasta el borde de abajo de las píldoras (el resto de la franja es aire transparente)
         exclusiveZone: visible ? (floating ? 50 : implicitHeight) : 0
         color: "transparent"
@@ -38,8 +40,10 @@ Variants {
 
         component Section: Card {
             radius: 13
+            glassOn: Atomic.on && bar.floating
+            glassDim: bar.barGlassDim
             color: bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent"
-            border.width: bar.floating ? 1 : 0
+            border.width: bar.floating && !glassOn ? 1 : 0
             border.color: Theme.alpha(Theme.fg, 0.10)
             implicitHeight: 40
             implicitWidth: row.implicitWidth + 12
@@ -64,10 +68,13 @@ Variants {
                 id: ranitaxBtn
                 readonly property bool open: Shell.ranitaxMenuOpen
                 radius: 13
+                glassOn: Atomic.on && bar.floating
+                glassDim: bar.barGlassDim
+                stateColor: open ? Theme.alpha(Theme.primary, 0.22) : menuArea.containsMouse ? Theme.alpha(Theme.fg, 0.08) : "transparent"
                 color: open ? Theme.alpha(Theme.primary, 0.22)
                      : menuArea.containsMouse ? Theme.surfaceHigh
                      : (bar.floating ? Theme.alpha(Theme.panelBase, Theme.glassOpacity("bar")) : "transparent")
-                border.width: open ? 1 : (bar.floating ? 1 : 0)
+                border.width: glassOn ? 0 : (open ? 1 : (bar.floating ? 1 : 0))
                 border.color: open ? Theme.primary : Theme.alpha(Theme.fg, 0.10)
                 implicitHeight: 40
                 implicitWidth: btnRow.implicitWidth + 18

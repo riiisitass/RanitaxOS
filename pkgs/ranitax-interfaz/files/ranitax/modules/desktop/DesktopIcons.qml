@@ -317,6 +317,24 @@ Scope {
                 if (type === "clock" && !hadClock && !Serp.on && Settings.layout.topBar.island)
                     win.clockPillPrompt = true;
             }
+            function updateWidget(id: string, fields: var): void {
+                const list = (Settings.appearance.desktopWidgets ?? []).map(o => o.id === id ? Object.assign({}, o, fields) : o);
+                Settings.set("appearance", "desktopWidgets", list);
+            }
+            // opciones del reloj en su menú: estilo, tamaño (ciclan) y fecha
+            function clockOptions(it: var): var {
+                const style = it.style ?? "bloqueo", size = it.size ?? "m", date = it.showDate ?? true;
+                const sizes = ["s", "m", "l"], names = { s: "pequeño", m: "mediano", l: "grande" };
+                const nextSize = sizes[(sizes.indexOf(size) + 1) % 3];
+                return [
+                    { i: "style", t: style === "bloqueo" ? "Estilo: bloqueo → fino" : "Estilo: fino → bloqueo",
+                      f: () => win.updateWidget(it.id, { style: style === "bloqueo" ? "fino" : "bloqueo" }) },
+                    { i: "format_size", t: "Tamaño: " + names[size] + " → " + names[nextSize],
+                      f: () => win.updateWidget(it.id, { size: nextSize }) },
+                    { i: date ? "event_busy" : "event", t: date ? "Ocultar la fecha" : "Mostrar la fecha",
+                      f: () => win.updateWidget(it.id, { showDate: !date }) },
+                ];
+            }
             function removeWidget(id: string): void {
                 const next = (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id);
                 Settings.set("appearance", "desktopWidgets", next);
@@ -359,7 +377,7 @@ Scope {
                             i: Settings.appearance.hideTopClockWithWidget ? "visibility" : "visibility_off",
                             t: Settings.appearance.hideTopClockWithWidget ? "Mostrar reloj superior" : "Ocultar reloj superior",
                             f: () => Settings.set("appearance", "hideTopClockWithWidget", !Settings.appearance.hideTopClockWithWidget)
-                        }] : []).concat([
+                        }] : []).concat(win.menuItem && win.menuItem.type === "clock" ? win.clockOptions(win.menuItem) : []).concat([
                             { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
                         ])
                     ) : onEmpty ? [

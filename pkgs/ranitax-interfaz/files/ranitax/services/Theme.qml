@@ -16,8 +16,9 @@ Singleton {
     // Marca de RanitaxOS en todos los estilos.
     readonly property string mark: Quickshell.shellDir + "/assets/marca-ranitax.svg"
     // Botón de inicio: silueta plana y monocroma; se tiñe con el color del texto.
-    readonly property bool startMono: true
-    readonly property string startMark: Quickshell.shellDir + "/assets/inicio.svg"
+    // Botón de inicio del dock: la misma ranita a color del menú de arriba (antes una silueta distinta)
+    readonly property bool startMono: false
+    readonly property string startMark: mark
     readonly property bool dark: (c.mode ?? (Settings.appearance?.mode ?? "dark")) !== "light"
     // Locale en español para fechas (evita «Sat 5 Dec» o «5 de December» si el entorno cae a C/en_US)
     readonly property var locale: Qt.locale().name.startsWith("es") ? Qt.locale() : Qt.locale("es_CL")
