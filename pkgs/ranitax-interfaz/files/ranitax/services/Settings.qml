@@ -225,7 +225,7 @@ Singleton {
                     if (adapter[sec] !== undefined && typeof e.state[sec] === "object") _merge(adapter[sec], e.state[sec]);
             }
             adapter.ui.style = e.style;
-            file.writeAdapter();
+            writeSettings();
             applyTheme();
         } finally {
             _undoing = false;
@@ -234,7 +234,7 @@ Singleton {
 
     // Guarda lo pendiente ya mismo (al cerrar Personalizar): el archivo y el tema que esperaba su turno.
     function flush(): void {
-        file.writeAdapter();
+        writeSettings();
         if (applyTimer.running) {
             applyTimer.stop();
             themeProc.running = true;
@@ -300,25 +300,43 @@ Singleton {
         return out;
     }
 
+    // Único punto de escritura del archivo. El FileView vigila el mismo
+    // settings.json que escribimos, así que hay que distinguir NUESTRA escritura
+    // de una edición externa: de lo contrario el onFileChanged de nuestra propia
+    // escritura dispara un reload() que, al llegar mientras otro set() va en vuelo
+    // (arrastrar un slider), repuebla el adapter con un estado intermedio del disco
+    // y el valor «salta» hacia atrás o se auto-revienta. _selfWrite marca la ventana
+    // de nuestras escrituras y el temporizador la rearma en cada una: así una ráfaga
+    // (el slider) queda cubierta entera y solo una edición hecha a mano (sin
+    // escrituras nuestras recientes) llega a reload().
+    property bool _selfWrite: false
+    function writeSettings(): void {
+        _selfWrite = true;
+        fileWriteGuard.restart();
+        file.writeAdapter();
+    }
+
     // Pide a ranitax-tema que regenere colores y configuraciones.
     function applyTheme(): void {
         applyTimer.restart();
     }
 
     function set(section: string, key: string, value: var): void {
-        if (adapter[section] === undefined)
+        if (!loaded || adapter[section] === undefined)   // antes de la primera carga no se escribe (los defaults pisarían settings.json)
             return;
         _push({ kind: "set", section, key, old: _clone(adapter[section][key]) });
         adapter[section][key] = value;
         if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
-        file.writeAdapter();
+        writeSettings();
         // la lista de fondos propios y los botones del centro de control no cambian el tema
         if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && section !== "controlCenter") applyTheme();
     }
 
     // Cambia una clave anidada: setPath("layout.topBar.floating", false)
     function setPath(dotted: string, value: var): void {
+        if (!loaded)
+            return;
         const parts = dotted.split(".");
         let node = adapter;
         for (let i = 0; i < parts.length - 1; i++)
@@ -326,13 +344,13 @@ Singleton {
         _push({ kind: "path", dotted, old: _clone(node[parts[parts.length - 1]]) });
         node[parts[parts.length - 1]] = value;
         adapter.ui.style = "custom";
-        file.writeAdapter();
+        writeSettings();
         applyTheme();
     }
 
     // Mezcla varios ajustes de una vez (una sola escritura y un solo ranitax-tema).
     function setMany(obj: var): void {
-        if (!obj || typeof obj !== "object")
+        if (!loaded || !obj || typeof obj !== "object")
             return;
         _push({ kind: "state", state: _stateOf(obj) });
         for (const sec of Object.keys(obj))
@@ -340,7 +358,7 @@ Singleton {
                 _merge(adapter[sec], obj[sec]);
         if (!obj.ui && Object.keys(obj).some(k => !["display", "mouse", "touchpad", "sounds"].includes(k)))
             adapter.ui.style = "custom";
-        file.writeAdapter();
+        writeSettings();
         applyTheme();
     }
 
@@ -395,13 +413,17 @@ Singleton {
 
     // Estado de la ventana Personalizar (no cambia el aspecto del escritorio).
     function setUi(key: string, value: var): void {
+        if (!loaded)
+            return;
         adapter.ui[key] = value;
-        file.writeAdapter();
+        writeSettings();
     }
 
     function setPinned(list: var): void {
+        if (!loaded)
+            return;
         adapter.dock.pinned = list;
-        file.writeAdapter();
+        writeSettings();
     }
 
     Timer {
@@ -410,17 +432,17 @@ Singleton {
         onTriggered: themeProc.running = true
     }
 
+    // Ventana en la que se ignora el onFileChanged provocado por nuestra propia
+    // escritura (ver writeSettings). Se rearma en cada escritura.
+    Timer {
+        id: fileWriteGuard
+        interval: 300
+        onTriggered: root._selfWrite = false
+    }
+
     Process {
         id: themeProc
         command: ["ranitax-tema", "apply"]
-    }
-
-    // Quien prefiere editar archivos: ~/.config/ranitax/wayfire-user.ini se aplica al guardarlo
-    FileView {
-        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/ranitax/wayfire-user.ini"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: root.applyTheme()
     }
 
     FileView {
@@ -428,17 +450,27 @@ Singleton {
         path: root.path
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
+        // Vigilamos el mismo archivo que escribimos. Si el cambio lo provocó nuestra
+        // propia escritura (_selfWrite), NO recargamos: así un reload a destiempo no
+        // pisa un set() en vuelo (arrastrar un slider). Un cambio real hecho a mano en
+        // settings.json —el verdadero «para quien prefiere editar archivos»— recarga el
+        // shell y rehace el tema (ranitax-tema relee el archivo).
+        onFileChanged: {
+            if (root._selfWrite)
+                return;
+            reload();
+            root.applyTheme();
+        }
         // En un sistema nuevo el archivo aún no existe y no se puede vigilar: se crea
         // con los valores de fábrica para que los cambios externos lleguen al shell.
-        onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter(); root.loaded = true; }
+        onLoadFailed: error => { if (error === FileViewError.FileNotFound) root.writeSettings(); root.loaded = true; }
         onLoaded: {
             // nombres viejos (antes de la v1.0): el estilo «quantum» ahora es «noche» y el
             // pack de sonidos «quantum» ahora es «ranitax»
             let renamed = false;
             if (adapter.ui.style === "quantum") { adapter.ui.style = "noche"; renamed = true; }
             if (adapter.sounds.pack === "quantum") { adapter.sounds.pack = "ranitax"; renamed = true; }
-            if (renamed) writeAdapter();
+            if (renamed) root.writeSettings();
             root.loaded = true;
             root.rememberWallpaper(adapter.appearance.wallpaper);
         }
@@ -511,9 +543,9 @@ Singleton {
                 property real brightness: 1.0            // brillo por software (0.3..1)
                 property real contrast: 1.0              // 0.5..1.5
                 property real gamma: 1.0                 // 0.5..2
-                property real saturation: 1.0            // 0..2 (filtro de Wayfire si no es 1)
+                property real saturation: 1.0            // 0..2 (filtro de color de la interfaz si no es 1)
             }
-            // Mouse y touchpad (van a la sección [input] de wayfire.ini)
+            // Mouse y touchpad (ranitax-tema los escribe en el bloque input de Hyprland)
             property JsonObject mouse: JsonObject {
                 property real speed: 0                   // -1..1
                 property bool accel: true                // false = perfil plano (sin aceleración)

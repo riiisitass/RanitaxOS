@@ -21,7 +21,7 @@ _update_check_nvidia() {
 # pacman.conf temporal con solo [options] del sistema y [ranitax] apuntando a la carpeta del USB.
 _update_from_conf() {
     local dir=$1 conf
-    conf=$(mktemp --suffix=.conf /tmp/ribbit-pacman.XXXXXX)
+    conf=$(mktemp --suffix=.conf /tmp/ribbit-pacman.XXXXXX) || return 1
     awk '/^\[options\]/{o=1} /^\[/ && !/^\[options\]/{o=0} o' "$RIBBIT_ROOT/etc/pacman.conf" > "$conf"
     printf '\n[ranitax]\nSigLevel = Required\nServer = file://%s\n' "$dir" >> "$conf"
     echo "$conf"
@@ -75,7 +75,12 @@ cmd_update() {
     if [[ -n $from ]]; then
         [[ -f $from/ranitax.db ]] || ribbit_paso_die "En $from no hay un repositorio [ranitax] (falta ranitax.db)."
         [[ -f $from/ranitax.db.sig ]] || ribbit_paso_die "El repositorio de $from no está firmado: no se usa."
-        PACCONF=(--config "$(_update_from_conf "$from")")
+        # pacman.conf temporal que vive toda la actualización; se borra pase lo que pase
+        # (éxito, error con ribbit_paso_die, o cancelación con SIGTERM). Global a propósito:
+        # el trap EXIT corre fuera del ámbito de la función.
+        _UPDATE_TMPCONF=$(_update_from_conf "$from") || ribbit_paso_die "No se pudo preparar la configuración temporal del repositorio."
+        trap 'rm -f "$_UPDATE_TMPCONF"' EXIT INT TERM
+        PACCONF=(--config "$_UPDATE_TMPCONF")
     elif ! ribbit_has_network; then
         ribbit_paso_die "No hay internet. Conéctate a una red para buscar actualizaciones."
     fi

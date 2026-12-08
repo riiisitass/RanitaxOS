@@ -6,9 +6,11 @@ RIBBIT_ANTICHEAT_URL=${RIBBIT_ANTICHEAT_URL:-https://raw.githubusercontent.com/A
 cmd_anticheat() {
     (($#)) || { ribbit_say err "Uso: ribbit anticheat <juego>"; exit 2; }
     local tmp
-    tmp=$(mktemp)
+    tmp=$(mktemp) || ribbit_die "No se pudo crear un archivo temporal."
+    # EXIT (no RETURN): ribbit_die y «exit 1» salen del proceso sin «retornar», y con
+    # RETURN el temporal se quedaba colgado en esas rutas de error. INT/TERM cubren Ctrl-C.
     # shellcheck disable=SC2064
-    trap "rm -f '$tmp'" RETURN
+    trap "rm -f '$tmp'" EXIT INT TERM
     curl -fsSL --max-time 20 -o "$tmp" "$RIBBIT_ANTICHEAT_URL" ||
         ribbit_die "No se pudo descargar la lista de anticheats (¿sin internet?)."
     python3 - "$tmp" "$*" <<'PY' || exit 1

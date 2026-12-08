@@ -117,6 +117,25 @@ setup() { setup_ribbit; }
     [ "$status" -eq 2 ]
 }
 
+@test "--from: borra el pacman.conf temporal al terminar (sin fuga)" {
+    usb="$BATS_TEST_TMPDIR/usb"; mkdir -p "$usb"; touch "$usb/ranitax.db" "$usb/ranitax.db.sig"
+    run "$RIBBIT" update --from "$usb"
+    [ "$status" -eq 0 ]
+    conf=$(grep -oE 'pacman --config [^ ]+' "$CALLS" | awk '{print $3}' | head -1)
+    [ -n "$conf" ]
+    [ ! -e "$conf" ]
+}
+
+@test "--from: borra el temporal aun si la actualización falla (snapper)" {
+    export STUB_SNAPPER_CREATE=fail
+    usb="$BATS_TEST_TMPDIR/usb"; mkdir -p "$usb"; touch "$usb/ranitax.db" "$usb/ranitax.db.sig"
+    run "$RIBBIT" update --from "$usb"
+    [ "$status" -eq 1 ]
+    conf=$(grep -oE 'pacman --config [^ ]+' "$CALLS" | awk '{print $3}' | head -1)
+    [ -n "$conf" ]
+    [ ! -e "$conf" ]
+}
+
 @test "--progreso: solo líneas TSV conocidas y termina en «fin ok»" {
     export STUB_QU="foo 1-1 -> 1-2"
     run "$RIBBIT" update --progreso

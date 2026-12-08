@@ -37,7 +37,7 @@ RowLayout {
             active: focused
             onRunningChanged: if (running) launching = false
 
-            // Le dice a Wayfire dónde está este ícono: al minimizar, la ventana se encoge hacia él
+            // Le dice al compositor (Hyprland) dónde está este ícono: al minimizar, la ventana se encoge hacia él
             // (y al restaurarla sale de él).
             function shareRect(): void {
                 const p = btn.mapToItem(null, 0, 0);

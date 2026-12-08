@@ -266,7 +266,7 @@ GLASS_SURFACES = {
 CORNERS = {"sharp": 0, "soft": 8, "round": 14}
 # Velocidad de animaciones (Personalizar): en Hyprland, más «speed» = más lenta (décimas de segundo)
 ANIM_SPEED = {"fast": 0.6, "normal": 1.0, "smooth": 1.6}
-# Animación al abrir: Hyprland tiene popin, slide y gnomed (las de Wayfire se aproximan)
+# Animación al abrir: Hyprland tiene popin, slide y gnomed (se aproxima el efecto que pide Personalizar)
 OPEN_STYLE = {"zoom": "popin 80%", "fade": "popin 95%", "fire": "gnomed", "spin": "popin 60%",
               "zap": "slide", "squeezimize": "gnomed", "none": "popin 100%"}
 # Sombra de las ventanas (Personalizar → Ventanas → Decoración)
