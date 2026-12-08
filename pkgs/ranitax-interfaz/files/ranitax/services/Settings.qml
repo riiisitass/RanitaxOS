@@ -460,6 +460,7 @@ Singleton {
                 property string glassTint: ""            // color del vidrio de barras y paneles ("" = neutro, "accent" o #RRGGBB)
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
                 property real panelOpacity: 0.88
+                property real glassClarity: 0.84         // cristal Atomic de la barra: 0.6 (oscuro) … 1 (claro)
                 property bool blur: true
                 property real textScale: 1.0
                 // Efecto vidrio (Personalizar): qué partes son translúcidas con desenfoque
@@ -479,6 +480,7 @@ Singleton {
                 property string minimizeAnimation: "squeezimize" // zoom | squeezimize | none
                 property bool buttonsLeft: false
                 property bool wobbly: false
+                property bool bounce: true               // menús y paneles se abren con un leve rebote (tipo iPhone)
                 property int titleHeight: 34
                 property int borderSize: 1
                 // decoración (las aplica ranitax-tema en Hyprland)
@@ -550,6 +552,7 @@ Singleton {
                 property bool showStart: true
                 property bool showTray: true
                 property bool showUpdates: true
+                property bool magnify: true              // los íconos crecen al pasar el mouse (como en macOS)
                 property string position: "bottom"       // bottom | top (arriba: siempre en modo «una sola barra»)
                 property string shape: "auto"            // auto (según el estilo) | floating | attached | dock
                 property real opacity: -1                // fondo de la barra 0..1 (0 = totalmente transparente); -1 = según «vidrio»

@@ -20,7 +20,7 @@ PanelWindow {
     function runOpenAnim(v: bool): void {
         anim.to = v ? 1 : 0;
         anim.duration = v ? 380 : 180;
-        anim.easing.type = v ? Easing.OutBack : Easing.InCubic;
+        anim.easing.type = v ? Theme.easeOpen : Easing.InCubic;
         anim.restart();
         if (!v) win.editing = false;
     }

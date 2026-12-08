@@ -379,7 +379,7 @@ Item {
                             Icon {
                                 x: 20; anchors.verticalCenter: parent.verticalCenter
                                 text: root.lock.success ? "lock_open" : "lock"
-                                size: 20; color: root.lock.success ? "#3DDC84" : Theme.fgMuted
+                                size: 20; color: root.lock.success ? Theme.success : Theme.fgMuted
                             }
                             TextInput {
                                 id: input
@@ -425,7 +425,7 @@ Item {
                                         required property int index
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 11; height: 11; radius: 5.5
-                                        color: root.lock.success ? "#3DDC84" : Theme.primary
+                                        color: root.lock.success ? Theme.success : Theme.primary
                                         scale: 0
                                         NumberAnimation on scale { to: 1; duration: 260 * root.k; easing.type: Easing.OutBack; easing.overshoot: 2.5 }
                                         transform: Translate { y: root.lock.busy ? -5 * Math.max(0, Math.sin(root.time * 9 - dot.index * 0.6)) : 0 }
@@ -468,7 +468,7 @@ Item {
                     Txt {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: root.lock.success ? "¡Hola de nuevo!" : root.lock.error || (Quickshell.env("USER") ?? "")
-                        color: root.lock.success ? "#3DDC84" : root.lock.error ? Theme.error : Theme.fgMuted
+                        color: root.lock.success ? Theme.success : root.lock.error ? Theme.error : Theme.fgMuted
                         font.weight: Font.DemiBold
                         opacity: root.ease(root.stage(620, 600))
                     }

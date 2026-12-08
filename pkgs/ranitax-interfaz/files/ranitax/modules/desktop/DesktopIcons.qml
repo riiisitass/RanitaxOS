@@ -307,7 +307,9 @@ Scope {
             readonly property var widgetTypes: [
                 { type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
                 { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
-                { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" }
+                { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" },
+                { type: "calendar", i: "calendar_month", t: "Calendario" }, { type: "media", i: "music_note", t: "Música" },
+                { type: "apps", i: "apps", t: "Apps favoritas" }
             ]
             function addWidget(type: string, x: real, y: real): void {
                 const list = (Settings.appearance.desktopWidgets ?? []).slice();

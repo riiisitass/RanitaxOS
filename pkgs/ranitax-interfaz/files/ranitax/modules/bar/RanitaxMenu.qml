@@ -28,7 +28,8 @@ PanelWindow {
     function runOpenAnim(v: bool): void {
         anim.to = v ? 1 : 0;
         anim.duration = v ? 220 : 140;
-        anim.easing.type = v ? Easing.OutCubic : Easing.InCubic;
+        anim.duration = v ? Theme.animSlow : 140;
+        anim.easing.type = v ? Theme.easeOpen : Easing.InCubic;
         anim.restart();
     }
     Component.onCompleted: if (open) { runOpenAnim(true); card.forceActiveFocus(); }

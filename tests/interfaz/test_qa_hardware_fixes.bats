@@ -225,3 +225,23 @@ EOF
     grep -q 'function clockOptions' "$Q/modules/desktop/DesktopIcons.qml"
     [ -f "$Q/components/RollDigit.qml" ]
 }
+
+@test "widgets nuevos: calendario, música y apps favoritas; aparecen con animación" {
+    local w=$Q/modules/desktop/DesktopWidget.qml d=$Q/modules/desktop/DesktopIcons.qml
+    for t in calendar media apps; do grep -q "type: \"$t\"" "$d"; grep -q "w.type === \"$t\"" "$w"; done
+    grep -q 'NumberAnimation on pop' "$w"
+}
+
+@test "personalización: rebote, agrandar íconos del dock y claridad del cristal" {
+    grep -q 'property bool bounce: true' "$Q/services/Settings.qml"
+    grep -q 'property bool magnify: true' "$Q/services/Settings.qml"
+    grep -q 'property real glassClarity: 0.84' "$Q/services/Settings.qml"
+    grep -q 'readonly property int easeOpen' "$Q/services/Theme.qml"
+    grep -q 'Settings.set("windows", "bounce", c)' "$Q/modules/personalize/WindowsPage.qml"
+    grep -q 'Settings.set("dock", "magnify", c)' "$Q/modules/personalize/TaskbarPage.qml"
+    grep -q 'Settings.set("appearance", "glassClarity", v)' "$Q/modules/personalize/ColorsPage.qml"
+}
+
+@test "colores de botones de ventana y de éxito salen de Theme (sin hex sueltos)" {
+    ! grep -rqE '"#(FF5F57|FEBC2E|28C840|3DDC84)"' "$Q/modules" "$Q/components" || false
+}

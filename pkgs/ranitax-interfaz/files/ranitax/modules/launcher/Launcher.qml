@@ -29,7 +29,7 @@ PanelWindow {
         menuIndex = -1;
         enterAnim.to = open ? 1 : 0;
         enterAnim.duration = open ? 340 : 170;
-        enterAnim.easing.type = open ? Easing.OutBack : Easing.InCubic;
+        enterAnim.easing.type = open ? Theme.easeOpen : Easing.InCubic;
         enterAnim.restart();
         if (!open)
             return;

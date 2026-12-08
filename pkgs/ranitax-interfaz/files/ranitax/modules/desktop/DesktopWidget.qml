@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
+import Quickshell.Services.Mpris
 import qs.services
 import qs.components
 
@@ -21,8 +22,10 @@ Rectangle {
     readonly property string clockStyle: data_.style ?? "bloqueo"
     readonly property real clockScale: ({ s: 0.75, m: 1, l: 1.3 })[data_.size ?? "m"] ?? 1
     readonly property bool clockDate: data_.showDate ?? true
-    width: clock ? Math.max(200, clockBox.implicitWidth + 40) : type === "notes" ? 260 : type === "sysmon" ? 272 : 292
-    height: clock ? clockBox.implicitHeight + 24 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
+    width: clock ? Math.max(200, clockBox.implicitWidth + 40) : type === "notes" ? 260 : type === "sysmon" ? 272
+         : type === "media" ? 340 : type === "calendar" ? 300 : type === "apps" ? appsGrid.implicitWidth + 32 : 292
+    height: clock ? clockBox.implicitHeight + 24 : type === "calendar" ? calCol.implicitHeight + 32
+          : type === "media" ? 128 : type === "apps" ? appsCol.implicitHeight + 32 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
     x: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
     y: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
@@ -30,6 +33,14 @@ Rectangle {
     color: clock ? "transparent" : Theme.alpha(Theme.panelBase, Theme.glassOpacity("panels"))
     border.width: clock ? 0 : 1
     border.color: Theme.alpha(Theme.fg, 0.08)
+
+    // al aparecer se asienta como una gota (escala + opacidad); al pasar el mouse se levanta un poco
+    property real pop: 0
+    NumberAnimation on pop { from: 0; to: 1; duration: Theme.animSlow; easing.type: Theme.easeOpen; running: true }
+    opacity: Math.min(1, pop)
+    transform: Scale { origin.x: w.width / 2; origin.y: w.height / 2; xScale: 0.86 + 0.14 * w.pop; yScale: 0.86 + 0.14 * w.pop }
+    scale: hov.hovered && !drag.active && !w.clock && Theme.animMult > 0 ? 1.025 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutBack } }
 
     function save(fields: var): void {
         const list = (Settings.appearance.desktopWidgets ?? []).map(o => o.id === w.data_.id ? Object.assign({}, o, fields) : o);
@@ -334,6 +345,163 @@ Rectangle {
             text: "Sin batería ni periféricos Bluetooth que informen su carga."
             color: Theme.fgMuted; font.pixelSize: Theme.textSmall
             wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+        }
+    }
+
+    // ------------------------------------------------------------ calendario del mes
+    property int monthOffset: 0
+    readonly property date calBase: { const d = new Date(widgetClock.date); d.setDate(1); d.setMonth(d.getMonth() + w.monthOffset); return d; }
+    ColumnLayout {
+        id: calCol
+        visible: w.type === "calendar"
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.margins: 16
+        spacing: 8
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            Txt {
+                Layout.fillWidth: true
+                text: { const t = Theme.locale.toString(w.calBase, "MMMM yyyy"); return t.charAt(0).toUpperCase() + t.slice(1); }
+                font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 1
+                elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+            }
+            IconButton { icon: "chevron_left"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; onClicked: w.monthOffset-- }
+            IconButton { icon: "today"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; visible: w.monthOffset !== 0; onClicked: w.monthOffset = 0 }
+            IconButton { icon: "chevron_right"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; onClicked: w.monthOffset++ }
+        }
+        GridLayout {
+            Layout.fillWidth: true
+            columns: 7
+            rowSpacing: 2; columnSpacing: 2
+            Repeater {
+                model: ["L", "M", "M", "J", "V", "S", "D"]
+                Txt {
+                    required property string modelData
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    text: modelData; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; font.weight: Font.Bold
+                    elide: Text.ElideRight
+                }
+            }
+            Repeater {
+                // 6 semanas desde el lunes de la semana del día 1
+                model: w.type === "calendar" ? 42 : 0
+                Rectangle {
+                    id: day
+                    required property int index
+                    readonly property date d: { const b = new Date(w.calBase); const lead = (b.getDay() + 6) % 7; b.setDate(1 - lead + index); return b; }
+                    readonly property bool inMonth: d.getMonth() === w.calBase.getMonth()
+                    readonly property bool today: d.toDateString() === widgetClock.date.toDateString()
+                    Layout.fillWidth: true
+                    implicitHeight: 32
+                    radius: Theme.radiusSmall
+                    color: today ? Theme.primary : "transparent"
+                    Txt {
+                        anchors.fill: parent
+                        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                        text: day.d.getDate()
+                        color: day.today ? Theme.primaryFg : day.inMonth ? Theme.fg : Theme.alpha(Theme.fgMuted, 0.5)
+                        font.weight: day.today ? Font.Bold : Font.Normal
+                        font.pixelSize: Theme.textSmall + 1
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ música (MPRIS)
+    readonly property var mediaPlayer: Media.player ?? Mpris.players.values[0] ?? null
+    RowLayout {
+        visible: w.type === "media"
+        anchors.fill: parent; anchors.margins: 16
+        spacing: 14
+        Rectangle {
+            Layout.preferredWidth: 96; Layout.preferredHeight: 96
+            radius: Theme.radius
+            color: Theme.surfaceHigh
+            clip: true
+            Image {
+                anchors.fill: parent
+                visible: Media.artUrl !== ""
+                source: Media.artUrl
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize: Qt.size(192, 192)
+            }
+            Icon { anchors.centerIn: parent; visible: Media.artUrl === ""; text: "music_note"; size: 40; color: Theme.fgMuted }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            Txt {
+                Layout.fillWidth: true
+                text: w.mediaPlayer ? (Media.title || "Sin título") : "Nada sonando"
+                font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: w.mediaPlayer ? (Media.artist || w.mediaPlayer.identity || "") : "Pon música en el navegador o en una app"
+                color: Theme.fgMuted; font.pixelSize: Theme.textSmall
+                elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
+            }
+            RowLayout {
+                Layout.topMargin: 4
+                spacing: 4
+                enabled: !!w.mediaPlayer
+                opacity: enabled ? 1 : 0.4
+                IconButton { icon: "skip_previous"; implicitWidth: 36; implicitHeight: 36; onClicked: w.mediaPlayer?.previous() }
+                IconButton {
+                    icon: w.mediaPlayer?.isPlaying ? "pause" : "play_arrow"
+                    active: true
+                    implicitWidth: 42; implicitHeight: 42
+                    onClicked: w.mediaPlayer?.togglePlaying()
+                }
+                IconButton { icon: "skip_next"; implicitWidth: 36; implicitHeight: 36; onClicked: w.mediaPlayer?.next() }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ apps favoritas (las fijadas en el dock)
+    ColumnLayout {
+        id: appsCol
+        visible: w.type === "apps"
+        anchors.left: parent.left; anchors.top: parent.top
+        anchors.margins: 16
+        spacing: 8
+        Txt { text: "Apps favoritas"; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; Layout.maximumWidth: appsGrid.implicitWidth }
+        Grid {
+            id: appsGrid
+            columns: 4
+            spacing: 8
+            Repeater {
+                model: w.type === "apps" ? (Settings.dock.pinned ?? []).slice(0, 8) : []
+                Rectangle {
+                    id: fav
+                    required property string modelData
+                    readonly property var app: Apps.all.find(a => a.id === modelData) ?? null
+                    visible: !!app
+                    width: 56; height: 56
+                    radius: Theme.radius
+                    color: favArea.containsMouse ? Theme.alpha(Theme.fg, 0.10) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                    AppIcon {
+                        anchors.centerIn: parent
+                        name: fav.app?.icon ?? fav.modelData
+                        size: 36
+                        scale: favArea.pressed ? 0.88 : favArea.containsMouse ? 1.12 : 1
+                        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutBack } }
+                    }
+                    MouseArea {
+                        id: favArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: if (fav.app) Apps.launch(fav.app)
+                    }
+                }
+            }
         }
     }
 }

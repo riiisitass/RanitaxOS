@@ -50,6 +50,11 @@ Singleton {
     readonly property color secondaryContainerFg: col("on_secondary_container", "#c0caf5")
     readonly property color tertiary: col("tertiary", "#e0af68")
     readonly property color error: col("error", "#f7768e")
+    // botones de ventana (cerrar, minimizar, maximizar) y confirmación (desbloqueo correcto)
+    readonly property color winClose: "#FF5F57"
+    readonly property color winMin: "#FEBC2E"
+    readonly property color winMax: "#28C840"
+    readonly property color success: "#3DDC84"
     readonly property color errorFg: col("on_error", "#1a1b26")
 
     // Degradado de acento (líneas de brillo, barras de progreso, orbes del bloqueo) tomado de la
@@ -97,6 +102,10 @@ Singleton {
     readonly property int animFast: Math.round(120 * animMult)
     readonly property int anim: Math.round(200 * animMult)
     readonly property int animSlow: Math.round(340 * animMult)
+    // curva al abrir menús y paneles: con «rebote» se pasa un poco y vuelve, como en iPhone
+    readonly property int easeOpen: (Settings.windows?.bounce ?? true) && animMult > 0 ? Easing.OutBack : Easing.OutCubic
+    // claridad del cristal (Atomic) de las píldoras de la barra
+    readonly property real glassClarity: Math.max(0.5, Math.min(1, Settings.appearance?.glassClarity ?? 0.84))
 
     function alpha(base: color, a: real): color {
         return Qt.rgba(base.r, base.g, base.b, a);

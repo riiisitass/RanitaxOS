@@ -718,6 +718,19 @@ ColumnLayout {
             }
         }
         OptionRow {
+            title: "Claridad del cristal"
+            help: "Con Atomic: qué tanto deja ver el fondo el cristal de la barra de arriba."
+            visible: Atomic.on
+            Slider {
+                implicitWidth: 240
+                from: 0.6; to: 1; step: 0.02
+                value: Settings.appearance.glassClarity ?? 0.84
+                text: Math.round((_shown - 0.6) / 0.4 * 100) + " %"
+                live: true
+                onMoved: v => Settings.set("appearance", "glassClarity", v)
+            }
+        }
+        OptionRow {
             title: "Color del vidrio"
             help: "Un tinte suave en barras y paneles."
             Row {

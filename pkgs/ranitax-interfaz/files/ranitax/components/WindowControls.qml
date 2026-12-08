@@ -25,9 +25,9 @@ Row {
             id: b
             required property string modelData
             readonly property var spec: ({
-                close: { c: "#FF5F57", g: "close", t: "Cerrar" },
-                min: { c: "#FEBC2E", g: "remove", t: "Minimizar" },
-                max: { c: "#28C840", g: root.win?.maximized ? "close_fullscreen" : "open_in_full", t: "Maximizar" }
+                close: { c: Theme.winClose, g: "close", t: "Cerrar" },
+                min: { c: Theme.winMin, g: "remove", t: "Minimizar" },
+                max: { c: Theme.winMax, g: root.win?.maximized ? "close_fullscreen" : "open_in_full", t: "Maximizar" }
             })[modelData]
             width: 15; height: 15; radius: 7.5
             color: area.pressed ? Qt.darker(spec.c, 1.25) : spec.c

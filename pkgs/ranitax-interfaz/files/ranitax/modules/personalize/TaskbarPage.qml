@@ -196,6 +196,11 @@ ColumnLayout {
             Toggle { checked: Settings.dock.showUpdates; onToggled: c => Settings.set("dock", "showUpdates", c) }
         }
         OptionRow {
+            title: "Agrandar al pasar el mouse"
+            help: "Los íconos crecen y suben un poco, como en macOS."
+            Toggle { checked: Settings.dock.magnify ?? true; onToggled: c => Settings.set("dock", "magnify", c) }
+        }
+        OptionRow {
             title: "Transparencia automática"
             help: "Vuelve a usar la del efecto vidrio (Fondo y colores)."
             PillButton { text: "Restablecer"; icon: "restart_alt"; enabled_: (Settings.dock.opacity ?? -1) >= 0

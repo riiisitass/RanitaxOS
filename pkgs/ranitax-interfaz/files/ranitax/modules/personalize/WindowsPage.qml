@@ -41,8 +41,8 @@ ColumnLayout {
                     spacing: wa.mac ? 6 : 8
                     Repeater {
                         // [color de macOS, símbolo]; a la izquierda cerrar-minimizar-maximizar, a la derecha al revés
-                        model: wa.btnLeft ? [["#FF5F57", "close"], ["#FEBC2E", "remove"], ["#28C840", "crop_square"]]
-                                          : [["#FEBC2E", "remove"], ["#28C840", "crop_square"], ["#FF5F57", "close"]]
+                        model: wa.btnLeft ? [[Theme.winClose, "close"], [Theme.winMin, "remove"], [Theme.winMax, "crop_square"]]
+                                          : [[Theme.winMin, "remove"], [Theme.winMax, "crop_square"], [Theme.winClose, "close"]]
                         Item {
                             id: b
                             required property var modelData
@@ -196,6 +196,12 @@ ColumnLayout {
                 value: Settings.windows.animations
                 onPicked: v => Settings.set("windows", "animations", v)
             }
+        }
+        OptionRow {
+            title: "Rebote al abrir"
+            help: "Menús, paneles y widgets se abren con un leve rebote, como en iPhone."
+            visible: Settings.windows.animations !== "none"
+            Toggle { checked: Settings.windows.bounce ?? true; onToggled: c => Settings.set("windows", "bounce", c) }
         }
         OptionRow {
             title: "Al cambiar de escritorio"

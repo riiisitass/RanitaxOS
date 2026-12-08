@@ -16,7 +16,7 @@ RowLayout {
     property bool floating: true
     // píldoras de cristal (Atomic, barra flotante en tarjetas): mismo cristal claro que la izquierda de la barra
     readonly property bool glassPills: Atomic.on && segmented && floating
-    readonly property real glassDim: 0.84
+    readonly property real glassDim: Theme.glassClarity
     spacing: segmented ? 6 : 4
 
     // Bandeja del sistema (solo visible cuando hay íconos activos)

@@ -25,7 +25,7 @@ Variants {
         anchors { top: true; left: true; right: true }
         implicitHeight: floating ? 54 : 46
         // cristal de las píldoras de la barra: más claro que el de los paneles, para que se vea el fondo detrás
-        readonly property real barGlassDim: 0.84
+        readonly property real barGlassDim: Theme.glassClarity
         // solo se reserva hasta el borde de abajo de las píldoras (el resto de la franja es aire transparente)
         exclusiveZone: visible ? (floating ? 50 : implicitHeight) : 0
         color: "transparent"

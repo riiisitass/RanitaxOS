@@ -112,7 +112,7 @@ Rectangle {
                         Rectangle {
                             required property int index
                             width: 4 * root.k; height: width; radius: width / 2
-                            color: root.leftButtons ? ["#FF5F57", "#FEBC2E", "#28C840"][index] : (index === 2 ? "#E81123" : root.ink)
+                            color: root.leftButtons ? [Theme.winClose, Theme.winMin, Theme.winMax][index] : (index === 2 ? "#E81123" : root.ink)
                             opacity: root.leftButtons || index === 2 ? 0.9 : 0.45
                         }
                     }

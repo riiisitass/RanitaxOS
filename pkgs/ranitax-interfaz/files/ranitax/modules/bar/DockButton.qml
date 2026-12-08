@@ -25,11 +25,18 @@ Rectangle {
     color: active ? Theme.alpha(Theme.fg, 0.12) : area.containsMouse ? Theme.alpha(Theme.fg, 0.07) : "transparent"
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
+    // al pasar el mouse el ícono crece y sube un poco (Personalizar → Barra de tareas → «Agrandar al pasar»)
+    readonly property bool magnify: (Settings.dock?.magnify ?? true) && Theme.animMult > 0
     Item {
         id: holder
         anchors.fill: parent
-        scale: area.pressed ? 0.86 : 1
-        Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutBack } }
+        transformOrigin: Item.Bottom
+        scale: area.pressed ? 0.86 : (root.magnify && area.containsMouse && !root.dragging ? 1.22 : 1)
+        Behavior on scale { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutBack; easing.overshoot: 2.2 } }
+        transform: Translate {
+            y: root.magnify && area.containsMouse && !root.dragging ? -Math.round(4 * Theme.dockScale) : 0
+            Behavior on y { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutBack } }
+        }
     }
 
     MouseArea {
