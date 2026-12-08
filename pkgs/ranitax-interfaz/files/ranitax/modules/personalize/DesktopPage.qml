@@ -39,7 +39,8 @@ ColumnLayout {
         Repeater {
             model: [{ type: "clock", i: "schedule", t: "Reloj" }, { type: "weather", i: "partly_cloudy_day", t: "Clima" },
                     { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
-                    { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" }]
+                    { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" },
+                    { type: "mascota", i: "pets", t: "Ranita viva" }]
             OptionRow {
                 id: wr
                 required property var modelData

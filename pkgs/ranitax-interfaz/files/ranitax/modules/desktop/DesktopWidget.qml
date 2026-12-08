@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
@@ -43,9 +44,9 @@ Rectangle {
     readonly property string deg: w.fahrenheit ? "°F" : "°"
 
     width: clock ? Math.max(200, clockBox.implicitWidth + 40) : Math.round(sizeMult * (type === "notes" ? 260 : type === "sysmon" ? 272
-         : type === "media" ? 340 : type === "calendar" ? 300 : type === "apps" ? appsGrid.implicitWidth + 32 : 292))
+         : type === "media" ? 340 : type === "calendar" ? 300 : type === "mascota" ? 184 : type === "apps" ? appsGrid.implicitWidth + 32 : 292))
     height: clock ? clockBox.implicitHeight + 24 : Math.round(sizeMult * (type === "calendar" ? calCol.implicitHeight + 32
-          : type === "media" ? 128 : type === "apps" ? appsCol.implicitHeight + 32 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128))
+          : type === "media" ? 128 : type === "apps" ? appsCol.implicitHeight + 32 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : type === "mascota" ? 204 : 128))
     x: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
     y: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
@@ -475,6 +476,73 @@ Rectangle {
                     }
                 }
             }
+        }
+    }
+
+    // ------------------------------------------------------------ Ranita viva (mascota de escritorio)
+    // La misma ranita del botón de inicio, sentada en su nenúfar. La charca respira despacito y la
+    // ranita da un saltito de saludo al pasar el mouse. Usa el SVG real (inicio.svg), teñido con el
+    // acento del widget. Las animaciones solo corren con el widget visible y con animaciones puestas,
+    // así respeta el ciclo de vida (no rebota al recrearse) y no gasta en reposo.
+    // Nota: el parpadeo/guiño con fotogramas (art/src/ranita/maqueta) queda pendiente de esos assets;
+    // mientras tanto, el saludo al hover y la respiración dan vida con coste cero fuera de pantalla.
+    Item {
+        id: mascot
+        visible: w.type === "mascota"
+        anchors.fill: parent
+
+        Rectangle {
+            id: pad
+            anchors.centerIn: parent
+            width: Math.min(parent.width, parent.height) - 34
+            height: width
+            radius: width / 2
+            color: Theme.alpha(w.wAccent, 0.16)
+            border.width: 2
+            border.color: Theme.alpha(w.wAccent, 0.45)
+            SequentialAnimation on scale {
+                running: mascot.visible && Theme.animMult > 0
+                loops: Animation.Infinite
+                NumberAnimation { from: 1.0; to: 1.045; duration: 1900; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 1.045; to: 1.0; duration: 1900; easing.type: Easing.InOutSine }
+            }
+        }
+
+        Image {
+            id: frog
+            anchors.horizontalCenter: pad.horizontalCenter
+            width: Math.round(pad.width * 0.56)
+            height: width
+            y: pad.y + Math.round((pad.height - height) / 2) - hop
+            source: Quickshell.shellDir + "/assets/inicio.svg"
+            sourceSize: Qt.size(96, 96)
+            smooth: true
+            layer.enabled: true
+            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: w.wAccent }
+
+            // salto de saludo al pasar el mouse: brinca y aterriza con un rebote (como un guiño alegre)
+            property real hop: 0
+            transform: Scale {
+                origin.x: frog.width / 2; origin.y: frog.height
+                yScale: 1 - frog.hop / 320          // se estira al subir, se achata al caer
+                xScale: 1 + frog.hop / 520
+            }
+            states: State {
+                when: mascotArea.containsMouse && Theme.animMult > 0
+                PropertyChanges { target: frog; hop: Math.round(frog.height * 0.22) }
+            }
+            transitions: Transition {
+                NumberAnimation { property: "hop"; duration: 460; easing.type: Easing.OutBack; easing.overshoot: 2.4 }
+            }
+        }
+
+        MouseArea {
+            id: mascotArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            // tocarla abre el Menú Inicio, como su hermana de la barra
+            onClicked: Shell.launcherOpen = true
         }
     }
 }

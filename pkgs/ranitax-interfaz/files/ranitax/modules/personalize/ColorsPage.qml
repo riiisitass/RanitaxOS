@@ -308,6 +308,35 @@ ColumnLayout {
         }
     }
 
+    // ---------------------------------------------------------- toques de identidad de RanitaxOS
+    Group {
+        title: "Firma RanitaxOS"
+        help: "Detalles con personalidad propia. Cada uno se apaga aquí y, apagado, no gasta nada."
+        icon: "auto_awesome"
+
+        OptionRow {
+            title: "Salto de nenúfar"
+            help: "Al abrir el Menú Inicio, una onda de charca brota desde la barra, como una ranita saltando sobre el agua."
+            icon: "water_drop"
+            Toggle {
+                checked: Settings.appearance.lilyRipple
+                onToggled: v => Settings.set("appearance", "lilyRipple", v)
+            }
+        }
+
+        OptionRow {
+            title: "Hora dorada"
+            help: Settings.display.nightMode === "sunset"
+                ? "Al atardecer (18:00–20:00) el fondo vira a tonos cálidos y dorados."
+                : "Al atardecer el fondo vira a tonos cálidos. Requiere la luz nocturna en modo «Al atardecer» (Pantalla)."
+            icon: "wb_twilight"
+            Toggle {
+                checked: Settings.appearance.goldenHour
+                onToggled: v => Settings.set("appearance", "goldenHour", v)
+            }
+        }
+    }
+
     // ---------------------------------------------------------- fondos (carrusel horizontal)
     Group {
         title: "Fondo de pantalla"

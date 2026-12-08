@@ -563,4 +563,56 @@ PanelWindow {
             }
         }
     }
+
+    // «Salto de nenúfar»: al abrir el Menú Inicio, una onda de charca brota desde el Dock,
+    // como una ranita saltando sobre el agua. Gateado por su interruptor y por animMult, así
+    // que apagado o en modo juego no existe (coste cero: el Loader queda inactivo).
+    Loader {
+        id: lily
+        active: Settings.appearance.lilyRipple && Theme.animMult > 0 && !win.clipMode
+        anchors.fill: parent
+        z: -1                                   // detrás de la tarjeta
+        property int ping: 0
+        Connections {
+            target: win
+            enabled: lily.active
+            function onOpenChanged(): void { if (win.open) lily.ping++; }
+        }
+        sourceComponent: Item {
+            // origen: el centro horizontal de la tarjeta, a la altura del Dock de donde sale
+            readonly property real ox: card.x + card.width / 2
+            readonly property real oy: card.fromTop ? 78 : lily.height - 78
+            Repeater {
+                model: 3
+                Rectangle {
+                    id: ring
+                    required property int index
+                    readonly property real reach: 260
+                    width: reach; height: reach; radius: reach / 2
+                    x: parent.ox - reach / 2
+                    y: parent.oy - reach / 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.primary
+                    opacity: 0
+                    scale: 0.15
+                    Connections {
+                        target: lily
+                        function onPingChanged(): void { if (lily.ping > 0) splash.restart(); }
+                    }
+                    SequentialAnimation {
+                        id: splash
+                        PauseAnimation { duration: ring.index * 130 }
+                        ParallelAnimation {
+                            NumberAnimation { target: ring; property: "scale"; from: 0.15; to: 1; duration: 640; easing.type: Easing.OutCubic }
+                            SequentialAnimation {
+                                NumberAnimation { target: ring; property: "opacity"; from: 0; to: 0.5; duration: 120 }
+                                NumberAnimation { target: ring; property: "opacity"; to: 0; duration: 520; easing.type: Easing.InCubic }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -176,5 +176,24 @@ Variants {
                          && Settings.windows.animations !== "none"
             }
         }
+
+        // «Hora dorada»: al atardecer (con «Al atardecer» puesto) el fondo vira a tonos cálidos,
+        // como la luz dorada de la tarde sobre la charca. Interruptor en Personalizar → Fondo y colores.
+        // El Loader solo existe durante la franja: fuera de ella (o apagado) no hay coste.
+        Loader {
+            active: NightLight.goldenHour
+            anchors.fill: parent
+            z: 50
+            sourceComponent: Rectangle {
+                opacity: 0
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(1.0, 0.70, 0.36, 0.22) }
+                    GradientStop { position: 0.55; color: Qt.rgba(1.0, 0.60, 0.33, 0.11) }
+                    GradientStop { position: 1; color: Qt.rgba(1.0, 0.46, 0.28, 0.03) }
+                }
+                Component.onCompleted: opacity = 1
+                Behavior on opacity { NumberAnimation { duration: 1600; easing.type: Easing.InOutCubic } }
+            }
+        }
     }
 }

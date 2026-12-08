@@ -11,7 +11,12 @@ Singleton {
 
     readonly property var d: Settings.display
     property date now: new Date()
-    Timer { interval: 60000; running: root.d.nightLight && root.d.nightMode !== "manual"; repeat: true; onTriggered: root.now = new Date() }
+    Timer {
+        interval: 60000; repeat: true; onTriggered: root.now = new Date()
+        // corre si la luz nocturna necesita seguir el reloj, o si «Hora dorada» está puesta
+        running: (root.d.nightLight && root.d.nightMode !== "manual")
+                 || (Settings.appearance.goldenHour && root.d.nightMode === "sunset")
+    }
 
     function minutes(hhmm: string): int {
         const p = (hhmm || "00:00").split(":").map(Number);
@@ -29,6 +34,11 @@ Singleton {
         return true;
     }
     readonly property int temperature: Math.max(2500, Math.min(6000, d.temperature || 4000))
+
+    // «Hora dorada»: la franja del atardecer (18:00–20:00), solo con «Al atardecer» elegido.
+    // La consume Background.qml para teñir el fondo de cálido. No depende de la luz nocturna.
+    readonly property bool goldenHour: Settings.appearance.goldenHour && d.nightMode === "sunset"
+                                       && inRange(18 * 60, 20 * 60)
 
     // Al cambiar la calidez se reinicia hyprsunset (toma la temperatura al arrancar)
     property bool restarting: false

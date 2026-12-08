@@ -312,7 +312,8 @@ Scope {
                 { type: "notes", i: "sticky_note_2", t: "Notas rápidas" }, { type: "sysmon", i: "monitoring", t: "Uso del PC" },
                 { type: "battery", i: "battery_charging_full", t: "Batería y Bluetooth" },
                 { type: "calendar", i: "calendar_month", t: "Calendario" }, { type: "media", i: "music_note", t: "Música" },
-                { type: "apps", i: "apps", t: "Apps favoritas" }
+                { type: "apps", i: "apps", t: "Apps favoritas" },
+                { type: "mascota", i: "pets", t: "Ranita viva" }
             ]
             function addWidget(type: string, x: real, y: real): void {
                 const list = (Settings.appearance.desktopWidgets ?? []).slice();
