@@ -156,6 +156,28 @@ fila() { grep -P "^app\t[a-z]+\t$1\t" <<<"$output"; }
     ! grep -q -- '-dd' "$CALLS" || false
 }
 
+@test "desinstalar protegido: bloquea SIEMPRE con el mensaje de RanitaxOS, sin tocar pacman" {
+    # incluye comodines (ranitax-*, linux-cachyos-*) y nombres exactos; incluso si figuran instalados
+    export STUB_INSTALLED="ranitax-interfaz linux-cachyos-lts hyprland quickshell sddm calamares sbctl grub pacman systemd"
+    for p in ranitax-interfaz linux-cachyos-lts hyprland quickshell sddm calamares sbctl grub pacman systemd base; do
+        run "$RIBBIT" tienda desinstalar repo "$p" --progreso
+        [ "$status" -eq 1 ] || { echo "no bloqueó $p"; return 1; }
+        [[ ${lines[-1]} == $'fin\terr\t'*"es parte de RanitaxOS"* ]] || { echo "mensaje erróneo para $p: ${lines[-1]}"; return 1; }
+    done
+    ! called "pacman -Rns" || false
+}
+
+@test "desinstalar app legítima con nombre parecido a protegido NO se bloquea" {
+    # grub-customizer / python-systemd / hyprpaper no son componentes de RanitaxOS
+    export STUB_INSTALLED="grub-customizer python-systemd hyprpaper"
+    for p in grub-customizer python-systemd hyprpaper; do
+        : > "$CALLS"
+        run "$RIBBIT" tienda desinstalar repo "$p" --progreso
+        [ "$status" -eq 0 ] || { echo "bloqueó de más: $p"; return 1; }
+        called "pacman -Rns --noconfirm $p"
+    done
+}
+
 @test "desinstalar repo que otro necesita: fin err con la explicación" {
     export STUB_INSTALLED="gimp" STUB_PACMAN_FAIL=-Rns
     run "$RIBBIT" tienda desinstalar repo gimp --progreso

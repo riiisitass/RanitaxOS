@@ -15,7 +15,16 @@ Scope {
 
         FloatingWindow {
             id: win
-            Component.onDestruction: Qt.callLater(gc)
+            // Al cerrar la ventana no deben quedar procesos vivos: se corta cualquier acción en
+            // curso (running = false envía SIGTERM; pacman suelta su db.lck y flatpak aborta limpio)
+            // además de las lecturas de catálogo/detalle/refresco.
+            Component.onDestruction: {
+                if (opProc.running) opProc.running = false;
+                if (catalogProc.running) catalogProc.running = false;
+                if (detailProc.running) detailProc.running = false;
+                if (refreshProc.running) refreshProc.running = false;
+                Qt.callLater(gc);
+            }
 
             title: "Ranitax Store"
             readonly property var activeScr: screen ?? Wm.screen
