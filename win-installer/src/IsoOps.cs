@@ -713,7 +713,8 @@ namespace RanitaxInstaller
                     }
                     throw new InvalidOperationException(
                         "No se pudo crear o formatear la partición temporal en C: (diskpart código " + dpRes.ExitCode + "). " +
-                        "Si tu disco está muy fragmentado o bloqueado, usa el modo «Grabar en pendrive USB».");
+                        "Puede que tu disco esté muy fragmentado o bloqueado, o que sea un disco MBR que ya tiene sus 4 particiones primarias " +
+                        "(en ese caso no se puede crear una más). El espacio reducido de C: se devolvió. Usa el modo «Grabar en pendrive USB».");
                 }
             }
             finally
@@ -871,6 +872,11 @@ namespace RanitaxInstaller
 
             if (!string.IsNullOrEmpty(tempDriveLetter))
             {
+                // Tamaño de C: antes de borrar la partición: sirve para comprobar que «extend» de verdad
+                // devolvió el espacio (ver más abajo) y no dejó el disco a medias.
+                ulong beforeC;
+                bool hasBefore = NativeWin32.TryGetCDriveTotalBytes(out beforeC);
+
                 string dpScript = Path.Combine(Path.GetTempPath(), "ranitax-rmboot.txt");
                 File.WriteAllText(dpScript, string.Join("\r\n", new[]
                 {
@@ -884,7 +890,26 @@ namespace RanitaxInstaller
                 {
                     ProcResult res = await RunProcessWithTimeoutAsync(SystemExe("diskpart.exe"), "/s \"" + dpScript + "\"", 60000, onLog, ct);
                     if (res.ExitCode != 0)
-                        throw new InvalidOperationException("No se pudo eliminar RANITAXBOOT por completo (código " + res.ExitCode + ").");
+                        throw new InvalidOperationException(
+                            "No se pudo eliminar RANITAXBOOT por completo (código " + res.ExitCode + "). " +
+                            "Abre Administración de discos (diskmgmt.msc): si ves una partición RANITAXBOOT, bórrala, y si queda espacio sin asignar junto a C:, " +
+                            "haz clic derecho en C: → «Extender volumen». Tus datos de C: están intactos.");
+
+                    // «extend» sin tamaño SOLO reclama espacio contiguo justo detrás de C:. Si la partición temporal
+                    // no quedó pegada a C:, diskpart sale 0 pero C: no crece y el espacio liberado queda sin asignar.
+                    // Antes esto pasaba en silencio y el disco quedaba ambiguo; ahora se comprueba el tamaño real de C:.
+                    ulong afterC;
+                    bool hasAfter = NativeWin32.TryGetCDriveTotalBytes(out afterC);
+                    if (hasBefore && hasAfter)
+                    {
+                        long grewMb = afterC > beforeC ? (long)((afterC - beforeC) / (1024UL * 1024UL)) : 0;
+                        if (grewMb < 1024)
+                            throw new InvalidOperationException(
+                                "Se eliminó la partición RANITAXBOOT, pero Windows no pudo devolver su espacio a C: automáticamente " +
+                                "(había quedado en una zona del disco no contigua a C:). El espacio liberado quedó SIN ASIGNAR y tus datos de C: están intactos. " +
+                                "Para recuperarlo: abre Administración de discos (diskmgmt.msc), clic derecho en C: → «Extender volumen» y toma todo el espacio sin asignar.");
+                        if (onLog != null) onLog("Espacio devuelto a C: correctamente (" + grewMb + " MB).");
+                    }
                 }
                 finally
                 {

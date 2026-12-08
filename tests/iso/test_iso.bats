@@ -139,17 +139,21 @@ paquetes() { ls "$D/root/var/lib/pacman/local" | sed -E 's/-[^-]+-[^-]+$//'; }
     s=pkgs/ranitax-sddm-theme/root/usr/share/ranitax/sddm-state.conf
     grep -qx 'Session=/usr/share/wayland-sessions/ranitax.desktop' "$s"
     r=$(mktemp -d)
-    mkdir -p "$r/usr/share/ranitax" "$r/var/lib/sddm"
+    mkdir -p "$r/usr/share/ranitax" "$r/var/lib/sddm" "$r/usr/lib/tmpfiles.d"
     cp "$s" "$r/usr/share/ranitax/"
-    SYSTEMD_LOG_LEVEL=err systemd-tmpfiles --create --root="$r" "$t"
+    # systemd-tmpfiles >= 248 interpreta una ruta de config posicional como relativa a --root (buscaría
+    # $r/pkgs/… y no existe). Portable: se copia el .conf dentro del root falso y se procesan los de ahí.
+    cp "$t" "$r/usr/lib/tmpfiles.d/"
+    SYSTEMD_LOG_LEVEL=err systemd-tmpfiles --create --root="$r"
     grep -qx 'Session=/usr/share/wayland-sessions/ranitax.desktop' "$r/var/lib/sddm/state.conf"
     echo 'Session=/usr/share/wayland-sessions/otra.desktop' > "$r/var/lib/sddm/state.conf"
-    SYSTEMD_LOG_LEVEL=err systemd-tmpfiles --create --root="$r" "$t"
+    SYSTEMD_LOG_LEVEL=err systemd-tmpfiles --create --root="$r"
     grep -q otra "$r/var/lib/sddm/state.conf"   # la elección del usuario no se pisa
     rm -rf "$r"
 }
 
 @test "build-iso.sh: testkit y [ranitax-testing] solo con TEST=1 (y el perfil del repo nunca cambia)" {
+    [[ -f /srv/ranitax-repo/ranitax.db.tar.gz ]] || skip "falta [ranitax] (scripts/build-repo.sh)"
     w=$(mktemp -d)
     before=$(git status --porcelain profile)
     RANITAX_PREPARE_ONLY=1 RANITAX_WORK=$w/rel bash scripts/build-iso.sh

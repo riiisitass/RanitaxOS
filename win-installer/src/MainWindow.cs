@@ -1803,19 +1803,26 @@ namespace RanitaxInstaller
                     UiAnim.FrogHop(_logoBox);
                 }
             }
-            catch (OperationCanceledException)
-            {
-                SetProgressState("Operación cancelada", "Se detuvo a pedido tuyo.", _lastPct, false);
-                _progDot.Fill = UiTheme.Br(UiTheme.ColWarn);
-                UiAnim.AnimateBorder(_progCard, UiTheme.ColWarn, 200);
-                AppendLog("Cancelado por el usuario.");
-            }
             catch (Exception ex)
             {
-                SetProgressState("No se pudo completar", ex.Message, _lastPct, false);
-                _progDot.Fill = UiTheme.Br(UiTheme.ColErr);
-                UiAnim.AnimateBorder(_progCard, UiTheme.ColErr, 200);
-                AppendLog("ERROR: " + ex.Message);
+                // Cancelar a mitad de un diskpart hace que éste salga con código -1 y el llamador lanza
+                // InvalidOperationException, no OperationCanceledException: el rollback ya corrió, así que
+                // se rotula como cancelación (y no como error) cuando la cancelación fue real.
+                bool cancelled = ex is OperationCanceledException || (_cts != null && _cts.IsCancellationRequested);
+                if (cancelled)
+                {
+                    SetProgressState("Operación cancelada", "Se detuvo a pedido tuyo; se deshicieron los cambios.", _lastPct, false);
+                    _progDot.Fill = UiTheme.Br(UiTheme.ColWarn);
+                    UiAnim.AnimateBorder(_progCard, UiTheme.ColWarn, 200);
+                    AppendLog("Cancelado por el usuario.");
+                }
+                else
+                {
+                    SetProgressState("No se pudo completar", ex.Message, _lastPct, false);
+                    _progDot.Fill = UiTheme.Br(UiTheme.ColErr);
+                    UiAnim.AnimateBorder(_progCard, UiTheme.ColErr, 200);
+                    AppendLog("ERROR: " + ex.Message);
+                }
             }
             finally
             {
