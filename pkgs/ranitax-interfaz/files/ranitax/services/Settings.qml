@@ -494,6 +494,8 @@ Singleton {
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
                 property real panelOpacity: 0.88
                 property real glassClarity: 0.84         // cristal Atomic de la barra: 0.6 (oscuro) … 1 (claro)
+                property bool themeApps: true            // aplicar los colores del tema a apps GTK y Qt, Flatpaks incluidos
+                property bool forceDarkApps: false       // forzar la variante oscura en apps GTK aunque el modo sea claro
                 property bool blur: true
                 property real textScale: 1.0
                 property string barDensity: "normal"     // compact | normal | spacious (relleno de la barra de tareas)

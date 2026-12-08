@@ -278,6 +278,36 @@ ColumnLayout {
         }
     }
 
+    // ---------------------------------------------------------- tema en apps externas
+    Group {
+        title: "Apariencia de las apps"
+        help: "Lleva los colores de RanitaxOS a las aplicaciones GTK y Qt, Flatpaks incluidos. Los cambios se ven al abrir cada app de nuevo."
+        icon: "palette"
+
+        OptionRow {
+            title: "Aplicar el tema a apps GTK y Qt"
+            help: "Firefox, GNOME, LibreOffice, KDE y demás toman tu paleta. Si lo apagas, vuelven a su aspecto de fábrica."
+            icon: "format_color_fill"
+            Toggle {
+                checked: Settings.appearance.themeApps
+                onToggled: v => Settings.set("appearance", "themeApps", v)
+            }
+        }
+
+        OptionRow {
+            title: "Forzar modo oscuro en las apps"
+            help: "Las apps usan su variante oscura aunque RanitaxOS esté en claro. Útil para leer de noche sin cambiar todo el escritorio."
+            icon: "dark_mode"
+            enabled: Settings.appearance.themeApps
+            opacity: enabled ? 1 : 0.5
+            Toggle {
+                checked: Settings.appearance.forceDarkApps
+                enabled: Settings.appearance.themeApps
+                onToggled: v => Settings.set("appearance", "forceDarkApps", v)
+            }
+        }
+    }
+
     // ---------------------------------------------------------- fondos (carrusel horizontal)
     Group {
         title: "Fondo de pantalla"

@@ -16,6 +16,7 @@ Uso:
   ranitax-tema gamemode on|off    modo juego (sin animaciones ni desenfoque)
   ranitax-tema check              valida los ajustes sin aplicar nada (la usa «ribbit doctor»)
 """
+import copy
 import hashlib
 import json
 import re
@@ -878,14 +879,78 @@ def check(s):
     return 1 if problems else 0
 
 
+def write_flatpak(mode, on):
+    """Enganche de las apps Flatpak al tema: viven en su propia caja de arena, así que solo
+    toman el tema si se les pasa GTK_THEME y se les da acceso de solo-lectura a los gtk.css y a
+    la configuración de qt6ct/qt5ct. «flatpak override --user» guarda esto para todas las apps.
+    Sin flatpak instalado no hay nada que hacer. Es idempotente: repetirlo no acumula."""
+    if DEV or not shutil.which("flatpak"):
+        return
+    if on:
+        over = [
+            "--env=GTK_THEME=" + ("adw-gtk3-dark" if mode == "dark" else "adw-gtk3"),
+            "--env=QT_QPA_PLATFORMTHEME=qt6ct",
+            "--filesystem=xdg-config/gtk-3.0:ro",
+            "--filesystem=xdg-config/gtk-4.0:ro",
+            "--filesystem=xdg-config/qt6ct:ro",
+            "--filesystem=xdg-config/qt5ct:ro",
+        ]
+    else:
+        # Apagar el tema en apps: se quita lo que pusimos, nada más (no toca otros overrides).
+        over = [
+            "--unset-env=GTK_THEME",
+            "--unset-env=QT_QPA_PLATFORMTHEME",
+            "--nofilesystem=xdg-config/gtk-3.0",
+            "--nofilesystem=xdg-config/gtk-4.0",
+            "--nofilesystem=xdg-config/qt6ct",
+            "--nofilesystem=xdg-config/qt5ct",
+        ]
+    subprocess.run(["flatpak", "override", "--user", *over], capture_output=True)
+
+
+def clear_if_ours(path):
+    """Borra un archivo generado por nosotros (lo reconoce por el MARKER). Si lo editaron a
+    mano, no se toca. Se usa al apagar el tema de apps para que vuelvan a su aspecto de fábrica."""
+    path = Path(path)
+    try:
+        if path.exists() and MARKER in path.read_text(errors="ignore"):
+            path.unlink()
+    except OSError:
+        pass
+
+
+def clear_app_theme():
+    """Desengancha las apps GTK/Qt: borra nuestros archivos y devuelve gsettings a lo neutro."""
+    for p in (CONFIG / "gtk-3.0" / "gtk.css", CONFIG / "gtk-4.0" / "gtk.css",
+              CONFIG / "gtk-3.0" / "settings.ini", CONFIG / "gtk-4.0" / "settings.ini",
+              CONFIG / "qt6ct" / "colors" / "Ranitax.conf", CONFIG / "qt5ct" / "colors" / "Ranitax.conf",
+              CONFIG / "qt6ct" / "qt6ct.conf", CONFIG / "qt5ct" / "qt5ct.conf"):
+        clear_if_ours(p)
+    if shutil.which("gsettings") and not DEV:
+        for key, val in (("color-scheme", "default"), ("gtk-theme", "adw-gtk3")):
+            subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", key, val], capture_output=True)
+
+
 def apply(s):
     mode, c, dynamic = palette(s)
     write_state(mode, c, s, dynamic)
     write_login(s)
     write_kitty(c)
-    write_gtk(mode, c, s)
-    write_qt(mode, c, s)
-    write_icon_theme(s, mode)
+    write_icon_theme(s, mode)  # íconos y cursor: identidad del sistema, van siempre
+    theme_apps = s["appearance"].get("themeApps", True)
+    if theme_apps:
+        app_mode, app_c = mode, c
+        # Oscuro forzado en apps: si el sistema está en claro, se recalcula la paleta en oscuro
+        # (causa raíz: una variante oscura necesita colores oscuros, no solo la bandera dark).
+        if s["appearance"].get("forceDarkApps") and mode != "dark":
+            sd = copy.deepcopy(s)
+            sd["appearance"]["mode"] = "dark"
+            app_mode, app_c, _ = palette(sd)
+        write_gtk(app_mode, app_c, s)
+        write_qt(app_mode, app_c, s)
+    else:
+        clear_app_theme()
+    write_flatpak(mode if not (theme_apps and s["appearance"].get("forceDarkApps")) else "dark", theme_apps)
 
 
 def main(argv):

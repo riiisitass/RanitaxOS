@@ -107,6 +107,7 @@ Scope {
                 ["fondo pantalla wallpaper imagen video", "colors", "Fondo de pantalla"], ["oscuro claro modo", "colors", "Modo claro u oscuro"],
                 ["acento color", "colors", "Color de acento"], ["íconos iconos tema carpetas", "colors", "Tema de íconos"],
                 ["vidrio desenfoque blur opacidad cristal tinte", "colors", "Efecto vidrio"], ["texto tamaño letra fuente", "colors", "Tamaño del texto"],
+                ["apps aplicaciones gtk qt flatpak tema colores externas firefox libreoffice kde gnome forzar oscuro", "colors", "Apariencia de las apps"],
                 ["escritorio íconos iconos papelera anclar", "desktop", "Íconos en el escritorio"],
                 ["esquinas redondas ventanas", "windows", "Esquinas de las ventanas"], ["botones cerrar minimizar izquierda", "windows", "Botones de las ventanas"],
                 ["animaciones abrir escritorio cambiar", "windows", "Animaciones"], ["sombra sombras borde separación espacio gaps oscurecer atenuar decoración", "windows", "Decoración de ventanas"], ["mosaico tiling organizar", "windows", "Mosaico automático"],

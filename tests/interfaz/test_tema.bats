@@ -288,3 +288,32 @@ hyprland 0.57.2-3' run $TEMA apply
     run $TEMA set mouse.sideButtons native
     ! grep -q 'mouse:27[56]' "$S/hyprland-tema.lua"
 }
+
+@test "apps: forzar modo oscuro usa la variante oscura aunque el sistema esté en claro" {
+    run $TEMA set appearance.mode light
+    run $TEMA set appearance.forceDarkApps true
+    [ "$status" -eq 0 ]
+    # la bandera de GTK pide oscuro...
+    grep -q 'gtk-application-prefer-dark-theme=1' "$XDG_CONFIG_HOME/gtk-4.0/settings.ini"
+    # ...y los colores de las apps salen oscuros (fondo de la rana), no claros
+    grep -q '@define-color window_bg_color #1a1b26;' "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
+    # sin forzar, en claro, el fondo de las apps NO es el oscuro
+    run $TEMA set appearance.forceDarkApps false
+    ! grep -q '@define-color window_bg_color #1a1b26;' "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
+}
+
+@test "apps: apagar el tema borra nuestros archivos GTK/Qt y respeta los editados a mano" {
+    run $TEMA apply
+    [ -f "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" ]
+    # un qt6ct.conf editado a mano (sin nuestra marca) no debe borrarse
+    mkdir -p "$XDG_CONFIG_HOME/qt6ct"
+    echo "config mía" > "$XDG_CONFIG_HOME/qt6ct/qt6ct.conf"
+    run $TEMA set appearance.themeApps false
+    [ "$status" -eq 0 ]
+    [ ! -f "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" ]
+    [ ! -f "$XDG_CONFIG_HOME/qt6ct/colors/Ranitax.conf" ]
+    [ "$(cat "$XDG_CONFIG_HOME/qt6ct/qt6ct.conf")" = "config mía" ]
+    # al volver a encenderlo, se regeneran
+    run $TEMA set appearance.themeApps true
+    [ -f "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" ]
+}
