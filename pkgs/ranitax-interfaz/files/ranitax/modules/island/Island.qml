@@ -522,6 +522,30 @@ Variants {
                         Txt { Layout.fillWidth: true; text: win.tTitle || "Sin título"; color: "white"; font.weight: Font.Bold; font.pixelSize: 15; elide: Text.ElideRight }
                         Txt { Layout.fillWidth: true; text: win.tArtist || win.player?.identity || ""; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 12; elide: Text.ElideRight }
                         Item { Layout.fillHeight: true }
+                        // barra de progreso con seek (clic para saltar). Posición real vía Media; el seek depende
+                        // del reproductor (canSeek). No verificado en vivo (sin Quickshell en este contenedor).
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.bottomMargin: 4
+                            visible: Media.length > 0
+                            implicitHeight: 4
+                            radius: 2
+                            color: Qt.rgba(1, 1, 1, 0.18)
+                            Rectangle {
+                                width: parent.width * Math.max(0, Math.min(1, Media.length > 0 ? Media.position / Media.length : 0))
+                                height: parent.height
+                                radius: 2
+                                color: "white"
+                                Behavior on width { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.topMargin: -7; anchors.bottomMargin: -7
+                                enabled: Media.canSeek
+                                cursorShape: Media.canSeek ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: e => Media.seekFraction(e.x / width)
+                            }
+                        }
                         RowLayout {
                             spacing: 6
                             Repeater {

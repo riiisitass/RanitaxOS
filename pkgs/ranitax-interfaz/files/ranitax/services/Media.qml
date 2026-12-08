@@ -42,6 +42,27 @@ Singleton {
     onPlayerChanged: commitTrack()
     Timer { id: trackTimer; interval: 400; onTriggered: root.commitTrack() }
 
+    // ---------------------------------------------------- progreso y búsqueda (scrubber de la isla)
+    readonly property bool canSeek: player?.canSeek ?? false
+    readonly property real length: player?.length ?? 0
+    // posición en segundos; se sondea cada segundo solo mientras hay reproductor (coste mínimo)
+    property real position: 0
+    Timer {
+        running: root.player !== null
+        interval: 1000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.position = root.player ? root.player.position : 0
+    }
+    onPlayerChanged: position = player ? player.position : 0
+    // lleva la reproducción a una fracción 0..1 de la pista
+    function seekFraction(frac: real): void {
+        if (player && player.canSeek && player.length > 0) {
+            player.position = Math.max(0, Math.min(1, frac)) * player.length;
+            root.position = player.position;
+        }
+    }
+
     function commitTrack(): void {
         if (!player) { title = ""; artist = ""; artUrl = ""; _artSource = ""; return; }
         if (rawTitle === "") return;
