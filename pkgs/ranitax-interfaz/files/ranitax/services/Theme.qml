@@ -99,9 +99,15 @@ Singleton {
     // Animaciones
     readonly property string animations: Settings.windows?.animations ?? "normal"
     readonly property real animMult: animations === "none" ? 0 : (animations === "fast" ? 0.7 : (animations === "smooth" ? 1.4 : 1.0))
+    // Escala única de duraciones (ms), todas atenuadas por la preferencia del usuario (animMult):
+    //   animFast  → microinteracciones (hover, escala de un chip)
+    //   anim      → transiciones normales (reacomodos, cierres)
+    //   animSlow  → aperturas destacadas (widgets que «caen», énfasis)
+    //   animPanel → apertura/ventana de salida de los paneles perezosos (control, serpantium, LazyPanel)
     readonly property int animFast: Math.round(120 * animMult)
     readonly property int anim: Math.round(200 * animMult)
     readonly property int animSlow: Math.round(340 * animMult)
+    readonly property int animPanel: Math.round(380 * animMult)
     // curva al abrir menús y paneles: con «rebote» se pasa un poco y vuelve, como en iPhone
     readonly property int easeOpen: (Settings.windows?.bounce ?? true) && animMult > 0 ? Easing.OutBack : Easing.OutCubic
     // claridad del cristal (Atomic) de las píldoras de la barra

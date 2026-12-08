@@ -19,7 +19,9 @@ PanelWindow {
     visible: open || progress > 0.001
     function runOpenAnim(v: bool): void {
         anim.to = v ? 1 : 0;
-        anim.duration = v ? 380 : 180;
+        // Tokens de Theme (antes 380/180 fijos que ignoraban la preferencia de animaciones):
+        // apertura = animPanel, cierre = anim (más ágil). Ambos escalan con animMult.
+        anim.duration = Math.max(1, v ? Theme.animPanel : Theme.anim);
         anim.easing.type = v ? Theme.easeOpen : Easing.InCubic;
         anim.restart();
         if (!v) win.editing = false;

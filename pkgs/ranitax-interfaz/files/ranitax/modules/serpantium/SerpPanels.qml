@@ -35,7 +35,8 @@ PanelWindow {
         if (panel !== "" && shown !== "" && shown !== panel) { shown = panel; k = 0; }
         if (panel !== "") shown = panel;
         anim.to = panel !== "" ? 1 : 0;
-        anim.duration = panel !== "" ? Math.max(1, 380 * Theme.animMult) : Math.max(1, 160 * Theme.animMult);
+        // Mismos tokens que el resto de paneles perezosos: apertura = animPanel, cierre = anim.
+        anim.duration = Math.max(1, panel !== "" ? Theme.animPanel : Theme.anim);
         anim.easing.type = panel !== "" ? Easing.OutBack : Easing.InCubic;
         anim.restart();
     }

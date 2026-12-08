@@ -37,10 +37,17 @@ Item {
     // arrastre
     property int dragFrom: -1
     property point dragPos: Qt.point(0, 0)
+    // Índice destino estable: se toma la CELDA bajo el CENTRO del chip (no la esquina con
+    // Math.round, que creaba zonas muertas y saltos). floor(centro/paso) da la celda de forma
+    // uniforme para cualquier nº de columnas/filas; la última fila parcial se acota a order.length-1
+    // (soltar en su hueco vacío cae al final, sin inventar posiciones inexistentes).
     readonly property int dragTo: {
         if (dragFrom < 0) return -1;
-        const c = Math.max(0, Math.min(cols - 1, Math.round(dragPos.x / (cw + gap))));
-        const r = Math.max(0, Math.round(dragPos.y / (ch + gap)));
+        const pitchX = cw + gap, pitchY = ch + gap;
+        const cx = dragPos.x + cw / 2, cy = dragPos.y + ch / 2;
+        const c = Math.max(0, Math.min(cols - 1, Math.floor(cx / pitchX)));
+        const rows = Math.max(1, Math.ceil(order.length / cols));
+        const r = Math.max(0, Math.min(rows - 1, Math.floor(cy / pitchY)));
         return Math.max(0, Math.min(order.length - 1, r * cols + c));
     }
     readonly property var shown: {
@@ -67,8 +74,8 @@ Item {
             x: dragging ? oc.dragPos.x : home.x
             y: dragging ? oc.dragPos.y : home.y
             z: dragging ? 10 : 0
-            Behavior on x { enabled: !chip.dragging; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-            Behavior on y { enabled: !chip.dragging; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on x { enabled: !chip.dragging; NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+            Behavior on y { enabled: !chip.dragging; NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
             width: oc.cw; height: oc.ch
             radius: Theme.radius
             color: on ? (dragging ? Theme.surfaceHighest : Theme.surfaceHigh) : "transparent"
@@ -76,7 +83,7 @@ Item {
             border.color: on ? Theme.alpha(Theme.primary, chip.modelData === "apps" ? 0.6 : 0.25) : Theme.alpha(Theme.fg, 0.16)
             opacity: elsewhere ? 0.5 : 1
             scale: dragging ? 1.04 : 1
-            Behavior on scale { NumberAnimation { duration: 120 } }
+            Behavior on scale { NumberAnimation { duration: Theme.animFast } }
 
             RowLayout {
                 anchors.fill: parent
@@ -109,7 +116,14 @@ Item {
                 onPositionChanged: e => {
                     const p = mapToItem(oc, e.x, e.y), dx = p.x - start.x, dy = p.y - start.y;
                     if (!moved && Math.abs(dx) + Math.abs(dy) > 8) { moved = true; oc.dragFrom = chip.index; }
-                    if (moved) oc.dragPos = Qt.point(base.x + dx, base.y + dy);
+                    if (moved) {
+                        // El chip no puede salirse del panel: se acota a los bordes útiles
+                        // (0..ancho-chip, 0..alto-chip). Así el arrastre y dragTo quedan siempre dentro.
+                        const maxX = Math.max(0, oc.width - oc.cw);
+                        const maxY = Math.max(0, oc.implicitHeight - oc.ch);
+                        oc.dragPos = Qt.point(Math.max(0, Math.min(maxX, base.x + dx)),
+                                              Math.max(0, Math.min(maxY, base.y + dy)));
+                    }
                 }
                 onReleased: {
                     if (moved) {

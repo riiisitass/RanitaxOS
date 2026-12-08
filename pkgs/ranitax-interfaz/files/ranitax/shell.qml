@@ -54,7 +54,10 @@ ShellRoot {
             if (open) { unloadTimer.stop(); keep = true; }
             else unloadTimer.restart();
         }
-        Timer { id: unloadTimer; interval: 380; onTriggered: lp.keep = false }
+        // La ventana de salida casa con la animación de cierre de los paneles (Theme.animPanel):
+        // así el contenido no se descarga antes de terminar de animar. Con «animaciones: ninguna»
+        // (animMult 0) se descarga de inmediato. Antes era un 380 fijo que ignoraba esa preferencia.
+        Timer { id: unloadTimer; interval: Math.max(1, Theme.animPanel); onTriggered: lp.keep = false }
         LazyLoader {
             id: ld
             active: lp.open || lp.keep
