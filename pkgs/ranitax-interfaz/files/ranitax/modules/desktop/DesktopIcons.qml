@@ -1,10 +1,12 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.services
 import qs.components
+import "../personalize"
 
 // Íconos y menú contextual del escritorio (clic derecho, selección tipo Windows y widgets).
 // La superficie queda disponible en todas las pantallas para abrir el menú con clic derecho
@@ -33,7 +35,7 @@ Scope {
             WlrLayershell.namespace: "ranitax-desktop-icons"
             WlrLayershell.layer: WlrLayer.Bottom
             // las notas necesitan el teclado (solo cuando se hace clic en ellas)
-            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") || clockPillPrompt ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") || clockPillPrompt || clockEditId !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
@@ -65,8 +67,9 @@ Scope {
             property point menuAt: Qt.point(0, 0)
             function openMenu(key: string, item: var, x: real, y: real): void {
                 menuFor = key; menuItem = item;
-                menuAt = Qt.point(Math.max(8, Math.min(x, width - menu.width - 8)),
-                                  Math.max(8, Math.min(y, height - menu.height - 8)));
+                // se guarda el punto del clic tal cual: el menú se acomoda solo (ver x/y del menú) cuando ya
+                // sabe su alto; antes se ajustaba con el alto del menú anterior y quedaba bajo el borde o el dock
+                menuAt = Qt.point(x, y);
             }
             function closeMenu(): void { menuFor = ""; menuItem = null; }
             // archivos de la selección múltiple (sin la papelera, que no se abre ni se borra en grupo)
@@ -323,19 +326,11 @@ Scope {
                 const list = (Settings.appearance.desktopWidgets ?? []).map(o => o.id === id ? Object.assign({}, o, fields) : o);
                 Settings.set("appearance", "desktopWidgets", list);
             }
-            // opciones del reloj en su menú: estilo, tamaño (ciclan) y fecha
+            // ajustes del reloj: una tarjeta con controles directos (antes eran opciones que rotaban en el menú)
+            property string clockEditId: ""
+            readonly property var clockEdit: widgets.find(o => o.id === clockEditId) ?? null
             function clockOptions(it: var): var {
-                const style = it.style ?? "bloqueo", size = it.size ?? "m", date = it.showDate ?? true;
-                const sizes = ["s", "m", "l"], names = { s: "pequeño", m: "mediano", l: "grande" };
-                const nextSize = sizes[(sizes.indexOf(size) + 1) % 3];
-                return [
-                    { i: "style", t: style === "bloqueo" ? "Estilo: bloqueo → fino" : "Estilo: fino → bloqueo",
-                      f: () => win.updateWidget(it.id, { style: style === "bloqueo" ? "fino" : "bloqueo" }) },
-                    { i: "format_size", t: "Tamaño: " + names[size] + " → " + names[nextSize],
-                      f: () => win.updateWidget(it.id, { size: nextSize }) },
-                    { i: date ? "event_busy" : "event", t: date ? "Ocultar la fecha" : "Mostrar la fecha",
-                      f: () => win.updateWidget(it.id, { showDate: !date }) },
-                ];
+                return [{ i: "tune", t: "Ajustes del reloj…", f: () => { win.clockEditId = it.id; } }];
             }
             function removeWidget(id: string): void {
                 const next = (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id);
@@ -355,10 +350,101 @@ Scope {
             }
 
             // ------------------------------------------------------------ menú de clic derecho
+            // ---- ajustes del reloj (clic derecho en el reloj → «Ajustes del reloj…»)
+            MouseArea {
+                anchors.fill: parent
+                visible: !!win.clockEdit
+                z: 99
+                onClicked: win.clockEditId = ""
+            }
+            Card {
+                id: clockCard
+                visible: !!win.clockEdit
+                z: 100
+                width: 360
+                implicitHeight: ccCol.implicitHeight + 32
+                x: Math.max(8, Math.min(win.menuAt.x, win.width - width - 8))
+                y: Math.max(8, Math.min(win.menuAt.y, win.height - height - Math.round(76 * Theme.dockScale) - 12))
+                radius: Theme.radiusLarge
+                color: Theme.alpha(Theme.surface, 0.97)
+                border.width: 1; border.color: Theme.outlineVariant
+                focus: visible
+                Keys.onEscapePressed: win.clockEditId = ""
+                MouseArea { anchors.fill: parent }
+                component ClockRow: ColumnLayout {
+                    property string label: ""
+                    default property alias control: holder.data
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Txt { Layout.fillWidth: true; text: parent.label; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; font.weight: Font.DemiBold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+                    Item { id: holder; Layout.fillWidth: true; implicitHeight: childrenRect.height }
+                }
+                ColumnLayout {
+                    id: ccCol
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                    anchors.margins: 16
+                    spacing: 12
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Icon { text: "schedule"; size: 20; fill: 1; color: Theme.primary }
+                        Txt { Layout.fillWidth: true; text: "Ajustes del reloj"; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+                        IconButton { icon: "close"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; onClicked: win.clockEditId = "" }
+                    }
+                    ClockRow {
+                        label: "Estilo"
+                        Segmented {
+                            options: [{ v: "bloqueo", t: "Bloqueo" }, { v: "fino", t: "Fino" }]
+                            value: win.clockEdit?.style ?? "bloqueo"
+                            onPicked: v => win.updateWidget(win.clockEditId, { style: v })
+                        }
+                    }
+                    ClockRow {
+                        label: "Tamaño"
+                        Segmented {
+                            options: [{ v: "s", t: "S" }, { v: "m", t: "M" }, { v: "l", t: "L" }, { v: "xl", t: "XL" }]
+                            value: win.clockEdit?.size ?? "m"
+                            onPicked: v => win.updateWidget(win.clockEditId, { size: v })
+                        }
+                    }
+                    ClockRow {
+                        label: "Letra"
+                        Segmented {
+                            options: [{ v: "", t: "Moderna" }, { v: "mono", t: "Mono" }, { v: "clasica", t: "Clásica" }]
+                            value: win.clockEdit?.font ?? ""
+                            onPicked: v => win.updateWidget(win.clockEditId, { font: v })
+                        }
+                    }
+                    ClockRow {
+                        label: "Color de la hora"
+                        Segmented {
+                            options: [{ v: "accent", t: "Acento" }, { v: "white", t: "Blanco" }]
+                            value: win.clockEdit?.color ?? "accent"
+                            onPicked: v => win.updateWidget(win.clockEditId, { color: v })
+                        }
+                    }
+                    ClockRow {
+                        label: "Fecha"
+                        Segmented {
+                            options: [{ v: true, t: "Mostrar" }, { v: false, t: "Ocultar" }]
+                            value: win.clockEdit?.showDate ?? true
+                            onPicked: v => win.updateWidget(win.clockEditId, { showDate: v })
+                        }
+                    }
+                }
+            }
+
             Rectangle {
                 id: menu
                 visible: win.menuFor !== ""
-                x: win.menuAt.x; y: win.menuAt.y
+                // abajo queda el dock: si el menú no cabe bajo el clic, se abre hacia arriba
+                readonly property int bottomGap: Settings.layout.style !== "single" && Settings.dock.position !== "top"
+                                                 ? Math.round(76 * Theme.dockScale) + 12 : 8
+                x: Math.max(8, Math.min(win.menuAt.x, win.width - width - 8))
+                y: {
+                    const limit = win.height - bottomGap;
+                    const down = win.menuAt.y, up = win.menuAt.y - height;
+                    return Math.max(8, down + height <= limit ? down : (up >= 8 ? up : limit - height));
+                }
                 width: 230
                 height: col.implicitHeight + 12
                 radius: Theme.radius

@@ -22,6 +22,7 @@ Singleton {
     property bool personalizeOpen: false
     property bool storeOpen: false
     property bool ranitaxMenuOpen: false
+    property bool calendarOpen: false          // desplegable de la fecha (barra de arriba)
     property bool gameMode: false
     property int _preGamePower: -1
     // El centro de control mostrando la lista de redes Wi-Fi
@@ -101,6 +102,7 @@ Singleton {
         dashboardOpen = false;
         wallpapersOpen = false;
         ranitaxMenuOpen = false;
+        calendarOpen = false;
         wifiPage = false;
         Serp.panel = "";
     }
@@ -145,6 +147,13 @@ Singleton {
         const opening = !wallpapersOpen;
         closeAll();
         wallpapersOpen = opening;
+    }
+
+    function toggleCalendar(): void {
+        if (Serp.on) { toggleDashboard(); return; }
+        const opening = !calendarOpen;
+        closeAll();
+        calendarOpen = opening;
     }
 
     function toggleRanitaxMenu(): void {

@@ -20,8 +20,11 @@ Rectangle {
     readonly property bool clock: type === "clock"
     // reloj: estilo «bloqueo» (como la pantalla de bloqueo, por defecto) o «fino»; tamaño s/m/l; fecha sí/no
     readonly property string clockStyle: data_.style ?? "bloqueo"
-    readonly property real clockScale: ({ s: 0.75, m: 1, l: 1.3 })[data_.size ?? "m"] ?? 1
+    readonly property real clockScale: ({ s: 0.75, m: 1, l: 1.3, xl: 1.65 })[data_.size ?? "m"] ?? 1
     readonly property bool clockDate: data_.showDate ?? true
+    // letra (moderna = la del sistema, mono, clásica) y color de la hora (acento o blanco)
+    readonly property string clockFont: ({ mono: "JetBrainsMono Nerd Font Mono", clasica: "DejaVu Serif" })[data_.font ?? ""] ?? Theme.font
+    readonly property color clockAccent: (data_.color ?? "accent") === "white" ? "white" : Theme.primary
     width: clock ? Math.max(200, clockBox.implicitWidth + 40) : type === "notes" ? 260 : type === "sysmon" ? 272
          : type === "media" ? 340 : type === "calendar" ? 300 : type === "apps" ? appsGrid.implicitWidth + 32 : 292
     height: clock ? clockBox.implicitHeight + 24 : type === "calendar" ? calCol.implicitHeight + 32
@@ -35,8 +38,11 @@ Rectangle {
     border.color: Theme.alpha(Theme.fg, 0.08)
 
     // al aparecer se asienta como una gota (escala + opacidad); al pasar el mouse se levanta un poco
-    property real pop: 0
-    NumberAnimation on pop { from: 0; to: 1; duration: Theme.animSlow; easing.type: Theme.easeOpen; running: true }
+    // Solo el widget recién agregado (su id lleva la hora en que se creó): al mover uno se guarda la lista y se
+    // vuelven a crear todos, y no deben rebotar todos de nuevo.
+    readonly property bool fresh: { const t = Number(String(data_.id ?? "").replace(/^[A-Za-z]+/, "")); return t > 0 && Date.now() - t < 2000; }
+    property real pop: fresh ? 0 : 1
+    NumberAnimation on pop { from: 0; to: 1; duration: Theme.animSlow; easing.type: Theme.easeOpen; running: w.fresh }
     opacity: Math.min(1, pop)
     transform: Scale { origin.x: w.width / 2; origin.y: w.height / 2; xScale: 0.86 + 0.14 * w.pop; yScale: 0.86 + 0.14 * w.pop }
     scale: hov.hovered && !drag.active && !w.clock && Theme.animMult > 0 ? 1.025 : 1
@@ -113,8 +119,8 @@ Rectangle {
                     RollDigit {
                         required property int index
                         ch: Qt.formatDateTime(widgetClock.date, Settings.clock.format24h ? "HH" : "hh").charAt(index)
-                        color: Theme.primary
-                        font.family: Theme.font
+                        color: w.clockAccent
+                        font.family: w.clockFont
                         font.pixelSize: Math.round(112 * w.clockScale)
                         font.weight: Font.Black
                         font.letterSpacing: -3
@@ -133,7 +139,7 @@ Rectangle {
                             required property int index
                             ch: Qt.formatDateTime(widgetClock.date, "mm").charAt(index)
                             color: "white"
-                            font.family: Theme.font
+                            font.family: w.clockFont
                             font.pixelSize: Math.round(56 * w.clockScale)
                             font.weight: Font.Black
                             font.letterSpacing: -2
@@ -158,8 +164,9 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
             text: Qt.formatTime(widgetClock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
+            font.family: w.clockFont
             font.pixelSize: Math.round(84 * w.clockScale); font.weight: Font.Light
-            color: "white"; elide: Text.ElideRight
+            color: (w.data_.color ?? "accent") === "white" ? "white" : Qt.lighter(Theme.primary, 1.25); elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
         }
         Txt {
@@ -349,66 +356,13 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ calendario del mes
-    property int monthOffset: 0
-    readonly property date calBase: { const d = new Date(widgetClock.date); d.setDate(1); d.setMonth(d.getMonth() + w.monthOffset); return d; }
-    ColumnLayout {
+    // solo se crea en el widget de calendario (son 42 días: no se cargan en los demás widgets)
+    Loader {
         id: calCol
-        visible: w.type === "calendar"
+        active: w.type === "calendar"
         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
         anchors.margins: 16
-        spacing: 8
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 4
-            Txt {
-                Layout.fillWidth: true
-                text: { const t = Theme.locale.toString(w.calBase, "MMMM yyyy"); return t.charAt(0).toUpperCase() + t.slice(1); }
-                font.weight: Font.Bold; font.pixelSize: Theme.textNormal + 1
-                elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
-            }
-            IconButton { icon: "chevron_left"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; onClicked: w.monthOffset-- }
-            IconButton { icon: "today"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; visible: w.monthOffset !== 0; onClicked: w.monthOffset = 0 }
-            IconButton { icon: "chevron_right"; iconSize: 18; implicitWidth: 36; implicitHeight: 36; onClicked: w.monthOffset++ }
-        }
-        GridLayout {
-            Layout.fillWidth: true
-            columns: 7
-            rowSpacing: 2; columnSpacing: 2
-            Repeater {
-                model: ["L", "M", "M", "J", "V", "S", "D"]
-                Txt {
-                    required property string modelData
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: modelData; color: Theme.fgMuted; font.pixelSize: Theme.textSmall; font.weight: Font.Bold
-                    elide: Text.ElideRight
-                }
-            }
-            Repeater {
-                // 6 semanas desde el lunes de la semana del día 1
-                model: w.type === "calendar" ? 42 : 0
-                Rectangle {
-                    id: day
-                    required property int index
-                    readonly property date d: { const b = new Date(w.calBase); const lead = (b.getDay() + 6) % 7; b.setDate(1 - lead + index); return b; }
-                    readonly property bool inMonth: d.getMonth() === w.calBase.getMonth()
-                    readonly property bool today: d.toDateString() === widgetClock.date.toDateString()
-                    Layout.fillWidth: true
-                    implicitHeight: 32
-                    radius: Theme.radiusSmall
-                    color: today ? Theme.primary : "transparent"
-                    Txt {
-                        anchors.fill: parent
-                        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                        text: day.d.getDate()
-                        color: day.today ? Theme.primaryFg : day.inMonth ? Theme.fg : Theme.alpha(Theme.fgMuted, 0.5)
-                        font.weight: day.today ? Font.Bold : Font.Normal
-                        font.pixelSize: Theme.textSmall + 1
-                        elide: Text.ElideRight
-                    }
-                }
-            }
-        }
+        sourceComponent: MonthCalendar {}
     }
 
     // ------------------------------------------------------------ música (MPRIS)

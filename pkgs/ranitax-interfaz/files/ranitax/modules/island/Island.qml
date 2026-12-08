@@ -117,7 +117,9 @@ Variants {
             : "idle"
         // tamaño de cada forma
         readonly property size target: ({
-            idle: yieldToDesktopClock ? (hovered ? Qt.size(110, 32) : Qt.size(44, 28)) : Qt.size(118, 34),
+            // con un reloj grande en el escritorio la isla queda como una «manilla» discreta (estilo iPhone):
+            // al pasar el mouse crece y dice qué abre
+            idle: yieldToDesktopClock ? (hovered ? Qt.size(164, 34) : Qt.size(76, 18)) : Qt.size(118, 34),
             music: Qt.size(250, 38), musicBig: Qt.size(430, 112),
             volume: Qt.size(320, 46), brightness: Qt.size(320, 46), game: Qt.size(300, 46),
             notif: Qt.size(440, (notif?.actions ?? []).filter(a => a.identifier !== "default").length ? 118 : 78)
@@ -283,20 +285,27 @@ Variants {
                 Row {
                     anchors.centerIn: parent
                     spacing: win.yieldToDesktopClock ? 6 : 8
-                    Icon {
-                        visible: win.yieldToDesktopClock
+                    // en reposo: solo una rayita clara (la manilla); al pasar el mouse, «Abrir el panel»
+                    Rectangle {
+                        visible: win.yieldToDesktopClock && !win.hovered
                         anchors.verticalCenter: parent.verticalCenter
-                        // reloj grande en el escritorio: la píldora queda como acceso al panel
+                        width: 32; height: 4; radius: 2
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                    }
+                    Icon {
+                        visible: win.yieldToDesktopClock && win.hovered
+                        anchors.verticalCenter: parent.verticalCenter
                         text: "widgets"
                         fill: 1
                         size: 16
-                        color: Qt.rgba(1, 1, 1, win.hovered ? 1.0 : 0.82)
+                        color: "white"
                     }
                     Txt {
                         visible: win.yieldToDesktopClock && win.hovered
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Panel"
+                        text: "Abrir el panel"
                         color: "white"; font.weight: Font.DemiBold; font.pixelSize: 12
+                        verticalAlignment: Text.AlignVCenter
                     }
                     Txt {
                         visible: !win.yieldToDesktopClock

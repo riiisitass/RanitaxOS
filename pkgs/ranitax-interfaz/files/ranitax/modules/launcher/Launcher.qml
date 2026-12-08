@@ -371,7 +371,7 @@ PanelWindow {
                         onClicked: e => {
                             if (e.button === Qt.RightButton && !win.clipMode) {
                                 const p = cell.mapToItem(card, e.x, e.y);
-                                win.menuPos = Qt.point(Math.min(p.x, card.width - appMenu.width - 10), Math.min(p.y, card.height - appMenu.height - 10));
+                                win.menuPos = p;      // el menú se acomoda solo con su alto real (ver appMenu)
                                 win.menuIndex = cell.index;
                             } else {
                                 win.menuIndex = -1;
@@ -497,7 +497,10 @@ PanelWindow {
         Rectangle {
             id: appMenu
             visible: win.menuApp !== null
-            x: win.menuPos.x; y: win.menuPos.y; z: 50
+            // dentro de la tarjeta; si no cabe bajo el clic, se abre hacia arriba
+            x: Math.max(10, Math.min(win.menuPos.x, card.width - width - 10))
+            y: Math.max(10, win.menuPos.y + height <= card.height - 10 ? win.menuPos.y : win.menuPos.y - height)
+            z: 50
             width: 240; height: amCol.implicitHeight + 12
             radius: Theme.radius
             color: Theme.alpha(Theme.surface, 0.98)

@@ -192,7 +192,7 @@ EOF
     grep -q 'property bool clockPillPrompt: false' "$Q/modules/desktop/DesktopIcons.qml"
     grep -q '"Ocultar reloj superior"' "$Q/modules/desktop/DesktopIcons.qml"
     grep -q 'text: "widgets"' "$Q/modules/island/Island.qml"
-    grep -q 'text: "Panel"' "$Q/modules/island/Island.qml"
+    grep -q 'text: "Abrir el panel"' "$Q/modules/island/Island.qml"
     ! grep -qE '^\s*visible:.*!yieldToDesktopClock' "$Q/modules/island/Island.qml"
 }
 
@@ -244,4 +244,25 @@ EOF
 
 @test "colores de botones de ventana y de éxito salen de Theme (sin hex sueltos)" {
     ! grep -rqE '"#(FF5F57|FEBC2E|28C840|3DDC84)"' "$Q/modules" "$Q/components" || false
+}
+
+@test "menús de clic derecho (escritorio y lanzador) se acomodan con su alto real y no quedan bajo el dock" {
+    local d=$Q/modules/desktop/DesktopIcons.qml
+    grep -q 'menuAt = Qt.point(x, y);' "$d"
+    grep -q 'readonly property int bottomGap' "$d"
+    ! grep -q 'card.height - appMenu.height - 10));' "$Q/modules/launcher/Launcher.qml" || false
+}
+
+@test "widgets: al mover uno no rebotan todos (solo el recién agregado)" {
+    grep -q 'readonly property bool fresh' "$Q/modules/desktop/DesktopWidget.qml"
+    grep -q 'running: w.fresh' "$Q/modules/desktop/DesktopWidget.qml"
+}
+
+@test "fecha de la barra: abre su calendario al lado; isla como manilla; ajustes del reloj; ayuda tras la «i»" {
+    grep -q 'onClicked: Shell.toggleCalendar()' "$Q/modules/bar/Clock.qml"
+    grep -q 'CalendarPopup {}' "$Q/shell.qml"
+    [ -f "$Q/components/MonthCalendar.qml" ]
+    grep -q 'text: "Abrir el panel"' "$Q/modules/island/Island.qml"
+    grep -q 'text: "Ajustes del reloj"' "$Q/modules/desktop/DesktopIcons.qml"
+    grep -q 'property bool helpOpen: false' "$Q/modules/personalize/OptionRow.qml"
 }

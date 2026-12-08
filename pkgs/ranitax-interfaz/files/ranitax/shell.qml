@@ -87,6 +87,7 @@ ShellRoot {
             LazyPanel { open: Shell.launcherOpen && (!Serp.on || Shell.clipboardMode); Component { Launcher {} } }
             LazyPanel { open: Shell.controlCenterOpen; Component { ControlCenter {} } }
             LazyPanel { open: Shell.ranitaxMenuOpen; Component { RanitaxMenu {} } }
+            LazyPanel { open: Shell.calendarOpen; Component { CalendarPopup {} } }
             LazyPanel { open: Shell.dashboardOpen; Component { Dashboard {} } }
             LazyPanel { open: Shell.wallpapersOpen; Component { WallpaperPicker {} } }
             Personalize {}

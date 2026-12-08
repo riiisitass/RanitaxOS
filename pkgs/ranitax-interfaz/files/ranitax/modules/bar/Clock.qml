@@ -48,6 +48,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Shell.toggleDashboard()
+        // la fecha abre su calendario al lado (el panel del medio se abre desde la isla o desde el calendario)
+        onClicked: Shell.toggleCalendar()
     }
 }
