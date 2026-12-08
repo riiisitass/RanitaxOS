@@ -111,7 +111,7 @@ Scope {
                 ["esquinas redondas ventanas", "windows", "Esquinas de las ventanas"], ["botones cerrar minimizar izquierda", "windows", "Botones de las ventanas"],
                 ["animaciones abrir escritorio cambiar", "windows", "Animaciones"], ["sombra sombras borde separación espacio gaps oscurecer atenuar decoración", "windows", "Decoración de ventanas"], ["mosaico tiling organizar", "windows", "Mosaico automático"],
                 ["bloqueo tarjetas privacidad clima ciudad", "lock", "Pantalla de bloqueo"], ["sonidos volumen inicio", "sounds", "Sonidos"],
-                ["monitor monitores pantalla principal luz nocturna brillo contraste gamma saturación", "display", "Monitores y pantalla"],
+                ["monitor monitores pantalla principal luz nocturna brillo contraste gamma saturación temperatura aviso rendimiento", "display", "Monitores y pantalla"],
                 ["teclado distribución latinoamericano españa arroba eñe mouse ratón touchpad velocidad rueda zurdo puntero cursor", "input", "Teclado, mouse y touchpad"],
                 ["salud sistema doctor ribbit snapper snapshots instantáneas rollback restaurar secure boot", "health", "Salud del sistema y Snapper"],
                 ["estilo estilos shell serpantium atomic caelestial compartir exportar", "styles", "Estilos y forma del shell"],

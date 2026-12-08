@@ -300,4 +300,22 @@ ColumnLayout {
             }
         }
     }
+
+    Group {
+        title: "Monitoreo"
+        help: "El panel de rendimiento (Súper + tecla de arriba)."
+        icon: "monitoring"
+        OptionRow {
+            title: "Aviso de temperatura"
+            help: "El anillo de temperatura se pone en rojo a partir de estos grados."
+            icon: "thermostat"
+            Slider {
+                Layout.preferredWidth: 300
+                from: 60; to: 100; step: 1; live: true
+                value: page.d.tempWarn ?? 85
+                text: Math.round(_shown) + " °C"
+                onMoved: v => Settings.set("display", "tempWarn", Math.round(v))
+            }
+        }
+    }
 }

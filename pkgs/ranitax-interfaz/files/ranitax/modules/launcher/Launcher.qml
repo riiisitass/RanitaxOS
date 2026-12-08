@@ -107,6 +107,19 @@ PanelWindow {
     property point menuPos: Qt.point(0, 0)
     readonly property var menuApp: menuIndex >= 0 && !clipMode ? (results[menuIndex] ?? null) : null
 
+    // Resalta en el nombre la parte que coincide con lo buscado (acento del sistema). Si la coincidencia fue
+    // por normalización (acentos/mayúsculas que no calzan letra a letra), devuelve el nombre sin resaltar.
+    function highlightName(name: string, q: string): string {
+        const s = name || "";
+        const query = (q || "").trim();
+        const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        if (!query) return esc(s);
+        const i = s.toLowerCase().indexOf(query.toLowerCase());
+        if (i < 0) return esc(s);
+        return esc(s.slice(0, i)) + '<b><font color="' + String(Theme.primary) + '">'
+             + esc(s.slice(i, i + query.length)) + '</font></b>' + esc(s.slice(i + query.length));
+    }
+
     function copyCalc(): void {
         if (!calcResult) return;
         Quickshell.execDetached(["wl-copy", calcResult]);
@@ -361,6 +374,20 @@ PanelWindow {
                     width: grid.cellWidth
                     height: grid.cellHeight
 
+                    // entrada escalonada al abrir el menú (no al filtrar: sería un parpadeo en cada tecla)
+                    readonly property bool doAppear: win.visible && search.text === "" && Theme.animMult > 0
+                    opacity: doAppear ? 0 : 1
+                    scale: doAppear ? 0.9 : 1
+                    Component.onCompleted: if (doAppear) appearAnim.start()
+                    SequentialAnimation {
+                        id: appearAnim
+                        PauseAnimation { duration: Math.min(cell.index, 12) * 18 }
+                        ParallelAnimation {
+                            NumberAnimation { target: cell; property: "opacity"; from: 0; to: 1; duration: Theme.anim; easing.type: Easing.OutCubic }
+                            NumberAnimation { target: cell; property: "scale"; from: 0.9; to: 1; duration: Theme.anim; easing.type: Theme.easeOpen }
+                        }
+                    }
+
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: 3
@@ -395,7 +422,8 @@ PanelWindow {
                         Txt {
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
-                            text: win.clipMode ? "" : cell.modelData.name
+                            textFormat: Text.StyledText
+                            text: win.clipMode ? "" : win.highlightName(cell.modelData.name, search.text)
                             font.pixelSize: Theme.textSmall + 1
                             wrapMode: Text.Wrap
                             maximumLineCount: 2

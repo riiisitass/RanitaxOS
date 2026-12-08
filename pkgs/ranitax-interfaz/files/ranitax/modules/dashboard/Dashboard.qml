@@ -397,7 +397,10 @@ PanelWindow {
                                             grad.addColorStop(0, Theme.brandCyan);
                                             grad.addColorStop(0.5, Theme.brandIndigo);
                                             grad.addColorStop(1, Theme.brandViolet);
-                                            g.strokeStyle = gauge.modelData.v > 0.85 && gauge.index !== 2 ? Theme.error : grad;
+                                            // rojo al pasar el umbral: temperatura según Personalizar → Pantalla; CPU/RAM al 85 %
+                                            const hot = gauge.index === 3 ? SysInfo.temp >= (Settings.display.tempWarn ?? 85)
+                                                                          : gauge.index !== 2 && gauge.modelData.v > 0.85;
+                                            g.strokeStyle = hot ? Theme.error : grad;
                                             g.beginPath(); g.arc(c, c, r, 0.75 * Math.PI, 0.75 * Math.PI + 1.5 * Math.PI * Math.max(0.001, gauge.shown)); g.stroke();
                                         }
                                         Icon { anchors.centerIn: parent; anchors.verticalCenterOffset: -8; text: gauge.modelData.icon; size: 26; color: Theme.primary; fill: 1 }

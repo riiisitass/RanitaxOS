@@ -546,6 +546,7 @@ Singleton {
                 property real contrast: 1.0              // 0.5..1.5
                 property real gamma: 1.0                 // 0.5..2
                 property real saturation: 1.0            // 0..2 (filtro de color de la interfaz si no es 1)
+                property int tempWarn: 85                 // °C: el anillo de temperatura del panel se pone en rojo a partir de aquí
             }
             // Mouse y touchpad (ranitax-tema los escribe en el bloque input de Hyprland)
             property JsonObject mouse: JsonObject {

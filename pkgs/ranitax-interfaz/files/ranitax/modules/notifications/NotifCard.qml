@@ -15,6 +15,9 @@ Rectangle {
     // mostrar el cuerpo/imagen (vista previa de contenido). En el historial siempre va; en el emergente lo
     // controla Personalizar → Notificaciones.
     property bool preview: true
+    // cuántas notificaciones hay de esta misma app (para el contador del emergente agrupado)
+    readonly property int groupCount: popup && (Settings.notifications.group ?? true)
+        ? Notifs.list.filter(n => n && n.appName === notif.appName).length : 0
     // Muchas apps (y notify-send -i) mandan el ícono como "imagen": entonces
     // se usa como ícono y no como imagen grande.
     readonly property string iconSource: notif.appIcon ? (Quickshell.iconPath(notif.appIcon, true) || Apps.iconPathFor(notif.appIcon) || notif.image) : notif.image
@@ -81,6 +84,14 @@ Rectangle {
                     Layout.fillWidth: true
                     text: root.notif.summary || root.notif.appName
                     font.weight: Font.DemiBold
+                }
+                // cuántas hay de esta app (solo en el emergente agrupado): un contador tipo iOS
+                Rectangle {
+                    visible: root.groupCount > 1
+                    implicitWidth: Math.max(18, countTxt.implicitWidth + 10); implicitHeight: 18
+                    radius: 9
+                    color: Theme.alpha(Theme.primary, 0.18)
+                    Txt { id: countTxt; anchors.centerIn: parent; text: root.groupCount; font.pixelSize: Theme.textSmall; font.weight: Font.Bold; color: Theme.primary }
                 }
                 Txt {
                     text: root.notif.appName
