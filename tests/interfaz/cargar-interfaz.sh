@@ -26,7 +26,7 @@ trap 'rm -rf "$tmp"' EXIT
 cp -r "$SRC" "$tmp/ranitax"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/mnt/wslg/runtime-dir}"
 # los programas de la interfaz que viven en el repo (ranitax-juegos, ranitax-mando…) van primero
-export PATH="$ROOT/pkgs/ranitax-interfaz/bin:$PATH"
+export PATH="$ROOT/pkgs/ranitax-interfaz/bin:$ROOT/pkgs/ribbit:$PATH"
 # HOME temporal: nunca se tocan los ajustes reales del usuario
 export XDG_CONFIG_HOME="$tmp/config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
 mkdir -p "$XDG_CONFIG_HOME/ranitax"

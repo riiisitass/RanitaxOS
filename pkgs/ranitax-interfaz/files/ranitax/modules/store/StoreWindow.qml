@@ -112,8 +112,12 @@ Scope {
                 return c ? c.ids : [];
             }
 
+            // minúsculas y sin tildes: «musica» encuentra «Música», «diseno» encuentra «Diseño»
+            function fold(t: string): string {
+                return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            }
             readonly property var filteredApps: {
-                const q = activeQuery.trim().toLowerCase();
+                const q = fold(activeQuery.trim());
                 const words = q ? q.split(/\s+/) : [];
                 const sec = section;
                 const sf = sourceFilter;
@@ -127,7 +131,7 @@ Scope {
                         if (a.categoria !== sec) continue;
                     }
                     if (words.length > 0) {
-                        const hay = (a.nombre + " " + a.id + " " + a.resumen).toLowerCase();
+                        const hay = a._q;
                         let ok = true;
                         for (let j = 0; j < words.length; j++) {
                             if (!hay.includes(words[j])) { ok = false; break; }
@@ -148,6 +152,11 @@ Scope {
                     for (let i = out.length - 1; i >= 0; i--)
                         if (shown.includes(out[i].origen + "/" + out[i].id)) out.splice(i, 1);
                     out.sort((a, b) => (b.destacada - a.destacada) || (b.instalada - a.instalada) || a.nombre.localeCompare(b.nombre));
+                }
+                // al buscar, primero las que empiezan con lo escrito, luego las que lo tienen en el nombre
+                if (words.length > 0) {
+                    const rank = a => a._n.startsWith(q) ? 0 : a._n.includes(words[0]) ? 1 : 2;
+                    out.sort((a, b) => (rank(a) - rank(b)) || (b.instalada - a.instalada) || a.nombre.localeCompare(b.nombre));
                 }
                 return out;
             }
@@ -357,15 +366,20 @@ Scope {
                             if (!line) continue;
                             const p = line.split("\t");
                             if (p[0] === "app" && p.length >= 9) {
+                                const nombre = p[3] || p[2];
                                 apps.push({
                                     origen: p[1],
                                     id: p[2],
-                                    nombre: p[3] || p[2],
+                                    nombre: nombre,
                                     resumen: p[4] || "",
                                     categoria: p[5] || "otros",
                                     instalada: p[6] === "1",
                                     destacada: p[7] === "1",
-                                    icono: p[8] || ""
+                                    icono: p[8] || "",
+                                    // claves de búsqueda calculadas una vez (antes se armaban en cada tecla
+                                    // para las ~3000 apps de Flathub)
+                                    _n: win.fold(nombre),
+                                    _q: win.fold(nombre + " " + p[2] + " " + (p[4] || ""))
                                 });
                             } else if (p[0] === "aviso" && p.length >= 2) {
                                 notices.push(p.slice(1).join("\t"));
