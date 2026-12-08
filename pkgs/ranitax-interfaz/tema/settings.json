@@ -100,5 +100,11 @@
     "advanced": false,
     "style": "ranitax",
     "page": "styles"
+  },
+  "gaming": {
+    "consoleMode": false,
+    "guideOpens": true,
+    "mangohud": false,
+    "gamescope": false
   }
 }

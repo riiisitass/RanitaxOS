@@ -22,6 +22,7 @@ Singleton {
     property alias ui: adapter.ui
     property alias lock: adapter.lock
     property alias ai: adapter.ai
+    property alias gaming: adapter.gaming
     property alias sounds: adapter.sounds
     property alias display: adapter.display
     property alias mouse: adapter.mouse
@@ -327,11 +328,11 @@ Singleton {
             return;
         _push({ kind: "set", section, key, old: _clone(adapter[section][key]) });
         adapter[section][key] = value;
-        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["display", "mouse", "touchpad", "sounds", "controlCenter"].includes(section))   // no son parte de los estilos
+        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["display", "mouse", "touchpad", "sounds", "controlCenter", "gaming", "ai"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
         writeSettings();
         // la lista de fondos propios y los botones del centro de control no cambian el tema
-        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && section !== "controlCenter") applyTheme();
+        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["controlCenter", "gaming", "ai"].includes(section)) applyTheme();
     }
 
     // Cambia una clave anidada: setPath("layout.topBar.floating", false)
@@ -643,6 +644,13 @@ Singleton {
             // Asistente con IA local (Ollama): modelo elegido ("" = el primero instalado)
             property JsonObject ai: JsonObject {
                 property string model: ""
+            }
+            // Modo consola (modules/console): biblioteca de juegos a pantalla completa, manejable con mando
+            property JsonObject gaming: JsonObject {
+                property bool consoleMode: false            // apagado: ni la capa ni el lector del mando existen
+                property bool guideOpens: true           // el botón central del mando abre la consola
+                property bool mangohud: false            // contador de FPS y temperaturas en lo que se lance
+                property bool gamescope: false           // juegos nativos dentro de gamescope a pantalla completa
             }
             // Sonidos del sistema
             property JsonObject sounds: JsonObject {

@@ -17,6 +17,7 @@ import "modules/personalize"
 import "modules/snap"
 import "modules/island"
 import "modules/gamemode"
+import "modules/console"
 import "modules/osd"
 import "modules/session"
 import "modules/welcome"
@@ -99,6 +100,7 @@ ShellRoot {
             SnapLayouts {}
             Island {}
             GameModeFx {}
+            ConsoleMode {}
             BatteryWatch {}
             OutputsWatch {}
             LazyLoader { active: !Settings.ui.welcomed || Shell.welcomeRequested; Welcome {} }

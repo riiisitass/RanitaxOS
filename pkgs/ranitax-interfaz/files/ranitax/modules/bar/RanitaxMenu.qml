@@ -180,6 +180,12 @@ PanelWindow {
                 onTriggered: Shell.setGameMode(!Shell.gameMode)
             }
             MenuRow {
+                visible: Settings.gaming.consoleMode
+                icon: "stadia_controller"; label: "Modo consola"
+                hint: "Botón central del mando"
+                onTriggered: win.runAndClose(() => Shell.enterConsole())
+            }
+            MenuRow {
                 icon: "screenshot_region"; label: "Captura de zona"
                 onTriggered: win.runAndClose(() => Quickshell.execDetached(["ranitax-screenshot", "zona"]))
             }

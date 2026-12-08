@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""ranitax-mando: traduce los mandos (gamepad) a acciones simples para la interfaz.
+
+Escribe una acción por línea en la salida, que el Modo consola lee con un Process:
+  arriba abajo izquierda derecha  a b x y  lb rb  start select inicio
+y avisos de estado: «mandos <n>» al conectar o desconectar, «sin-evdev» si falta python-evdev.
+
+La cruceta y el stick izquierdo mueven; mantenidos, repiten (primero a los 400 ms, luego
+cada 110 ms). No toma el mando en exclusiva: el juego lo sigue recibiendo igual.
+Busca mandos nuevos cada 3 s (conectar y desconectar en caliente).
+
+Uso:
+  ranitax-mando                lee los mandos reales (/dev/input, permiso «uaccess» del asiento)
+  ranitax-mando --solo-inicio  solo avisa del botón central (para abrir la consola sin escuchar más)
+  ranitax-mando --simular      lee eventos de prueba de la entrada: «<tipo> <código> <valor> [ms]»
+                               p. ej. «EV_KEY BTN_SOUTH 1» o «EV_ABS ABS_HAT0Y -1 0»
+"""
+import select
+import sys
+import time
+
+REPETIR_PRIMERO = 0.40
+REPETIR_CADA = 0.11
+UMBRAL_STICK = 0.5
+
+BOTONES = {
+    "BTN_SOUTH": "a", "BTN_A": "a",
+    "BTN_EAST": "b", "BTN_B": "b",
+    # norma del kernel: NORTH es el botón de arriba (Y en Xbox) y WEST el de la izquierda (X)
+    "BTN_NORTH": "y", "BTN_WEST": "x",
+    "BTN_TL": "lb", "BTN_TR": "rb",
+    "BTN_START": "start", "BTN_SELECT": "select", "BTN_MODE": "inicio",
+    "BTN_DPAD_UP": "arriba", "BTN_DPAD_DOWN": "abajo",
+    "BTN_DPAD_LEFT": "izquierda", "BTN_DPAD_RIGHT": "derecha",
+}
+DIRECCIONES = {"arriba", "abajo", "izquierda", "derecha"}
+
+
+class Traductor:
+    """Convierte eventos (tipo, código, valor) en acciones, con repetición de direcciones."""
+
+    def __init__(self, salida, solo_inicio=False):
+        self.salida = salida
+        self.solo_inicio = solo_inicio
+        self.ejes = {}            # (dispositivo, eje) -> dirección activa o None
+        self.mantenida = None     # dirección mantenida
+        self.proxima = 0.0        # cuándo repetir
+
+    def emitir(self, accion):
+        if self.solo_inicio and accion != "inicio":
+            return
+        self.salida.write(accion + "\n")
+        self.salida.flush()
+
+    def pulsar_direccion(self, d, ahora):
+        self.mantenida = d
+        self.proxima = ahora + REPETIR_PRIMERO
+        self.emitir(d)
+
+    def soltar_direccion(self, d):
+        if self.mantenida == d:
+            self.mantenida = None
+
+    def evento(self, disp, tipo, codigo, valor, rango=None, ahora=None):
+        ahora = time.monotonic() if ahora is None else ahora
+        if tipo == "EV_KEY":
+            accion = BOTONES.get(codigo)
+            if not accion:
+                return
+            if accion in DIRECCIONES:
+                if valor == 1:
+                    self.pulsar_direccion(accion, ahora)
+                elif valor == 0:
+                    self.soltar_direccion(accion)
+            elif valor == 1:
+                self.emitir(accion)
+        elif tipo == "EV_ABS":
+            if codigo in ("ABS_HAT0X", "ABS_HAT0Y"):
+                d = None
+                if valor:
+                    if codigo == "ABS_HAT0X":
+                        d = "derecha" if valor > 0 else "izquierda"
+                    else:
+                        d = "abajo" if valor > 0 else "arriba"
+            elif codigo in ("ABS_X", "ABS_Y"):
+                lo, hi = rango or (-32768, 32767)
+                centro = (lo + hi) / 2
+                mitad = max(1, (hi - lo) / 2)
+                f = (valor - centro) / mitad
+                d = None
+                if abs(f) >= UMBRAL_STICK:
+                    if codigo == "ABS_X":
+                        d = "derecha" if f > 0 else "izquierda"
+                    else:
+                        d = "abajo" if f > 0 else "arriba"
+            else:
+                return
+            clave = (disp, codigo)
+            antes = self.ejes.get(clave)
+            if d == antes:
+                return
+            self.ejes[clave] = d
+            if antes:
+                self.soltar_direccion(antes)
+            if d:
+                self.pulsar_direccion(d, ahora)
+
+    def tic(self, ahora=None):
+        ahora = time.monotonic() if ahora is None else ahora
+        if self.mantenida and ahora >= self.proxima:
+            self.proxima = ahora + REPETIR_CADA
+            self.emitir(self.mantenida)
+
+
+def simular(solo_inicio):
+    """Pruebas sin mando: cada línea es un evento; el cuarto campo opcional son ms transcurridos."""
+    t = Traductor(sys.stdout, solo_inicio)
+    reloj = 0.0
+    for linea in sys.stdin:
+        partes = linea.split()
+        if not partes:
+            continue
+        if partes[0] == "ESPERAR":
+            fin = reloj + int(partes[1]) / 1000
+            while reloj < fin:
+                reloj = min(fin, reloj + 0.01)
+                t.tic(reloj)
+            continue
+        tipo, codigo, valor = partes[0], partes[1], int(partes[2])
+        t.evento("sim", tipo, codigo, valor, ahora=reloj)
+    return 0
+
+
+def es_mando(dev, ecodes):
+    teclas = dev.capabilities().get(ecodes.EV_KEY, [])
+    return ecodes.BTN_SOUTH in teclas or ecodes.BTN_GAMEPAD in teclas
+
+
+def real(solo_inicio):
+    try:
+        import evdev
+        from evdev import ecodes
+    except ImportError:
+        print("sin-evdev", flush=True)
+        return 3
+    t = Traductor(sys.stdout, solo_inicio)
+    mandos = {}        # fd -> dispositivo
+    rangos = {}        # (fd, código) -> (min, max)
+    ultimo_escaneo = 0.0
+    contados = -1
+
+    def escanear():
+        conocidos = {d.path for d in mandos.values()}
+        for ruta in evdev.list_devices():
+            if ruta in conocidos:
+                continue
+            try:
+                dev = evdev.InputDevice(ruta)
+            except OSError:
+                continue
+            if not es_mando(dev, ecodes):
+                dev.close()
+                continue
+            mandos[dev.fd] = dev
+            for codigo, info in dev.capabilities(absinfo=True).get(ecodes.EV_ABS, []):
+                n = ecodes.ABS.get(codigo)
+                n = n[0] if isinstance(n, list) else n
+                rangos[(dev.fd, n)] = (info.min, info.max)
+
+    while True:
+        ahora = time.monotonic()
+        if ahora - ultimo_escaneo > 3:
+            ultimo_escaneo = ahora
+            escanear()
+            if len(mandos) != contados:
+                contados = len(mandos)
+                print("mandos %d" % contados, flush=True)
+        espera = 0.05 if t.mantenida else 1.0
+        listos = select.select(list(mandos), [], [], espera)[0] if mandos else (time.sleep(espera) or [])
+        for fd in listos:
+            dev = mandos.get(fd)
+            try:
+                for ev in dev.read():
+                    if ev.type == ecodes.EV_KEY:
+                        nombre = ecodes.BTN.get(ev.code) or ecodes.KEY.get(ev.code)
+                        for n in (nombre if isinstance(nombre, list) else [nombre]):
+                            if n in BOTONES:
+                                t.evento(fd, "EV_KEY", n, ev.value)
+                                break
+                    elif ev.type == ecodes.EV_ABS:
+                        n = ecodes.ABS.get(ev.code)
+                        n = n[0] if isinstance(n, list) else n
+                        t.evento(fd, "EV_ABS", n, ev.value, rangos.get((fd, n)))
+            except OSError:
+                # desconectado: se suelta y se vuelve a buscar
+                mandos.pop(fd, None)
+                try:
+                    dev.close()
+                except OSError:
+                    pass
+                ultimo_escaneo = 0.0
+        t.tic()
+
+
+def main(argv):
+    solo_inicio = "--solo-inicio" in argv
+    if "--simular" in argv:
+        return simular(solo_inicio)
+    if "-h" in argv or "--help" in argv:
+        print(__doc__.strip())
+        return 0
+    try:
+        return real(solo_inicio)
+    except KeyboardInterrupt:
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

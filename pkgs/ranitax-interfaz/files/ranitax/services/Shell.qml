@@ -25,6 +25,10 @@ Singleton {
     property bool calendarOpen: false          // desplegable de la fecha (barra de arriba)
     property string calendarAnchor: "right"    // dónde nace el desplegable: "center" (reloj central) o "right"
     property bool gameMode: false
+    // Modo consola (modules/console): la capa a la vista y la sesión (sigue mientras se juega con la capa oculta)
+    property bool consoleOpen: false
+    property bool consoleSession: false
+    property bool _gameBeforeConsole: false
     property int _preGamePower: -1
     // El centro de control mostrando la lista de redes Wi-Fi
     property bool wifiPage: false
@@ -225,6 +229,43 @@ Singleton {
         Quickshell.execDetached(["ranitax-tema", "gamemode", on ? "on" : "off"]);
     }
 
+    // Entra al Modo consola: guarda si el Modo Juego ya estaba y lo enciende (sin animaciones ni desenfoque).
+    function enterConsole(): void {
+        if (!(Settings.gaming?.consoleMode ?? false)) return;
+        if (!consoleSession) {
+            _gameBeforeConsole = gameMode;
+            consoleSession = true;
+            if (!gameMode) setGameMode(true);
+        }
+        closeAll();
+        consoleOpen = true;
+    }
+    // Oculta la capa sin salir (se lanzó un juego): el botón central del mando la vuelve a mostrar
+    function hideConsole(): void {
+        consoleOpen = false;
+    }
+    // Sale del todo: el escritorio queda como estaba antes de entrar (el Modo Juego solo se apaga
+    // si lo encendió la consola). Las ventanas nunca se tocan: la consola es una capa encima.
+    function exitConsole(): void {
+        consoleOpen = false;
+        if (!consoleSession) return;
+        consoleSession = false;
+        if (!_gameBeforeConsole) setGameMode(false);
+    }
+    // Botón central del mando: fuera de la consola solo entra si no hay un juego a pantalla completa
+    // (ahí el botón es de Steam); dentro, muestra u oculta la capa.
+    function guidePressed(): void {
+        if (consoleSession) {
+            if (consoleOpen) hideConsole(); else { closeAll(); consoleOpen = true; }
+        } else if (!(Wm.active?.fullscreen ?? false)) {
+            enterConsole();
+        }
+    }
+    Connections {
+        target: Settings.gaming
+        function onConsoleModeChanged() { if (!Settings.gaming.consoleMode) root.exitConsole(); }
+    }
+
     IpcHandler {
         target: "shell"
 
@@ -247,6 +288,7 @@ Singleton {
         function minimize(): void { Wm.minimizeActive(); }
         function toggleDesktop(): void { Wm.toggleDesktop(); }
         function gameMode(): void { root.setGameMode(!root.gameMode); }
+        function consoleMode(): void { if (root.consoleOpen) root.exitConsole(); else root.enterConsole(); }
         function appSlot(n: int): void { Wm.activateSlot(n); }
         function brightnessUp(): void { Brightness.step(0.05); }
         function brightnessDown(): void { Brightness.step(-0.05); }

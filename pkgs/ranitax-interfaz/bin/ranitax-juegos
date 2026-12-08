@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""ranitax-juegos: biblioteca de juegos para el Modo consola de RanitaxOS.
+
+Junta los juegos instalados de Steam, Lutris, Heroic y los nativos (.desktop con la
+categoría Game) en una sola lista, y los lanza. Solo lee archivos locales: no usa la red.
+
+Uso:
+  ranitax-juegos lista                 TSV: id, fuente, nombre, portada, referencia
+  ranitax-juegos lanzar <fuente> <ref> [--mangohud] [--gamescope]
+
+Fuentes: steam · lutris · heroic · nativo · lanzador (Steam, Lutris y Heroic mismos).
+La portada es una ruta de imagen, «icon:<nombre>» (ícono del tema) o vacía.
+--mangohud  pone MANGOHUD=1 (contador de FPS, temperaturas) en lo que se lance.
+--gamescope solo para juegos nativos: los abre dentro de gamescope a pantalla completa.
+"""
+import configparser
+import glob
+import json
+import os
+import re
+import shlex
+import shutil
+import sqlite3
+import subprocess
+import sys
+
+HOME = os.path.expanduser("~")
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
+CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
+
+# Herramientas de Steam que aparecen como «juegos» instalados y no lo son
+STEAM_HERRAMIENTAS = re.compile(r"^(Proton|Steam Linux Runtime|Steamworks|SteamVR)", re.I)
+STEAM_IDS_HERRAMIENTAS = {"228980", "1070560", "1391110", "1628350", "1493710", "961940", "1826330"}
+LANZADORES = {
+    "steam.desktop": "steam",
+    "com.valvesoftware.Steam.desktop": "steam",
+    "net.lutris.Lutris.desktop": "lutris",
+    "lutris.desktop": "lutris",
+    "com.heroicgameslauncher.hgl.desktop": "heroic",
+    "heroic.desktop": "heroic",
+}
+
+
+def limpio(texto):
+    return re.sub(r"[\t\r\n]+", " ", str(texto or "")).strip()
+
+
+# ------------------------------------------------------------------ Steam
+def steam_raices():
+    candidatas = [
+        os.path.join(DATA, "Steam"),
+        os.path.join(HOME, ".steam", "steam"),
+        os.path.join(HOME, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),
+    ]
+    vistas, raices = set(), []
+    for c in candidatas:
+        real = os.path.realpath(c)
+        if os.path.isdir(os.path.join(real, "steamapps")) and real not in vistas:
+            vistas.add(real)
+            raices.append(real)
+    return raices
+
+
+def vdf_valores(texto, clave):
+    return re.findall(r'"%s"\s+"([^"]*)"' % re.escape(clave), texto, re.I)
+
+
+def steam_portada(raiz, appid):
+    cache = os.path.join(raiz, "appcache", "librarycache")
+    patrones = [
+        os.path.join(cache, appid, "library_600x900.jpg"),
+        os.path.join(cache, appid, "*", "library_600x900.jpg"),
+        os.path.join(cache, "%s_library_600x900.jpg" % appid),
+        os.path.join(cache, appid, "header.jpg"),
+        os.path.join(cache, "%s_header.jpg" % appid),
+    ]
+    for p in patrones:
+        hallados = sorted(glob.glob(p))
+        if hallados:
+            return hallados[0]
+    return ""
+
+
+def steam_juegos():
+    juegos = {}
+    for raiz in steam_raices():
+        bibliotecas = [raiz]
+        vdf = os.path.join(raiz, "steamapps", "libraryfolders.vdf")
+        if os.path.isfile(vdf):
+            with open(vdf, encoding="utf-8", errors="replace") as f:
+                bibliotecas += vdf_valores(f.read(), "path")
+        for bib in bibliotecas:
+            for acf in sorted(glob.glob(os.path.join(bib, "steamapps", "appmanifest_*.acf"))):
+                try:
+                    with open(acf, encoding="utf-8", errors="replace") as f:
+                        texto = f.read()
+                except OSError:
+                    continue
+                appid = (vdf_valores(texto, "appid") or [""])[0]
+                nombre = (vdf_valores(texto, "name") or [""])[0]
+                estado = (vdf_valores(texto, "StateFlags") or ["4"])[0]
+                if not appid or not nombre or appid in juegos:
+                    continue
+                if appid in STEAM_IDS_HERRAMIENTAS or STEAM_HERRAMIENTAS.match(nombre):
+                    continue
+                # 4 = instalado del todo (bit «FullyInstalled»)
+                if not estado.isdigit() or not int(estado) & 4:
+                    continue
+                juegos[appid] = ("steam", nombre, steam_portada(raiz, appid), appid)
+    return list(juegos.values())
+
+
+# ----------------------------------------------------------------- Lutris
+def lutris_juegos():
+    db = os.path.join(DATA, "lutris", "pga.db")
+    if not os.path.isfile(db):
+        return []
+    try:
+        # solo lectura: Lutris puede estar abierto escribiendo su base
+        con = sqlite3.connect("file:%s?mode=ro" % db, uri=True, timeout=2)
+        filas = con.execute(
+            "SELECT id, name, slug, runner FROM games WHERE installed = 1 ORDER BY name").fetchall()
+        con.close()
+    except sqlite3.Error:
+        return []
+    juegos = []
+    for gid, nombre, slug, runner in filas:
+        # los juegos de Steam que Lutris también lista ya salen por Steam
+        if runner == "steam":
+            continue
+        portada = ""
+        for p in (os.path.join(DATA, "lutris", "coverart", "%s.jpg" % slug),
+                  os.path.join(CACHE, "lutris", "coverart", "%s.jpg" % slug),
+                  os.path.join(DATA, "lutris", "banners", "%s.jpg" % slug)):
+            if os.path.isfile(p):
+                portada = p
+                break
+        juegos.append(("lutris", nombre, portada, str(gid)))
+    return juegos
+
+
+# ----------------------------------------------------------------- Heroic
+def leer_json(ruta):
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def heroic_juegos():
+    base = os.path.join(CONFIG, "heroic")
+    juegos = []
+    legendary = leer_json(os.path.join(base, "legendaryConfig", "legendary", "installed.json"))
+    if isinstance(legendary, dict):
+        for app, info in sorted(legendary.items()):
+            nombre = (info or {}).get("title") or app
+            juegos.append(("heroic", nombre, "", "legendary/%s" % app))
+    gog = leer_json(os.path.join(base, "gog_store", "installed.json"))
+    titulos = {}
+    biblioteca = leer_json(os.path.join(base, "store_cache", "gog_library.json"))
+    if isinstance(biblioteca, dict):
+        for g in biblioteca.get("games", []):
+            if isinstance(g, dict) and g.get("app_name"):
+                titulos[g["app_name"]] = g.get("title") or g["app_name"]
+    if isinstance(gog, dict):
+        for g in gog.get("installed", []):
+            app = (g or {}).get("appName")
+            if app:
+                juegos.append(("heroic", titulos.get(app, app), "", "gog/%s" % app))
+    return juegos
+
+
+# ------------------------------------------------- nativos (.desktop Game)
+def carpetas_apps():
+    dirs = [DATA] + (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
+    dirs += [os.path.join(HOME, ".local", "share", "flatpak", "exports", "share"),
+             "/var/lib/flatpak/exports/share"]
+    vistas, salida = set(), []
+    for d in dirs:
+        a = os.path.join(d, "applications")
+        if d and a not in vistas and os.path.isdir(a):
+            vistas.add(a)
+            salida.append(a)
+    return salida
+
+
+def leer_desktop(ruta):
+    cp = configparser.RawConfigParser(strict=False, interpolation=None)
+    cp.optionxform = str
+    try:
+        cp.read(ruta, encoding="utf-8")
+    except (configparser.Error, UnicodeDecodeError):
+        return None
+    if not cp.has_section("Desktop Entry"):
+        return None
+    return dict(cp.items("Desktop Entry"))
+
+
+def nombre_es(entrada):
+    for clave in ("Name[es_CL]", "Name[es]", "Name"):
+        if entrada.get(clave):
+            return entrada[clave]
+    return ""
+
+
+def nativos_y_lanzadores():
+    juegos, lanzadores, vistos = [], [], set()
+    for carpeta in carpetas_apps():
+        for ruta in sorted(glob.glob(os.path.join(carpeta, "*.desktop"))):
+            ident = os.path.basename(ruta)
+            if ident in vistos:
+                continue
+            vistos.add(ident)
+            e = leer_desktop(ruta)
+            if not e or e.get("Type", "Application") != "Application":
+                continue
+            if e.get("NoDisplay", "").lower() == "true" or e.get("Hidden", "").lower() == "true":
+                continue
+            nombre = nombre_es(e)
+            if not nombre:
+                continue
+            exec_ = e.get("Exec", "")
+            # accesos que Steam crea por juego: ese juego ya sale por Steam
+            if "steam://rungameid/" in exec_:
+                continue
+            icono = "icon:%s" % e["Icon"] if e.get("Icon") else ""
+            if ident in LANZADORES:
+                lanzadores.append(("lanzador", nombre, icono, ruta))
+                continue
+            categorias = e.get("Categories", "").split(";")
+            if "Game" in categorias:
+                juegos.append(("nativo", nombre, icono, ruta))
+    return juegos, lanzadores
+
+
+def lista():
+    nativos, lanzadores = nativos_y_lanzadores()
+    todos = []
+    for fuente in (steam_juegos, lutris_juegos, heroic_juegos):
+        try:
+            todos += fuente()
+        except Exception as e:  # una fuente rota no debe dejar la consola vacía
+            print("ranitax-juegos: %s falló: %s" % (fuente.__name__, e), file=sys.stderr)
+    todos += nativos
+    todos.sort(key=lambda j: j[1].casefold())
+    todos += sorted(lanzadores, key=lambda j: j[1].casefold())
+    for fuente, nombre, portada, ref in todos:
+        print("\t".join(limpio(x) for x in ("%s:%s" % (fuente, ref), fuente, nombre, portada, ref)))
+    return 0
+
+
+# ----------------------------------------------------------------- lanzar
+def exec_desktop(ruta):
+    e = leer_desktop(ruta) or {}
+    partes = shlex.split(e.get("Exec", ""))
+    # fuera los códigos de campo (%f, %U…): la consola no pasa archivos
+    return [p for p in partes if not re.fullmatch(r"%[a-zA-Z]", p)]
+
+
+def lanzar(fuente, ref, mangohud=False, gamescope=False):
+    env = dict(os.environ)
+    if mangohud:
+        env["MANGOHUD"] = "1"
+    if fuente == "steam":
+        if not ref.isdigit():
+            return 2
+        cmd = ["steam", "steam://rungameid/%s" % ref]
+    elif fuente == "lutris":
+        if not ref.isdigit():
+            return 2
+        cmd = ["lutris", "lutris:rungameid/%s" % ref]
+    elif fuente == "heroic":
+        if not re.fullmatch(r"(legendary|gog|nile|sideload)/[\w.\-]+", ref):
+            return 2
+        cmd = ["xdg-open", "heroic://launch/%s" % ref]
+    elif fuente in ("nativo", "lanzador"):
+        if not ref.endswith(".desktop") or not os.path.isfile(ref):
+            return 2
+        if gamescope and fuente == "nativo" and shutil.which("gamescope"):
+            prog = exec_desktop(ref)
+            if not prog:
+                return 2
+            cmd = ["gamescope", "-f", "--"] + prog
+        else:
+            cmd = ["gio", "launch", ref]
+    else:
+        return 2
+    if not shutil.which(cmd[0]):
+        print("ranitax-juegos: falta %s" % cmd[0], file=sys.stderr)
+        return 127
+    subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    return 0
+
+
+def main(argv):
+    if len(argv) >= 2 and argv[1] == "lista":
+        return lista()
+    if len(argv) >= 4 and argv[1] == "lanzar":
+        opciones = set(argv[4:])
+        return lanzar(argv[2], argv[3], "--mangohud" in opciones, "--gamescope" in opciones)
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

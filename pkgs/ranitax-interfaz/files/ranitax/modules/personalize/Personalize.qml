@@ -61,13 +61,14 @@ Scope {
                 { id: "display", t: "Pantalla", i: "brightness_6", h: "Monitores, luz nocturna, brillo, contraste, gamma y saturación.", c: displayPage },
                 { id: "input", t: "Teclado y mouse", i: "keyboard", h: "Distribución del teclado, velocidad del mouse, desplazamiento y clics.", c: inputPage },
                 { id: "migrate", t: "Pasar desde Windows", i: "move_to_inbox", h: "Trae tus documentos, fotos, música y favoritos desde la partición de Windows.", c: migratePage },
+                { id: "games", t: "Juegos", i: "stadia_controller", h: "Modo consola: tus juegos a pantalla completa, manejables con mando.", c: gamesPage },
                 { id: "health", t: "Salud del sistema", i: "health_and_safety", h: "Diagnóstico con ribbit e instantáneas de recuperación.", c: healthPage },
             ]
             // Menú lateral: tres grupos con nombres cortos (n) en vez de once entradas sueltas
             readonly property var navGroups: [
                 { t: "Apariencia", ids: ["profile", "styles", "colors", "windows", "lock"] },
                 { t: "Escritorio", ids: ["bar", "launcher", "desktop", "notifications", "osd", "modes", "sounds"] },
-                { t: "Sistema", ids: ["display", "input", "migrate", "health"] },
+                { t: "Sistema", ids: ["display", "input", "games", "migrate", "health"] },
             ]
             readonly property var navShort: ({ colors: "Fondo y colores", bar: "Barra de tareas", lock: "Bloqueo", input: "Teclado y mouse", health: "Salud", migrate: "Desde Windows" })
             readonly property var navModel: {
@@ -121,6 +122,7 @@ Scope {
                 ["perfil perfiles trabajo estudio gaming completo", "profile", "Perfil de uso"],
                 ["menu menú inicio esquina pantalla completa apps ocultas", "launcher", "Menú Inicio"],
                 ["modo modos relajación concentración noche", "modes", "Modos rápidos"],
+                ["juegos consola mando gamepad control steam lutris heroic mangohud gamescope fps", "games", "Modo consola"],
                 ["windows migrar pasar archivos favoritos ntfs", "migrate", "Pasar desde Windows"],
                 ["widgets widget reloj clima notas bateria agregar quitar", "desktop", "Widgets del escritorio"],
                 ["widgets widget tamaño opacidad acento formato unidad celsius fahrenheit ajustar", "widgets", "Ajustes de cada widget"],
@@ -165,6 +167,7 @@ Scope {
             Component { id: healthPage; HealthPage {} }
             Component { id: profilePage; ProfilePage {} }
             Component { id: modesPage; ModesPage {} }
+            Component { id: gamesPage; GamesPage {} }
             Component { id: launcherPage; LauncherPage {} }
             Component { id: migratePage; MigratePage {} }
 
