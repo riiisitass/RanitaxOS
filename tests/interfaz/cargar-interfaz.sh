@@ -50,6 +50,8 @@ ambiente='layershell|hyprland|HYPRLAND|pipewire|Network will not work|brightness
 errores="$(echo "$limpio" | grep -E 'IPC falló|ERROR|TypeError|ReferenceError|Unable to assign|Binding loop|is not a type|unavailable|Cannot read property|Property value set' | grep -vE "$ambiente" || true)"
 
 echo "$limpio" | grep -vE ' INFO|^$' | grep -vE "$ambiente" | cut -c1-240 | sort | uniq -c | sort -rn | head -40
+# respuestas de las llamadas IPC (p. ej. «assistant last»)
+if [ -s "$tmp/ipc.log" ]; then sed 's/^/IPC> /' "$tmp/ipc.log" | cut -c1-400; fi
 if echo "$limpio" | grep -q 'Failed to load configuration' || [ -n "$errores" ]; then
     echo "FALLA: la interfaz tiene errores de QML (arriba)."
     exit 1

@@ -36,6 +36,8 @@ Uso: ribbit <subcomando> [opciones]
   firewall allow <perfil>     Abre en el cortafuegos un perfil de «ufw app list».
   anticheat <juego>           Consulta si el anticheat de un juego funciona en Linux.
   theme reset                 Devuelve el tema de RanitaxOS (guarda antes una copia de tu ~/.config).
+  ia estado|recomendar [--tsv] | instalar [--progreso] | quitar
+                              Asistente con IA local: motor Ollama según la gráfica y modelo según la memoria.
   help                        Muestra esta ayuda.
 AYUDA
 }
@@ -44,7 +46,7 @@ cmd=${1:-help}
 (($#)) && shift
 case $cmd in
     help | -h | --help) ribbit_help ;;
-    update | clean | rollback | snapshots | doctor | gpu | fan | battery | steam | boot-repair | secureboot | tienda | firewall | anticheat | theme)
+    update | clean | rollback | snapshots | doctor | gpu | fan | battery | steam | boot-repair | secureboot | tienda | firewall | anticheat | theme | ia)
         export RIBBIT_CMD=$cmd  # lo usa ribbit_need_root para volver a ejecutarse con sudo
         case $cmd in
             gpu | fan | battery) archivo=hw ;;

@@ -18,6 +18,7 @@ import "modules/snap"
 import "modules/island"
 import "modules/gamemode"
 import "modules/console"
+import "modules/assistant"
 import "modules/osd"
 import "modules/session"
 import "modules/welcome"
@@ -97,6 +98,7 @@ ShellRoot {
             Personalize {}
             StoreWindow {}
             LazyPanel { open: Shell.sessionOpen; Component { SessionMenu {} } }
+            LazyPanel { open: Shell.assistantOpen && Settings.ai.enabled; Component { AssistantPanel {} } }
             SnapLayouts {}
             Island {}
             GameModeFx {}

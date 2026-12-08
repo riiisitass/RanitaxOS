@@ -101,6 +101,10 @@
     "style": "ranitax",
     "page": "styles"
   },
+  "ai": {
+    "enabled": false,
+    "model": ""
+  },
   "gaming": {
     "consoleMode": false,
     "guideOpens": true,

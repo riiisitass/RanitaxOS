@@ -641,9 +641,10 @@ Singleton {
                 property real cityLat: 0
                 property real cityLon: 0
             }
-            // Asistente con IA local (Ollama): modelo elegido ("" = el primero instalado)
+            // Asistente con IA local (Ollama, solo en este equipo): apagado no existe ningún proceso
             property JsonObject ai: JsonObject {
-                property string model: ""
+                property bool enabled: false
+                property string model: ""                // "" = el primero descargado
             }
             // Modo consola (modules/console): biblioteca de juegos a pantalla completa, manejable con mando
             property JsonObject gaming: JsonObject {

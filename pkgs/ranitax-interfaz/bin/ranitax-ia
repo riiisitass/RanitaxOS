@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""ranitax-ia: asistente con IA local de RanitaxOS (cliente de Ollama, solo en este equipo).
+
+Privacidad: este programa solo se conecta a 127.0.0.1 (la dirección no se puede cambiar por
+variables de entorno). El motor se levanta como usuario, escuchando solo en 127.0.0.1, y solo
+mientras el asistente está en uso. Lo único que usa internet es «descargar», y solo si se pide.
+
+Uso:
+  ranitax-ia servidor              levanta el motor (ollama serve) en primer plano; termina con él
+  ranitax-ia listo                 sale 0 si el motor responde
+  ranitax-ia modelos               TSV: modelo<TAB>tamaño en GB
+  ranitax-ia descargar <modelo>    baja un modelo (usa internet); líneas «progreso<TAB>0..1<TAB>texto» y «fin»
+  ranitax-ia borrar <modelo>       borra un modelo descargado
+  ranitax-ia chat <modelo> <json>  responde a la conversación del archivo JSON ([{role, content}…], «-» = entrada);
+                                   líneas «t<TAB>texto» (los saltos van como \\n) y al final «fin»
+  ranitax-ia auditar               conexiones de red abiertas por el motor (deberían ser solo 127.0.0.1)
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+# Siempre este equipo: nunca se lee OLLAMA_HOST ni otra variable que pueda apuntar afuera.
+HOST = "127.0.0.1"
+# distinto del 11434 de un ollama.service de sistema, para no mezclarse con él. Se puede cambiar el
+# puerto (las pruebas usan otro), nunca la dirección.
+PUERTO = int(os.environ.get("RANITAX_IA_PUERTO", "11435"))
+BASE = "http://%s:%d" % (HOST, PUERTO)
+MODELO_VALIDO = re.compile(r"^[a-z0-9][a-z0-9._\-]*(:[a-z0-9._\-]+)?$")
+
+SISTEMA = (
+    "Eres el asistente de RanitaxOS, una distribución Linux basada en Arch con el escritorio Hyprland. "
+    "Respondes en español, claro y breve, con pasos concretos. Funcionas sin internet, en el equipo "
+    "del usuario. Reglas: usa solo los datos de abajo para hablar de RanitaxOS; si algo no está ahí, "
+    "di que no lo sabes en vez de inventarlo. Nunca propongas comandos que apaguen, borren o formateen "
+    "(halt, poweroff, rm -rf, dd, mkfs, chmod -R…) salvo que el usuario lo pida de forma explícita, y "
+    "en ese caso avisa del riesgo. Prefiere los atajos de teclado y ribbit a los comandos sueltos; "
+    "para actualizar no recomiendes pacman -Syu a mano.\n\n"
+    "Tareas frecuentes en RanitaxOS:\n"
+    "- Actualizar todo (sistema, Flatpak, firmware), con una instantánea antes: menú Ranitax (arriba a la "
+    "izquierda) → Actualizar sistema, o en la terminal: ribbit update\n"
+    "- Volver atrás si una actualización salió mal: Personalizar (Super + P) → Salud del sistema → "
+    "Instantáneas, o en la terminal: ribbit snapshots y ribbit rollback <id>\n"
+    "- Revisar si algo anda mal: ribbit doctor (o Personalizar → Salud del sistema)\n"
+    "- Liberar espacio: ribbit clean\n"
+    "- Instalar o quitar programas: Ranitax Store, en el menú de aplicaciones (Super)\n"
+    "- Juegos con mejor rendimiento: Modo Juego con Super + G\n\n"
+    "Atajos de teclado de RanitaxOS:\n%s\n\n"
+    "Ayuda de ribbit (mantenimiento del sistema):\n%s"
+)
+# guía de atajos que muestra Super + F1 (la lista vive en ranitax-keys, entre <<'LISTA' y LISTA)
+ATAJOS = "/usr/bin/ranitax-keys"
+
+
+def sin_proxy():
+    # urllib respeta http_proxy: con 127.0.0.1 nunca debe pasar por un proxy
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def pedir(ruta, datos=None, metodo=None, timeout=10):
+    cuerpo = json.dumps(datos).encode() if datos is not None else None
+    req = urllib.request.Request(BASE + ruta, data=cuerpo, method=metodo,
+                                 headers={"Content-Type": "application/json"})
+    return sin_proxy().open(req, timeout=timeout)
+
+
+def servidor():
+    ollama = shutil.which("ollama")
+    if not ollama:
+        print("ranitax-ia: el motor no está instalado (ribbit ia instalar)", file=sys.stderr)
+        return 127
+    env = dict(os.environ)
+    env["OLLAMA_HOST"] = "%s:%d" % (HOST, PUERTO)
+    # el modelo se descarga de memoria a los 5 min sin uso; sin orígenes web permitidos
+    env.setdefault("OLLAMA_KEEP_ALIVE", "5m")
+    env["OLLAMA_ORIGINS"] = ""
+    # Ollama trae funciones en la nube (inferencia remota y búsqueda web): apagadas siempre. La auditoría
+    # con el motor real encontró conexiones a internet sin esto.
+    env["OLLAMA_NO_CLOUD"] = "1"
+    os.execve(ollama, [ollama, "serve"], env)
+    return 0
+
+
+def listo():
+    try:
+        with pedir("/api/version", timeout=2) as r:
+            return 0 if r.status == 200 else 1
+    except (urllib.error.URLError, OSError):
+        return 1
+
+
+def modelos():
+    try:
+        with pedir("/api/tags") as r:
+            datos = json.load(r)
+    except (urllib.error.URLError, OSError, ValueError):
+        return 1
+    for m in datos.get("models", []):
+        print("%s\t%.1f" % (m.get("name", ""), (m.get("size") or 0) / 1e9))
+    return 0
+
+
+def descargar(modelo):
+    if not MODELO_VALIDO.match(modelo):
+        return 2
+    try:
+        r = pedir("/api/pull", {"name": modelo, "stream": True}, timeout=600)
+    except (urllib.error.URLError, OSError) as e:
+        print("fin\terr\tNo se pudo empezar la descarga: %s" % e, flush=True)
+        return 1
+    with r:
+        for linea in r:
+            try:
+                d = json.loads(linea)
+            except ValueError:
+                continue
+            if d.get("error"):
+                print("fin\terr\t%s" % d["error"], flush=True)
+                return 1
+            total, hecho = d.get("total") or 0, d.get("completed") or 0
+            frac = hecho / total if total else 0
+            print("progreso\t%.3f\t%s" % (frac, d.get("status", "")), flush=True)
+    print("fin\tok\t%s listo" % modelo, flush=True)
+    return 0
+
+
+def borrar(modelo):
+    if not MODELO_VALIDO.match(modelo):
+        return 2
+    try:
+        with pedir("/api/delete", {"name": modelo}, metodo="DELETE") as r:
+            return 0 if r.status == 200 else 1
+    except (urllib.error.URLError, OSError):
+        return 1
+
+
+def ayuda_ribbit():
+    if not shutil.which("ribbit"):
+        return "(ribbit no está disponible)"
+    try:
+        return subprocess.run(["ribbit", "help"], capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "(no se pudo leer la ayuda de ribbit)"
+
+
+def atajos():
+    ruta = shutil.which("ranitax-keys") or ATAJOS
+    try:
+        texto = open(ruta, encoding="utf-8").read()
+    except OSError:
+        return "(no disponibles)"
+    m = re.search(r"<<'LISTA'[^\n]*\n(.*?)\nLISTA", texto, re.S)
+    return m.group(1).strip() if m else "(no disponibles)"
+
+
+def chat(modelo, archivo):
+    if not MODELO_VALIDO.match(modelo):
+        return 2
+    try:
+        if archivo == "-":
+            datos = json.load(sys.stdin)
+        else:
+            with open(archivo, encoding="utf-8") as f:
+                datos = json.load(f)
+        mensajes = [m for m in datos if m.get("role") in ("user", "assistant")]
+    except (OSError, ValueError, AttributeError):
+        print("fin\terr\tConversación ilegible", flush=True)
+        return 2
+    mensajes = [{"role": "system", "content": SISTEMA % (atajos(), ayuda_ribbit())}] + mensajes[-20:]
+    try:
+        r = pedir("/api/chat", {"model": modelo, "messages": mensajes, "stream": True}, timeout=300)
+    except urllib.error.HTTPError as e:
+        print("fin\terr\tEl motor respondió %s" % e.code, flush=True)
+        return 1
+    except (urllib.error.URLError, OSError):
+        print("fin\terr\tEl motor no responde", flush=True)
+        return 1
+    with r:
+        for linea in r:
+            try:
+                d = json.loads(linea)
+            except ValueError:
+                continue
+            if d.get("error"):
+                print("fin\terr\t%s" % d["error"], flush=True)
+                return 1
+            texto = (d.get("message") or {}).get("content", "")
+            if texto:
+                print("t\t" + texto.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", " "), flush=True)
+            if d.get("done"):
+                break
+    print("fin\tok", flush=True)
+    return 0
+
+
+def auditar():
+    """Conexiones TCP abiertas por el motor: cualquier cosa fuera de 127.0.0.1 sería una fuga."""
+    if not shutil.which("ss"):
+        print("ranitax-ia: falta ss (iproute2)", file=sys.stderr)
+        return 1
+    salida = subprocess.run(["ss", "-Htnp"], capture_output=True, text=True).stdout
+    propias = [l for l in salida.splitlines() if "ollama" in l]
+    afuera = [l for l in propias if not re.search(r"\s127\.0\.0\.1:\d+\s+127\.0\.0\.1:\d+", l)]
+    for l in propias:
+        print(l)
+    print("fuera de este equipo: %d" % len(afuera))
+    if afuera:
+        print("Si acabas de instalar el motor o descargar un modelo, son las conexiones de esa descarga: "
+              "se cierran solas en unos 2 minutos. Vuelve a auditar después.")
+    return 1 if afuera else 0
+
+
+def main(a):
+    if len(a) >= 2 and a[1] == "servidor":
+        return servidor()
+    if len(a) >= 2 and a[1] == "listo":
+        return listo()
+    if len(a) >= 2 and a[1] == "modelos":
+        return modelos()
+    if len(a) >= 3 and a[1] == "descargar":
+        return descargar(a[2])
+    if len(a) >= 3 and a[1] == "borrar":
+        return borrar(a[2])
+    if len(a) >= 4 and a[1] == "chat":
+        return chat(a[2], a[3])
+    if len(a) >= 2 and a[1] == "auditar":
+        return auditar()
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

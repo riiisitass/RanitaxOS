@@ -18,6 +18,7 @@ depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimed
 optdepends=('matugen: colores tomados del fondo de pantalla'
             'gamescope: Modo consola, abrir juegos nativos dentro de gamescope'
             'mangohud: Modo consola, contador de FPS y temperaturas en el juego'
+            'ollama: Asistente con IA local (lo instala «ribbit ia instalar» según la gráfica)'
             'xorg-xrandr: monitor principal también para los juegos de XWayland')
 
 # Fuente de íconos Material Symbols Rounded (Apache 2.0), fijada a un commit reproducible.
@@ -54,6 +55,7 @@ package() {
   install -Dm755 bin/ranitax-mouse "$pkgdir/usr/bin/ranitax-mouse"
   install -Dm755 bin/ranitax-juegos "$pkgdir/usr/bin/ranitax-juegos"
   install -Dm755 bin/ranitax-mando "$pkgdir/usr/bin/ranitax-mando"
+  install -Dm755 bin/ranitax-ia "$pkgdir/usr/bin/ranitax-ia"
   install -Dm644 autostart/ranitax-apps-pendientes.desktop "$pkgdir/etc/xdg/autostart/ranitax-apps-pendientes.desktop"
   # Personalizar y Ranitax Store en el menú de apps
   install -Dm644 files/ranitax/assets/ranitax-personalize.desktop "$pkgdir/usr/share/applications/ranitax-personalize.desktop"

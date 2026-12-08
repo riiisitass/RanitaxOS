@@ -23,6 +23,7 @@ Singleton {
     property bool storeOpen: false
     property bool ranitaxMenuOpen: false
     property bool calendarOpen: false          // desplegable de la fecha (barra de arriba)
+    property bool assistantOpen: false         // asistente con IA local (modules/assistant)
     property string calendarAnchor: "right"    // dónde nace el desplegable: "center" (reloj central) o "right"
     property bool gameMode: false
     // Modo consola (modules/console): la capa a la vista y la sesión (sigue mientras se juega con la capa oculta)
@@ -108,6 +109,7 @@ Singleton {
         wallpapersOpen = false;
         ranitaxMenuOpen = false;
         calendarOpen = false;
+        assistantOpen = false;
         wifiPage = false;
         Serp.panel = "";
     }
@@ -117,6 +119,14 @@ Singleton {
         closeAll();
         clipboardMode = clipboard;
         launcherOpen = opening;
+    }
+
+    // Asistente con IA local: solo si está encendido en Personalizar → Asistente
+    function toggleAssistant(): void {
+        if (!Settings.ai.enabled) { personalizeOpen = true; return; }
+        const opening = !assistantOpen;
+        closeAll();
+        assistantOpen = opening;
     }
 
     function toggleControlCenter(): void {
@@ -272,6 +282,7 @@ Singleton {
         function launcher(): void { root.toggleLauncher(false); }
         function clipboard(): void { root.toggleLauncher(true); }
         function controlCenter(): void { root.toggleControlCenter(); }
+        function assistant(): void { root.toggleAssistant(); }
         function wifi(): void { root.openWifi(); }
         function session(): void { root.toggleSession(); }
         function dashboard(): void { root.toggleDashboard(); }

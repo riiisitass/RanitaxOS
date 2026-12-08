@@ -186,6 +186,12 @@ PanelWindow {
                 onTriggered: win.runAndClose(() => Shell.enterConsole())
             }
             MenuRow {
+                visible: Settings.ai.enabled
+                icon: "neurology"; label: "Asistente"
+                hint: "Super + Shift + A"
+                onTriggered: win.runAndClose(() => Shell.toggleAssistant())
+            }
+            MenuRow {
                 icon: "screenshot_region"; label: "Captura de zona"
                 onTriggered: win.runAndClose(() => Quickshell.execDetached(["ranitax-screenshot", "zona"]))
             }
