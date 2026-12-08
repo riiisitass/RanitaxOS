@@ -521,7 +521,8 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         out += [
             'hl.curve("tema", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })',
             f'hl.animation({{ leaf = "windows",    enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(open_style)} }})',
-            (f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "default", style = {lua_str(min_style)} }})'
+            # cierre/minimizado con el MISMO bezier "tema" que la apertura, para que entren y salgan con el mismo resorte
+            (f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "tema", style = {lua_str(min_style)} }})'
              if min_style else 'hl.animation({ leaf = "windowsOut", enabled = false })'),
             f'hl.animation({{ leaf = "fade",       enabled = true, speed = {sp(2.5)}, bezier = "default" }})',
             'hl.animation({ leaf = "fadeSwitch", enabled = false })',
