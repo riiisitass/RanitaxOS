@@ -15,9 +15,14 @@ ColumnLayout {
     property int omittedCount: 0
     readonly property var wallDirs: Settings.appearance.wallpaperDirs ?? []
     readonly property bool workshopOn: Settings.appearance.workshopEnabled ?? true
-    readonly property var accents: ["#84B98E", "#6A5CFF", "#4FD8FF", "#3B82F6", "#22C58B", "#8BC34A", "#FFB547", "#FF8A3D", "#FF4F7B", "#E040FB", "#9AA0A6"]
+    // paletas de acento curadas, con nombre (Jade Ranita = la identidad de RanitaxOS, va primera)
+    readonly property var accents: [
+        { c: "#84B98E", n: "Jade Ranita" }, { c: "#4FD8FF", n: "Charca" }, { c: "#22C58B", n: "Menta" },
+        { c: "#FFB547", n: "Ámbar" }, { c: "#FF8A3D", n: "Mandarina" }, { c: "#FF4F7B", n: "Coral" },
+        { c: "#B14DFF", n: "Lila" }, { c: "#6A5CFF", n: "Índigo" }
+    ]
     readonly property string accentNow: Settings.appearance.dynamicColors ? "" : String(Settings.appearance.accent).toUpperCase()
-    readonly property bool customAccent: accentNow !== "" && accents.map(a => a.toUpperCase()).indexOf(accentNow) < 0
+    readonly property bool customAccent: accentNow !== "" && accents.map(a => a.c.toUpperCase()).indexOf(accentNow) < 0
 
     function reloadWalls(): void {
         lister.command = Settings.wallIndexCommand();
@@ -166,8 +171,8 @@ ColumnLayout {
                 model: page.accents
                 Rectangle {
                     id: dot
-                    required property string modelData
-                    readonly property bool on: page.accentNow === modelData.toUpperCase()
+                    required property var modelData
+                    readonly property bool on: page.accentNow === modelData.c.toUpperCase()
                     width: 44; height: 44; radius: 22
                     color: "transparent"
                     border.width: on ? 3 : 0
@@ -177,7 +182,7 @@ ColumnLayout {
                         width: dot.on ? 32 : dotArea.containsMouse ? 38 : 36
                         height: width
                         radius: width / 2
-                        color: dot.modelData
+                        color: dot.modelData.c
                         Behavior on width { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutBack } }
                         Icon { anchors.centerIn: parent; visible: dot.on; text: "check"; size: 18; color: "white" }
                     }
@@ -186,7 +191,18 @@ ColumnLayout {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Settings.setMany({ appearance: { dynamicColors: false, accent: dot.modelData } })
+                        onClicked: Settings.setMany({ appearance: { dynamicColors: false, accent: dot.modelData.c } })
+                    }
+                    // nombre curado al pasar el mouse
+                    Rectangle {
+                        visible: dotArea.containsMouse
+                        z: 100
+                        anchors.bottom: parent.top; anchors.bottomMargin: 6
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: nameTxt.implicitWidth + 20; height: 28; radius: 8
+                        color: Theme.surfaceHighest
+                        border.width: 1; border.color: Theme.alpha(Theme.fg, 0.1)
+                        Txt { id: nameTxt; anchors.centerIn: parent; text: dot.modelData.n; font.pixelSize: Theme.textSmall; font.weight: Font.DemiBold }
                     }
                 }
             }
@@ -229,6 +245,35 @@ ColumnLayout {
                         Txt { visible: !hexIn.text && !hexIn.activeFocus; text: "#Otro color"; color: Theme.fgMuted }
                     }
                 }
+            }
+        }
+
+        // ¿está matugen? (el pipeline acento→tema lo usa; si no, ranitax-tema cae a su método propio)
+        Process {
+            id: matugenCheck
+            property bool ok: true
+            running: true
+            command: ["sh", "-c", "command -v matugen >/dev/null 2>&1"]
+            onExited: (code) => ok = (code === 0)
+        }
+        // vista previa del acento tomado del fondo + aviso claro si falta matugen
+        RowLayout {
+            Layout.fillWidth: true
+            visible: Settings.appearance.dynamicColors
+            spacing: 10
+            Rectangle {
+                implicitWidth: 28; implicitHeight: 28; radius: 14
+                color: Theme.primary
+                border.width: 1; border.color: Theme.alpha(Theme.fg, 0.2)
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: matugenCheck.ok
+                    ? "Acento tomado de tu fondo de pantalla. Cambia el fondo para cambiar el color."
+                    : "matugen no está instalado: mientras tanto RanitaxOS deriva el acento del fondo con su propio método."
+                color: Theme.fgMuted
+                font.pixelSize: Theme.textSmall
+                wrapMode: Text.WordWrap
             }
         }
     }

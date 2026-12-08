@@ -51,6 +51,7 @@ Scope {
                 { id: "bar", t: "Barra de tareas", i: "dock_to_bottom", h: "Dónde va, cómo se ve y qué aparece en ella.", c: taskbarPage, preview: true },
                 { id: "launcher", t: "Menú Inicio", i: "apps", h: "Cómo sale el menú de apps y qué apps muestra.", c: launcherPage },
                 { id: "desktop", t: "Escritorio", i: "desktop_windows", h: "Íconos de archivos y apps sobre el fondo, como en Windows.", c: desktopPage },
+                { id: "widgets", t: "Widgets", i: "widgets", h: "Ajusta cada widget del escritorio: tamaño, opacidad, estilo de tarjeta, acento y formato.", c: widgetsPage },
                 { id: "windows", t: "Ventanas", i: "web_asset", h: "Esquinas, botones y animaciones de las ventanas.", c: windowsPage, preview: true },
                 { id: "lock", t: "Pantalla de bloqueo", i: "lock", h: "Qué tarjetas se ven y en qué orden.", c: lockPage },
                 { id: "modes", t: "Modos", i: "self_improvement", h: "Relajación, Concentración, Noche o los tuyos: cambian varias cosas a la vez.", c: modesPage },
@@ -74,6 +75,11 @@ Scope {
                     for (const id of g.ids) {
                         const p = pages.find(x => x.id === id);
                         if (p) out.push(p);
+                        // «Widgets» aparece justo tras «Escritorio», solo si hay al menos un widget activo
+                        if (id === "desktop" && (Settings.appearance.desktopWidgets?.length ?? 0) > 0) {
+                            const wp = pages.find(x => x.id === "widgets");
+                            if (wp) out.push(wp);
+                        }
                     }
                 }
                 return out;
@@ -111,7 +117,8 @@ Scope {
                 ["menu menú inicio esquina pantalla completa apps ocultas", "launcher", "Menú Inicio"],
                 ["modo modos relajación concentración noche", "modes", "Modos rápidos"],
                 ["windows migrar pasar archivos favoritos ntfs", "migrate", "Pasar desde Windows"],
-                ["widgets widget reloj clima notas bateria", "desktop", "Widgets del escritorio"]
+                ["widgets widget reloj clima notas bateria agregar quitar", "desktop", "Widgets del escritorio"],
+                ["widgets widget tamaño opacidad acento formato unidad celsius fahrenheit ajustar", "widgets", "Ajustes de cada widget"]
             ]
             readonly property var results: {
                 const q = search.text.trim().toLowerCase();
@@ -137,6 +144,7 @@ Scope {
             Component { id: colorsPage; ColorsPage {} }
             Component { id: taskbarPage; TaskbarPage {} }
             Component { id: desktopPage; DesktopPage {} }
+            Component { id: widgetsPage; WidgetsPage {} }
             Component { id: windowsPage; WindowsPage {} }
             Component { id: lockPage; LockPage {} }
             Component { id: soundsPage; SoundsPage {} }

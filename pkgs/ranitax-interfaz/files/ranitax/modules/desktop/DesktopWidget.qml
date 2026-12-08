@@ -24,17 +24,36 @@ Rectangle {
     readonly property bool clockDate: data_.showDate ?? true
     // letra (moderna = la del sistema, mono, clásica) y color de la hora (acento o blanco)
     readonly property string clockFont: ({ mono: "JetBrainsMono Nerd Font Mono", clasica: "DejaVu Serif" })[data_.font ?? ""] ?? Theme.font
-    readonly property color clockAccent: (data_.color ?? "accent") === "white" ? "white" : Theme.primary
-    width: clock ? Math.max(200, clockBox.implicitWidth + 40) : type === "notes" ? 260 : type === "sysmon" ? 272
-         : type === "media" ? 340 : type === "calendar" ? 300 : type === "apps" ? appsGrid.implicitWidth + 32 : 292
-    height: clock ? clockBox.implicitHeight + 24 : type === "calendar" ? calCol.implicitHeight + 32
-          : type === "media" ? 128 : type === "apps" ? appsCol.implicitHeight + 32 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128
+    readonly property color clockAccent: (data_.color ?? "accent") === "white" ? "white" : w.wAccent
+
+    // --- personalización por instancia (Personalizar → Widgets) ---
+    // acento propio: un #RRGGBB a mano; si no, el acento del sistema
+    readonly property color wAccent: {
+        const a = data_.accent ?? "accent";
+        return /^#[0-9a-fA-F]{6}$/.test(a) ? a : Theme.primary;
+    }
+    // tamaño del widget (el reloj usa clockScale; los demás escalan su caja)
+    readonly property real sizeMult: clock ? 1 : (({ s: 0.85, m: 1, l: 1.2, xl: 1.4 })[data_.size ?? "m"] ?? 1)
+    // estilo de tarjeta: glass (vidrio) | solid (sólido) | none (sin fondo); y su opacidad
+    readonly property string cardStyle: data_.cardStyle ?? "glass"
+    readonly property real cardOpacity: Math.max(0.3, Math.min(1, data_.opacity ?? 1))
+    // clima: unidad °C (por defecto) o °F
+    readonly property bool fahrenheit: (data_.unit ?? "c") === "f"
+    function temp(c: real): int { return Math.round(w.fahrenheit ? c * 9 / 5 + 32 : c); }
+    readonly property string deg: w.fahrenheit ? "°F" : "°"
+
+    width: clock ? Math.max(200, clockBox.implicitWidth + 40) : Math.round(sizeMult * (type === "notes" ? 260 : type === "sysmon" ? 272
+         : type === "media" ? 340 : type === "calendar" ? 300 : type === "apps" ? appsGrid.implicitWidth + 32 : 292))
+    height: clock ? clockBox.implicitHeight + 24 : Math.round(sizeMult * (type === "calendar" ? calCol.implicitHeight + 32
+          : type === "media" ? 128 : type === "apps" ? appsCol.implicitHeight + 32 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : 128))
     x: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
     y: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
-    // el reloj va sin fondo (solo la hora grande sobre el fondo de pantalla)
-    color: clock ? "transparent" : Theme.alpha(Theme.panelBase, Theme.glassOpacity("panels"))
-    border.width: clock ? 0 : 1
+    // el reloj va sin fondo (solo la hora grande sobre el fondo de pantalla); los demás según cardStyle/opacidad
+    color: clock || cardStyle === "none" ? "transparent"
+         : cardStyle === "solid" ? Theme.alpha(Theme.surfaceContainer, w.cardOpacity)
+         : Theme.alpha(Theme.panelBase, Theme.glassOpacity("panels") * w.cardOpacity)
+    border.width: clock || cardStyle === "none" ? 0 : 1
     border.color: Theme.alpha(Theme.fg, 0.08)
 
     // al aparecer se asienta como una gota (escala + opacidad); al pasar el mouse se levanta un poco
@@ -166,7 +185,7 @@ Rectangle {
             text: Qt.formatTime(widgetClock.date, Settings.clock.format24h ? "HH:mm" : "h:mm AP")
             font.family: w.clockFont
             font.pixelSize: Math.round(84 * w.clockScale); font.weight: Font.Light
-            color: (w.data_.color ?? "accent") === "white" ? "white" : Qt.lighter(Theme.primary, 1.25); elide: Text.ElideRight
+            color: (w.data_.color ?? "accent") === "white" ? "white" : Qt.lighter(w.wAccent, 1.25); elide: Text.ElideRight
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.25)
         }
         Txt {
@@ -196,11 +215,11 @@ Rectangle {
         visible: w.type === "weather"
         anchors.fill: parent; anchors.margins: 20
         spacing: 16
-        Icon { text: Weather.ready ? Weather.icon : "cloud_off"; size: 56; fill: 1; color: Theme.primary }
+        Icon { text: Weather.ready ? Weather.icon : "cloud_off"; size: 56; fill: 1; color: w.wAccent }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 4
-            Txt { Layout.fillWidth: true; text: Weather.ready ? Math.round(Weather.temp) + "°" : "--"; font.pixelSize: 40; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+            Txt { Layout.fillWidth: true; text: Weather.ready ? w.temp(Weather.temp) + w.deg : "--"; font.pixelSize: 40; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
             Txt { Layout.fillWidth: true; text: Weather.ready ? Weather.text : (Settings.lock.city ?? "") ? "Sin datos del clima" : "Toca para elegir tu ciudad"; color: Theme.fgMuted; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
             Txt {
                 Layout.fillWidth: true
@@ -211,7 +230,7 @@ Rectangle {
             Txt {
                 Layout.fillWidth: true
                 visible: Weather.ready
-                text: "Máx " + Math.round(Weather.high) + "°  ·  Mín " + Math.round(Weather.low) + "°"
+                text: "Máx " + w.temp(Weather.high) + w.deg + "  ·  Mín " + w.temp(Weather.low) + w.deg
                 color: Theme.fgMuted; font.pixelSize: Theme.textSmall; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter
             }
         }
@@ -234,7 +253,7 @@ Rectangle {
         spacing: 8
         RowLayout {
             Layout.fillWidth: true
-            Icon { text: "sticky_note_2"; size: 20; fill: 1; color: Theme.primary }
+            Icon { text: "sticky_note_2"; size: 20; fill: 1; color: w.wAccent }
             Txt { Layout.fillWidth: true; text: "Notas"; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
         }
         Flickable {
@@ -287,7 +306,7 @@ Rectangle {
                     Layout.fillWidth: true; implicitHeight: 6; radius: 3; color: Theme.alpha(Theme.fg, 0.1)
                     Rectangle {
                         width: parent.width * Math.min(1, modelData.v); height: parent.height; radius: 3
-                        color: modelData.v > 0.85 ? Theme.error : Theme.primary
+                        color: modelData.v > 0.85 ? Theme.error : w.wAccent
                         Behavior on width { NumberAnimation { duration: 400 } }
                     }
                 }
@@ -308,7 +327,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            Icon { text: "battery_charging_full"; size: 20; fill: 1; color: Theme.primary }
+            Icon { text: "battery_charging_full"; size: 20; fill: 1; color: w.wAccent }
             Txt { Layout.fillWidth: true; text: "Batería"; font.weight: Font.Bold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
         }
         Repeater {
@@ -340,7 +359,7 @@ Rectangle {
                     Layout.fillWidth: true; implicitHeight: 6; radius: 3; color: Theme.alpha(Theme.fg, 0.1)
                     Rectangle {
                         width: parent.width * Math.max(0, Math.min(1, modelData.v)); height: parent.height; radius: 3
-                        color: modelData.v < 0.2 ? Theme.error : Theme.primary
+                        color: modelData.v < 0.2 ? Theme.error : w.wAccent
                         Behavior on width { NumberAnimation { duration: 400 } }
                     }
                 }
