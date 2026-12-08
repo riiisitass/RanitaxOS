@@ -219,6 +219,41 @@ hyprland 0.57.2-3' run $TEMA apply
     [ ! -e "${f%.json}.tmp" ]
 }
 
+@test "animación de minimizar: el control de Personalizar llega al leaf windowsOut (antes estaba fijo)" {
+    run $TEMA set windows.minimizeAnimation squeezimize
+    [ "$status" -eq 0 ]
+    f="$S/hyprland-tema.lua"
+    grep -q 'leaf = "windowsOut".*style = "gnomed"' "$f"
+    run $TEMA set windows.minimizeAnimation zoom
+    grep -q 'leaf = "windowsOut".*style = "popin 80%"' "$f"
+    run $TEMA set windows.minimizeAnimation none
+    grep -qF 'hl.animation({ leaf = "windowsOut", enabled = false })' "$f"
+}
+
+@test "settings.json corrupto no rompe el tema: borderSize/windowOpacity con texto vuelven al de fábrica" {
+    run $TEMA set windows.borderSize abc
+    [ "$status" -eq 0 ]
+    run $TEMA set appearance.windowOpacity nosoynumero
+    [ "$status" -eq 0 ]
+    # El vidrio en ventanas hace que active_opacity refleje windowOpacity; así se ve el fallback a 0.90.
+    run $TEMA set appearance.glass.windows true
+    [ "$status" -eq 0 ]
+    f="$S/hyprland-tema.lua"
+    grep -qF '        border_size = 1,' "$f"
+    grep -qF '        active_opacity = 0.90,' "$f"
+}
+
+@test "settings.json con keyboard.options = null no escribe el literal «None» en el Lua" {
+    mkdir -p "$XDG_CONFIG_HOME/ranitax"
+    printf '{"keyboard":{"options":null,"layout":null,"variant":null}}' > "$XDG_CONFIG_HOME/ranitax/settings.json"
+    run $TEMA apply
+    [ "$status" -eq 0 ]
+    f="$S/hyprland-tema.lua"
+    grep -qF '        kb_options = "",' "$f"
+    ! grep -q '"None"' "$f" || false
+    ! grep -q 'kb_layout = "None"' "$f" || false
+}
+
 @test "botones laterales del mouse: de fábrica sin binds; volumen, música y escritorios con pcall" {
     run $TEMA apply
     [ "$status" -eq 0 ]

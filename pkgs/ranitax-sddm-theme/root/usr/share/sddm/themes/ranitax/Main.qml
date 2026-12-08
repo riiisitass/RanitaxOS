@@ -175,11 +175,14 @@ Rectangle {
                 border.width: 2
                 opacity: 0.35
 
-                SequentialAnimation on opacity {
+                // Animación independiente (no «on opacity»): así el 0.35 inicial
+                // sigue siendo el valor de arranque real y no un binding muerto
+                // pisado por un value source. Pulso infinito 0.72↔0.28.
+                SequentialAnimation {
                     running: true
                     loops: Animation.Infinite
-                    NumberAnimation { to: 0.72; duration: 2200; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 0.28; duration: 2200; easing.type: Easing.InOutSine }
+                    NumberAnimation { target: halo; property: "opacity"; to: 0.72; duration: 2200; easing.type: Easing.InOutSine }
+                    NumberAnimation { target: halo; property: "opacity"; to: 0.28; duration: 2200; easing.type: Easing.InOutSine }
                 }
             }
 
@@ -468,6 +471,11 @@ Rectangle {
 
     Component.onCompleted: {
         root.listo = true
-        clave.forceActiveFocus()
+        // Si no hay usuarios conocidos se arranca pidiendo el nombre; en ese
+        // caso el foco debe ir al campo de usuario, no al de contraseña.
+        if (root.editandoUsuario)
+            usuarioCampo.forceActiveFocus()
+        else
+            clave.forceActiveFocus()
     }
 }

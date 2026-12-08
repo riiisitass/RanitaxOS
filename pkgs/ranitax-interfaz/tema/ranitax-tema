@@ -269,6 +269,9 @@ ANIM_SPEED = {"fast": 0.6, "normal": 1.0, "smooth": 1.6}
 # Animación al abrir: Hyprland tiene popin, slide y gnomed (se aproxima el efecto que pide Personalizar)
 OPEN_STYLE = {"zoom": "popin 80%", "fade": "popin 95%", "fire": "gnomed", "spin": "popin 60%",
               "zap": "slide", "squeezimize": "gnomed", "none": "popin 100%"}
+# Animación al minimizar/cerrar (leaf windowsOut). "none" la desactiva; antes estaba fija en "popin 80%",
+# así que el control de Personalizar no tenía efecto.
+MINIMIZE_STYLE = {"zoom": "popin 80%", "squeezimize": "gnomed", "fade": "popin 95%", "none": None}
 # Sombra de las ventanas (Personalizar → Ventanas → Decoración)
 SHADOWS = {"none": None, "soft": (14, 3, "66"), "strong": (28, 2, "aa")}   # alcance, caída, opacidad
 # Animación al cambiar de escritorio
@@ -439,8 +442,11 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
     k = ANIM_SPEED.get(w.get("animations", "normal"), 1.0)
     sp = lambda base: f"{base * k:.1f}"
     open_style = OPEN_STYLE.get(w.get("openAnimation", "zoom"), "popin 80%")
-    border = max(0, min(4, int(w.get("borderSize", 1))))
-    op = max(0.6, min(1.0, float(a.get("windowOpacity", 0.9))))
+    min_style = MINIMIZE_STYLE.get(w.get("minimizeAnimation", "zoom"), "popin 80%")
+    # num() tolera valores corruptos del settings.json (texto, null): si no es número usa el de fábrica,
+    # en vez de romper todo el tema con un ValueError/TypeError.
+    border = int(num(w.get("borderSize"), 0, 4, 1))
+    op = num(a.get("windowOpacity"), 0.6, 1.0, 0.9)
     glass = {**FALLBACK_SETTINGS["appearance"]["glass"], **(a.get("glass") or {})}
     win_op = op if glass.get("windows") and op < 0.995 else 1.0
     clickfinger = t.get("clickMethod", "button-areas") == "clickfinger"
@@ -471,7 +477,7 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         "    input = {",
         f"        kb_layout = {lua_str(layout or 'latam')},",
         f"        kb_variant = {lua_str(variant or '')},",
-        f"        kb_options = {lua_str(s['keyboard'].get('options', ''))},",
+        f"        kb_options = {lua_str(s['keyboard'].get('options') or '')},",
         f"        sensitivity = {num(m.get('speed'), -1, 1, 0):.2f},",
         f"        accel_profile = {lua_str('adaptive' if m.get('accel', True) else 'flat')},",
         f"        natural_scroll = {b(m.get('natural'))},",
@@ -514,7 +520,8 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         out += [
             'hl.curve("tema", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })',
             f'hl.animation({{ leaf = "windows",    enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(open_style)} }})',
-            f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "default", style = "popin 80%" }})',
+            (f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {sp(2)}, bezier = "default", style = {lua_str(min_style)} }})'
+             if min_style else 'hl.animation({ leaf = "windowsOut", enabled = false })'),
             f'hl.animation({{ leaf = "fade",       enabled = true, speed = {sp(2.5)}, bezier = "default" }})',
             'hl.animation({ leaf = "fadeSwitch", enabled = false })',
             f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {sp(3)}, bezier = "tema", style = {lua_str(ws_style)} }})',

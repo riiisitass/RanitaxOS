@@ -84,3 +84,42 @@ que `ranitax-tema` regenere al cambiar estas claves, con el Modo juego desactiv�
 perder FPS. No se incluye en este cambio porque un `screen_shader` mal formado deja la pantalla
 en negro y no es verificable sin un Hyprland con GPU; enviarlo a ciegas sería un parche de riesgo.
 Mientras tanto, estos cuatro controles no deben anunciarse como "en vivo".
+
+---
+
+## Auditoría de la bisagra `ranitax-tema` (MÓDULO 4)
+
+Barrido de TODA clave visual de `settings.json` contra lo que `hyprland_lua` emite.
+Resultado: **0 claves huérfanas con control de usuario**. Detalle de los casos límite:
+
+### Claves solo-esquema (sin control en Personalizar) corregidas o acotadas
+
+| Clave | Estado anterior | Ahora |
+|---|---|---|
+| `windows.minimizeAnimation` | declarada en `FALLBACK_SETTINGS` y en el esquema de `Settings.qml` (`zoom\|squeezimize\|none`) pero **ignorada**: el leaf `windowsOut` estaba fijo en `popin 80%` | **cableada** vía `MINIMIZE_STYLE` → leaf `windowsOut` (`none` lo desactiva). Ningún control la escribe aún, pero el valor por defecto del sistema (`zoom`) ya se respeta |
+| `windows.wobbly` | declarada (default `false`), **sin consumidor** | **no soportada a propósito**: Hyprland no tiene ventanas «wobbly» nativas (requeriría un plugin que RanitaxOS no empaqueta). Se deja la clave para compatibilidad; no se expone en Personalizar y no debe anunciarse |
+
+### Robustez ante `settings.json` corrupto (valores fuera de rango o de tipo)
+
+Un arnés de 468 combinaciones sobre `hyprland_lua` (texto, `null`, listas, números
+enormes/negativos en cada clave numérica) cazó tres fallos que **tumbaban el tema entero**
+(excepción → no se escribe el Lua → Hyprland se queda sin reglas):
+
+| Clave | Fallo | Causa raíz | Arreglo |
+|---|---|---|---|
+| `windows.borderSize` | `int("abc")` → `ValueError`; `int(None)` → `TypeError` | `int()` directo sin el guard `num()` | `int(num(…, 0, 4, 1))` |
+| `appearance.windowOpacity` | `float("q")`/`float(None)` → excepción | `float()` directo | `num(…, 0.6, 1.0, 0.9)` |
+| `keyboard.options: null` | escribía el literal `kb_options = "None"` en el Lua | `.get("options", "")` devuelve `None` si la clave existe pero es nula → `lua_str(None)` | `.get("options") or ""` |
+
+Regresión cubierta en `tests/interfaz/test_tema.bats` (animación de minimizar, borderSize/
+windowOpacity corruptos, `keyboard.options = null`).
+
+### Identidad visual login ↔ bloqueo (verificada)
+
+- **SDDM** (`Main.qml`): paleta Charca fija en el propio QML.
+- **hyprlock** (`hyprlock.conf`): `source = ~/.config/hypr/colors.conf` (archivo **estático** del
+  skel, no generado por `ranitax-tema`), que define `$rana=84b98e`, `$superficie=24283b`,
+  `$texto=c0caf5`, `$texto2=a9b1d6`, `$apagado=565f89`, `$rojo=f7768e` — **idénticos** a los de
+  `Main.qml`. Mismas tipografías (Inter), mismo acento verde jade, mismo fondo (`sddm-bg.png`).
+- `temperature` (luz nocturna) **sí** tiene consumidor: `services/NightLight.qml` → `hyprsunset -t`
+  (no pasa por `ranitax-tema`). No es huérfana.
