@@ -580,7 +580,7 @@
             </div>
 
             <div class="verify-note">
-              <div><strong>SHA-256 ISO:</strong> <code>49ab1f6baaecf580ce35fb5d5143160a9e820966b39753d97d7fb326875459e5</code></div>
+              <div><strong>SHA-256 ISO:</strong> <code>16479b7fcab5ed78612c8742645ebf196e6cd77201794b9ede60deeb9a9acee3</code></div>
               <div><strong>SHA-256 asistente .exe:</strong> <code>e8eca27f342956a8d3f83a88f85bd5cb545993e71aab656005180a278caa6fa8</code></div>
               <div><strong>Huella GPG oficial:</strong> <code>1BE4 6EA1 2C07 A33A 5EC0 B281 59FA F8BA B29A E01E</code></div>
             </div>
