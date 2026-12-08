@@ -138,6 +138,38 @@ Boot0000* Windows Boot Manager	HD()"
     [[ $output == *$'warn	Firmas de arranque	1 archivo(s) sin firmar'* ]]
 }
 
+@test "salud de interfaz: sin settings y tema aplicable, verde" {
+    run "$RIBBIT" doctor
+    echo "$output"
+    [[ $output == *"🟢 Ajustes de interfaz: sin personalizar"* ]]
+    [[ $output == *"🟢 Tema de interfaz: ranitax-tema aplica"* ]]
+}
+
+@test "salud de interfaz: settings.json corrupto es rojo y sale 1" {
+    mkdir -p "$HOME/.config/ranitax"
+    echo '{roto' > "$HOME/.config/ranitax/settings.json"
+    run "$RIBBIT" doctor
+    echo "$output"
+    [ "$status" -eq 1 ]
+    [[ $output == *"🔴 Ajustes de interfaz"* ]]
+}
+
+@test "salud de interfaz: settings.json válido es verde" {
+    mkdir -p "$HOME/.config/ranitax"
+    echo '{"appearance":{"mode":"dark"}}' > "$HOME/.config/ranitax/settings.json"
+    run "$RIBBIT" doctor
+    [ "$status" -eq 0 ]
+    [[ $output == *"🟢 Ajustes de interfaz: settings.json válido"* ]]
+}
+
+@test "salud de interfaz: si ranitax-tema check falla, rojo con el detalle y sale 1" {
+    export STUB_TEMA_RC=1 STUB_TEMA_ERR="no se pudo generar el tema de Hyprland: boom"
+    run "$RIBBIT" doctor
+    echo "$output"
+    [ "$status" -eq 1 ]
+    [[ $output == *"🔴 Tema de interfaz"*"boom"* ]]
+}
+
 @test "cada línea tiene el formato emoji nombre: detalle" {
     run "$RIBBIT" doctor
     while IFS= read -r l; do

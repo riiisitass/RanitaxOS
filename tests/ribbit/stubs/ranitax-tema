@@ -1,0 +1,7 @@
+#!/bin/bash
+echo "$(basename "$0") $*" >> "$CALLS"
+if [[ ${1:-} == check ]]; then
+    [[ -n ${STUB_TEMA_ERR:-} ]] && echo "ranitax-tema: $STUB_TEMA_ERR" >&2
+    exit "${STUB_TEMA_RC:-0}"
+fi
+exit 0

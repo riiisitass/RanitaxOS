@@ -254,6 +254,24 @@ hyprland 0.57.2-3' run $TEMA apply
     ! grep -q 'kb_layout = "None"' "$f" || false
 }
 
+@test "check: valida sin aplicar (no escribe), detecta JSON inválido y claves desconocidas" {
+    # De fábrica: todo bien y no escribe estado.
+    run $TEMA check
+    [ "$status" -eq 0 ]
+    [ ! -e "$S/hyprland-tema.lua" ]
+    # JSON inválido: sale 1 y lo dice.
+    mkdir -p "$XDG_CONFIG_HOME/ranitax"
+    printf '{roto' > "$XDG_CONFIG_HOME/ranitax/settings.json"
+    run $TEMA check
+    [ "$status" -eq 1 ]
+    [[ $output == *"no es JSON válido"* ]]
+    # Clave desconocida de nivel superior: sale 1 y la nombra.
+    printf '{"aparience":{}}' > "$XDG_CONFIG_HOME/ranitax/settings.json"
+    run $TEMA check
+    [ "$status" -eq 1 ]
+    [[ $output == *"aparience"* ]]
+}
+
 @test "botones laterales del mouse: de fábrica sin binds; volumen, música y escritorios con pcall" {
     run $TEMA apply
     [ "$status" -eq 0 ]

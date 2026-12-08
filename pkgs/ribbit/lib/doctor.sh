@@ -136,6 +136,27 @@ cmd_doctor() {
     if [[ $vendor == *ASUS* ]]; then _doc_activo asusd.service "ASUS (asusd)"
     else _doc warn "ASUS (asusd)" "no aplica (no es un portátil ASUS)"; fi
 
+    # Salud de la interfaz: ajustes válidos, claves conocidas y tema aplicable.
+    local cfg=${XDG_CONFIG_HOME:-$HOME/.config}/ranitax/settings.json
+    if [[ ! -f $cfg ]]; then
+        _doc ok "Ajustes de interfaz" "sin personalizar (se usan los de fábrica)"
+    elif ! python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$cfg" 2>/dev/null; then
+        _doc err "Ajustes de interfaz" "settings.json no es JSON válido: la interfaz lo ignora (bórralo o restáuralo)"
+    else
+        _doc ok "Ajustes de interfaz" "settings.json válido"
+    fi
+
+    if ! command -v ranitax-tema >/dev/null; then
+        _doc warn "Tema de interfaz" "falta ranitax-tema (paquete ranitax-interfaz)"
+    else
+        local tema_err
+        if tema_err=$(RANITAX_DEV=1 ranitax-tema check 2>&1); then
+            _doc ok "Tema de interfaz" "ranitax-tema aplica los ajustes actuales sin errores"
+        else
+            _doc err "Tema de interfaz" "${tema_err:-ranitax-tema check falló}"
+        fi
+    fi
+
     local steam=${RIBBIT_STEAM:-$HOME/.local/share/Steam}
     if [[ -z $dgpu ]]; then
         _doc warn "Steam" "no aplica (no hay NVIDIA)"

@@ -14,6 +14,7 @@ Uso:
   ranitax-tema wallpaper RUTA     cambia el fondo y aplica
   ranitax-tema get CLAVE          muestra un ajuste
   ranitax-tema gamemode on|off    modo juego (sin animaciones ni desenfoque)
+  ranitax-tema check              valida los ajustes sin aplicar nada (la usa «ribbit doctor»)
 """
 import hashlib
 import json
@@ -844,6 +845,38 @@ def write_login(s):
         print(f"ranitax-tema: no pude copiar el fondo para el inicio de sesión ({e})", file=sys.stderr)
 
 
+KNOWN_TOP_KEYS = {"ai", "appearance", "clock", "controlCenter", "display", "dock", "keyboard",
+                  "layout", "lock", "mouse", "notifications", "sounds", "touchpad", "ui", "windows"}
+
+
+def check(s):
+    """Validación sin efectos secundarios (la usa «ribbit doctor»): ¿se puede generar el tema
+    con los ajustes actuales? No escribe nada. Devuelve 0 si todo bien, 1 si hay problemas."""
+    problems = []
+    # settings.json presente pero ilegible: la interfaz y el tema lo ignoran en silencio y usan
+    # los valores de fábrica; conviene avisarlo porque los cambios del usuario no tienen efecto.
+    if SETTINGS.exists():
+        try:
+            data = json.loads(SETTINGS.read_text())
+            if isinstance(data, dict):
+                unknown = sorted(set(data) - KNOWN_TOP_KEYS)
+                if unknown:
+                    problems.append("claves de nivel superior desconocidas en settings.json: " + ", ".join(unknown))
+        except (OSError, ValueError) as e:
+            problems.append(f"settings.json no es JSON válido ({e}); la interfaz lo ignora")
+    # Generar paleta y reglas de Hyprland en memoria: caza valores que romperían el Lua.
+    try:
+        mode, c, _ = palette(s)
+        lua = hyprland_lua(c, s)
+        if not lua.strip():
+            problems.append("el tema de Hyprland salió vacío")
+    except Exception as e:
+        problems.append(f"no se pudo generar el tema de Hyprland: {e}")
+    for p in problems:
+        print(f"ranitax-tema: {p}", file=sys.stderr)
+    return 1 if problems else 0
+
+
 def apply(s):
     mode, c, dynamic = palette(s)
     write_state(mode, c, s, dynamic)
@@ -859,6 +892,8 @@ def main(argv):
     s = load_settings()
     if cmd == "apply":
         apply(s)
+    elif cmd == "check":
+        return check(s)
     elif cmd == "set" and len(argv) == 4:
         set_key(s, argv[2], parse_value(argv[3]))
         save_settings(s)
