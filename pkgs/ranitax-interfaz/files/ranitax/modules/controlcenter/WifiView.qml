@@ -22,15 +22,32 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
-            Txt { text: "Wi-Fi"; font.weight: Font.Bold; font.pixelSize: Theme.textLarge }
-            Txt { text: root.subtitle; color: Theme.fgMuted; font.pixelSize: Theme.textSmall }
+            Txt {
+                Layout.fillWidth: true
+                text: "Wi-Fi"
+                font.weight: Font.Bold
+                font.pixelSize: Theme.textLarge
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: root.subtitle
+                color: Theme.fgMuted
+                font.pixelSize: Theme.textSmall
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
         }
+        // sin adaptador no hay nada que encender ni buscar
         IconButton {
+            visible: Net.hasDevice
             icon: Net.wifiEnabled ? "wifi" : "wifi_off"
             active: Net.wifiEnabled
             onClicked: Net.toggleWifi()
         }
         IconButton {
+            visible: Net.hasDevice && Net.wifiEnabled
             icon: "refresh"
             onClicked: Net.startScan()
         }
@@ -52,11 +69,14 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         visible: !Net.hasDevice || !Net.wifiEnabled
-        implicitHeight: 96
+        // alto según el contenido: con alto fijo, el texto se encimaba y el
+        // botón de encender se salía por debajo de la tarjeta
+        implicitHeight: stateCol.implicitHeight + 32
         radius: Theme.radius
         color: Theme.surfaceHigh
 
         ColumnLayout {
+            id: stateCol
             anchors.fill: parent
             anchors.margins: 16
             spacing: 8
@@ -72,21 +92,28 @@ ColumnLayout {
                 horizontalAlignment: Text.AlignHCenter
                 text: !Net.hasDevice ? "No se encontró un adaptador Wi-Fi" : "El Wi-Fi está apagado"
                 font.weight: Font.DemiBold
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
             }
             Txt {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
                 text: !Net.hasDevice
                     ? "Conéctate con un cable de red o revisa si el equipo tiene Wi-Fi."
                     : "Enciéndelo para ver las redes de alrededor."
                 color: Theme.fgMuted
                 font.pixelSize: Theme.textSmall
             }
-            IconButton {
+            PillButton {
                 Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: 4
                 visible: Net.hasDevice && !Net.wifiEnabled
+                primary: true
                 icon: "power_settings_new"
+                text: "Encender Wi-Fi"
                 onClicked: Net.toggleWifi()
             }
         }
@@ -359,6 +386,8 @@ ColumnLayout {
             text: "Configuración avanzada de red"
             color: Theme.fgMuted
             font.pixelSize: Theme.textSmall
+            elide: Text.ElideRight
+            verticalAlignment: Text.AlignVCenter
         }
     }
 

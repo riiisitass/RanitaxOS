@@ -15,7 +15,9 @@ Rectangle {
     readonly property real batPct: battery?.percentage ?? 0
     readonly property bool batPlugged: hasBattery && !UPower.onBattery
     readonly property bool batCharging: batPlugged && battery?.state !== UPowerDeviceState.FullyCharged && batPct < 0.99
-    readonly property color batAccent: batPlugged ? Theme.tertiary : (batPct < 0.2 ? Theme.error : Theme.primary)
+    // El color sigue a la carga (no a si está enchufado): verde desde el 50 %,
+    // ámbar entre 20 y 49 % y rojo por debajo del 20 %.
+    readonly property color batAccent: batPct < 0.2 ? Theme.error : (batPct < 0.5 ? Theme.tertiary : Theme.primary)
 
     implicitWidth: row.implicitWidth + (standalone ? 18 : 20)
     implicitHeight: standalone ? 40 : 34

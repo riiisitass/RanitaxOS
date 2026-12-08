@@ -28,6 +28,22 @@ setup() {
     grep -q 'text: "Reintentar"' "$Q/modules/controlcenter/WifiView.qml"
 }
 
+@test "batería: el color de la insignia sigue a la carga (verde ≥50 %), no a si está enchufado" {
+    local s=$Q/modules/bar/Status.qml
+    grep -q 'batAccent: batPct < 0.2 ? Theme.error : (batPct < 0.5 ? Theme.tertiary : Theme.primary)' "$s"
+    ! grep -q 'batAccent: batPlugged' "$s" || false
+}
+
+@test "wifi: la tarjeta sin adaptador / apagado crece con su contenido y no tapa la configuración avanzada" {
+    local w=$Q/modules/controlcenter/WifiView.qml
+    grep -q 'implicitHeight: stateCol.implicitHeight + 32' "$w"
+    ! grep -q 'implicitHeight: 96' "$w" || false
+    grep -q 'text: "Encender Wi-Fi"' "$w"
+    # sin adaptador no se muestran el interruptor ni el botón de buscar
+    grep -q 'visible: Net.hasDevice$' "$w"
+    grep -q 'visible: Net.hasDevice && Net.wifiEnabled$' "$w"
+}
+
 @test "ventanas: Thunar, Sober y Flatpaks sin CSD reciben barra de título en Wm y ranitax-tema" {
     grep -q 'def ensure_hyprbars_loaded' "$T"
     for pat in 'org\.xfce\..*' 'org\.vinegarhq\.Sober' 'space\.bigrat\.mocktail'; do
