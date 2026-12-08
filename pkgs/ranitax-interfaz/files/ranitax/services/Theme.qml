@@ -110,6 +110,13 @@ Singleton {
     readonly property int animPanel: Math.round(380 * animMult)
     // curva al abrir menús y paneles: con «rebote» se pasa un poco y vuelve, como en iPhone
     readonly property int easeOpen: (Settings.windows?.bounce ?? true) && animMult > 0 ? Easing.OutBack : Easing.OutCubic
+    // Curva «resorte» reutilizable (back-out) para NumberAnimation/Behavior que quieran el mismo
+    // rebote que easeOpen pero con spline afinada. Uso:
+    //   NumberAnimation { easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springBezier }
+    // Con «rebote» desactivado o sin animaciones cae a una curva suave sin sobrepaso.
+    readonly property var springBezier: (Settings.windows?.bounce ?? true) && animMult > 0
+        ? [0.34, 1.56, 0.64, 1.0, 1.0, 1.0]
+        : [0.33, 1.0, 0.68, 1.0, 1.0, 1.0]
     // claridad del cristal (Atomic) de las píldoras de la barra
     readonly property real glassClarity: Math.max(0.5, Math.min(1, Settings.appearance?.glassClarity ?? 0.84))
 
