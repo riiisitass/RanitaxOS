@@ -50,9 +50,7 @@ stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$BIN/$1"; chmod +x "$BIN/$1"
 }
 
 @test "ventanas: ninguna queda con el encabezado bajo la barra de arriba y Personalizar se puede mover" {
-    grep -q 'function _keepReachable' $Q/services/Wm.qml
-    grep -q 'reserved' $Q/services/Wm.qml
-    grep -q 'hl.dsp.window.move({ x = ' $Q/services/Wm.qml
+    grep -q '"ranitax-wm", "reach"' $Q/services/Wm.qml
     grep -q 'startSystemMove' $P/Personalize.qml
     grep -q 'relative = true' $P/Personalize.qml
     # Personalizar solo flota y se centra al abrir: ninguna regla le impide moverse

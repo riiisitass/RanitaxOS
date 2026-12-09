@@ -153,6 +153,37 @@ modelo() { grep -P '^modelo\t' <<<"$output" | cut -f2; }
     called "pacman -S --needed --noconfirm ollama"
 }
 
+@test "ia instalar: en el live lee la lista de paquetes antes (archiso la borra) y no actualiza el resto" {
+    ram 8
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    printf 'MemTotal: 8388608 kB\nMemAvailable: 6291456 kB\n' > "$RIBBIT_ROOT/proc/meminfo"
+    export RIBBIT_IA_LIBRE_MB=6000
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 0 ]
+    [ "$(grep -n 'pacman -Sy$' "$CALLS" | cut -d: -f1)" -lt "$(grep -n 'pacman -S --needed' "$CALLS" | cut -d: -f1)" ]
+    ! called "pacman -Syu" || false
+}
+
+@test "ia instalar: en el live sin lista de paquetes falla con un mensaje claro" {
+    ram 8
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    printf 'MemTotal: 8388608 kB\nMemAvailable: 6291456 kB\n' > "$RIBBIT_ROOT/proc/meminfo"
+    export RIBBIT_IA_LIBRE_MB=6000 STUB_SY_RC=1
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 1 ]
+    [[ $output == *"lista de paquetes"* ]]
+    ! called "pacman -S --needed" || false
+}
+
+@test "ia instalar: instalado con listas viejas pone al día todo junto (nunca -Sy solo)" {
+    ram 8
+    export STUB_PACMAN_FAIL=-S
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 0 ]
+    called "pacman -Syu --needed --noconfirm ollama"
+    ! grep -qx 'pacman -Sy' "$CALLS" || false
+}
+
 @test "ia quitar: desinstala la variante instalada" {
     ram 8
     export STUB_INSTALLED="ollama-rocm"

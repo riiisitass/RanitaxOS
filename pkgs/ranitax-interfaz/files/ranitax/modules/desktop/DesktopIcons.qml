@@ -35,7 +35,7 @@ Scope {
             WlrLayershell.namespace: "ranitax-desktop-icons"
             WlrLayershell.layer: WlrLayer.Bottom
             // las notas necesitan el teclado (solo cuando se hace clic en ellas)
-            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") || clockPillPrompt || clockEditId !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: widgets.some(x => x.type === "notes") || clockPillPrompt || mediaPillPrompt || clockEditId !== "" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Normal          // respeta la barra y el dock
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
@@ -77,8 +77,10 @@ Scope {
             function openSelected(): void {
                 for (const k of selectedFiles()) Desktop.open(Desktop.dir + "/" + k, /\.desktop$/i.test(k));
             }
+            // a la papelera con animación: cada ícono vuela a la Papelera y se encoge; recién ahí se mueve el archivo
+            signal trashRequested(var keys)
             function trashSelected(): void {
-                for (const k of selectedFiles()) Desktop.toTrash(Desktop.dir + "/" + k);
+                trashRequested(selectedFiles());
                 selectedKeys = [];
             }
             Connections { target: Wm; function onActiveChanged() { if (Wm.active) win.closeMenu(); } }
@@ -180,10 +182,51 @@ Scope {
                 width: win.cellW; height: win.cellH
                 x: homeX
                 y: homeY
-                z: area.drag.active ? 10 : 0
-                Behavior on x { enabled: !area.drag.active; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                Behavior on y { enabled: !area.drag.active; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                z: area.drag.active || trashing ? 10 : 0
+                Behavior on x { enabled: !area.drag.active && !ic.trashing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: !area.drag.active && !ic.trashing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 opacity: area.drag.active ? 0.8 : 1
+
+                property bool trashing: false
+                function throwToTrash(): void {
+                    if (trashing || key.startsWith("\u0001")) return;
+                    trashing = true;
+                    flyX.to = trashIc.x; flyY.to = trashIc.y;
+                    fly.start();
+                }
+                function bump(): void { bumpAnim.restart(); }
+                Connections {
+                    target: win
+                    function onTrashRequested(keys: var): void { if (keys.indexOf(ic.key) >= 0) ic.throwToTrash(); }
+                }
+                ParallelAnimation {
+                    id: fly
+                    NumberAnimation { id: flyX; target: ic; property: "x"; duration: 260; easing.type: Easing.InCubic }
+                    NumberAnimation { id: flyY; target: ic; property: "y"; duration: 260; easing.type: Easing.InCubic }
+                    NumberAnimation { target: ic; property: "scale"; to: 0.25; duration: 260; easing.type: Easing.InCubic }
+                    NumberAnimation { target: ic; property: "opacity"; to: 0; duration: 260; easing.type: Easing.InQuad }
+                    onFinished: {
+                        Desktop.toTrash(ic.path);
+                        trashIc.bump();
+                        backTimer.start();
+                    }
+                }
+                // si el archivo no se fue (sin permiso, papelera llena), el ícono vuelve a su lugar
+                Timer {
+                    id: backTimer
+                    interval: 1500
+                    onTriggered: {
+                        ic.trashing = false;
+                        ic.scale = 1;
+                        ic.opacity = Qt.binding(() => area.drag.active ? 0.8 : 1);
+                        ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
+                    }
+                }
+                SequentialAnimation {
+                    id: bumpAnim
+                    NumberAnimation { target: pic; property: "scale"; to: 1.16; duration: 110; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: pic; property: "scale"; to: 1; duration: 220; easing.type: Easing.OutBack }
+                }
 
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 3
@@ -248,8 +291,7 @@ Scope {
                         const t = win.slots["\u0001papelera"];
                         if (t && t[0] === c && t[1] === r && !ic.key.startsWith("\u0001")) {
                             if (win.selectedKeys.indexOf(ic.key) >= 0 && win.selectedFiles().length > 1) win.trashSelected();
-                            else Desktop.toTrash(ic.path);
-                            ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
+                            else ic.throwToTrash();
                             return;
                         }
                         Desktop.move(ic.key, c, r, win.slots);
@@ -261,6 +303,7 @@ Scope {
 
             // ------------------------------------------------------------ los íconos
             DeskIcon {
+                id: trashIc
                 key: "\u0001papelera"
                 path: "trash"
                 title: "Papelera"
@@ -311,6 +354,7 @@ Scope {
 
             // ------------------------------------------------------------ widgets
             property bool clockPillPrompt: false
+            property bool mediaPillPrompt: false      // mismo aviso para el widget «Música» y el reproductor de la isla
             Connections {
                 target: rootScope
                 function onAddWidgetRequested(type) { if (win.isPrimary) win.addWidget(type, 0.5, 0.2); }
@@ -326,10 +370,13 @@ Scope {
             function addWidget(type: string, x: real, y: real): void {
                 const list = (Settings.appearance.desktopWidgets ?? []).slice();
                 const hadClock = list.some(o => o.type === "clock");
+                const hadMedia = list.some(o => o.type === "media");
                 list.push({ id: type + Date.now(), type: type, x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)), text: "" });
                 Settings.set("appearance", "desktopWidgets", list);
                 if (type === "clock" && !hadClock && !Serp.on && Settings.layout.topBar.island)
                     win.clockPillPrompt = true;
+                if (type === "media" && !hadMedia && !Serp.on && Settings.layout.topBar.island)
+                    win.mediaPillPrompt = true;
             }
             function updateWidget(id: string, fields: var): void {
                 const list = (Settings.appearance.desktopWidgets ?? []).map(o => o.id === id ? Object.assign({}, o, fields) : o);
@@ -345,6 +392,7 @@ Scope {
                 const next = (Settings.appearance.desktopWidgets ?? []).filter(o => o.id !== id);
                 Settings.set("appearance", "desktopWidgets", next);
                 if (!next.some(o => o.type === "clock")) win.clockPillPrompt = false;
+                if (!next.some(o => o.type === "media")) win.mediaPillPrompt = false;
             }
             // Un elemento por id: agregar, mover o quitar un widget solo toca ese (con el arreglo como modelo,
             // el Repeater recreaba todos y volvían a animarse). Solo en la pantalla principal: en las demás ni se
@@ -491,6 +539,10 @@ Scope {
                             i: Settings.appearance.hideTopClockWithWidget ? "visibility" : "visibility_off",
                             t: Settings.appearance.hideTopClockWithWidget ? "Mostrar reloj superior" : "Ocultar reloj superior",
                             f: () => Settings.set("appearance", "hideTopClockWithWidget", !Settings.appearance.hideTopClockWithWidget)
+                        }] : []).concat(win.menuItem && win.menuItem.type === "media" && !Serp.on && Settings.layout.topBar.island ? [{
+                            i: Settings.appearance.hideTopMediaWithWidget ? "visibility" : "visibility_off",
+                            t: Settings.appearance.hideTopMediaWithWidget ? "Mostrar la música arriba" : "Ocultar la música de arriba",
+                            f: () => Settings.set("appearance", "hideTopMediaWithWidget", !Settings.appearance.hideTopMediaWithWidget)
                         }] : []).concat(win.menuItem && win.menuItem.type === "clock" ? win.clockOptions(win.menuItem) : []).concat([
                             { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
                         ])
@@ -506,7 +558,7 @@ Scope {
                     ] : [
                         { i: "open_in_new", t: "Abrir", f: () => Desktop.open(win.menuItem.path, win.menuItem.isDesktopFile) },
                         { i: "folder_open", t: "Mostrar en Archivos", f: () => Desktop.showInFiles(win.menuItem.path) },
-                        { i: "delete", t: "Mover a la papelera", f: () => Desktop.toTrash(win.menuItem.path), danger: true },
+                        { i: "delete", t: "Mover a la papelera", f: () => win.menuItem.throwToTrash(), danger: true },
                     ]
                 Column {
                     id: col
@@ -535,16 +587,27 @@ Scope {
                 }
             }
 
-            // ------------------------------------------------------------ diálogo opcional al agregar reloj
+            // ------------------------------------------------- diálogo opcional al agregar el reloj o la música
+            readonly property bool pillPrompt: clockPillPrompt || mediaPillPrompt
+            readonly property bool mediaAsk: !clockPillPrompt && mediaPillPrompt
+            function answerPrompt(hide: bool): void {
+                Settings.set("appearance", mediaAsk ? "hideTopMediaWithWidget" : "hideTopClockWithWidget", hide);
+                if (mediaAsk) mediaPillPrompt = false;
+                else clockPillPrompt = false;
+            }
+            function dismissPrompt(): void {
+                if (mediaAsk) mediaPillPrompt = false;
+                else clockPillPrompt = false;
+            }
             MouseArea {
                 anchors.fill: parent
-                visible: win.isPrimary && win.clockPillPrompt
+                visible: win.isPrimary && win.pillPrompt
                 z: 110
-                onClicked: win.clockPillPrompt = false
+                onClicked: win.dismissPrompt()
             }
             Card {
                 id: clockPromptCard
-                visible: win.isPrimary && win.clockPillPrompt
+                visible: win.isPrimary && win.pillPrompt
                 z: 120
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Math.round(parent.height * 0.46)
@@ -553,7 +616,7 @@ Scope {
                 radius: Theme.radiusLarge
                 color: Atomic.on ? "transparent" : Theme.alpha(Theme.surface, 0.97)
                 focus: visible
-                Keys.onEscapePressed: win.clockPillPrompt = false
+                Keys.onEscapePressed: win.dismissPrompt()
 
                 Column {
                     id: promptCol
@@ -566,14 +629,14 @@ Scope {
                             width: 38; height: 38; radius: 19
                             color: Theme.alpha(Theme.primary, 0.18)
                             border.width: 1; border.color: Theme.alpha(Theme.primary, 0.4)
-                            Icon { anchors.centerIn: parent; text: "schedule"; size: 20; color: Theme.primary }
+                            Icon { anchors.centerIn: parent; text: win.mediaAsk ? "music_note" : "schedule"; size: 20; color: Theme.primary }
                         }
                         Txt {
                             anchors.verticalCenter: parent.verticalCenter
                             width: promptCol.width - 50
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
-                            text: "Reloj superior en el escritorio"
+                            text: win.mediaAsk ? "Música en el escritorio" : "Reloj superior en el escritorio"
                             font.pixelSize: Theme.textLarge; font.weight: Font.Bold; color: Theme.fg
                         }
                     }
@@ -585,7 +648,9 @@ Scope {
                         elide: Text.ElideRight
                         color: Theme.fgMuted
                         font.pixelSize: Theme.textNormal
-                        text: "¿Deseas ocultar el reloj de la barra superior mientras el widget esté visible en el escritorio? El panel de rendimiento, clima y widgets seguirá accesible desde la barra superior."
+                        text: win.mediaAsk
+                              ? "¿Deseas ocultar el reproductor de la píldora superior mientras el widget esté visible en el escritorio? Con una ventana abierta, la música vuelve a aparecer arriba."
+                              : "¿Deseas ocultar el reloj de la barra superior mientras el widget esté visible en el escritorio? El panel de rendimiento, clima y widgets seguirá accesible desde la barra superior."
                     }
 
                     Row {
@@ -599,16 +664,16 @@ Scope {
                             Txt { id: keepTxt; anchors.centerIn: parent; text: "Mantener visible"; font.weight: Font.DemiBold; color: Theme.fg }
                             MouseArea {
                                 id: keepMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { Settings.set("appearance", "hideTopClockWithWidget", false); win.clockPillPrompt = false; }
+                                onClicked: win.answerPrompt(false)
                             }
                         }
                         Rectangle {
                             width: hideTxt.implicitWidth + 28; height: 38; radius: 19
                             color: hideMa.containsMouse ? Theme.brandViolet : Theme.primary
-                            Txt { id: hideTxt; anchors.centerIn: parent; text: "Ocultar reloj superior"; font.weight: Font.Bold; color: Theme.primaryFg }
+                            Txt { id: hideTxt; anchors.centerIn: parent; text: win.mediaAsk ? "Ocultar reproductor" : "Ocultar reloj superior"; font.weight: Font.Bold; color: Theme.primaryFg }
                             MouseArea {
                                 id: hideMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: { Settings.set("appearance", "hideTopClockWithWidget", true); win.clockPillPrompt = false; }
+                                onClicked: win.answerPrompt(true)
                             }
                         }
                     }

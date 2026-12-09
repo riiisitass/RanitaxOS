@@ -81,6 +81,16 @@ Singleton {
         islandClock = m;
     }
 
+    // pantallas donde la barra de arriba está escondida por una ventana maximizada (la isla se esconde con ella)
+    property var topHidden: ({})
+    function setTopHidden(screen: string, on: bool): void {
+        if (!screen || !!topHidden[screen] === on) return;
+        const m = Object.assign({}, topHidden);
+        if (on) m[screen] = true;
+        else delete m[screen];
+        topHidden = m;
+    }
+
     // Monitor principal (settings.json display.primary; si está vacío o desconectado, la primera pantalla)
     readonly property string primaryScreenName: {
         const want = Settings.display?.primary ?? "";
@@ -93,6 +103,11 @@ Singleton {
     }
     function showChromeOn(scr): bool {
         return !(Settings.display?.primaryOnly ?? false) || isPrimaryScreen(scr);
+    }
+    function desktopMediaVisibleOn(scr): bool {
+        if (!scr || !isPrimaryScreen(scr) || !Settings.appearance.hideTopMediaWithWidget) return false;
+        const ws = Settings.appearance.desktopWidgets ?? [];
+        return ws.some(o => o.type === "media") && !Wm.hasVisibleOn(scr);
     }
     function desktopClockVisibleOn(scr): bool {
         if (!scr || !isPrimaryScreen(scr)) return false;

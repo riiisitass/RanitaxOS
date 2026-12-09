@@ -172,7 +172,7 @@ Singleton {
         appearance: { mode: "dark", dynamicColors: false, accent: "#84B98E", panelOpacity: 0.88, blur: true, textScale: 1.0, glassTint: "",
                       iconTheme: "whitesur",
                       glass: { bar: true, dock: true, panels: true, windows: false }, windowOpacity: 0.9 },
-        layout: { style: "split", topBar: { floating: true, showApp: true, island: true } },
+        layout: { style: "split", topBar: { floating: true, showApp: true, island: true, autohideMax: true } },
         dock: { floating: true, align: "center", size: "medium", autohide: false, intellihide: true, showSearch: true, showStart: true, showTray: true, showUpdates: true,
                 position: "bottom", shape: "auto", opacity: -1, showClock: true, showDesktop: false, showSysmon: false, showWeather: false,
                 order: ["start", "search", "apps", "weather", "sysmon", "tray", "clock", "desktop"] },
@@ -328,11 +328,11 @@ Singleton {
             return;
         _push({ kind: "set", section, key, old: _clone(adapter[section][key]) });
         adapter[section][key] = value;
-        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["display", "mouse", "touchpad", "sounds", "controlCenter", "gaming", "ai"].includes(section))   // no son parte de los estilos
+        if (key !== "wallpaper" && key !== "iconTheme" && key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && key !== "hideTopMediaWithWidget" && !["display", "mouse", "touchpad", "sounds", "controlCenter", "gaming", "ai"].includes(section))   // no son parte de los estilos
             adapter.ui.style = "custom";
         writeSettings();
         // la lista de fondos propios y los botones del centro de control no cambian el tema
-        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && !["controlCenter", "gaming", "ai"].includes(section)) applyTheme();
+        if (key !== "customWallpapers" && key !== "desktopIcons" && key !== "desktopWidgets" && key !== "hideTopClockWithWidget" && key !== "hideTopMediaWithWidget" && !["controlCenter", "gaming", "ai"].includes(section)) applyTheme();
     }
 
     // Cambia una clave anidada: setPath("layout.topBar.floating", false)
@@ -491,6 +491,7 @@ Singleton {
                 property bool desktopIcons: true         // íconos en el escritorio (carpeta Escritorio + Papelera)
                 property var desktopWidgets: []          // widgets del escritorio: {id, type: clock|weather|notes|sysmon, x, y, text}
                 property bool hideTopClockWithWidget: false
+                property bool hideTopMediaWithWidget: false   // la isla no muestra la música mientras se vea el widget «Música»
                 property string glassTint: ""            // color del vidrio de barras y paneles ("" = neutro, "accent" o #RRGGBB)
                 property string iconTheme: "whitesur"     // papirus | tela | fluent | whitesur | colloid | candy
                 property real panelOpacity: 0.88
@@ -623,6 +624,7 @@ Singleton {
                     property bool floating: true
                     property bool showApp: true
                     property bool island: true             // isla dinámica arriba al centro (modules/island)
+                    property bool autohideMax: true        // flotante: se esconde con una ventana maximizada (vuelve al borde de arriba)
                 }
             }
             property JsonObject clock: JsonObject {

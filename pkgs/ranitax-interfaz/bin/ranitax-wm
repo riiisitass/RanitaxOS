@@ -9,9 +9,13 @@ Las ventanas se identifican por su dirección de Hyprland (p. ej. 0x55a84a11f860
   ranitax-wm others ID                 → JSON: las otras ventanas de esa pantalla (para completar el diseño)
   ranitax-wm focus ID                  → enfoca la ventana ID
   ranitax-wm cursor                    → imprime «x y» cada vez que el mouse se mueve (estela del cursor)
+  ranitax-wm reach TITULO              → devuelve al área útil las ventanas flotantes ya soltadas con el
+                                          encabezado bajo la barra o fuera de la pantalla (TITULO: alto de
+                                          la barra de título de hyprbars, 0 si están apagadas)
 """
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -117,6 +121,72 @@ def others(vid):
     return sorted(out, key=lambda v: v["title"].lower())
 
 
+# Apps que dibujan su propia barra de título (sin hyprbars): su encabezado empieza en el borde de la ventana.
+CSD = re.compile(r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|"
+                 r"[Gg]oogle-chrome|brave-browser|[Ss]team|steamwebhelper|[Cc]ode|discord|vesktop|[Ss]potify|"
+                 r"obsidian|[Ee]lectron|gnome-disks)$")
+CSD_NO = re.compile(r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org\.vinegarhq\.Sober|"
+                    r"space\.bigrat\.mocktail|org\.prismlauncher\..*|com\.obsproject\.Studio|org\.videolan\.VLC|"
+                    r"org\.qbittorrent\.qBittorrent)$")
+REACH_GRIP = 160     # ancho mínimo del encabezado que queda a la vista para poder agarrarlo
+REACH_STATE = "ranitax-wm-reach.json"
+
+
+def has_titlebar(cls):
+    if not cls or cls == "org.quickshell":
+        return False
+    return bool(CSD_NO.match(cls)) or not CSD.match(cls)
+
+
+def reach_target(c, m, title_h):
+    """Posición segura para la ventana c en su pantalla m, o None si ya está bien."""
+    wa, sc = workarea(m), screen(m)
+    bar = title_h if has_titlebar(c.get("class", "")) else 0
+    x, y = c["at"]
+    w = c["size"][0]
+    top = wa["y"] + bar
+    bottom = sc["y"] + sc["height"] - bar - 48
+    left = sc["x"] - w + REACH_GRIP
+    right = sc["x"] + sc["width"] - REACH_GRIP
+    nx, ny = min(max(x, left), right), min(max(y, top), max(top, bottom))
+    return None if (nx, ny) == (x, y) else (round(nx), round(ny))
+
+
+def reach(title_h):
+    """Solo mueve lo que no se movió desde la revisión anterior: así no pelea con una ventana que se está
+    arrastrando. La posición anterior se guarda en XDG_RUNTIME_DIR."""
+    state_path = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", REACH_STATE)
+    try:
+        with open(state_path) as f:
+            last = json.load(f)
+    except (OSError, ValueError):
+        last = {}
+    mons = monitors()
+    now, moves = {}, []
+    for c in query("clients") or []:
+        if not (c.get("mapped") and c.get("floating")) or c.get("hidden") or c.get("pinned") or c.get("fullscreen"):
+            continue
+        if str(c.get("workspace", {}).get("name", "")).startswith("special:") or not c.get("at") or not c.get("size"):
+            continue
+        m = mons.get(c.get("monitor"))
+        if not m:
+            continue
+        a = c["address"]
+        now[a] = list(c["at"])
+        to = reach_target(c, m, title_h)
+        if to and last.get(a) == now[a]:
+            moves.append(f'hl.dsp.window.move({{ x = {to[0]}, y = {to[1]}, window = "address:{a}" }})')
+            del now[a]
+    if moves:
+        dispatch(*moves)
+    try:
+        with open(state_path, "w") as f:
+            json.dump(now, f)
+    except OSError:
+        pass
+    return len(moves)
+
+
 def cursor_stream():
     """~60 consultas por segundo al socket de Hyprland; imprime solo si el mouse se movió."""
     path = os.path.join(os.environ["XDG_RUNTIME_DIR"], "hypr", os.environ["HYPRLAND_INSTANCE_SIGNATURE"], ".socket.sock")
@@ -149,6 +219,8 @@ def main(a):
             cursor_stream()
         except (BrokenPipeError, KeyboardInterrupt, ConnectionError):
             return 0
+    elif len(a) == 2 and a[0] == "reach" and a[1].isdigit():
+        print(reach(int(a[1])))
     elif len(a) == 2 and a[0] == "focus":
         dispatch(f'hl.dsp.focus({{ window = "address:{a[1]}" }})')
     else:

@@ -178,8 +178,22 @@ cmd_ia() {
                 ribbit_paso quitar "Quitando $inst…"
                 pacman -Rns --noconfirm "$inst" >&2 || ribbit_paso_die "No se pudo quitar $inst."
             fi
+            # el live no trae listas de paquetes (archiso las borra al armar la ISO): sin leerlas, pacman no
+            # encuentra ollama. Ahí se leen antes; no se actualiza el resto porque todo iría a la memoria.
+            if ribbit_is_live; then
+                ribbit_paso listas "Leyendo la lista de paquetes…"
+                timeout -k 10 "${RIBBIT_SYNC_TIMEOUT:-120}" pacman -Sy >&2 ||
+                    ribbit_paso_die "No se pudo leer la lista de paquetes: revisa la conexión e inténtalo de nuevo."
+            fi
             ribbit_paso instalar "Instalando $paquete…"
-            pacman -S --needed --noconfirm "$paquete" >&2 || ribbit_paso_die "pacman no pudo instalar $paquete."
+            if ! pacman -S --needed --noconfirm "$paquete" >&2; then
+                ribbit_is_live && ribbit_paso_die "pacman no pudo instalar $paquete."
+                # instalado con listas viejas (el paquete ya no está en los espejos): se pone al día todo junto,
+                # nunca solo la lista (actualización parcial)
+                ribbit_paso instalar "Poniendo al día el sistema e instalando $paquete…"
+                pacman -Syu --needed --noconfirm "$paquete" >&2 ||
+                    ribbit_paso_die "pacman no pudo instalar $paquete. Prueba con: ribbit update"
+            fi
             # sin servicio de sistema: ranitax-ia lo levanta como usuario solo mientras se usa
             systemctl disable --now ollama.service &>/dev/null || true
             if ((progreso)); then

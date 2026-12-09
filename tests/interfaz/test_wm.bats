@@ -49,6 +49,36 @@ assert d["screen"]=={"x":0,"y":0,"width":1920,"height":1080}'
     [ "$output" = '[{"id": "0xb", "title": "Alfa", "app-id": "thunar"}]' ]
 }
 
+@test "reach: una ventana soltada con el encabezado bajo la barra vuelve al área útil (no mientras se arrastra)" {
+    export XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR"
+    cat > "$BATS_TEST_TMPDIR/bin/hyprctl" <<'H'
+#!/usr/bin/env bash
+case "$*" in
+    "monitors -j") echo '[{"id":0,"x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"reserved":[0,50,0,0]}]' ;;
+    "clients -j") echo '[
+      {"address":"0xa","mapped":true,"floating":true,"at":[300,-20],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"thunar"},
+      {"address":"0xb","mapped":true,"floating":true,"at":[100,10],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"librewolf"},
+      {"address":"0xc","mapped":true,"floating":true,"at":[1850,200],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"kitty"},
+      {"address":"0xd","mapped":true,"floating":true,"at":[400,300],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"kitty"},
+      {"address":"0xe","mapped":true,"floating":true,"at":[0,0],"size":[800,600],"workspace":{"name":"special:minimizadas"},"monitor":0,"class":"kitty"},
+      {"address":"0xf","mapped":true,"floating":false,"at":[0,0],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"kitty"}]' ;;
+    eval*) printf '%s\n' "${*#eval }" >> "$LOG"; echo ok ;;
+    *) exit 1 ;;
+esac
+H
+    # primera revisión: aún podría estar arrastrándose, no se toca nada
+    run python3 "$WM" reach 34
+    [ "$output" = 0 ]
+    [ ! -s "$LOG" ]
+    # segunda revisión, misma posición: ya se soltó
+    run python3 "$WM" reach 34
+    [ "$output" = 3 ]
+    grep -q 'hl.dsp.window.move({ x = 300, y = 84, window = "address:0xa" })' "$LOG"   # barra 50 + título 34
+    grep -q 'hl.dsp.window.move({ x = 100, y = 50, window = "address:0xb" })' "$LOG"   # barra propia: solo la barra
+    grep -q 'hl.dsp.window.move({ x = 1760, y = 200, window = "address:0xc" })' "$LOG" # casi fuera a la derecha
+    ! grep -q '0xd\|0xe\|0xf' "$LOG" || false
+}
+
 @test "focus y una orden desconocida" {
     run python3 "$WM" focus 0xc
     [ "$status" -eq 0 ]

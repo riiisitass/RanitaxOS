@@ -51,6 +51,8 @@ Variants {
         // así nunca se pisan los dos
         readonly property bool yieldToDashboard: Shell.dashboardOpen && !!player && flash === "" && !notif
         readonly property bool yieldToDesktopClock: mode === "idle" && Shell.desktopClockVisibleOn(modelData)
+        // el widget «Música» del escritorio ya está a la vista: la isla no repite el reproductor
+        readonly property bool yieldToDesktopMedia: Shell.desktopMediaVisibleOn(modelData)
         visible: enabled_ && !(Wm.active?.fullscreen ?? false) && !yieldToDashboard
         // sobre la barra de arriba (si no, la barra se queda con el mouse)
         WlrLayershell.layer: WlrLayer.Overlay
@@ -101,7 +103,10 @@ Variants {
         // en reposo la isla es el reloj: la barra de arriba deja solo la fecha (sin dos relojes a la vez)
         property string lastScreen: ""
         readonly property string screenName: modelData?.name ?? ""
-        readonly property bool showsClock: visible && mode === "idle" && !yieldToDesktopClock
+        readonly property bool showsClock: visible && mode === "idle" && !yieldToDesktopClock && !tucked
+        // la barra de arriba se escondió por una ventana maximizada: la isla sube con ella (los avisos, el volumen
+        // y el brillo igual bajan a mostrarse)
+        readonly property bool tucked: !!Shell.topHidden[screenName] && (mode === "idle" || mode === "music")
         onScreenNameChanged: {
             if (lastScreen && lastScreen !== screenName) Shell.setIslandClock(lastScreen, false);
             lastScreen = screenName;
@@ -113,7 +118,7 @@ Variants {
 
         readonly property string mode: flash !== "" ? flash
             : notif ? "notif"
-            : player ? (hovered && !Shell.dashboardOpen ? "musicBig" : "music")
+            : player && !yieldToDesktopMedia ? (hovered && !Shell.dashboardOpen ? "musicBig" : "music")
             : "idle"
         // tamaño de cada forma
         readonly property size target: ({
@@ -121,7 +126,7 @@ Variants {
             // al pasar el mouse crece y dice qué abre
             idle: yieldToDesktopClock ? (hovered ? Qt.size(164, 34) : Qt.size(76, 18))
                                       : Qt.size(Math.max(118, idleRow.implicitWidth + 32), 36),
-            music: Qt.size(260, 38), musicBig: Qt.size(440, 136),
+            music: Qt.size(288, 40), musicBig: Qt.size(468, 152),
             volume: Qt.size(320, 46), brightness: Qt.size(320, 46), game: Qt.size(300, 46),
             notif: Qt.size(440, (notif?.actions ?? []).filter(a => a.identifier !== "default").length ? 118 : 78)
         })[mode] ?? Qt.size(118, 34)
@@ -196,7 +201,8 @@ Variants {
         Rectangle {
             id: pill
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 0
+            y: win.tucked ? -height - 16 : 0
+            Behavior on y { NumberAnimation { duration: Theme.animSlow; easing.type: Easing.OutCubic } }
             width: win.target.width
             height: win.target.height
             radius: Math.min(height / 2, Theme.corners === "sharp" ? 14 : 30)
@@ -233,6 +239,21 @@ Variants {
                     GradientStop { position: 0; color: "transparent" }
                     GradientStop { position: 0.3; color: Shell.tint(0, Theme.brandCyan) }
                     GradientStop { position: 0.7; color: Shell.tint(2, Theme.brandViolet) }
+                    GradientStop { position: 1; color: "transparent" }
+                }
+            }
+
+            // tinte de la carátula: la isla toma el color de lo que suena (suave en la pequeña, más en la grande)
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                opacity: win.mode === "musicBig" ? 1 : win.mode === "music" ? 0.6 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: Theme.animSlow } }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Theme.alpha(Shell.tint(0, Theme.brandIndigo), 0.34) }
+                    GradientStop { position: 0.55; color: Theme.alpha(Shell.tint(1, Theme.brandViolet), 0.12) }
                     GradientStop { position: 1; color: "transparent" }
                 }
             }
@@ -529,20 +550,48 @@ Variants {
                 when: "music"
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 5; anchors.rightMargin: 14
+                    anchors.leftMargin: 6; anchors.rightMargin: 16
                     spacing: 10
-                    Art { Layout.preferredWidth: 28; Layout.preferredHeight: 28 }
-                    Txt {
+                    Art { Layout.preferredWidth: 28; Layout.preferredHeight: 28; radius: 14 }
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: (win.tTitle || win.player?.identity || "") + (win.tArtist ? "  ·  " + win.tArtist : "")
-                        color: "white"; font.weight: Font.DemiBold; font.pixelSize: 13; elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 0
+                        Txt {
+                            Layout.fillWidth: true
+                            text: win.tTitle || win.player?.identity || ""
+                            color: "white"; font.weight: Font.DemiBold; font.pixelSize: 12
+                            elide: Text.ElideRight; maximumLineCount: 1
+                            verticalAlignment: Text.AlignVCenter; lineHeight: 1.0
+                        }
+                        Txt {
+                            Layout.fillWidth: true
+                            visible: text !== ""
+                            text: win.tArtist
+                            color: Qt.rgba(1, 1, 1, 0.62); font.pixelSize: 11
+                            elide: Text.ElideRight; maximumLineCount: 1
+                            verticalAlignment: Text.AlignVCenter; lineHeight: 1.0
+                        }
                     }
                     Icon {
                         visible: !(win.player?.isPlaying ?? true)
                         text: "pause"; size: 16; fill: 1; color: Qt.rgba(1, 1, 1, 0.7)
                     }
                     Bars { visible: win.player?.isPlaying ?? false }
+                }
+                // progreso de la pista: una línea fina abajo, entre las curvas de la píldora
+                Rectangle {
+                    visible: Media.length > 0
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 3
+                    x: 20; width: parent.width - 40; height: 2; radius: 1
+                    color: Qt.rgba(1, 1, 1, 0.12)
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, Media.length > 0 ? Media.position / Media.length : 0))
+                        height: parent.height; radius: 1
+                        color: Shell.tint(0, Theme.brandCyan)
+                        Behavior on width { NumberAnimation { duration: Theme.anim } }
+                    }
                 }
             }
 
@@ -553,13 +602,45 @@ Variants {
                     anchors.fill: parent
                     anchors.margins: 14
                     spacing: 14
-                    Art { Layout.preferredWidth: 104; Layout.preferredHeight: 104; radius: 20 }
+                    Art { Layout.preferredWidth: 120; Layout.preferredHeight: 120; radius: 20 }
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         spacing: 2
-                        Txt { Layout.fillWidth: true; text: win.tTitle || "Sin título"; color: "white"; font.weight: Font.Bold; font.pixelSize: 15; elide: Text.ElideRight; maximumLineCount: 1 }
-                        Txt { Layout.fillWidth: true; text: win.tArtist || win.player?.identity || ""; color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 12; elide: Text.ElideRight; maximumLineCount: 1 }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Txt {
+                                Layout.fillWidth: true
+                                text: win.tTitle || "Sin título"
+                                color: "white"; font.weight: Font.Bold; font.pixelSize: 16
+                                elide: Text.ElideRight; maximumLineCount: 1
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            // de dónde sale el sonido (Spotify, LibreWolf…)
+                            Rectangle {
+                                visible: (win.player?.identity ?? "") !== ""
+                                Layout.maximumWidth: 120
+                                implicitWidth: srcTxt.implicitWidth + 16; implicitHeight: 20; radius: 10
+                                color: Qt.rgba(1, 1, 1, 0.1)
+                                Txt {
+                                    id: srcTxt
+                                    anchors.centerIn: parent
+                                    width: Math.min(implicitWidth, 104)
+                                    text: win.player?.identity ?? ""
+                                    color: Qt.rgba(1, 1, 1, 0.7); font.pixelSize: 10; font.weight: Font.DemiBold
+                                    elide: Text.ElideRight; maximumLineCount: 1
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                        }
+                        Txt {
+                            Layout.fillWidth: true
+                            text: win.tArtist || win.player?.identity || ""
+                            color: Qt.rgba(1, 1, 1, 0.64); font.pixelSize: 12
+                            elide: Text.ElideRight; maximumLineCount: 1
+                            verticalAlignment: Text.AlignVCenter
+                        }
                         Item { Layout.fillHeight: true }
                         // progreso con búsqueda: clic o arrastre (mientras se arrastra se ve dónde caerá)
                         RowLayout {

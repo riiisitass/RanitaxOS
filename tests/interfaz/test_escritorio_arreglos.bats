@@ -16,7 +16,20 @@ setup() {
 
 @test "papelera: soltar un ícono sobre ella lo manda a la papelera" {
     grep -qF 'const t = win.slots["\u0001papelera"];' "$D/DesktopIcons.qml"
-    grep -qF 'else Desktop.toTrash(ic.path);' "$D/DesktopIcons.qml"
+    grep -qF 'else ic.throwToTrash();' "$D/DesktopIcons.qml"
+}
+
+@test "papelera: el ícono vuela a la Papelera (también desde el menú) y recién ahí se mueve el archivo" {
+    f="$D/DesktopIcons.qml"
+    grep -qF 'f: () => win.menuItem.throwToTrash(), danger: true' "$f"
+    grep -qF 'trashRequested(selectedFiles());' "$f"
+    python3 - "$f" <<'PY'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+fly = s[s.index("id: fly"):s.index("id: backTimer")]
+assert "Desktop.toTrash(ic.path);" in fly and "trashIc.bump();" in fly
+assert "Desktop.toTrash(win.menuItem.path)" not in s
+PY
 }
 
 @test "papelera: si gio trash falla, se mueve a ~/.local/share/Trash con su .trashinfo" {

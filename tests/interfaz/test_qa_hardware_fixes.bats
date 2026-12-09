@@ -48,7 +48,7 @@ setup() {
     grep -q 'def ensure_hyprbars_loaded' "$T"
     for pat in 'org\.xfce\..*' 'org\.vinegarhq\.Sober' 'space\.bigrat\.mocktail'; do
         grep -qF "$pat" "$T"
-        grep -qF "$pat" "$Q/services/Wm.qml"
+        grep -qF "$pat" "$BATS_TEST_DIRNAME/../../pkgs/ranitax-interfaz/bin/ranitax-wm"
     done
 }
 
@@ -74,7 +74,7 @@ setup() {
 @test "iconos Flatpak: Apps.iconPathFor resuelve hicolor/exports y se usa en AppIcon, Serpantium y notificaciones" {
     grep -q 'function iconPathFor' "$Q/services/Apps.qml"
     grep -q '/var/lib/flatpak/exports/share/icons/hicolor' "$Q/services/Apps.qml"
-    grep -q 'Apps.iconPathFor(root.name)' "$Q/components/AppIcon.qml"
+    grep -q 'Apps.iconPathFor(root.iconName)' "$Q/components/AppIcon.qml"
     grep -q 'Apps.iconPathFor(app.modelData.icon)' "$Q/modules/serpantium/SerpBar.qml"
     grep -q 'Apps.iconPathFor(row.modelData.icon)' "$Q/modules/serpantium/SerpLauncher.qml"
     grep -q 'Apps.iconPathFor(notif.appIcon)' "$Q/modules/notifications/NotifCard.qml"

@@ -11,10 +11,14 @@ Item {
     property string name: ""
     property int size: 24
 
+    // Archivos (Thunar) lleva la carpeta en el dock, el menú y la barra de tareas: en WhiteSur su ícono es una cara
+    readonly property var aliases: ({ "org.xfce.thunar": "folder", "thunar": "folder", "Thunar": "folder" })
+    readonly property string iconName: aliases[root.name] ?? root.name
+
     readonly property string path: {
-        const own = root.name ? Quickshell.iconPath(root.name, true) : "";
+        const own = root.iconName ? Quickshell.iconPath(root.iconName, true) : "";
         if (own) return own;
-        const resolved = root.name ? Apps.iconPathFor(root.name) : "";
+        const resolved = root.iconName ? Apps.iconPathFor(root.iconName) : "";
         return resolved || Quickshell.iconPath("application-x-executable", true);
     }
 

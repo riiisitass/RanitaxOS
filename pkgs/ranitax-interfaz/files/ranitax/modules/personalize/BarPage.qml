@@ -242,6 +242,12 @@ ColumnLayout {
             help: "El nombre y el ícono de la ventana que estás usando, a la izquierda."
             Toggle { checked: Settings.layout.topBar.showApp; onToggled: c => Settings.setPath("layout.topBar.showApp", c) }
         }
+        OptionRow {
+            visible: Settings.layout.topBar.floating
+            title: "Esconder con ventanas maximizadas"
+            help: "La barra y la isla suben y la ventana usa toda la pantalla. Vuelven al llevar el mouse al borde de arriba."
+            Toggle { checked: Settings.layout.topBar.autohideMax ?? true; onToggled: c => Settings.setPath("layout.topBar.autohideMax", c) }
+        }
     }
 
     Group {

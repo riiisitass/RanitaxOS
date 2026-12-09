@@ -64,13 +64,13 @@ setup() {
     grep -A4 'id: minArea' "$Q/modules/bar/Bar.qml" | grep -q 'anchors.margins: -6'
 }
 
-@test "ventanas: la lista de apps con barra propia (CSD) es la misma en Wm.qml y ranitax-tema" {
+@test "ventanas: la lista de apps con barra propia (CSD) es la misma en ranitax-wm y ranitax-tema" {
     python3 - <<'PY'
 import re
-wm = open("pkgs/ranitax-interfaz/files/ranitax/services/Wm.qml", encoding="utf-8").read()
+wm = open("pkgs/ranitax-interfaz/bin/ranitax-wm", encoding="utf-8").read()
 tema = open("pkgs/ranitax-interfaz/tema/ranitax-tema", encoding="utf-8").read()
-qml_csd = re.search(r"if \(/(\^\(\[A-Za-z0-9_-\].*?\)\$)/\.test\(cls\)\)\s*return false;", wm, re.S).group(1)
-qml_exc = re.search(r"if \(/(\^\(org.*?\)\$)/\.test\(cls\)\) return true;", wm).group(1)
+qml_csd = "".join(re.findall(r'r"(.*?)"', re.search(r"CSD = re\.compile\((.*?)\)\n", wm, re.S).group(1)))
+qml_exc = "".join(re.findall(r'r"(.*?)"', re.search(r"CSD_NO = re\.compile\((.*?)\)\n", wm, re.S).group(1)))
 m = re.search(r'CSD_CLASSES = \((.*?)\)\n', tema, re.S).group(1)
 py_csd = "".join(re.findall(r'r"(.*?)"', m))
 py_exc = re.search(r'CSD_EXCEPTIONS = r"(.*?)"', tema).group(1)

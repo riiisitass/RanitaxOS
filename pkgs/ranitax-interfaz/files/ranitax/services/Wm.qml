@@ -176,51 +176,21 @@ Singleton {
     }
 
     // ------------------------------------------- ventanas atrapadas bajo la barra
-    // Una ventana flotante arrastrada por encima de la barra superior deja su encabezado inalcanzable. Cuando la
-    // ventana queda quieta (misma posición en dos revisiones, o sea, ya se soltó) se baja al área útil del monitor
-    // (respetando lo reservado por la barra y la altura de la barra de título).
-    property var _lastY: ({})
+    // Una ventana flotante arrastrada por encima de la barra superior (o casi fuera de la pantalla) deja su
+    // encabezado y sus botones inalcanzables. ranitax-wm reach la devuelve al área útil cuando ya se soltó
+    // (misma posición en dos revisiones). Lee hyprctl en cada revisión: los datos guardados de Quickshell
+    // podían ir una revisión atrasados y la ventana se quedaba bajo la barra.
     Timer {
-        interval: 1200
+        interval: 900
         repeat: true
         running: root.windows.length > 0 && !Shell.gameMode && !(root.active?.fullscreen ?? false)
-        onTriggered: {
-            Hyprland.refreshToplevels();
-            Qt.callLater(root._keepReachable);
-        }
+        onTriggered: if (!reachProc.running) reachProc.running = true
+    }
+    Process {
+        id: reachProc
+        command: ["ranitax-wm", "reach", String((Settings.windows.titlebars ?? true) ? (Settings.windows.titleHeight ?? 34) : 0)]
     }
     Timer { interval: 30000; repeat: true; running: !Shell.gameMode && !(root.active?.fullscreen ?? false) && !Shell.locked; triggeredOnStart: true; onTriggered: Hyprland.refreshMonitors() }
-    function _hasTitlebar(cls: string): bool {
-        if (!cls || cls === "org.quickshell") return false;
-        if (/^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org\.vinegarhq\.Sober|space\.bigrat\.mocktail|org\.prismlauncher\..*|com\.obsproject\.Studio|org\.videolan\.VLC|org\.qbittorrent\.qBittorrent)$/.test(cls)) return true;
-        if (/^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|[Gg]oogle-chrome|brave-browser|[Ss]team|steamwebhelper|[Cc]ode|discord|vesktop|[Ss]potify|obsidian|[Ee]lectron|gnome-disks)$/.test(cls))
-            return false;
-        return true;
-    }
-    function _keepReachable(): void {
-        const titleH = (Settings.windows.titlebars ?? true) ? (Settings.windows.titleHeight ?? 34) : 0;
-        const seen = {};
-        for (const h of Hyprland.toplevels.values) {
-            const o = h.lastIpcObject;
-            if (!o || !o.floating || o.fullscreen || o.pinned || !o.mapped || !o.at || !o.size) continue;
-            if (String(h.workspace?.name ?? "").startsWith("special:")) continue;
-            const a = _addr(h);
-            seen[a] = true;
-            const mon = Hyprland.monitors.values.find(m => m.id === o.monitor);
-            const mo = mon?.lastIpcObject;
-            if (!mo) continue;
-            const reservedTop = (mo.reserved ?? [0, 0, 0, 0])[1] ?? 0;
-            const minY = Math.round(mo.y + reservedTop + (_hasTitlebar(String(o.class ?? "")) ? titleH : 0));
-            const y = o.at[1];
-            const still = _lastY[a] === y;
-            _lastY[a] = y;
-            if (y < minY && still) {
-                Hyprland.dispatch(`hl.dsp.window.move({ x = ${Math.round(o.at[0])}, y = ${minY}, window = 'address:${a}' })`);
-                delete _lastY[a];
-            }
-        }
-        for (const k of Object.keys(_lastY)) if (!seen[k]) delete _lastY[k];
-    }
 
     // Clic en un ícono del dock / Super+número: enfoca, minimiza o pasa a la siguiente ventana; si ninguna sigue
     // abierta, lanza la app de nuevo.

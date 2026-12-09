@@ -549,8 +549,19 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         # Ventanas flotantes por defecto (los diálogos ya flotan siempre)
         out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
     out += side_buttons_lua(m)
+    out += MINIMIZE_LUA
     out += titlebars_lua(c, w)
     return "\n".join(out) + "\n"
+
+
+# Hyprland no minimiza: el botón propio de las apps con decoraciones del cliente (LibreWolf, Firefox, Chromium…)
+# solo avisa con «window.minimize». Se manda al mismo escritorio oculto que usa el dock (Wm.qml).
+MINIMIZE_LUA = [
+    'pcall(hl.on, "window.minimize", function(w, minimizar)',
+    '    if not w or minimizar == false or minimizar == 0 then return end',
+    "    hl.dispatch(hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false, window = w }))",
+    'end)',
+]
 
 
 CURSOR_THEME = "Bibata-Modern-Classic"
