@@ -109,11 +109,26 @@ modelo() { grep -P '^modelo\t' <<<"$output" | cut -f2; }
     ! called "pacman -S" || false
 }
 
-@test "ia instalar: en el live, sin memoria para cuda no instala nada (llenar el overlay deja sin red)" {
+@test "ia instalar: en el live con NVIDIA instala el motor de procesador, nunca cuda (iría a la memoria)" {
     ram 16
     gpu 0000:01:00.0 0x10de
     mkdir -p "$RIBBIT_ROOT/run/archiso"
-    export RIBBIT_IA_LIBRE_MB=6000
+    printf 'MemTotal: 16777216 kB\nMemAvailable: 12582912 kB\n' > "$RIBBIT_ROOT/proc/meminfo"
+    export RIBBIT_IA_LIBRE_MB=12000
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 0 ]
+    called "pacman -S --needed --noconfirm ollama"
+    ! called "pacman -S --needed --noconfirm ollama-cuda" || false
+    run "$RIBBIT" ia recomendar --tsv
+    [ "$(cut -f2 <<<"$output")" = "qwen2.5:1.5b" ]
+}
+
+@test "ia instalar: en el live cuenta la memoria disponible, no solo el overlay (comparten la RAM)" {
+    ram 4
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    # overlay con 3 GB libres, pero solo 2,2 GB de memoria disponible: tras la reserva de 2 GB no cabe
+    printf 'MemTotal: 4194304 kB\nMemAvailable: 2306867 kB\n' > "$RIBBIT_ROOT/proc/meminfo"
+    export RIBBIT_IA_LIBRE_MB=3000
     run "$RIBBIT" ia instalar
     [ "$status" -eq 1 ]
     [[ $output == *"Sesión en vivo"* ]]
@@ -133,7 +148,6 @@ modelo() { grep -P '^modelo\t' <<<"$output" | cut -f2; }
 @test "ia instalar: con espacio suficiente sigue igual" {
     ram 8
     export RIBBIT_IA_LIBRE_MB=50000
-    mkdir -p "$RIBBIT_ROOT/run/archiso"
     run "$RIBBIT" ia instalar
     [ "$status" -eq 0 ]
     called "pacman -S --needed --noconfirm ollama"

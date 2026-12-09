@@ -45,7 +45,9 @@ _ia_vram_gb() {
 }
 
 # Paquete de Ollama para esta gráfica.
+# En la sesión en vivo siempre el de procesador: ollama-cuda arrastra cuda (~6 GB), que ahí iría a la memoria.
 _ia_paquete() {
+    ribbit_is_live && { echo ollama; return; }
     case $1 in
         nvidia) echo ollama-cuda ;;
         amd | intel) echo ollama-vulkan ;;
@@ -62,8 +64,10 @@ _ia_recomendar() {
     local ram=$1 vram=$2
     if (( ram < 4 )); then
         printf 'ninguno\t0\tCon %s GB de memoria el asistente iría muy lento: mejor no instalarlo.\n' "$ram"
-    elif (( ram >= 16 || vram >= 6 )); then
+    elif (( ram >= 16 || vram >= 6 )) && ! ribbit_is_live; then
         printf 'qwen2.5:7b\t4.7\tTu equipo da para el modelo grande: respuestas más completas.\n'
+    elif (( ram >= 6 )) && ribbit_is_live; then
+        printf 'qwen2.5:1.5b\t1.0\tSesión en vivo: el modelo se guarda en la memoria, así que va el liviano. Instalado, tu equipo da para más.\n'
     elif (( ram >= 6 )); then
         printf 'qwen2.5:1.5b\t1.0\tEquilibrado para %s GB de memoria: rápido y útil.\n' "$ram"
     else
@@ -83,9 +87,18 @@ _ia_necesita_mb() {
 
 # MB libres en la raíz. En el live es el overlay en memoria (cow_spacesize): llenarlo deja al sistema sin
 # memoria ni espacio y NetworkManager ya no puede guardar ni activar conexiones.
+# En el live ese overlay comparte la memoria con los programas: cuenta también lo que de verdad queda libre
+# (MemAvailable), menos 2 GB para el escritorio y el modelo cargado.
 _ia_libre_mb() {
-    [[ -n ${RIBBIT_IA_LIBRE_MB:-} ]] && { echo "$RIBBIT_IA_LIBRE_MB"; return; }
-    df -Pm "$RIBBIT_ROOT/" 2>/dev/null | awk 'NR == 2 { print $4 }'
+    local disco mem
+    disco=${RIBBIT_IA_LIBRE_MB:-$(df -Pm "$RIBBIT_ROOT/" 2>/dev/null | awk 'NR == 2 { print $4 }')}
+    if ribbit_is_live; then
+        mem=$(awk '/^MemAvailable:/ { printf "%d", $2 / 1024 - 2048 }' "$RIBBIT_ROOT/proc/meminfo" 2>/dev/null)
+        if [[ $mem =~ ^-?[0-9]+$ ]] && { [[ ! $disco =~ ^[0-9]+$ ]] || ((mem < disco)); }; then
+            disco=$(( mem < 0 ? 0 : mem ))
+        fi
+    fi
+    echo "$disco"
 }
 
 # Variante de Ollama instalada (vacío si ninguna).

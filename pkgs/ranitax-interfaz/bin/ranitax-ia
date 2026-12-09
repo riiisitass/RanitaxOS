@@ -116,11 +116,29 @@ def carpeta_modelos():
     return ruta or "/"
 
 
+def memoria_disponible():
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for linea in f:
+                if linea.startswith("MemAvailable:"):
+                    return int(linea.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
 def libre():
     try:
-        return shutil.disk_usage(carpeta_modelos()).free
+        queda = shutil.disk_usage(carpeta_modelos()).free
     except OSError:
         return None
+    # en el live la carpeta es memoria compartida con los programas: manda lo que de verdad queda libre,
+    # menos 2 GB para el escritorio y el modelo ya cargado
+    if os.path.isdir("/run/archiso"):
+        mem = memoria_disponible()
+        if mem is not None:
+            queda = max(0, min(queda, mem - (2 << 30)))
+    return queda
 
 
 def sin_espacio(falta):
