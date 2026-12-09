@@ -505,7 +505,7 @@
       dlBtn.classList.remove("btn-disabled");
       dlBtn.textContent = "Descargar RanitaxOS (.iso)";
       if (dlStatus) {
-        dlStatus.textContent = "Imagen 1.1 (2026.12.09) disponible en espejo público, verificable con SHA-256 y GPG.";
+        dlStatus.textContent = "RanitaxOS 1.1, actualizada el 9 de diciembre de 2026. Comprueba la descarga con SHA-256 y la firma GPG.";
       }
     } else {
       dlBtn.setAttribute("href", "#descarga");
@@ -513,7 +513,7 @@
       dlBtn.setAttribute("aria-disabled", "true");
       dlBtn.textContent = "ISO en preparación";
       if (dlStatus) {
-        dlStatus.textContent = "La imagen oficial se está publicando en el espejo público. Mientras tanto puedes revisar el código en GitHub o unirte al Discord.";
+        dlStatus.textContent = "La ISO se está preparando. Mientras tanto puedes revisar el código en GitHub o unirte al Discord.";
       }
       dlBtn.addEventListener("click", (ev) => ev.preventDefault());
     }
