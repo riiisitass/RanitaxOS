@@ -90,6 +90,38 @@ Singleton {
         pos.slots = s;
     }
 
+    // Mover varios íconos juntos (col/fila desplazadas igual, sin salirse de la grilla). Los íconos que ocupaban
+    // esas casillas pasan a las que dejó libres el grupo o, si no alcanzan, a la primera libre.
+    function moveMany(names: var, dc: int, dr: int, cols: int, rows: int, current: var): void {
+        const s = Object.assign({}, current);
+        const group = names.filter(n => s[n]);
+        if (!group.length) return;
+        const cs = group.map(n => s[n][0]), rs = group.map(n => s[n][1]);
+        dc = Math.max(-Math.min(...cs), Math.min(cols - 1 - Math.max(...cs), dc));
+        dr = Math.max(-Math.min(...rs), Math.min(rows - 1 - Math.max(...rs), dr));
+        if (dc === 0 && dr === 0) return;
+        const cell = p => p[0] + "," + p[1];
+        const freed = group.map(n => s[n]);
+        const target = {};
+        for (const n of group) target[n] = [s[n][0] + dc, s[n][1] + dr];
+        const taken = new Set(group.map(n => cell(target[n])));
+        const displaced = Object.keys(s).filter(n => group.indexOf(n) < 0 && taken.has(cell(s[n])));
+        for (const n of group) s[n] = target[n];
+        const used = new Set(Object.keys(s).filter(n => displaced.indexOf(n) < 0).map(n => cell(s[n])));
+        const spots = freed.filter(p => !used.has(cell(p)));
+        for (const n of displaced) {
+            let p = spots.shift();
+            for (let k = 0; !p && k < cols * rows; k++) {
+                const q = [Math.floor(k / rows), k % rows];
+                if (!used.has(cell(q))) p = q;
+            }
+            if (!p) continue;
+            s[n] = p;
+            used.add(cell(p));
+        }
+        pos.slots = s;
+    }
+
     // ícono según la extensión (los temas de íconos usan nombres de tipo MIME)
     function iconForSuffix(ext: string): string {
         const m = {

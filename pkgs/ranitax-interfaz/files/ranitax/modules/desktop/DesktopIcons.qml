@@ -55,6 +55,10 @@ Scope {
 
             property string selected: ""
             property var selectedKeys: []
+            // arrastre de una selección múltiple: el ícono tomado y cuánto se movió (los demás lo siguen)
+            property string dragKey: ""
+            property real dragDX: 0
+            property real dragDY: 0
             property bool selActive: false
             property real selX1: 0
             property real selY1: 0
@@ -178,14 +182,18 @@ Scope {
                 readonly property real homeX: win.pad + slot[0] * win.cellW
                 readonly property real homeY: win.pad + slot[1] * win.cellH
                 readonly property bool on: win.selected === key || win.selectedKeys.indexOf(key) >= 0
+                readonly property bool follows: win.dragKey !== "" && win.dragKey !== key && win.selectedKeys.indexOf(key) >= 0
+                readonly property bool moving: area.drag.active || follows
                 visible: win.isPrimary && Desktop.enabled && Desktop.dir !== ""
                 width: win.cellW; height: win.cellH
-                x: homeX
-                y: homeY
-                z: area.drag.active || trashing ? 10 : 0
-                Behavior on x { enabled: !area.drag.active && !ic.trashing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                Behavior on y { enabled: !area.drag.active && !ic.trashing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                opacity: area.drag.active ? 0.8 : 1
+                x: homeX + (follows ? win.dragDX : 0)
+                y: homeY + (follows ? win.dragDY : 0)
+                z: moving || trashing ? 10 : 0
+                Behavior on x { enabled: !ic.moving && !ic.trashing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: !ic.moving && !ic.trashing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                opacity: moving ? 0.8 : 1
+                onXChanged: if (area.drag.active && win.dragKey === key) win.dragDX = x - homeX
+                onYChanged: if (area.drag.active && win.dragKey === key) win.dragDY = y - homeY
 
                 property bool trashing: false
                 function throwToTrash(): void {
@@ -218,8 +226,9 @@ Scope {
                     onTriggered: {
                         ic.trashing = false;
                         ic.scale = 1;
-                        ic.opacity = Qt.binding(() => area.drag.active ? 0.8 : 1);
-                        ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
+                        ic.opacity = Qt.binding(() => ic.moving ? 0.8 : 1);
+                        ic.x = Qt.binding(() => ic.homeX + (ic.follows ? win.dragDX : 0));
+                        ic.y = Qt.binding(() => ic.homeY + (ic.follows ? win.dragDY : 0));
                     }
                 }
                 SequentialAnimation {
@@ -270,33 +279,43 @@ Scope {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     drag.target: ic
                     drag.threshold: 8
+                    // tomado de una selección múltiple: se arrastra (o se abre el menú) con todos los seleccionados
+                    property bool inGroup: false
+                    drag.onActiveChanged: if (drag.active && inGroup) { win.dragDX = 0; win.dragDY = 0; win.dragKey = ic.key; }
                     onPressed: e => {
-                        // clic derecho sobre un ícono de una selección múltiple: menú para todos los seleccionados
-                        const multi = e.button === Qt.RightButton && win.selectedFiles().length > 1
-                                      && win.selectedKeys.indexOf(ic.key) >= 0;
+                        inGroup = win.selectedKeys.length > 1 && win.selectedKeys.indexOf(ic.key) >= 0;
                         win.selected = ic.key;
-                        if (!multi) win.selectedKeys = [];
+                        if (!inGroup) win.selectedKeys = [];
                         if (e.button === Qt.RightButton) {
                             const p = ic.mapToItem(win.contentItem, e.x, e.y);
-                            win.openMenu(multi ? "\u0005" : ic.key, ic, p.x, p.y);
+                            win.openMenu(inGroup && win.selectedFiles().length > 1 ? "\u0005" : ic.key, ic, p.x, p.y);
                         } else win.closeMenu();
                     }
                     onDoubleClicked: e => { if (e.button === Qt.LeftButton) Desktop.open(ic.path, ic.isDesktopFile); }
-                    onReleased: {
-                        if (!drag.active && ic.x === ic.homeX && ic.y === ic.homeY) return;
+                    onCanceled: { win.dragKey = ""; ic.x = Qt.binding(() => ic.homeX + (ic.follows ? win.dragDX : 0)); ic.y = Qt.binding(() => ic.homeY + (ic.follows ? win.dragDY : 0)); }
+                    onReleased: e => {
+                        const group = win.dragKey === ic.key;
+                        win.dragKey = "";
+                        if (!drag.active && ic.x === ic.homeX && ic.y === ic.homeY) {
+                            // clic simple sobre un ícono de la selección: queda solo ese
+                            if (inGroup && e.button === Qt.LeftButton) win.selectedKeys = [];
+                            return;
+                        }
                         // a la casilla más cercana
                         const c = Math.max(0, Math.min(win.cols - 1, Math.round((ic.x - win.pad) / win.cellW)));
                         const r = Math.max(0, Math.min(win.rows - 1, Math.round((ic.y - win.pad) / win.cellH)));
                         // soltado sobre la Papelera: a la papelera (con toda la selección si era parte de ella)
                         const t = win.slots["\u0001papelera"];
                         if (t && t[0] === c && t[1] === r && !ic.key.startsWith("\u0001")) {
-                            if (win.selectedKeys.indexOf(ic.key) >= 0 && win.selectedFiles().length > 1) win.trashSelected();
+                            if (group && win.selectedFiles().length > 1) win.trashSelected();
                             else ic.throwToTrash();
                             return;
                         }
-                        Desktop.move(ic.key, c, r, win.slots);
+                        if (group) Desktop.moveMany(win.selectedKeys, c - ic.slot[0], r - ic.slot[1], win.cols, win.rows, win.slots);
+                        else Desktop.move(ic.key, c, r, win.slots);
                         win.relayout();
-                        ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
+                        ic.x = Qt.binding(() => ic.homeX + (ic.follows ? win.dragDX : 0));
+                        ic.y = Qt.binding(() => ic.homeY + (ic.follows ? win.dragDY : 0));
                     }
                 }
             }

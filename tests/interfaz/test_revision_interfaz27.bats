@@ -30,12 +30,24 @@ setup() {
 
 @test "escritorio: clic derecho sobre varios íconos seleccionados abre y manda a la papelera en grupo" {
     local f=$Q/modules/desktop/DesktopIcons.qml
-    grep -q 'win.openMenu(multi ? "\\u0005" : ic.key' "$f"
+    grep -qF 'win.openMenu(inGroup && win.selectedFiles().length > 1 ? "\u0005" : ic.key' "$f"
     grep -q 'function openSelected()' "$f"
     grep -q 'function trashSelected()' "$f"
     grep -q 'f: () => win.trashSelected(), danger: true' "$f"
     # la papelera no entra en la selección de grupo
     grep -q 'selectedKeys.filter(k => !k.startsWith("\\u0001"))' "$f"
+}
+
+@test "escritorio: arrastrar un ícono de una selección mueve a todos (grilla y papelera)" {
+    local f=$Q/modules/desktop/DesktopIcons.qml d=$Q/services/Desktop.qml
+    # tomar un ícono seleccionado ya no vacía la selección
+    grep -qF 'inGroup = win.selectedKeys.length > 1 && win.selectedKeys.indexOf(ic.key) >= 0;' "$f"
+    grep -qF 'if (!inGroup) win.selectedKeys = [];' "$f"
+    # los demás siguen al tomado mientras se arrastra
+    grep -qF 'x: homeX + (follows ? win.dragDX : 0)' "$f"
+    grep -qF 'Desktop.moveMany(win.selectedKeys, c - ic.slot[0], r - ic.slot[1], win.cols, win.rows, win.slots)' "$f"
+    grep -qF 'if (group && win.selectedFiles().length > 1) win.trashSelected();' "$f"
+    grep -qF 'function moveMany(names: var, dc: int, dr: int, cols: int, rows: int, current: var): void' "$d"
 }
 
 @test "kitty: el envoltorio abre la shell de passwd, no \$SHELL" {
