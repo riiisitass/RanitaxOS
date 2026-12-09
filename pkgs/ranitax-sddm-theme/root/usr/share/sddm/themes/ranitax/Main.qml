@@ -40,7 +40,7 @@ Rectangle {
             return
         var i = ((idx % userModel.count) + userModel.count) % userModel.count
         indiceUsuario = i
-        var item = listaUsuarios.itemAtIndex(i)
+        var item = listaUsuarios.itemAtIndex(i) as FilaUsuario
         if (item) {
             usuarioActual = item.nombre
             iconoActual = item.icono
@@ -68,6 +68,17 @@ Rectangle {
         }
     }
 
+    // Fila del modelo oculto: tipo con nombre para que elegirUsuario() lea nombre e ícono con tipos conocidos.
+    component FilaUsuario: Item {
+        required property int index
+        required property string name
+        required property string realName
+        required property string icon
+        readonly property string nombre: name
+        readonly property string visibleName: realName !== "" ? realName : name
+        readonly property string icono: icon
+    }
+
     // Modelo oculto para leer nombre e ícono de userModel de forma estándar en Qt 6.
     ListView {
         id: listaUsuarios
@@ -75,14 +86,7 @@ Rectangle {
         width: 1
         height: 1
         model: userModel
-        delegate: Item {
-            required property int index
-            required property string name
-            required property string realName
-            required property string icon
-            readonly property string nombre: name
-            readonly property string visibleName: realName !== "" ? realName : name
-            readonly property string icono: icon
+        delegate: FilaUsuario {
             Component.onCompleted: {
                 if (name === userModel.lastUser || (userModel.lastUser === "" && index === 0)) {
                     root.indiceUsuario = index
