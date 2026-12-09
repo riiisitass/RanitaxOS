@@ -1,4 +1,5 @@
 # RanitaxOS: barras de título con botones (cerrar, minimizar, maximizar) para todas las ventanas.
+# minimizar.patch: el botón «minimizar» de las apps con barra propia (Discord, Steam, GTK) también minimiza.
 # Es el plugin oficial hyprbars (hyprwm/hyprland-plugins), compilado para la versión exacta de Hyprland del
 # repositorio: un plugin solo carga en el Hyprland con el que se compiló. hyprland.lua lo carga solo si la versión
 # coincide (/usr/share/ranitax/hyprbars-hyprland). Si Arch actualiza hyprland antes que este paquete, ranitax-tema lo
@@ -8,18 +9,25 @@ pkgname=ranitax-hyprbars
 _hypr=0.57.2
 _commit=2e03a09a92ba8b0adcd2840a69d84ffc2174b886   # hyprpm.toml: pin para Hyprland 0.57.2 (11cbc6c)
 pkgver=0.57.2
-pkgrel=5
+pkgrel=6
 pkgdesc='Barras de título con botones para todas las ventanas (plugin hyprbars para RanitaxOS)'
 arch=('x86_64')
 url='https://github.com/hyprwm/hyprland-plugins'
 license=('BSD-3-Clause')
 # gcc, make, pkgconf y curl: si Arch actualiza hyprland antes que este paquete, ranitax-hyprbars-local recompila
 # el plugin en el equipo (lo lanza ranitax-tema) para que las ventanas no se queden sin botones.
-depends=('hyprland' 'gcc' 'make' 'pkgconf' 'curl' 'python')
+depends=('hyprland' 'gcc' 'make' 'patch' 'pkgconf' 'curl' 'python')
 makedepends=('git' "hyprland=$_hypr" 'pkgconf' 'pixman' 'libdrm' 'libinput' 'systemd-libs' 'wayland' 'libxkbcommon')
 options=('!debug')
-source=("hyprland-plugins::git+$url.git#commit=$_commit")
-sha256sums=('SKIP')
+source=("hyprland-plugins::git+$url.git#commit=$_commit"
+        'minimizar.patch')
+sha256sums=('SKIP'
+            '37d0aa6a13dd0dd4093be121e6ccb54a3dc8a44e586304b0e27b5f70de19ea50')
+
+prepare() {
+  cd hyprland-plugins
+  patch -Np1 -i "$srcdir/minimizar.patch"
+}
 
 build() {
   cd hyprland-plugins/hyprbars
@@ -36,4 +44,5 @@ package() {
   # Huella del Hyprland con el que se compiló: ranitax-tema la compara con la instalada.
   pacman -Q hyprland aquamarine hyprgraphics hyprutils hyprlang hyprcursor > "$pkgdir/usr/share/ranitax/hyprbars-build"
   install -Dm755 "$startdir/ranitax-hyprbars-local" "$pkgdir/usr/bin/ranitax-hyprbars-local"
+  install -Dm644 "$srcdir/minimizar.patch" "$pkgdir/usr/share/ranitax/hyprbars-minimizar.patch"
 }

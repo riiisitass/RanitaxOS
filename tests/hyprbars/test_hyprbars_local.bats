@@ -15,6 +15,7 @@ setup() {
     echo "$PIN_PKG" > "$BATS_TEST_TMPDIR/commit"
     export RANITAX_HYPRBARS_COMMIT=$BATS_TEST_TMPDIR/commit
     export RANITAX_HYPRBARS_PINS=https://pins.test/hyprpm.toml RANITAX_HYPRBARS_SRC=https://src.test/archive
+    export RANITAX_HYPRBARS_PATCH=$BATS_TEST_TMPDIR/no-hay.patch
 
     # código fuente falso: hyprland-plugins-<commit>/hyprbars/
     mkdir -p "$BATS_TEST_TMPDIR/src/hyprland-plugins-x/hyprbars"
@@ -37,6 +38,7 @@ EOF
     cat > "$B/make" <<EOF
 #!/bin/sh
 echo "make \$*" >> "$CALLS"
+[ -f "\$2/parcheado" ] && echo "make con el parche" >> "$CALLS"
 [ -n "\${MAKE_FAIL:-}" ] && exit 2
 echo so > "\$2/hyprbars.so"
 EOF
@@ -103,5 +105,35 @@ EOF
     grep -qF 'install -Dm755 "$startdir/ranitax-hyprbars-local" "$pkgdir/usr/bin/ranitax-hyprbars-local"' "$P"
     grep -qF 'pacman -Q hyprland aquamarine hyprgraphics hyprutils hyprlang hyprcursor > "$pkgdir/usr/share/ranitax/hyprbars-build"' "$P"
     grep -qF 'echo "$_commit" > "$pkgdir/usr/share/ranitax/hyprbars-commit"' "$P"
-    grep -qF "depends=('hyprland' 'gcc' 'make' 'pkgconf' 'curl' 'python')" "$P"
+    grep -qF "depends=('hyprland' 'gcc' 'make' 'patch' 'pkgconf' 'curl' 'python')" "$P"
+}
+
+@test "el paquete aplica minimizar.patch (con su suma) y lo deja para la recompilación local" {
+    P="$BATS_TEST_DIRNAME/../../pkgs/ranitax-hyprbars/PKGBUILD"
+    M="$BATS_TEST_DIRNAME/../../pkgs/ranitax-hyprbars/minimizar.patch"
+    grep -qF 'patch -Np1 -i "$srcdir/minimizar.patch"' "$P"
+    grep -qF "'$(sha256sum "$M" | cut -d' ' -f1)'" "$P"
+    grep -qF 'install -Dm644 "$srcdir/minimizar.patch" "$pkgdir/usr/share/ranitax/hyprbars-minimizar.patch"' "$P"
+    # reenvía el pedido de minimizar de la app (xdg_toplevel / X11) como window.minimize
+    grep -qF 'm_events.stateRequest.listen' "$M"
+    grep -qF 'Event::bus()->m_events.window.minimize.emit(WINDOW, true);' "$M"
+}
+
+@test "recompilación local: aplica el parche de minimizar" {
+    printf -- '--- /dev/null\n+++ b/hyprbars/parcheado\n@@ -0,0 +1 @@\n+si\n' > "$BATS_TEST_TMPDIR/ok.patch"
+    RANITAX_HYPRBARS_PATCH=$BATS_TEST_TMPDIR/ok.patch run bash "$S" abcdef0123456789
+    echo "$output"
+    [ "$status" -eq 0 ]
+    grep -qx "make con el parche" "$CALLS"
+}
+
+@test "recompilación local: si el parche ya no aplica, compila sin él" {
+    printf -- '--- a/hyprbars/barDeco.cpp\n+++ b/hyprbars/barDeco.cpp\n@@ -1 +1 @@\n-no existe\n+tampoco\n' > "$BATS_TEST_TMPDIR/malo.patch"
+    RANITAX_HYPRBARS_PATCH=$BATS_TEST_TMPDIR/malo.patch run bash "$S" abcdef0123456789
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [[ $output == *"se compila sin él"* ]]
+    [ "$(grep -c '^curl https://src.test' "$CALLS")" -eq 2 ]
+    ! grep -qx "make con el parche" "$CALLS" || false
+    [ -f "$D/abcdef0123456789/hyprbars.so" ]
 }
