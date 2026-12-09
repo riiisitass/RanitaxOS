@@ -24,7 +24,7 @@ setup() {
     grep -q 'id: scanTimeout' "$Q/services/Net.qml"
     grep -q 'onWifiEnabledChanged' "$Q/services/Net.qml"
     grep -q 'onWifiChanged' "$Q/services/Net.qml"
-    grep -q 'visible: Net.status !== "" && (Net.statusError || Net.demo || (Net.hasDevice && Net.wifiEnabled))' "$Q/modules/controlcenter/WifiView.qml"
+    grep -q 'visible: Net.status !== "" && !pwBox.busy && (Net.statusError || Net.demo || (Net.hasDevice && Net.wifiEnabled))' "$Q/modules/controlcenter/WifiView.qml"
     grep -q 'text: "Reintentar"' "$Q/modules/controlcenter/WifiView.qml"
 }
 
@@ -266,4 +266,27 @@ EOF
     grep -q 'text: "Abrir el panel"' "$Q/modules/island/Island.qml"
     grep -q 'text: "Ajustes del reloj"' "$Q/modules/desktop/DesktopIcons.qml"
     grep -q 'property bool helpOpen: false' "$Q/modules/personalize/OptionRow.qml"
+}
+
+@test "wifi: al conectar con contraseña el campo queda bloqueado y el botón dice «Conectando…»" {
+    V="$Q/modules/controlcenter/WifiView.qml"
+    grep -q 'readonly property bool busy: Net.connecting && Net.pendingSsid !== ""' "$V"
+    grep -q 'enabled: !pwBox.busy' "$V"
+    grep -q 'text: pwBox.busy ? "Conectando…" : "Conectar"' "$V"
+    # el panel no se cierra al pulsar Enter: se cierra al conectar
+    grep -q 'net.connectWithPsk(password);' "$Q/services/Net.qml"
+}
+
+@test "widgets: zoom desde bordes y esquinas, asas solo con hover y sin fijar, y Fijar/Desfijar en el menú" {
+    W="$Q/modules/desktop/DesktopWidget.qml"
+    grep -q 'readonly property bool pinned: data_.pinned ?? false' "$W"
+    grep -q 'readonly property bool showHandles: !w.pinned && (hov.hovered' "$W"
+    grep -q 'w.save({ zoom: z, x: fx, y: fy });' "$W"
+    grep -q 'enabled: !w.pinned && !w.resizing' "$W"
+    grep -q '"Desfijar widget" : "Fijar widget"' "$Q/modules/desktop/DesktopIcons.qml"
+}
+
+@test "Archivos: la carpeta se pide a 64 px en el dock y el menú (la verde, no el contorno de panel)" {
+    grep -q 'readonly property bool bigArt: root.iconName === "folder"' "$Q/components/AppIcon.qml"
+    grep -q 'sourceSize: Qt.size(64, 64)' "$Q/components/AppIcon.qml"
 }

@@ -213,12 +213,11 @@ Singleton {
             demoConnect(net.name);
             return;
         }
-        const psk = password;
-        password = "";
+        // el panel de la contraseña queda a la vista (bloqueado) mientras conecta: se cierra al conectar
         tracked = net;
         connecting = true;
         setStatus("Conectando a " + net.name + "…", false);
-        net.connectWithPsk(psk);
+        net.connectWithPsk(password);
     }
 
     function cancelPending(): void {
@@ -275,9 +274,11 @@ Singleton {
         default:
             setStatus("No se pudo conectar a " + ssid, true);
         }
-        // Si la red pide contraseña, la dejamos lista para reintentar.
-        if (net && securityKind(net) === "psk")
+        // Si la red pide contraseña, la dejamos lista para reintentar (el campo vacío).
+        if (net && securityKind(net) === "psk") {
             pendingSsid = ssid;
+            password = "";
+        }
     }
 
     // ------------------------------------------------------------------
@@ -359,6 +360,7 @@ Singleton {
             if (net.state === ConnectionState.Connected) {
                 root.connecting = false;
                 root.pendingSsid = "";
+                root.password = "";
                 root.setStatus("Conectado a " + net.name, false);
             } else if (net.state === ConnectionState.Disconnected) {
                 root.connecting = false;

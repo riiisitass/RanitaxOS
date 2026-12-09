@@ -121,8 +121,11 @@ ColumnLayout {
 
     // ---------------------------------------------------------- contraseña
     Rectangle {
+        id: pwBox
         Layout.fillWidth: true
         visible: Net.pendingSsid !== ""
+        // mientras conecta: el campo queda bloqueado y el botón dice «Conectando…»
+        readonly property bool busy: Net.connecting && Net.pendingSsid !== ""
         implicitHeight: pwCol.implicitHeight + 24
         radius: Theme.radius
         color: Theme.surfaceHigh
@@ -137,9 +140,10 @@ ColumnLayout {
 
             Txt {
                 Layout.fillWidth: true
-                text: "Contraseña de «" + Net.pendingSsid + "»"
+                text: pwBox.busy ? "Conectándose a «" + Net.pendingSsid + "»…" : "Contraseña de «" + Net.pendingSsid + "»"
                 font.weight: Font.DemiBold
                 elide: Text.ElideMiddle
+                verticalAlignment: Text.AlignVCenter
             }
 
             RowLayout {
@@ -153,6 +157,7 @@ ColumnLayout {
                     color: Theme.surface
                     border.width: pwInput.activeFocus ? 2 : 0
                     border.color: Theme.primary
+                    opacity: pwBox.busy ? 0.6 : 1
 
                     RowLayout {
                         anchors.fill: parent
@@ -173,7 +178,8 @@ ColumnLayout {
                             property bool reveal: false
                             echoMode: reveal ? TextInput.Normal : TextInput.Password
                             clip: true
-                            onAccepted: Net.connectPending()
+                            enabled: !pwBox.busy
+                            onAccepted: if (!pwBox.busy) Net.connectPending()
                             Keys.onEscapePressed: Net.cancelPending()
                             // Lo que se escribe va al servicio (para poder
                             // conectada por IPC) sin romper el binding.
@@ -184,6 +190,7 @@ ColumnLayout {
                         }
                         // ver u ocultar lo escrito antes de conectar
                         IconButton {
+                            enabled: !pwBox.busy
                             icon: pwInput.reveal ? "visibility_off" : "visibility"
                             iconSize: 18
                             implicitWidth: 32; implicitHeight: 32
@@ -194,21 +201,38 @@ ColumnLayout {
                 }
 
                 Rectangle {
-                    implicitWidth: 92
+                    implicitWidth: Math.max(92, connectRow.implicitWidth + 24)
                     implicitHeight: 42
                     radius: Theme.radiusSmall
                     color: Theme.primary
-                    opacity: pwInput.text.trim() === "" ? 0.5 : 1
+                    opacity: pwBox.busy ? 0.85 : (pwInput.text.trim() === "" ? 0.5 : 1)
+                    Behavior on implicitWidth { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
 
-                    Txt {
+                    RowLayout {
+                        id: connectRow
                         anchors.centerIn: parent
-                        text: "Conectar"
-                        color: Theme.primaryFg
-                        font.weight: Font.DemiBold
+                        spacing: 8
+
+                        Icon {
+                            visible: pwBox.busy
+                            text: "progress_activity"
+                            size: 18
+                            color: Theme.primaryFg
+                            RotationAnimation on rotation { running: pwBox.busy; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
+                        }
+                        Txt {
+                            Layout.maximumWidth: 160
+                            text: pwBox.busy ? "Conectando…" : "Conectar"
+                            color: Theme.primaryFg
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                            verticalAlignment: Text.AlignVCenter
+                        }
                     }
                     MouseArea {
                         anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
+                        enabled: !pwBox.busy
+                        cursorShape: pwBox.busy ? Qt.BusyCursor : Qt.PointingHandCursor
                         onClicked: Net.connectPending()
                     }
                 }
@@ -345,7 +369,7 @@ ColumnLayout {
     // ------------------------------------------------------ mensaje/error
     Rectangle {
         Layout.fillWidth: true
-        visible: Net.status !== "" && (Net.statusError || Net.demo || (Net.hasDevice && Net.wifiEnabled))
+        visible: Net.status !== "" && !pwBox.busy && (Net.statusError || Net.demo || (Net.hasDevice && Net.wifiEnabled))
         implicitHeight: msgCol.implicitHeight + 20
         radius: Theme.radius
         color: Net.statusError ? Theme.alpha(Theme.error, 0.14) : Theme.alpha(Theme.primary, 0.12)

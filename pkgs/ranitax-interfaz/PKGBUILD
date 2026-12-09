@@ -4,7 +4,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=37
+pkgrel=38
 pkgdesc="Interfaz de RanitaxOS (Quickshell)"
 arch=('any')
 url="https://ranitaxos.invalid"
@@ -56,6 +56,7 @@ package() {
   install -Dm755 bin/ranitax-juegos "$pkgdir/usr/bin/ranitax-juegos"
   install -Dm755 bin/ranitax-mando "$pkgdir/usr/bin/ranitax-mando"
   install -Dm755 bin/ranitax-ia "$pkgdir/usr/bin/ranitax-ia"
+  install -Dm755 bin/ranitax-librewolf "$pkgdir/usr/bin/ranitax-librewolf"
   install -Dm644 autostart/ranitax-apps-pendientes.desktop "$pkgdir/etc/xdg/autostart/ranitax-apps-pendientes.desktop"
   # Personalizar y Ranitax Store en el menú de apps
   install -Dm644 files/ranitax/assets/ranitax-personalize.desktop "$pkgdir/usr/share/applications/ranitax-personalize.desktop"

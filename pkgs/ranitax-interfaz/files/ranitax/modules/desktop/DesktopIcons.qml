@@ -543,7 +543,15 @@ Scope {
                             i: Settings.appearance.hideTopMediaWithWidget ? "visibility" : "visibility_off",
                             t: Settings.appearance.hideTopMediaWithWidget ? "Mostrar la música arriba" : "Ocultar la música de arriba",
                             f: () => Settings.set("appearance", "hideTopMediaWithWidget", !Settings.appearance.hideTopMediaWithWidget)
-                        }] : []).concat(win.menuItem && win.menuItem.type === "clock" ? win.clockOptions(win.menuItem) : []).concat([
+                        }] : []).concat(win.menuItem && win.menuItem.type === "clock" ? win.clockOptions(win.menuItem) : []).concat(
+                            // fijado: no se mueve ni cambia de tamaño sin querer
+                            win.menuItem ? [{
+                                i: win.menuItem.pinned ? "keep_off" : "keep",
+                                t: win.menuItem.pinned ? "Desfijar widget" : "Fijar widget",
+                                f: () => win.updateWidget(win.menuItem.id, { pinned: !win.menuItem.pinned })
+                            }] : []).concat(win.menuItem && !win.menuItem.pinned && (win.menuItem.zoom ?? 1) !== 1 ? [{
+                                i: "fit_screen", t: "Tamaño original", f: () => win.updateWidget(win.menuItem.id, { zoom: 1 })
+                            }] : []).concat([
                             { i: "close", t: "Quitar widget", f: () => win.removeWidget(win.menuItem.id), danger: true },
                         ])
                     ) : onEmpty ? [
