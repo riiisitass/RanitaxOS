@@ -4,7 +4,7 @@
 _pkgname="calamares"
 pkgname="$_pkgname"
 pkgver=3.4.2
-pkgrel=2.6  # RanitaxOS: dependencias, parche de particiones y español completo (ver VENDORED.md)
+pkgrel=2.7  # RanitaxOS: dependencias, parche de particiones y español completo (ver VENDORED.md)
 pkgdesc="Distribution-independent installer framework"
 url="https://codeberg.org/Calamares/calamares"
 license=("GPL-3.0-or-later")
@@ -32,10 +32,10 @@ makedepends=(
 _pkgext="tar.gz"
 source=("$_pkgname-$pkgver.$_pkgext"::"$url/releases/download/v$pkgver/$_pkgname-$pkgver.$_pkgext"
         # RanitaxOS (§3.9): nunca redimensionar, sin "Borrar disco" ni reemplazar particiones si hay Windows;
-        # elige solo el espacio libre y explica en dos pasos cómo avanzar.
+        # elige solo el espacio libre, explica en dos pasos cómo avanzar y «Atrás» no se cierra con varias ESP.
         'ranitax-particiones.patch')
 sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc'
-            'bc8e77fffa6498472547e16a2520aaa138e58effd0dcf7cbb022a8796677bcaa')
+            'd03fe337e570b0c3a8ebd58b0b44d88d9f0165f74576365c87ae254d137d0a60')
 
 prepare() {
   cd "$srcdir/$_pkgname-$pkgver"

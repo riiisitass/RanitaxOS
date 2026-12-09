@@ -165,6 +165,17 @@ print(" ".join(g["name"] if isinstance(g, dict) else g for g in u["defaultGroups
     grep -q '^+        force_uncheck( m_grp, m_eraseButton );' "$p"
 }
 
+@test "parche de Calamares: «Atrás» no lee la ESP -1, la barra se llama «Ahora» y avisa si no hay espacio libre" {
+    p=pkgs/aur/calamares/ranitax-particiones.patch
+    grep -q '^+        else if ( efiSystemPartitions.count() > 1 && m_efiComboBox && m_efiComboBox->currentIndex() >= 0' "$p"
+    grep -q '^-        else if ( efiSystemPartitions.count() > 1 && m_efiComboBox )' "$p"
+    ! grep -q '^+.*«Actual»' "$p" || false
+    [ "$(grep -c '^+.*En la barra «Ahora»' "$p")" -eq 2 ]
+    grep -q '^+.*no tiene espacio libre' "$p"
+    grep -q '^+.*encoge C: desde Windows' "$p"
+    grep -q '^+.*<strong>Particionado ' "$p"
+}
+
 @test "el paquete construido instala post-install ejecutable y la config en /etc/calamares" {
     pkg=$(ls /srv/ranitax-repo/ranitax-installer-*.pkg.tar.zst 2>/dev/null | sort -V | tail -1)
     [ -n "$pkg" ] || skip "falta construir ranitax-installer (build-repo.sh)"

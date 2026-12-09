@@ -1,6 +1,6 @@
 --- a/src/modules/partition/gui/ChoicePage.cpp
 +++ b/src/modules/partition/gui/ChoicePage.cpp
-@@ -54,10 +54,26 @@
+@@ -54,10 +54,41 @@
  #include <QFutureWatcher>
  #include <QLabel>
  #include <QListView>
@@ -24,10 +24,25 @@
 +    }
 +    return false;
 +}
++
++// RanitaxOS: aviso de un disco con Windows. «sinEspacio»: no hay espacio libre donde quepa RanitaxOS.
++static QString
++ranitaxSinEspacioLibre( bool sinEspacio )
++{
++    const QString base = sinEspacio
++        ? QStringLiteral( "Este disco tiene Windows y <strong>no tiene espacio libre</strong> donde quepa RanitaxOS, "
++                          "por eso «Siguiente» no se activa. " )
++        : QStringLiteral( "Este disco tiene Windows: RanitaxOS solo se instala en el <strong>espacio libre</strong>. "
++                          "Elige el espacio sin asignar que dejaste al encoger C: desde Windows. " );
++    return base
++        + QStringLiteral( "Si no hay, primero <strong>encoge C: desde Windows</strong> (Administración de discos → "
++                          "Reducir volumen) y vuelve a abrir el instalador, o elige <strong>Particionado "
++                          "manual</strong> arriba." );
++}
  using Calamares::Partition::PartitionIterator;
  using Calamares::Widgets::PrettyRadioButton;
  using InstallChoice = Config::InstallChoice;
-@@ -560,6 +576,58 @@
+@@ -560,6 +591,64 @@
          {
              m_beforePartitionBarsView->selectionModel()->setCurrentIndex( priorSelection, QItemSelectionModel::Select );
          }
@@ -81,12 +96,30 @@
 +                                        cDebug() << "RanitaxOS: se elige solo el espacio libre más grande.";
 +                                        sel->setCurrentIndex( best, QItemSelectionModel::ClearAndSelect );
 +                                    }
++                                    else if ( ranitaxHasWindows( getOsproberEntriesForDevice( selectedDevice() ) ) )
++                                    {
++                                        cDebug() << "RanitaxOS: disco con Windows sin espacio libre suficiente.";
++                                        m_messageLabel->setText( ranitaxSinEspacioLibre( true ) );
++                                        m_messageLabel->show();
++                                    }
 +                                } );
 +        }
          break;
  
      case InstallChoice::Alongside:
-@@ -807,6 +875,28 @@
+@@ -717,7 +806,10 @@
+                 efiSystemPartitions.first(),
+                 Calamares::JobQueue::instance()->globalStorage()->value( "efiSystemPartition" ).toString() );
+         }
+-        else if ( efiSystemPartitions.count() > 1 && m_efiComboBox )
++        // RanitaxOS: Calamares llama a onLeave() también con «Atrás»; si aún no se eligió espacio el combo de
++        // ESP está vacío (currentIndex -1) y at(-1) cerraba el instalador.
++        else if ( efiSystemPartitions.count() > 1 && m_efiComboBox && m_efiComboBox->currentIndex() >= 0
++                  && m_efiComboBox->currentIndex() < efiSystemPartitions.count() )
+         {
+             PartitionInfo::setMountPoint(
+                 efiSystemPartitions.at( m_efiComboBox->currentIndex() ),
+@@ -807,6 +899,26 @@
          return;
      }
  
@@ -98,9 +131,7 @@
 +         && !( ranitaxSelected && isPartitionFreeSpace( ranitaxSelected ) ) )
 +    {
 +        cDebug() << "RanitaxOS: en un disco con Windows solo se permite el espacio libre.";
-+        m_messageLabel->setText( QStringLiteral(
-+            "Este disco tiene Windows: RanitaxOS solo se instala en el <strong>espacio libre</strong>. "
-+            "Elige el espacio sin asignar que dejaste al encoger C: desde Windows." ) );
++        m_messageLabel->setText( ranitaxSinEspacioLibre( false ) );
 +        m_messageLabel->show();
 +        if ( m_core->isDirty() )
 +        {
@@ -115,7 +146,7 @@
      // Reset state on selection regardless of whether this will be used.
      m_reuseHomeCheckBox->setChecked( false );
  
-@@ -1164,7 +1254,17 @@
+@@ -1164,7 +1276,17 @@
              m_beforePartitionLabelsView->setSelectionFilter( filter );
  
              m_selectLabel->show();
@@ -123,18 +154,18 @@
 +            // RanitaxOS: qué hacer, en dos pasos (antes solo decía «Selecciona una partición»)
 +            m_selectLabel->setWordWrap( true );
 +            m_selectLabel->setText( ranitaxHasWindows( getOsproberEntriesForDevice( selectedDevice() ) )
-+                                        ? QStringLiteral( "<strong>1.</strong> En la barra «Actual», haz clic en el "
++                                        ? QStringLiteral( "<strong>1.</strong> En la barra «Ahora», haz clic en el "
 +                                                          "<strong>espacio libre</strong> que dejaste al encoger C: "
 +                                                          "en Windows (queda marcado). <strong>2.</strong> Pulsa "
 +                                                          "<strong>Siguiente</strong>." )
-+                                        : QStringLiteral( "<strong>1.</strong> En la barra «Actual», haz clic en el "
++                                        : QStringLiteral( "<strong>1.</strong> En la barra «Ahora», haz clic en el "
 +                                                          "<strong>espacio libre</strong> o en la partición donde "
 +                                                          "instalar RanitaxOS (lo que tenga se borra). "
 +                                                          "<strong>2.</strong> Pulsa <strong>Siguiente</strong>." ) );
          }
  
          break;
-@@ -1430,6 +1530,15 @@
+@@ -1430,6 +1552,15 @@
          force_uncheck( m_grp, m_eraseButton );
      }
  
@@ -150,7 +181,7 @@
      bool isEfi = PartUtils::isEfiSystem();
      bool efiSystemPartitionFound = !m_core->efiSystemPartitions().isEmpty();
  
-@@ -1453,7 +1562,10 @@
+@@ -1453,7 +1584,10 @@
          cWarning() << "Partition table" << PartitionTable::tableTypeToName( tableType )
                     << "does not match the requirement " << m_config->partitionTableTypes().join( ',' )
                     << ", ENABLING erase feature and DISABLING alongside, replace and manual features.";
