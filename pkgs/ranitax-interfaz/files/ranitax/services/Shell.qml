@@ -244,6 +244,14 @@ Singleton {
             _preGamePower = -1;
         }
         Quickshell.execDetached(["ranitax-tema", "gamemode", on ? "on" : "off"]);
+        if (on) gameGc.restart();
+    }
+    // Al entrar al Modo Juego se descargan el fondo animado, los widgets y el motor del asistente: un poco
+    // después se recoge la memoria de JavaScript que dejaron, para devolverla al juego
+    Timer {
+        id: gameGc
+        interval: 3000
+        onTriggered: if (root.gameMode) gc()
     }
 
     // Entra al Modo consola: guarda si el Modo Juego ya estaba y lo enciende (sin animaciones ni desenfoque).

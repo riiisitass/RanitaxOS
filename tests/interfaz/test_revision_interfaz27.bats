@@ -25,7 +25,7 @@ setup() {
 }
 
 @test "escritorio: los widgets solo se crean en la pantalla principal" {
-    grep -qF 'const ids = win.isPrimary ? win.widgets.map(o => o.id) : [];' "$Q/modules/desktop/DesktopIcons.qml"
+    grep -qF 'const ids = win.isPrimary && !Shell.gameMode ? win.widgets.map(o => o.id) : [];' "$Q/modules/desktop/DesktopIcons.qml"
 }
 
 @test "escritorio: clic derecho sobre varios íconos seleccionados abre y manda a la papelera en grupo" {

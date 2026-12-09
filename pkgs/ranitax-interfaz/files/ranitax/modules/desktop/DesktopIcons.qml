@@ -350,8 +350,10 @@ Scope {
             // el Repeater recreaba todos y volvían a animarse). Solo en la pantalla principal: en las demás ni se
             // crean (sus relojes y consultas correrían dos veces).
             ListModel { id: widgetIds }
+            // En el Modo Juego no existen: quedan detrás del juego y sus consultas (uso del PC, clima, música)
+            // gastan memoria y procesador
             function syncWidgets(): void {
-                const ids = win.isPrimary ? win.widgets.map(o => o.id) : [];
+                const ids = win.isPrimary && !Shell.gameMode ? win.widgets.map(o => o.id) : [];
                 for (let i = widgetIds.count - 1; i >= 0; i--)
                     if (ids.indexOf(widgetIds.get(i).wid) < 0) widgetIds.remove(i);
                 const have = [];
@@ -359,6 +361,7 @@ Scope {
                 for (const id of ids) if (have.indexOf(id) < 0) widgetIds.append({ wid: id });
             }
             onWidgetsChanged: syncWidgets()
+            Connections { target: Shell; function onGameModeChanged() { win.syncWidgets(); } }
             onIsPrimaryChanged: syncWidgets()
             Component.onCompleted: syncWidgets()
             Repeater {

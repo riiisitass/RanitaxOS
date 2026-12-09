@@ -77,3 +77,12 @@ esperar_llamada() {
     esperar_llamada
     grep -qx 'gamescope -f -- juego-falso' "$BATS_TEST_TMPDIR/llamadas"
 }
+
+@test "Modo Juego: libera memoria (fondo animado y widgets descargados, motor del asistente apagado, gc)" {
+    Q=pkgs/ranitax-interfaz/files/ranitax
+    grep -qF 'active: win.anim && !win.live && !win.secondary && !Shell.gameMode' "$Q/modules/Background.qml"
+    grep -qF 'win.isPrimary && !Shell.gameMode ? win.widgets.map' "$Q/modules/desktop/DesktopIcons.qml"
+    grep -qF 'function onGameModeChanged() { win.syncWidgets(); }' "$Q/modules/desktop/DesktopIcons.qml"
+    grep -qF '!Shell.gameMode' "$Q/services/Assistant.qml"
+    grep -qF 'onTriggered: if (root.gameMode) gc()' "$Q/services/Shell.qml"
+}

@@ -57,10 +57,12 @@ Variants {
         Wall { id: under; visible: !win.live }
 
         // el fondo animado, encima del cuadro fijo (solo en monitor principal para no duplicar decodificación)
+        // En el Modo Juego el video o GIF se descarga (decodificador y cuadros fuera de la memoria) y queda el
+        // cuadro fijo de abajo; antes solo se pausaba y seguía ocupando memoria.
         Loader {
             id: animLayer
             anchors.fill: parent
-            active: win.anim && !win.live && !win.secondary
+            active: win.anim && !win.live && !win.secondary && !Shell.gameMode
             sourceComponent: !win.anim ? null : Settings.isVideo(win.wall) ? videoC : gifC
             property bool ready: false
             opacity: ready && !win.revealing ? 1 : 0
