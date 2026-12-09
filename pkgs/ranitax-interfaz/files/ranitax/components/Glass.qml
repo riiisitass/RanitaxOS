@@ -15,6 +15,9 @@ Item {
     property real tint: 0.06
     property real glow: 0
     property bool liquid: !Atomic.weak        // la forma líquida (se apaga en PCs sin buena gráfica)
+    // En modo claro el cristal es lechoso y casi no oscurece: el texto es oscuro. La isla, con texto blanco
+    // siempre, y la bienvenida, que regula su propio cristal, lo apagan.
+    property bool lightGlass: !Theme.dark
 
     // ---- forma líquida: al aparecer se asienta como una gota, y al cambiar de tamaño se aplasta
     property real popX: 1
@@ -90,8 +93,8 @@ Item {
         readonly property real radius: root.radius
         readonly property real bevel: root.bevel
         readonly property real refr: root.refr
-        readonly property real dim: root.dim
-        readonly property real tint: root.tint
+        readonly property real dim: root.lightGlass ? Math.max(root.dim, 0.97) : root.dim
+        readonly property real tint: root.lightGlass ? Math.max(root.tint, 0.55) : root.tint
         readonly property real hasTex: blurTex.status === Image.Ready && sharpTex.status === Image.Ready ? 1 : 0
         readonly property real glow: Math.min(1.2, root.glow + root.popGlow)
         readonly property var blurred: blurTex

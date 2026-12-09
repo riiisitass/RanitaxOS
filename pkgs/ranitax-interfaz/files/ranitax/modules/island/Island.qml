@@ -207,7 +207,7 @@ Variants {
             Loader {
                 anchors.fill: parent
                 active: Atomic.on
-                sourceComponent: Glass { radius: pill.radius; dim: 0.6; glow: win.energy * 0.8 }
+                sourceComponent: Glass { radius: pill.radius; dim: 0.6; glow: win.energy * 0.8; lightGlass: false }
             }
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.08 + 0.25 * win.energy)

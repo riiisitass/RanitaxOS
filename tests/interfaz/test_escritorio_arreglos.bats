@@ -74,3 +74,11 @@ PY
     ! grep -q 'MultiEffect\|maskSource\|QtQuick.Effects' "$Q/modules/Background.qml" || false
     grep -qF 'property: "opacity"' "$Q/modules/Background.qml"
 }
+
+@test "modo claro: el cristal es lechoso (texto oscuro legible); la isla y la bienvenida conservan el suyo" {
+    grep -qF 'property bool lightGlass: !Theme.dark' "$Q/components/Glass.qml"
+    grep -qF 'root.lightGlass ? Math.max(root.tint, 0.55)' "$Q/components/Glass.qml"
+    grep -qF 'lightGlass: false' "$Q/modules/island/Island.qml"
+    grep -qF 'lightGlass: false' "$Q/modules/welcome/Welcome.qml"
+    ! grep -q 'Atomic.on ? Qt.rgba(1, 1, 1' "$Q/modules/session/SessionMenu.qml" "$D/DesktopIcons.qml" || false
+}

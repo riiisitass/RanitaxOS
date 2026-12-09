@@ -590,7 +590,7 @@ Scope {
                         spacing: 8
                         Rectangle {
                             width: keepTxt.implicitWidth + 28; height: 38; radius: 19
-                            color: Atomic.on ? Qt.rgba(1, 1, 1, keepMa.containsMouse ? 0.16 : 0.08)
+                            color: Atomic.on ? Theme.alpha(Theme.veil, keepMa.containsMouse ? 0.16 : 0.08)
                                  : (keepMa.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh)
                             border.width: 1; border.color: Theme.alpha(Theme.fg, 0.16)
                             Txt { id: keepTxt; anchors.centerIn: parent; text: "Mantener visible"; font.weight: Font.DemiBold; color: Theme.fg }

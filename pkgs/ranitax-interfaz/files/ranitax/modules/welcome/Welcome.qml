@@ -137,6 +137,7 @@ PanelWindow {
                 tint: Theme.dark ? (gs.selected ? 0.05 : 0.03) : (gs.selected ? 0.18 : 0.14)
                 glow: gs.selected ? 0.24 : gs.hovered ? 0.12 : 0
                 liquid: false
+                lightGlass: false
             }
         }
         Rectangle {
