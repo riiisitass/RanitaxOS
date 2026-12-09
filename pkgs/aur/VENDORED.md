@@ -22,6 +22,9 @@ Uso: **R** = runtime del sistema instalado, **I** = solo instalador/ISO, **M** =
   opción para lo que exige §3.9, así que (1) la opción "Instalar junto a" (redimensiona NTFS) se oculta siempre;
   (2) si os-prober encuentra Windows en el disco se oculta "Borrar disco"; y (3) en ese disco "Reemplazar" solo
   acepta el espacio libre (nunca una partición existente). Al actualizar Calamares hay que rehacerlo.
+- **Particiones más claras** (`pkgrel=2.6`, mismo parche): con «Reemplazar una partición» se elige solo el espacio libre
+  más grande donde cabe el sistema (si no hay, el usuario hace clic), y sobre la barra «Actual» se explica en dos pasos
+  qué hacer. Antes «Siguiente» quedaba gris hasta hacer clic en la barra, sin nada que lo indicara.
 - **Traducción** (`pkgrel=2.3`, en `prepare()`): `es_MX` viene a medias (489 de 882 cadenas sin traducir) y Calamares
   no recurre a `es`, así que el instalador mezclaba inglés. Se usa la traducción completa de `es` para `es_MX`
   (C++ y Python), y el ejemplo del nombre de usuario dice «nombre de usuario» en vez de «minombredeusuario».

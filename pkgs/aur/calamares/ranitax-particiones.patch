@@ -1,6 +1,11 @@
 --- a/src/modules/partition/gui/ChoicePage.cpp
 +++ b/src/modules/partition/gui/ChoicePage.cpp
-@@ -58,6 +58,21 @@
+@@ -54,10 +54,26 @@
+ #include <QFutureWatcher>
+ #include <QLabel>
+ #include <QListView>
++#include <QTimer>
+ #include <QtConcurrent/QtConcurrent>
  
  using Calamares::Partition::findPartitionByPath;
  using Calamares::Partition::isPartitionFreeSpace;
@@ -22,7 +27,66 @@
  using Calamares::Partition::PartitionIterator;
  using Calamares::Widgets::PrettyRadioButton;
  using InstallChoice = Config::InstallChoice;
-@@ -807,6 +822,28 @@
+@@ -560,6 +576,58 @@
+         {
+             m_beforePartitionBarsView->selectionModel()->setCurrentIndex( priorSelection, QItemSelectionModel::Select );
+         }
++        // RanitaxOS: «Siguiente» no se activaba hasta hacer clic en la barra del disco, y no se notaba.
++        // Si hay espacio libre donde cabe RanitaxOS se elige solo el más grande (se puede cambiar con un clic).
++        else if ( !m_core->isDirty() )
++        {
++            QTimer::singleShot( 0,
++                                this,
++                                [ this ]
++                                {
++                                    if ( m_config->installChoice() != InstallChoice::Replace )
++                                    {
++                                        return;
++                                    }
++                                    auto* model = m_beforePartitionBarsView->model();
++                                    auto* sel = m_beforePartitionBarsView->selectionModel();
++                                    if ( !model || !sel || sel->currentIndex().isValid() )
++                                    {
++                                        return;
++                                    }
++                                    bool ok = false;
++                                    const double needGiB = Calamares::JobQueue::instance()
++                                                               ->globalStorage()
++                                                               ->value( "requiredStorageGiB" )
++                                                               .toDouble( &ok );
++                                    QModelIndex best;
++                                    qint64 bestSize = 0;
++                                    for ( int row = 0; row < model->rowCount(); ++row )
++                                    {
++                                        const QModelIndex index = model->index( row, 0 );
++                                        Partition* p = static_cast< Partition* >(
++                                            index.data( PartitionModel::PartitionPtrRole ).value< void* >() );
++                                        if ( !p || !isPartitionFreeSpace( p ) )
++                                        {
++                                            continue;
++                                        }
++                                        const qint64 size = p->capacity();
++                                        if ( ok && size < Calamares::GiBtoBytes( needGiB ) )
++                                        {
++                                            continue;
++                                        }
++                                        if ( size > bestSize )
++                                        {
++                                            best = index;
++                                            bestSize = size;
++                                        }
++                                    }
++                                    if ( best.isValid() )
++                                    {
++                                        cDebug() << "RanitaxOS: se elige solo el espacio libre más grande.";
++                                        sel->setCurrentIndex( best, QItemSelectionModel::ClearAndSelect );
++                                    }
++                                } );
++        }
+         break;
+ 
+     case InstallChoice::Alongside:
+@@ -807,6 +875,28 @@
          return;
      }
  
@@ -51,7 +115,26 @@
      // Reset state on selection regardless of whether this will be used.
      m_reuseHomeCheckBox->setChecked( false );
  
-@@ -1430,6 +1467,15 @@
+@@ -1164,7 +1254,17 @@
+             m_beforePartitionLabelsView->setSelectionFilter( filter );
+ 
+             m_selectLabel->show();
+-            m_selectLabel->setText( tr( "<strong>Select a partition to install on</strong>", "@label" ) );
++            // RanitaxOS: qué hacer, en dos pasos (antes solo decía «Selecciona una partición»)
++            m_selectLabel->setWordWrap( true );
++            m_selectLabel->setText( ranitaxHasWindows( getOsproberEntriesForDevice( selectedDevice() ) )
++                                        ? QStringLiteral( "<strong>1.</strong> En la barra «Actual», haz clic en el "
++                                                          "<strong>espacio libre</strong> que dejaste al encoger C: "
++                                                          "en Windows (queda marcado). <strong>2.</strong> Pulsa "
++                                                          "<strong>Siguiente</strong>." )
++                                        : QStringLiteral( "<strong>1.</strong> En la barra «Actual», haz clic en el "
++                                                          "<strong>espacio libre</strong> o en la partición donde "
++                                                          "instalar RanitaxOS (lo que tenga se borra). "
++                                                          "<strong>2.</strong> Pulsa <strong>Siguiente</strong>." ) );
+         }
+ 
+         break;
+@@ -1430,6 +1530,15 @@
          force_uncheck( m_grp, m_eraseButton );
      }
  
@@ -67,7 +150,7 @@
      bool isEfi = PartUtils::isEfiSystem();
      bool efiSystemPartitionFound = !m_core->efiSystemPartitions().isEmpty();
  
-@@ -1453,7 +1499,10 @@
+@@ -1453,7 +1562,10 @@
          cWarning() << "Partition table" << PartitionTable::tableTypeToName( tableType )
                     << "does not match the requirement " << m_config->partitionTableTypes().join( ',' )
                     << ", ENABLING erase feature and DISABLING alongside, replace and manual features.";
