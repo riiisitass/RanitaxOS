@@ -113,7 +113,7 @@ switch ($Action) {
         if (-not $iso) {
             $iso = Get-ChildItem (Join-Path $Repo 'out') -Filter 'ranitaxos-*-test-x86_64.iso' |
                 Sort-Object LastWriteTime | Select-Object -Last 1 -ExpandProperty FullName
-            if (-not $iso) { throw "No hay ISO de prueba en out\ (COPY=1 TEST=1 bash scripts/build-iso.sh)" }
+            if (-not $iso) { throw "No hay ISO de prueba en out\ (TEST=1 bash scripts/build-iso.sh)" }
         }
         Invoke-VBox storageattach $Name --storagectl SATA --port 1 --device 0 --type dvddrive --medium (Resolve-Path $iso)
         Invoke-VBox modifyvm $Name --boot1 dvd --boot2 disk

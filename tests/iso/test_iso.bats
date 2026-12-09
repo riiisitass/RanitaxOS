@@ -2,13 +2,13 @@
 # Task 9: perfil archiso y la ISO.
 # Ejecutar dentro de WSL como builder, desde la raíz del repo:  bats tests/iso/
 # Los tests de "la ISO …" necesitan antes ./build.sh (y ./build.sh --test, que se construye en la Task 11);
-# si falta una ISO, se saltan con aviso. Las ISOs viven en /srv/ranitax-iso/out (RANITAX_ISO_OUT).
+# si falta una ISO, se saltan con aviso. Las ISOs viven en out/ (RANITAX_ISO_OUT).
 
 setup_file() {
     cd "$BATS_TEST_DIRNAME/../.." || exit 1
     export RANITAX_REPO=$PWD
     # Extrae una vez, por ISO, la lista del sfs y lo que los tests necesitan leer.
-    O=${RANITAX_ISO_OUT:-/srv/ranitax-iso/out}
+    O=${RANITAX_ISO_OUT:-out}
     for kind in release test; do
         iso=$(ls "$O"/ranitaxos-*-x86_64.iso 2>/dev/null | grep -v -- '-test-' | sort | tail -1)
         [[ $kind == test ]] && iso=$(ls "$O"/ranitaxos-*-test-x86_64.iso 2>/dev/null | sort | tail -1)

@@ -9,7 +9,7 @@
 #   - con TEST=1: añade ranitax-testkit a packages.x86_64, [ranitax-testing] (SigLevel = Required) debajo de [ranitax]
 #     en los dos pacman.conf, su copia en /opt/ranitax/repo-testing y "-test" en el nombre de la ISO.
 # Resultado (en ext4, para no copiar ~4 GB a Windows en cada build): /srv/ranitax-iso/out/ranitaxos-<AAAA.MM.DD>[-test]-x86_64.iso
-#   + .sha256 + .sig (firma de la llave de [ranitax]). COPY=1 la copia además a out/ (la VM de la Task 11 la necesita ahí).
+#   + .sha256 + .sig (firma de la llave de [ranitax]). La ISO queda siempre en out/ (o en RANITAX_ISO_OUT) y reemplaza a la anterior del mismo tipo.
 # FAST=1: squashfs con zstd nivel 3 (más rápido y con menos RAM; ISO algo más grande) para builds de desarrollo.
 # RANITAX_PREPARE_ONLY=1 solo prepara la copia del perfil (lo usan los tests).
 set -euo pipefail
@@ -120,7 +120,9 @@ iso=$(find "$WORK/iso" -maxdepth 1 -name "ranitaxos-*-x86_64.iso" | sort | tail 
 [[ -f $iso ]] || die "mkarchiso no dejó ninguna ISO en $WORK/iso"
 
 msg "Suma sha256 y firma"
-ISO_OUT=${RANITAX_ISO_OUT:-/srv/ranitax-iso/out}
+# siempre en out/ del repo, sin copias en otra parte: la nueva reemplaza a la anterior del mismo tipo
+# (ISO, .sha256 y .sig); las -test solo reemplazan a las -test
+ISO_OUT=${RANITAX_ISO_OUT:-$PWD/out}
 mkdir -p "$ISO_OUT"
 if ((TEST)); then
     rm -f "$ISO_OUT"/ranitaxos-*-test-x86_64.iso*
@@ -129,15 +131,10 @@ else
 fi
 name=$(basename "$iso")
 sudo mv "$iso" "$ISO_OUT/$name"
-sudo chown "$USER:$USER" "$ISO_OUT/$name"
+sudo chown "$USER:$USER" "$ISO_OUT/$name" 2>/dev/null || true
 clean_dir "$WORK/iso"
 (cd "$ISO_OUT" && sha256sum "$name" > "$name.sha256")
 FPR=$(<keys/FINGERPRINT)
 GNUPGHOME="$RDIR/gnupg" gpg --batch --yes --pinentry-mode loopback --passphrase-file "$RDIR/passphrase" \
     -u "$FPR" --detach-sign -o "$ISO_OUT/$name.sig" "$ISO_OUT/$name"
-if [[ ${COPY:-0} == 1 ]]; then
-    msg "Copiando a out/"
-    mkdir -p out
-    cp "$ISO_OUT/$name" "$ISO_OUT/$name.sha256" "$ISO_OUT/$name.sig" out/
-fi
 msg "ISO lista: $ISO_OUT/$name ($(du -h "$ISO_OUT/$name" | cut -f1))"
