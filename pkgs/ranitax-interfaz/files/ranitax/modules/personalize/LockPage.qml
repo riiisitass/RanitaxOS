@@ -1,6 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import Quickshell
+import Quickshell.Io
+import Quickshell.Widgets
 import qs.services
 import qs.components
 
@@ -48,6 +51,99 @@ ColumnLayout {
         if (first) { Weather.chooseCity(first); cityIn.text = first.name; cityIn.focus = false; return; }
         if (c !== (Settings.lock.city ?? "")) Settings.setMany({ lock: { city: c, cityLabel: "", cityLat: 0, cityLon: 0 } });
         cityIn.focus = false;
+    }
+
+    // tu cuenta: foto de perfil (inicio de sesión y bloqueo) y contraseña
+    readonly property string faceFile: (Quickshell.env("HOME") ?? "") + "/.face"
+    property int faceTick: 0
+    property string accountNotice: ""
+    Timer { id: accountNoticeTimer; interval: 4000; onTriggered: page.accountNotice = "" }
+    function account(args: var, ok: string): void {
+        accountProc.ok = ok;
+        accountProc.command = ["ranitax-cuenta"].concat(args);
+        accountProc.running = true;
+    }
+    Process {
+        id: accountProc
+        property string ok: ""
+        stderr: StdioCollector { id: accountErr }
+        onExited: code => {
+            page.faceTick++;
+            page.accountNotice = code === 0 ? ok : (accountErr.text.trim().replace(/^ranitax-cuenta: /, "") || "No se pudo cambiar");
+            accountNoticeTimer.restart();
+        }
+    }
+    FileDialog {
+        id: faceDialog
+        title: "Elegir foto de perfil"
+        nameFilters: ["Imágenes (*.png *.jpg *.jpeg *.webp *.gif *.bmp)"]
+        onAccepted: page.account(["foto", decodeURIComponent(selectedFile.toString().replace(/^file:\/\//, ""))], "Foto actualizada")
+    }
+
+    Group {
+        title: "Tu cuenta"
+        help: "Tu foto se ve al iniciar sesión y en la pantalla de bloqueo. Sin foto, aparece la ranita."
+        icon: "account_circle"
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 16
+
+            ClippingRectangle {
+                Layout.preferredWidth: 72
+                Layout.preferredHeight: 72
+                radius: 36
+                color: Theme.surfaceHigh
+                border.width: 2
+                border.color: Theme.alpha(Theme.primary, 0.7)
+                Image {
+                    id: facePreview
+                    anchors.fill: parent
+                    source: "file://" + page.faceFile + "?" + page.faceTick
+                    sourceSize: Qt.size(144, 144)
+                    fillMode: Image.PreserveAspectCrop
+                    cache: false
+                    visible: status === Image.Ready
+                }
+                Image {
+                    anchors.centerIn: parent
+                    width: 44; height: 44
+                    visible: !facePreview.visible
+                    source: Theme.mark
+                    sourceSize: Qt.size(88, 88)
+                    fillMode: Image.PreserveAspectFit
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Txt {
+                    Layout.fillWidth: true
+                    text: Quickshell.env("USER") ?? ""
+                    font.pixelSize: Theme.textLarge
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    PillButton { text: "Elegir foto"; icon: "add_a_photo"; strong: true; onClicked: faceDialog.open() }
+                    PillButton { text: "Quitar foto"; icon: "no_photography"; visible: facePreview.visible; onClicked: page.account(["quitar-foto"], "Volvió la ranita") }
+                    PillButton { text: "Cambiar contraseña"; icon: "password"; visible: !Shell.live; onClicked: Quickshell.execDetached(["ranitax-cuenta", "contrasena"]) }
+                }
+                Txt {
+                    Layout.fillWidth: true
+                    visible: page.accountNotice !== ""
+                    text: page.accountNotice
+                    color: Theme.primary
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+        }
     }
 
     // vista previa real

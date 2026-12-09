@@ -4,7 +4,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=38
+pkgrel=39
 pkgdesc="Interfaz de RanitaxOS (Quickshell)"
 arch=('any')
 url="https://ranitaxos.invalid"
@@ -13,7 +13,7 @@ depends=('quickshell' 'qt6-declarative' 'qt6-svg' 'qt6-multimedia' 'qt6-multimed
          'hyprland' 'python' 'python-evdev' 'pacman-contrib' 'libratbag' 'libnotify' 'inter-font' 'ttf-jetbrains-mono-nerd'
          'networkmanager' 'bluez' 'upower' 'power-profiles-daemon' 'pipewire' 'wireplumber'
          'brightnessctl' 'cliphist' 'wl-clipboard' 'pam' 'kitty' 'thunar' 'mission-center'
-         'udisks2' 'xdg-user-dirs' 'flatpak' 'util-linux' 'curl'
+         'udisks2' 'xdg-user-dirs' 'flatpak' 'util-linux' 'curl' 'accountsservice'
          'adw-gtk-theme' 'hicolor-icon-theme' 'papirus-icon-theme' 'whitesur-icon-theme' 'bibata-cursor-theme-bin')
 optdepends=('matugen: colores tomados del fondo de pantalla'
             'gamescope: Modo consola, abrir juegos nativos dentro de gamescope'
@@ -50,6 +50,7 @@ package() {
   # Monitores que se recuerdan, perfiles, apps elegidas al instalar y Pasar desde Windows
   install -Dm755 bin/ranitax-monitores "$pkgdir/usr/bin/ranitax-monitores"
   install -Dm755 bin/ranitax-perfil "$pkgdir/usr/bin/ranitax-perfil"
+  install -Dm755 bin/ranitax-cuenta "$pkgdir/usr/bin/ranitax-cuenta"
   install -Dm755 bin/ranitax-apps-pendientes "$pkgdir/usr/bin/ranitax-apps-pendientes"
   install -Dm755 bin/ranitax-migrar "$pkgdir/usr/bin/ranitax-migrar"
   install -Dm755 bin/ranitax-mouse "$pkgdir/usr/bin/ranitax-mouse"

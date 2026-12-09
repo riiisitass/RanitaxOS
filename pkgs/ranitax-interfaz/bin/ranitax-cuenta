@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# RanitaxOS: tu cuenta desde Personalizar → Pantalla de bloqueo.
+#   ranitax-cuenta foto <imagen>   foto de perfil: la ven el inicio de sesión (SDDM) y la pantalla de bloqueo
+#   ranitax-cuenta quitar-foto     vuelve a la ranita
+#   ranitax-cuenta contrasena      cambia la contraseña (passwd en una terminal)
+# La foto se recorta cuadrada (512 px) en ~/.face y se entrega a AccountsService, de donde la lee SDDM (tu carpeta
+# personal es privada: SDDM no puede leer ~/.face). Cambiar la foto propia no pide contraseña (polkit lo permite a la
+# sesión activa).
+set -uo pipefail
+
+uso() { echo "Uso: ranitax-cuenta foto <imagen> | quitar-foto | contrasena" >&2; exit 2; }
+
+cara=${HOME:?}/.face
+usuario=/org/freedesktop/Accounts/User$(id -u)
+
+accounts() {  # <archivo o vacío>
+    busctl call org.freedesktop.Accounts "$usuario" org.freedesktop.Accounts.User SetIconFile s "$1" >/dev/null
+}
+
+case ${1:-} in
+    foto)
+        img=${2:-}
+        [[ -f $img ]] || { echo "ranitax-cuenta: no existe la imagen «$img»" >&2; exit 1; }
+        tmp=$(mktemp --suffix=.jpg) || exit 1
+        trap 'rm -f "$tmp"' EXIT
+        # cuadrada y liviana: AccountsService rechaza íconos de más de 1 MB
+        if ! ffmpeg -nostdin -loglevel error -y -i "$img" -frames:v 1 \
+                -vf "scale=512:512:force_original_aspect_ratio=increase,crop=512:512" -q:v 3 "$tmp"; then
+            echo "ranitax-cuenta: esa imagen no se pudo abrir" >&2
+            exit 1
+        fi
+        install -m644 "$tmp" "$cara" || exit 1
+        accounts "$cara" || { echo "ranitax-cuenta: AccountsService no aceptó la foto (el inicio de sesión seguirá con la ranita)" >&2; exit 1; }
+        ;;
+    quitar-foto)
+        rm -f "$cara"
+        accounts "" || true
+        ;;
+    contrasena)
+        if [[ -d /run/archiso ]]; then
+            echo "ranitax-cuenta: en la sesión en vivo no hay contraseña que cambiar" >&2
+            exit 1
+        fi
+        titulo="Cambiar la contraseña"
+        script="printf '\033[1m%s\033[0m\n\n%s\n\n' '$titulo' 'Escribe tu contraseña actual y después la nueva dos veces (no se ven al escribir).'; \
+until passwd; do echo; read -rp '¿Intentar de nuevo? [S/n] ' r; [[ \$r =~ ^[nN] ]] && exit 1; echo; done; \
+echo; echo 'Listo: usa la nueva contraseña al iniciar sesión y al desbloquear.'; read -rp 'Presiona Enter para cerrar...'"
+        exec kitty --title "$titulo" bash -c "$script"
+        ;;
+    *) uso ;;
+esac
