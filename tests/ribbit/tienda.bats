@@ -10,7 +10,7 @@ setup() {
     mkdir -p "$AS/icons/128x128" "$RIBBIT_ROOT/usr/share/applications"
     cp "$BATS_TEST_DIRNAME/fixtures/appstream.xml" "$AS/appstream.xml"
     : > "$AS/icons/128x128/com.spotify.Client.png"
-    unset STUB_FLATPAKS STUB_FLATPAK_FAIL STUB_OWNED STUB_PACMAN_FAIL
+    unset STUB_FLATPAKS STUB_FLATPAK_FAIL STUB_OWNED STUB_PACMAN_FAIL STUB_SI_USUARIO STUB_SYU_RC
 }
 
 # Línea «app» de un id en la salida.
@@ -151,6 +151,7 @@ fila() { grep -P "^app\t[a-z]+\t$1\t" <<<"$output"; }
 }
 
 @test "instalar repo: solo paquetes del repositorio, descarga y luego instala" {
+    export STUB_SYU_RC=1
     run "$RIBBIT" tienda instalar repo steam --progreso
     [ "$status" -eq 1 ]
     [[ ${lines[-1]} == $'fin\terr\t'*"no está en los repositorios"* ]]
@@ -160,6 +161,51 @@ fila() { grep -P "^app\t[a-z]+\t$1\t" <<<"$output"; }
     calls
     [ "$status" -eq 0 ]
     [ "$(line_calls "pacman -Sw --noconfirm --needed steam")" -lt "$(line_calls "pacman -S --noconfirm --needed steam")" ]
+}
+
+@test "instalar repo en el live: lee la lista de paquetes antes (archiso la borra) y no actualiza el resto" {
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    export STUB_SI="steam=1.0-1"
+    run "$RIBBIT" tienda instalar repo steam --progreso
+    calls
+    [ "$status" -eq 0 ]
+    [ "$(line_calls "pacman -Sy")" -lt "$(line_calls "pacman -Sw --noconfirm --needed steam")" ]
+    ! called "pacman -Syu" || false
+}
+
+@test "instalar repo en el live sin lista de paquetes: mensaje claro, sin instalar" {
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    export STUB_SY_RC=1 STUB_SI="steam=1.0-1"
+    run "$RIBBIT" tienda instalar repo steam --progreso
+    [ "$status" -eq 1 ]
+    [[ ${lines[-1]} == $'fin\terr\tNo se pudo leer la lista de paquetes'* ]]
+    ! called "pacman -S --noconfirm" || false
+}
+
+@test "instalar repo con listas viejas: pone al día todo junto (nunca -Sy solo)" {
+    run "$RIBBIT" tienda instalar repo steam --progreso
+    calls
+    [ "$status" -eq 0 ]
+    [[ ${lines[-1]} == $'fin\tok\tsteam instalado' ]]
+    called "pacman -Syu --noconfirm --needed steam"
+    ! grep -qx 'pacman -Sy' "$CALLS" || false
+}
+
+@test "detalle repo sin listas del sistema (live): las lee en la caché del usuario con fakeroot" {
+    export STUB_SI_USUARIO="steam=1.0.0.85-1"
+    run "$RIBBIT" tienda detalle repo steam --tsv
+    calls
+    [ "$status" -eq 0 ]
+    grep -qxF $'campo\tversion\t1.0.0.85-1' <<<"$output"
+    called "fakeroot -- pacman -Sy --dbpath $XDG_CACHE_HOME/ranitax/pacman-db --logfile /dev/null"
+    [ -L "$XDG_CACHE_HOME/ranitax/pacman-db/local" ]
+    ! grep -qx 'pacman -Sy' "$CALLS" || false
+}
+
+@test "detalle repo: si tampoco está en las listas del usuario, «no está en los repositorios»" {
+    run "$RIBBIT" tienda detalle repo noexiste --tsv
+    [ "$status" -ne 0 ]
+    [[ $output == *"no está en los repositorios"* ]]
 }
 
 @test "desinstalar repo: protege el sistema y no fuerza dependencias" {

@@ -8,11 +8,11 @@ coleccion	gaming	Gaming	steam,heroic-games-launcher-bin,lutris,prismlauncher,ret
 coleccion	creatividad	Creatividad	gimp,krita,inkscape,kdenlive,blender,audacity
 coleccion	navegadores	Navegadores	firefox,librewolf,chromium,vivaldi,falkon,torbrowser-launcher
 coleccion	estudiar	Para estudiar	libreoffice-fresh,xournalpp,anki,okular,obsidian,foliate,org.zotero.Zotero,org.geogebra.GeoGebra
-coleccion	streaming	Streaming	obs-studio,easyeffects,discord,kdenlive,audacity,qpwgraph
+coleccion	streaming	Streaming	obs-studio,easyeffects,com.discordapp.Discord,kdenlive,audacity,qpwgraph
 coleccion	devkit	Dev kit	code,zed,kate,godot,dbeaver,meld
 coleccion	creadores	Creadores	krita,inkscape,blender,darktable,shotcut,ardour,scribus,org.musescore.MuseScore
 coleccion	retro	Retro y emuladores	retroarch,dolphin-emu,ppsspp,org.duckstation.DuckStation,net.pcsx2.PCSX2
-coleccion	comunicacion	Comunicación	discord,telegram-desktop,signal-desktop,element-desktop,thunderbird,us.zoom.Zoom
+coleccion	comunicacion	Comunicación	com.discordapp.Discord,telegram-desktop,signal-desktop,element-desktop,thunderbird,us.zoom.Zoom
 repo	steam	1	juegos	Steam	Tienda y biblioteca de juegos de Valve	steam
 repo	heroic-games-launcher-bin	1	juegos	Heroic Games Launcher	Juegos de Epic, GOG y Amazon	heroic
 repo	lutris	1	juegos	Lutris	Biblioteca de juegos de cualquier origen	lutris
@@ -26,7 +26,6 @@ repo	kdenlive	0	multimedia	Kdenlive	Editor de video	org.kde.kdenlive
 repo	blender	0	multimedia	Blender	Modelado, animación y render 3D	blender
 repo	audacity	0	multimedia	Audacity	Graba y edita audio	audacity
 repo	vlc	0	multimedia	VLC	Reproductor de video y música	vlc
-repo	discord	1	internet	Discord	Chat de voz y texto para comunidades	discord
 repo	telegram-desktop	0	internet	Telegram	Mensajería	org.telegram.desktop
 repo	thunderbird	0	internet	Thunderbird	Correo y calendario	thunderbird
 repo	qbittorrent	0	internet	qBittorrent	Descargas por BitTorrent	qbittorrent
@@ -87,6 +86,7 @@ repo	flameshot	0	sistema	Flameshot	Capturas de pantalla con anotaciones	org.flam
 repo	pavucontrol	0	sistema	Control de volumen	Volumen por app, entradas y salidas de audio	org.pulseaudio.pavucontrol
 repo	qpwgraph	0	sistema	qpwgraph	Conecta entradas y salidas de audio (PipeWire)	org.rncbc.qpwgraph
 repo	gnome-calculator	0	sistema	Calculadora	Calculadora científica y de conversión	org.gnome.Calculator
+flatpak	com.discordapp.Discord	1
 flatpak	com.spotify.Client	1
 flatpak	com.usebottles.bottles	1
 flatpak	net.davidotek.pupgui2	1

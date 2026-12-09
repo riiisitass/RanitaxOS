@@ -55,6 +55,20 @@ _tienda_colecciones() {
     _tienda_py colecciones --curada "$RIBBIT_LIB/tienda-curada.tsv"
 }
 
+# Listas de paquetes propias del usuario (como checkupdates): en el live archiso borra las del sistema y, para ver
+# el detalle, no hace falta ser root. Se guardan en la caché y se vuelven a leer si tienen más de una hora.
+_tienda_listas_usuario() {
+    command -v fakeroot >/dev/null || return 1
+    local db=${XDG_CACHE_HOME:-$HOME/.cache}/ranitax/pacman-db
+    mkdir -p "$db" || return 1
+    ln -sfn "$RIBBIT_ROOT/var/lib/pacman/local" "$db/local"
+    if [[ -z $(find "$db/sync" -maxdepth 1 -name '*.db' -mmin -60 2>/dev/null) ]]; then
+        timeout -k 5 "${RIBBIT_SYNC_TIMEOUT:-60}" fakeroot -- pacman -Sy --dbpath "$db" --logfile /dev/null >/dev/null 2>&1 ||
+            return 1
+    fi
+    echo "$db"
+}
+
 # Campo de «pacman -Si/-Qi» (en inglés con LC_ALL=C).
 _tienda_campo_pacman() { awk -F' *: ' -v c="$1" '$1 == c {sub(/^[^:]*: */, ""); print; exit}'; }
 
@@ -65,10 +79,12 @@ _tienda_detalle() {
         _tienda_py detalle --cache "$(_tienda_cache)" --appstream "$(_tienda_appstream)" --id "$2"
         return
     fi
-    local info curada nombre resumen
+    local info curada nombre resumen db
     info=$(LC_ALL=C pacman -Si "$2" 2>/dev/null) || info=$(LC_ALL=C pacman -Qi "$2" 2>/dev/null) || {
         ribbit_has_network || ribbit_die "$_TIENDA_SIN_RED"
-        ribbit_die "El paquete «$2» no está en los repositorios."
+        # sin listas (live) o viejas: se leen en la caché del usuario y se pregunta otra vez
+        { db=$(_tienda_listas_usuario) && info=$(LC_ALL=C pacman -Si --dbpath "$db" "$2" 2>/dev/null); } ||
+            ribbit_die "El paquete «$2» no está en los repositorios."
     }
     curada=$(awk -F'\t' -v id="$2" '$1 == "repo" && $2 == id' "$RIBBIT_LIB/tienda-curada.tsv")
     nombre=$(cut -f5 <<<"$curada")
@@ -105,6 +121,17 @@ _tienda_post_install_flatpak() {
     esac
 }
 
+# Instalado con listas viejas o sin ellas (el paquete ya no está en los espejos o no aparece): se pone al día todo
+# junto, nunca solo la lista (actualización parcial). En el live no se actualiza: se sale con <mensaje>.
+_tienda_instalar_al_dia() {  # <id> <mensaje>
+    ribbit_is_live && ribbit_paso_die "$2"
+    ribbit_paso instalar "Poniendo al día el sistema e instalando $1"
+    ribbit_run pacman -Syu --noconfirm --needed "$1" || ribbit_paso_die "$2"
+    if ((RIBBIT_PROGRESO)); then ribbit_tsv fin ok "$1 instalado"
+    else ribbit_say ok "$1 instalado."; fi
+    exit 0
+}
+
 _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
     local accion=$1; shift
     (($# == 2 || $# == 3)) || _tienda_uso
@@ -134,11 +161,21 @@ _tienda_accion() {  # instalar|desinstalar <origen> <id> [--progreso]
             ribbit_run flatpak uninstall -y --noninteractive "$id" || ribbit_paso_die "No se pudo desinstalar $id."
         fi
     elif [[ $accion == instalar ]]; then
-        pacman -Si "$id" >/dev/null 2>&1 || ribbit_paso_die "El paquete «$id» no está en los repositorios."
-        ribbit_paso descargar "Descargando $id"
-        ribbit_run pacman -Sw --noconfirm --needed "$id" || ribbit_paso_die "No se pudo descargar $id."
-        ribbit_paso instalar "Instalando $id"
-        ribbit_run pacman -S --noconfirm --needed "$id" || ribbit_paso_die "No se pudo instalar $id."
+        # el live no trae listas de paquetes (archiso las borra al armar la ISO): se leen antes. No se actualiza
+        # el resto porque en el live todo iría a la memoria.
+        if ribbit_is_live; then
+            ribbit_paso listas "Leyendo la lista de paquetes"
+            ribbit_run timeout -k 10 "${RIBBIT_SYNC_TIMEOUT:-120}" pacman -Sy ||
+                ribbit_paso_die "No se pudo leer la lista de paquetes: revisa la conexión e inténtalo de nuevo."
+        fi
+        if pacman -Si "$id" >/dev/null 2>&1; then
+            ribbit_paso descargar "Descargando $id"
+            ribbit_run pacman -Sw --noconfirm --needed "$id" || _tienda_instalar_al_dia "$id" "No se pudo descargar $id."
+            ribbit_paso instalar "Instalando $id"
+            ribbit_run pacman -S --noconfirm --needed "$id" || _tienda_instalar_al_dia "$id" "No se pudo instalar $id."
+        else
+            _tienda_instalar_al_dia "$id" "El paquete «$id» no está en los repositorios."
+        fi
     else
         [[ $id =~ $_TIENDA_PROTEGIDOS ]] && ribbit_paso_die "$id es parte de RanitaxOS: no se desinstala desde la tienda."
         pacman -Q "$id" >/dev/null 2>&1 || ribbit_paso_die "$id no está instalado."

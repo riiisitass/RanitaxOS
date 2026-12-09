@@ -1,0 +1,5 @@
+#!/bin/bash
+# Stub de fakeroot: registra la llamada y corre el comando que sigue a «--».
+echo "fakeroot $*" >> "$CALLS"
+[[ $1 == -- ]] && shift
+exec "$@"

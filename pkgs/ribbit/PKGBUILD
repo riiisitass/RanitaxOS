@@ -1,13 +1,13 @@
 # Mantenedor: RanitaxOS
 pkgname=ribbit
 pkgver=0.3.0
-pkgrel=13
+pkgrel=14
 pkgdesc='Mantenimiento de RanitaxOS: actualizar, limpiar y volver atrás'
 arch=('any')
 url='https://ranitaxos.invalid'
 license=('GPL-3.0-or-later')
 depends=('bash' 'pacman-contrib' 'snapper' 'curl' 'grub' 'util-linux' 'sudo' 'procps-ng'
-         'mesa-utils' 'python' 'python-vdf' 'efibootmgr' 'sbctl' 'e2fsprogs')
+         'mesa-utils' 'python' 'python-vdf' 'efibootmgr' 'sbctl' 'e2fsprogs' 'fakeroot')
 optdepends=(
   'nvidia-prime: ejecutar juegos en la NVIDIA (ranitax-dgpu-run, ribbit doctor)'
   'asusctl: ribbit fan y ribbit battery en portátiles ASUS'
