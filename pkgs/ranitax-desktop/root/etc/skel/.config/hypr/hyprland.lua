@@ -182,7 +182,15 @@ hl.bind(mod .. " + X", shell("session"))
 hl.bind("CTRL + ALT + Delete", shell("session"))
 hl.bind(mod .. " + W", shell("wallpapers"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("ranitax-centro sistema"))
-hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
+-- en el live, cerrar sesión vuelve al inicio de sesión de SDDM (salir sin más dejaba la consola negra)
+local salirLive = "/usr/local/bin/ranitax-live-cerrar-sesion"
+local okLive, fLive = pcall(function() return io and io.open(salirLive, "r") end)
+if okLive and fLive then
+    fLive:close()
+    hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd(salirLive))
+else
+    hl.bind(mod .. " + SHIFT + M", hl.dsp.exit())
+end
 -- Fn+F5 en ASUS: siguiente perfil de ventilador
 hl.bind("XF86Launch4", hl.dsp.exec_cmd("/usr/lib/ranitax/ranitax-ventilador"))
 hl.bind("Print", hl.dsp.exec_cmd("ranitax-screenshot zona"))

@@ -356,6 +356,7 @@ Singleton {
     }
 
     function logout(): void {
-        Quickshell.execDetached(["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""]);
+        // en el live, ranitax-live-cerrar-sesion vuelve al inicio de sesión (si no, quedaba la consola negra)
+        Quickshell.execDetached(["sh", "-c", "[ -x /usr/local/bin/ranitax-live-cerrar-sesion ] && exec /usr/local/bin/ranitax-live-cerrar-sesion; loginctl terminate-session \"$XDG_SESSION_ID\""]);
     }
 }

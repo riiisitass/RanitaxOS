@@ -24,6 +24,7 @@ LIVE_FILES=(
     usr/local/bin/livecd-sound
     usr/local/bin/ranitax-install
     usr/local/bin/ranitax-live-welcome
+    usr/local/bin/ranitax-live-cerrar-sesion
     usr/local/share/livecd-sound
     usr/share/applications/ranitax-install.desktop
     usr/share/wayland-sessions/ranitax-safe.desktop

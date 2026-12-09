@@ -33,8 +33,8 @@ stub() {  # <nombre> <cuerpo>
     # Sin las líneas de comentario (nombran paquetes como ranitax-settings, que no son programas).
     # Sin las reglas de capa: nombran las capas de la interfaz (ranitax-barra, ranitax-fondo…), no programas.
     for n in $(cat "$H" "$W" $R/usr/bin/ranitax-* | grep -vE '^[[:space:]]*(#|--)' | grep -v 'layer_rule' | grep -oE 'ranitax-[a-z-]+' | sort -u); do
-        # ranitax-install es del live; ranitax-igpu/dgpu son enlaces de /dev/dri y ranitax-gpu una regla udev: no son programas.
-        case $n in ranitax-install|ranitax-igpu|ranitax-dgpu|ranitax-gpu) continue ;; esac
+        # ranitax-install y ranitax-live-cerrar-sesion son del live; ranitax-igpu/dgpu son enlaces de /dev/dri y ranitax-gpu una regla udev: no son programas.
+        case $n in ranitax-install|ranitax-live-cerrar-sesion|ranitax-igpu|ranitax-dgpu|ranitax-gpu) continue ;; esac
         # los de la interfaz (ranitax-tema, ranitax-wm, ranitax-centro) vienen en el paquete ranitax-interfaz
         [ -f "$R/usr/bin/$n" ] || [ -f "$R/usr/lib/ranitax/$n" ] || [ -f "pkgs/ranitax-interfaz/bin/$n" ] || [ -f "pkgs/ranitax-interfaz/tema/$n" ]             || { echo "falta usr/bin/$n"; return 1; }
     done
