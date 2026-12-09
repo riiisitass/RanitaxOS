@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Effects
+import Quickshell
 import Quickshell.Services.Mpris
 import qs.services
 import qs.components
@@ -9,15 +9,19 @@ LockCard {
     id: card
     implicitHeight: 230
     readonly property var player: Media.player ?? Mpris.players.values[0] ?? null
+    readonly property bool lowPower: Quickshell.env("RANITAX_VIRTUALBOX") === "1"
+    readonly property string art: card.player && card.player === Media.player ? Media.artUrl : (card.player?.trackArtUrl ?? "")
+    // tinte ambiental de la carátula: reducida a 16×16 y estirada se ve desenfocada sin MultiEffect
     Image {
         parent: card
         anchors.fill: parent
-        visible: !!card.player?.trackArtUrl
-        source: card.player?.trackArtUrl ?? ""
-        fillMode: Image.PreserveAspectCrop
+        visible: !card.lowPower && card.art !== "" && status === Image.Ready
+        source: card.lowPower ? "" : card.art
+        sourceSize: Qt.size(16, 16)
+        fillMode: Image.Stretch
+        smooth: true
+        asynchronous: true
         opacity: 0.45
-        layer.enabled: visible && Theme.clipLayers
-        layer.effect: MultiEffect { blurEnabled: true; blur: 0.6; blurMax: 32 }
     }
     Column {
         anchors.centerIn: parent

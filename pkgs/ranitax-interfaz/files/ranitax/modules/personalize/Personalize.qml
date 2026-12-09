@@ -31,7 +31,8 @@ Scope {
             maximumSize: Qt.size(Math.max(minimumSize.width, Math.min(1400, availW)), Math.max(minimumSize.height, availH))
             // Al aplicar un fondo o un estilo la ventana entera se oculta ~1,2 s (se manda al escritorio oculto de
             // las minimizadas y vuelve sola): así se ve la animación limpia en el escritorio, sin una superficie negra.
-            color: Theme.surface
+            // cristal: la ventana deja pasar el fondo (Hyprland lo desenfoca) y solo el contenido es casi sólido
+            color: Atomic.on ? Theme.alpha(Theme.surface, 0.55) : Theme.surface
             Connections {
                 target: Shell
                 function onWallpaperPeekChanged(): void {
@@ -306,10 +307,10 @@ Scope {
                         visible: win.width >= 840
                         Layout.preferredWidth: 216
                         Layout.fillHeight: true
-                        color: Theme.surfaceLow
+                        color: Atomic.on ? Theme.alpha(Theme.veil, Theme.dark ? 0.03 : 0.02) : Theme.surfaceLow
                         Rectangle {
                             anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
-                            width: 1; color: Theme.alpha(Theme.fg, 0.06)
+                            width: 1; color: Atomic.on ? Theme.glassRim : Theme.alpha(Theme.fg, 0.06)
                         }
                         Flickable {
                             anchors.fill: parent
@@ -392,6 +393,14 @@ Scope {
                         contentHeight: body.implicitHeight + 40
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
+                        // panel de contenido más sólido en cristal (los textos largos se leen sin pelear con el fondo)
+                        Rectangle {
+                            parent: flick
+                            anchors.fill: parent
+                            z: -1
+                            visible: Atomic.on
+                            color: Theme.alpha(Theme.surface, 0.9)
+                        }
 
                         ColumnLayout {
                             id: body

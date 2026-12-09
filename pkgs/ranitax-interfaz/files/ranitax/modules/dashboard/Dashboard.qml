@@ -153,7 +153,7 @@ PanelWindow {
         Layout.fillWidth: true
         implicitHeight: 56
         radius: Theme.radius
-        color: on ? Theme.primaryContainer : qrArea.containsMouse && clickable ? Theme.surfaceHighest : Theme.surfaceHigh
+        color: on ? Theme.activeFill : qrArea.containsMouse && clickable ? Theme.surfaceHighest : Theme.surfaceHigh
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         MouseArea {
             id: qrArea
@@ -169,8 +169,8 @@ PanelWindow {
             spacing: 12
             Rectangle {
                 implicitWidth: 32; implicitHeight: 32; radius: 16
-                color: qr.on ? Theme.alpha(Theme.primaryContainerFg, 0.14) : Theme.alpha(Theme.primary, 0.14)
-                Icon { anchors.centerIn: parent; text: qr.icon; size: 18; fill: qr.on ? 1 : 0; color: qr.on ? Theme.primaryContainerFg : Theme.primary }
+                color: qr.on ? Theme.alpha(Theme.activeFg, 0.14) : Theme.alpha(Theme.primary, 0.14)
+                Icon { anchors.centerIn: parent; text: qr.icon; size: 18; fill: qr.on ? 1 : 0; color: qr.on ? Theme.activeFg : Theme.primary }
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -179,7 +179,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     text: qr.title
                     font.weight: Font.DemiBold; font.pixelSize: Theme.textSmall + 1
-                    color: qr.on ? Theme.primaryContainerFg : Theme.fg
+                    color: qr.on ? Theme.activeFg : Theme.fg
                     elide: Text.ElideRight; maximumLineCount: 1
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -188,7 +188,7 @@ PanelWindow {
                     visible: qr.sub !== ""
                     text: qr.sub
                     font.pixelSize: Theme.textSmall
-                    color: qr.on ? Theme.alpha(Theme.primaryContainerFg, 0.75) : Theme.fgMuted
+                    color: qr.on ? Theme.alpha(Theme.activeFg, 0.75) : Theme.fgMuted
                     elide: Text.ElideRight; maximumLineCount: 1
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -254,7 +254,7 @@ PanelWindow {
                     y: 4
                     x: 4 + win.tab * segW
                     radius: height / 2
-                    color: Theme.primaryContainer
+                    color: Theme.activeFill
                     Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
                 }
                 Row {
@@ -278,11 +278,11 @@ PanelWindow {
                             RowLayout {
                                 anchors.centerIn: parent
                                 spacing: 8
-                                Icon { text: tabItem.modelData.i; size: 18; fill: tabItem.current ? 1 : 0; color: tabItem.current ? Theme.primaryContainerFg : Theme.fgMuted }
+                                Icon { text: tabItem.modelData.i; size: 18; fill: tabItem.current ? 1 : 0; color: tabItem.current ? Theme.activeFg : Theme.fgMuted }
                                 Txt {
                                     text: tabItem.modelData.t
                                     font.weight: Font.DemiBold
-                                    color: tabItem.current ? Theme.primaryContainerFg : Theme.fg
+                                    color: tabItem.current ? Theme.activeFg : Theme.fg
                                     verticalAlignment: Text.AlignVCenter
                                 }
                             }

@@ -278,6 +278,18 @@ Item {
                         opacity: e
                     }
 
+                    // música en una cápsula de vidrio bajo la fecha (si la tarjeta «Música» no está a los costados)
+                    Item { width: 1; height: musicPill.visible ? 18 : 0 }
+                    LockMusicPill {
+                        id: musicPill
+                        readonly property real e: root.ease(root.stage(320, 600))
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        lowPower: root.lowPower
+                        visible: !!musicPill.player && !(panel.sides && Settings.lock.left.concat(Settings.lock.right).indexOf("media") >= 0)
+                        opacity: e
+                        transform: Translate { y: (1 - musicPill.e) * 12 }
+                    }
+
                     Item { width: 1; height: 36 }
 
                     // medallón de usuario / marca RanitaxOS (sin QtQuick.Shapes, coherente con Plymouth y SDDM)

@@ -238,7 +238,8 @@ PanelWindow {
                 id: layout
                 width: flick.width
                 visible: !win.wifiPage
-                spacing: 10
+                // en cristal los módulos flotan como cápsulas sueltas: más aire entre ellos
+                spacing: Atomic.on ? 12 : 10
 
                 // Encabezado compacto: usuario y accesos
                 RowLayout {
@@ -358,6 +359,8 @@ PanelWindow {
                     implicitHeight: 40
                     radius: height / 2
                     color: Theme.surfaceHigh
+                    border.width: Atomic.on ? 1 : 0
+                    border.color: Theme.glassRim
                     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
                     readonly property int current: profiles.indexOf(PowerProfiles.profile)
                     opacity: current < 0 ? 0.5 : 1
@@ -637,6 +640,8 @@ PanelWindow {
                     radius: Theme.radius
                     color: Theme.surfaceHigh
                     clip: true
+                    border.width: Atomic.on ? 1 : 0
+                    border.color: Theme.glassRim
 
                     RowLayout {
                         anchors.fill: parent

@@ -16,7 +16,7 @@ Rectangle {
 
     implicitHeight: 58
     radius: Theme.radius
-    color: on ? Theme.primaryContainer : area.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
+    color: on ? Theme.activeFill : area.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
 
     Behavior on color { ColorAnimation { duration: Theme.anim } }
 
@@ -30,7 +30,7 @@ Rectangle {
             text: root.icon
             size: 22
             fill: root.on ? 1 : 0
-            color: root.on ? Theme.primaryContainerFg : Theme.fg
+            color: root.on ? Theme.activeFg : Theme.fg
         }
 
         ColumnLayout {
@@ -40,14 +40,14 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.title
                 font.weight: Font.DemiBold
-                color: root.on ? Theme.primaryContainerFg : Theme.fg
+                color: root.on ? Theme.activeFg : Theme.fg
             }
             Txt {
                 Layout.fillWidth: true
                 visible: text !== ""
                 text: root.subtitle
                 font.pixelSize: Theme.textSmall
-                color: root.on ? Theme.alpha(Theme.primaryContainerFg, 0.8) : Theme.fgMuted
+                color: root.on ? Theme.alpha(Theme.activeFg, 0.8) : Theme.fgMuted
             }
         }
     }

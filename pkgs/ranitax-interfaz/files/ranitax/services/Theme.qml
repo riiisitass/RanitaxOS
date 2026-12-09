@@ -37,6 +37,12 @@ Singleton {
     property color surfaceContainer: Atomic.on ? alpha(veil, dark ? 0.07 : 0.06) : col("surface_container", "#24283b")
     property color surfaceHigh: Atomic.on ? alpha(veil, dark ? 0.10 : 0.09) : col("surface_container_high", "#2a2f45")
     property color surfaceHighest: Atomic.on ? alpha(veil, dark ? 0.17 : 0.14) : col("surface_container_highest", "#343b56")
+    // Cristal: borde especular de 1 px (todo el contorno y un brillo más fuerte arriba) para que las tarjetas se
+    // recorten como vidrio sobre cualquier fondo, y relleno sólido de lo encendido (un velo verde se perdía)
+    readonly property color glassRim: Qt.rgba(1, 1, 1, dark ? 0.13 : 0.55)
+    readonly property color glassRimTop: Qt.rgba(1, 1, 1, dark ? 0.42 : 0.9)
+    readonly property color activeFill: Atomic.on ? primary : primaryContainer
+    readonly property color activeFg: Atomic.on ? primaryFg : primaryContainerFg
     property color fg: col("on_surface", "#c0caf5")
     property color fgMuted: col("on_surface_variant", "#a9b1d6")
     property color outline: col("outline", "#565f89")

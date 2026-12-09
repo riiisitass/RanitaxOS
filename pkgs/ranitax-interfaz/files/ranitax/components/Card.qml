@@ -7,7 +7,7 @@ Rectangle {
     // cristal: por defecto con Atomic; las píldoras de la barra lo piden solo cuando flotan
     property bool glassOn: Atomic.on
     // cuánto oscurece el cristal el fondo (1 = nada); la barra superior lo usa más claro
-    property real glassDim: 0.64
+    property real glassDim: 0.72
     // capa de estado (hover, abierto) por ENCIMA del cristal: el color del Rectangle queda debajo y no se ve
     property color stateColor: "transparent"
 
@@ -27,4 +27,5 @@ Rectangle {
         color: card.stateColor
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
     }
+    GlassRim { anchors.fill: parent; visible: card.glassOn; radius: card.radius }
 }

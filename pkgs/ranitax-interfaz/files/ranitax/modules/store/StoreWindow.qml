@@ -36,9 +36,17 @@ Scope {
             implicitHeight: Math.min(720, Math.max(480, Math.round(availH * 0.82)))
             minimumSize: Qt.size(Math.min(720, implicitWidth), Math.min(480, implicitHeight))
             maximumSize: Qt.size(Math.max(minimumSize.width, Math.min(1440, availW)), Math.max(minimumSize.height, availH))
-            color: Theme.surface
+            // cristal: lateral translúcido (Hyprland desenfoca el fondo) y panel de contenido casi sólido
+            color: Atomic.on ? Theme.alpha(Theme.surface, 0.55) : Theme.surface
             visible: true
             onVisibleChanged: if (!visible) Shell.storeOpen = false
+            Rectangle {
+                visible: Atomic.on
+                z: -1
+                anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
+                width: parent.width - 215
+                color: Theme.alpha(Theme.surface, 0.9)
+            }
 
             // ------------------------------------------------ estado del catálogo
             property string section: "inicio"       // inicio | juegos | internet | multimedia | trabajo | sistema | instaladas | actualizaciones
@@ -510,7 +518,7 @@ Scope {
                 Rectangle {
                     Layout.fillHeight: true
                     Layout.preferredWidth: 214
-                    color: Theme.surfaceContainer
+                    color: Atomic.on ? Theme.alpha(Theme.veil, Theme.dark ? 0.04 : 0.03) : Theme.surfaceContainer
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -659,7 +667,7 @@ Scope {
                 Rectangle {
                     Layout.fillHeight: true
                     implicitWidth: 1
-                    color: Theme.outlineVariant
+                    color: Atomic.on ? Theme.glassRim : Theme.outlineVariant
                 }
 
                 // Panel derecho principal

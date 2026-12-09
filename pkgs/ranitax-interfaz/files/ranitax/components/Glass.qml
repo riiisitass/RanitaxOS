@@ -11,8 +11,9 @@ Item {
     property real radius: 20
     property real bevel: Math.max(12, Math.min(32, Math.min(width, height) * 0.3))
     property real refr: bevel * 1.25
-    property real dim: 0.64
-    property real tint: 0.06
+    // menos oscuro y menos lechoso: pasa más el color del fondo (el texto se sigue leyendo sobre los velos)
+    property real dim: 0.72
+    property real tint: 0.04
     property real glow: 0
     property bool liquid: !Atomic.weak        // la forma líquida (se apaga en PCs sin buena gráfica)
     // En modo claro el cristal es lechoso y casi no oscurece: el texto es oscuro. La isla, con texto blanco
