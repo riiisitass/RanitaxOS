@@ -18,6 +18,8 @@ Rectangle {
     radius: height / 2
     color: active ? Theme.primary : area.containsMouse ? Theme.alpha(Theme.fg, 0.10) : "transparent"
 
+    scale: area.pressed ? 0.9 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutBack } }
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
     Icon {

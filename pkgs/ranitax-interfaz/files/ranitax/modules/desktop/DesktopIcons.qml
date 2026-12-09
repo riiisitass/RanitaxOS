@@ -241,6 +241,7 @@ Scope {
                     anchors.fill: parent; anchors.margins: 3
                     radius: Theme.radiusSmall
                     color: ic.on ? Theme.alpha(Theme.primary, 0.32) : area.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
                     border.width: ic.on ? 1 : 0
                     border.color: Theme.alpha(Theme.primary, 0.7)
                 }

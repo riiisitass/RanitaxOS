@@ -30,6 +30,7 @@ ColumnLayout {
                     radius: Theme.radius
                     color: on ? Theme.alpha(Theme.primary, 0.16) : spa.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
                     border.width: on ? 2 : 0; border.color: Theme.primary
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
                     MouseArea {
                         id: spa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { Settings.setMany({ sounds: { enabled: true, pack: sp.modelData.id } }); if (!sp.playing) Sounds.preview(sp.modelData.id); }
@@ -40,6 +41,7 @@ ColumnLayout {
                         anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                         width: 40; height: 40; radius: 20
                         color: sp.playing ? Theme.primary : pa.containsMouse ? Theme.alpha(Theme.fg, 0.12) : Theme.alpha(Theme.fg, 0.06)
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
                         Icon { anchors.centerIn: parent; text: sp.playing ? "stop" : "play_arrow"; size: 22; fill: 1; color: sp.playing ? Theme.primaryFg : Theme.fg }
                         MouseArea { id: pa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Sounds.preview(sp.modelData.id) }
                     }

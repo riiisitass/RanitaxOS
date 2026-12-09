@@ -44,11 +44,14 @@ RowLayout {
                 anchors.fill: parent
                 radius: Math.max(4, Theme.barRadius - 4)
                 color: item.containsMouse ? Theme.alpha(Theme.fg, 0.1) : "transparent"
+                Behavior on color { ColorAnimation { duration: Theme.animFast } }
             }
 
             IconImage {
                 anchors.centerIn: parent
                 implicitSize: 18
+                scale: item.pressed ? 0.85 : 1
+                Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutBack } }
                 source: item.modelData.icon
             }
         }

@@ -18,6 +18,8 @@ Rectangle {
     radius: Theme.radius
     color: on ? Theme.activeFill : area.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
 
+    scale: area.pressed ? 0.97 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
     Behavior on color { ColorAnimation { duration: Theme.anim } }
 
     RowLayout {

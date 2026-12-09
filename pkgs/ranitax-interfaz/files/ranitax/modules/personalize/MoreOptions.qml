@@ -11,6 +11,7 @@ Rectangle {
     implicitHeight: 54
     radius: Theme.radiusLarge
     color: area.containsMouse ? Theme.alpha(Theme.fg, 0.04) : "transparent"
+    Behavior on color { ColorAnimation { duration: Theme.animFast } }
     border.width: 1
     border.color: Theme.alpha(Theme.fg, 0.14)
     RowLayout {

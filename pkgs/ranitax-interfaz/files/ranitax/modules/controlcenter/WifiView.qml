@@ -270,6 +270,7 @@ ColumnLayout {
             implicitHeight: 54
             radius: Theme.radius
             color: area.containsMouse ? Theme.surfaceHigh : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
             RowLayout {
                 anchors.fill: parent

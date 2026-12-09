@@ -146,12 +146,16 @@ Rectangle {
                         implicitHeight: 32
                         radius: height / 2
                         color: actArea.containsMouse ? Theme.primary : Theme.surfaceHighest
+                        scale: actArea.pressed ? 0.96 : 1
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
                         Txt {
                             anchors.centerIn: parent
                             text: parent.modelData.text
                             font.pixelSize: Theme.textSmall
                             font.weight: Font.DemiBold
                             color: actArea.containsMouse ? Theme.primaryFg : Theme.fg
+                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
                         }
                         MouseArea {
                             id: actArea

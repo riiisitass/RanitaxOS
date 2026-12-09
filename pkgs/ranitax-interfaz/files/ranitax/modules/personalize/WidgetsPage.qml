@@ -104,6 +104,7 @@ ColumnLayout {
                         width: sysRow.implicitWidth + 22; height: 36; radius: 18
                         color: on ? Theme.primaryContainer : sysArea.containsMouse ? Theme.surfaceHighest : Theme.surfaceHigh
                         border.width: on ? 0 : 1; border.color: Theme.alpha(Theme.fg, 0.1)
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
                         Row {
                             id: sysRow
                             anchors.centerIn: parent; spacing: 6

@@ -17,4 +17,5 @@ Text {
     horizontalAlignment: Text.AlignHCenter
 
     Behavior on fill { NumberAnimation { duration: Theme.anim } }
+    Behavior on color { ColorAnimation { duration: Theme.animFast } }
 }
