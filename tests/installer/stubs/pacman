@@ -3,6 +3,7 @@
 n=$(basename "$0")
 echo "$n $*" >> "$CALLS"
 [[ ${STUB_FAIL:-} == "$n" ]] && exit 1
+[[ -n ${STUB_FAIL_RNS_NVIDIA:-} && ${1:-} == -Rns && $* == *nvidia-open* ]] && exit 1
 # -Qq: da por instalados todos los paquetes salvo los de STUB_NO_INSTALADOS.
 if [[ ${1:-} == -Qq ]]; then
     shift

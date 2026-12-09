@@ -11,7 +11,7 @@ setup() {
     export TARGET="$BATS_TEST_TMPDIR/root"
     export CALLS="$BATS_TEST_TMPDIR/calls"
     : > "$CALLS"
-    unset STUB_FAIL STUB_VIRT STUB_NO_INSTALADOS
+    unset STUB_FAIL STUB_VIRT STUB_NO_INSTALADOS STUB_FAIL_RNS_NVIDIA
     # Copia en ext4: en /mnt/c no se puede hacer chmod.
     cp -r "$BATS_TEST_DIRNAME/stubs" "$BATS_TEST_TMPDIR/stubs"
     chmod +x "$BATS_TEST_TMPDIR"/stubs/*
@@ -286,4 +286,51 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     grep -A3 '^\[ranitax\]$' "$TARGET/etc/pacman.conf" | grep -qx 'SigLevel = Required'
     ! grep -q 'file:///opt/ranitax/repo$' "$TARGET/etc/pacman.conf"
     [ ! -e "$TARGET/opt/ranitax/repo" ]
+}
+
+# Gráfica falsa en $TARGET/sys: <dirección> <device>
+gpu_nvidia() {
+    local d="$TARGET/sys/bus/pci/devices/$1"
+    mkdir -p "$d"
+    echo 0x10de > "$d/vendor"; echo 0x030000 > "$d/class"; echo "$2" > "$d/device"
+}
+
+@test "NVIDIA anterior a Turing (GTX 1060): quita nvidia-open y nvidia-utils antes del initramfs" {
+    gpu_nvidia 0000:01:00.0 0x1c03
+    mkdir -p "$TARGET/sys/bus/pci/devices/0000:01:00.1"
+    echo 0x10de > "$TARGET/sys/bus/pci/devices/0000:01:00.1/vendor"; echo 0x040300 > "$TARGET/sys/bus/pci/devices/0000:01:00.1/class"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    local l
+    l=$(grep -F -- "pacman -Rns --noconfirm linux-cachyos-nvidia-open" "$CALLS")
+    [[ $l == *" linux-cachyos-lts-nvidia-open "* && $l == *" nvidia-utils "* && $l == *" lib32-nvidia-utils"* ]]
+    (( $(line_of "pacman -Rns --noconfirm linux-cachyos-nvidia-open") < $(line_of "mkinitcpio -P") ))
+    [ ! -e "$TARGET/etc/systemd/system/multi-user.target.wants/nvidia-powerd.service" ]
+}
+
+@test "NVIDIA Turing o más nueva (GTX 1650, RTX 3050), o sin NVIDIA: conserva el driver" {
+    gpu_nvidia 0000:01:00.0 0x1f82
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    ! called "nvidia-open" || false
+    rm -rf "$TARGET/sys"; : > "$CALLS"
+    run bash "$POST"
+    ! called "nvidia-open" || false
+}
+
+@test "con una NVIDIA vieja y otra nueva conserva el driver" {
+    gpu_nvidia 0000:01:00.0 0x1b80
+    gpu_nvidia 0000:02:00.0 0x2584
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    ! called "nvidia-open" || false
+}
+
+@test "si no se puede quitar el driver de una NVIDIA vieja, desbloquea nouveau y sigue" {
+    gpu_nvidia 0000:01:00.0 0x1380
+    export STUB_FAIL_RNS_NVIDIA=1
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    [ -f "$TARGET/etc/modprobe.d/nvidia-utils.conf" ] && [ ! -s "$TARGET/etc/modprobe.d/nvidia-utils.conf" ]
+    called "pacman -Rns --noconfirm calamares ranitax-installer cage"
 }

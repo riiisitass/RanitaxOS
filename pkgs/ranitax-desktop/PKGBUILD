@@ -1,7 +1,7 @@
 # Mantenedor: RanitaxOS
 pkgname=ranitax-desktop
 pkgver=2026.12.03
-pkgrel=26
+pkgrel=27
 pkgdesc='Escritorio rana de RanitaxOS: Hyprland, Waybar, Rofi, Kitty, tema y juegos'
 arch=('any')
 url='https://ranitaxos.invalid'
@@ -28,12 +28,14 @@ depends=(
   'hyprpicker'
   'proton-cachyos-slr'
   # Gráficas
-  'vulkan-radeon' 'lib32-vulkan-radeon' 'vulkan-intel' 'lib32-vulkan-intel' 'nvidia-utils' 'lib32-nvidia-utils' 'nvidia-prime'
+  'vulkan-radeon' 'lib32-vulkan-radeon' 'vulkan-intel' 'lib32-vulkan-intel' 'nvidia-prime'
   # RanitaxOS
   'ranitax-branding' 'ribbit'
   # ranitax-menu (gancho que ordena el menú)
   'python'
 )
+# NVIDIA: la ISO los trae; el instalador los quita en gráficas anteriores a Turing (se queda nouveau).
+optdepends=('nvidia-utils: driver de NVIDIA (Turing en adelante)' 'lib32-nvidia-utils: juegos de 32 bits en NVIDIA')
 
 # La configuración va a /etc/skel: solo la reciben los usuarios nuevos (o con ribbit theme reset).
 package() {

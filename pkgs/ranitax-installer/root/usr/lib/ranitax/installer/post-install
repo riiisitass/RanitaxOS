@@ -84,6 +84,34 @@ for d in "$T"/usr/lib/modules/*/; do
     install -Dm644 "$d/vmlinuz" "$T/boot/vmlinuz-$(<"$d/pkgbase")"
 done
 
+msg "6b. Gráfica NVIDIA"
+# nvidia-open solo maneja de Turing (GTX 16, RTX 20, ID PCI 0x1e00) en adelante. Si todas las NVIDIA del equipo
+# son anteriores (GTX 10xx, 9xx o previas), se quitan nvidia-open y nvidia-utils, que bloquea nouveau.
+# Va antes del initramfs: el bloqueo de nouveau viaja dentro de él.
+nvidia_anterior_a_turing() {
+    local d vendor class id viejas=0
+    for d in "$T"/sys/bus/pci/devices/*; do
+        vendor=$(cat "$d/vendor" 2>/dev/null || true)
+        class=$(cat "$d/class" 2>/dev/null || true)
+        [[ $vendor == 0x10de && $class == 0x03* ]] || continue
+        id=$(cat "$d/device" 2>/dev/null || true)
+        [[ $id =~ ^0x[0-9a-fA-F]+$ ]] || return 1
+        ((id >= 0x1e00)) && return 1
+        viejas=1
+    done
+    ((viejas == 1))
+}
+if nvidia_anterior_a_turing; then
+    msg "NVIDIA anterior a Turing: se queda con nouveau"
+    mapfile -t nv < <(pacman -Qq linux-cachyos-nvidia-open linux-cachyos-lts-nvidia-open nvidia-utils lib32-nvidia-utils 2>/dev/null || true)
+    if ((${#nv[@]} > 0)) && ! pacman -Rns --noconfirm "${nv[@]}"; then
+        msg "Aviso: no se pudo quitar el driver de NVIDIA; se desbloquea nouveau igual."
+        mkdir -p "$T/etc/modprobe.d"
+        : > "$T/etc/modprobe.d/nvidia-utils.conf"
+    fi
+    find "$T/etc/systemd/system" -name nvidia-powerd.service -exec rm -f -- {} +
+fi
+
 msg "7. Generando el initramfs (con el arranque gráfico de la rana)"
 # Sin el tema, Plymouth usa el suyo y el arranque sigue igual.
 [[ -f $T/usr/share/plymouth/themes/ranitax/ranitax.plymouth ]] && plymouth-set-default-theme ranitax

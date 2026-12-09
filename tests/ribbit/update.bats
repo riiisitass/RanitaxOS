@@ -42,6 +42,16 @@ setup() { setup_ribbit; }
     called "pacman -Su --noconfirm"
 }
 
+@test "NVIDIA anterior a Turing (sin nvidia-open, con nouveau): el kernel sube sin pedir ni instalar el módulo" {
+    export STUB_QU="linux-cachyos 7.3.5-2 -> 7.3.6-1"
+    export STUB_INSTALLED="linux-cachyos"
+    export STUB_SI="linux-cachyos-nvidia-open=7.3.5-2"
+    run "$RIBBIT" update
+    [ "$status" -eq 0 ]
+    called "pacman -Su --noconfirm"
+    ! grep -E "pacman .*-(S|Si|U) .*nvidia-open" "$CALLS" || false
+}
+
 @test "kernel LTS nuevo sin módulo también aborta" {
     export STUB_QU="foo 1-1 -> 1-2;linux-cachyos-lts 6.18.64-1 -> 6.18.65-1"
     export STUB_INSTALLED="linux-cachyos-lts linux-cachyos-lts-nvidia-open"
