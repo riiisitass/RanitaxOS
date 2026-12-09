@@ -317,3 +317,27 @@ hyprland 0.57.2-3' run $TEMA apply
     run $TEMA set appearance.themeApps true
     [ -f "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" ]
 }
+
+@test "foco: la app que pide pasar al frente pasa (enlaces de Discord) y la ventana maximizada enfocada tapa a las flotantes" {
+    run $TEMA apply
+    f="$S/hyprland-tema.lua"
+    grep -qF 'hl.config({ misc = { focus_on_activate = true } })' "$f"
+    grep -qF 'pcall(hl.on, "window.active", function(w)' "$f"
+    grep -qF 'if not w or not w.fullscreen or w.fullscreen == 0 or not w.workspace then return end' "$f"
+    grep -qF 'o.floating and not o.pinned and o.allowed_over_fullscreen' "$f"
+    grep -qF 'hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = o }))' "$f"
+    # el minimizar que pide la app (reenviado por ranitax-hyprbars) sigue yendo al escritorio oculto del dock
+    grep -qF 'pcall(hl.on, "window.minimize", function(w, minimizar)' "$f"
+}
+
+@test "el Lua del tema junto con hyprland.lua pasa Hyprland --verify-config" {
+    command -v Hyprland >/dev/null || skip "Hyprland no instalado"
+    run $TEMA apply
+    [ "$status" -eq 0 ]
+    mkdir -p "$XDG_CONFIG_HOME/hypr"
+    cp -r "$BATS_TEST_DIRNAME/../../pkgs/ranitax-desktop/root/etc/skel/.config/hypr/." "$XDG_CONFIG_HOME/hypr/"
+    run Hyprland --verify-config --config "$XDG_CONFIG_HOME/hypr/hyprland.lua"
+    echo "$output"
+    [ "$status" -eq 0 ]
+    ! grep -qiE 'error|invalid' <<<"${output//config ok/}" || false
+}

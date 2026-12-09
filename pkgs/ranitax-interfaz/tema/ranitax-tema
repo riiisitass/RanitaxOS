@@ -551,17 +551,37 @@ def hyprland_lua(c, s, gamemode=False, vm=False):
         out.append('hl.window_rule({ name = "tema-flotantes", match = { class = ".*" }, float = true, center = true })')
     out += side_buttons_lua(m)
     out += MINIMIZE_LUA
+    out += FOCUS_LUA
     out += titlebars_lua(c, w)
     return "\n".join(out) + "\n"
 
 
-# «window.minimize» solo llega cuando lo pide una barra de tareas (wlr-foreign-toplevel): Hyprland 0.57 descarta el
-# set_minimized de xdg_toplevel (el botón propio de las apps CSD). Se manda al escritorio oculto del dock (Wm.qml).
+# «window.minimize» llega cuando lo pide la barra de tareas (wlr-foreign-toplevel) y, con ranitax-hyprbars, cuando lo
+# pide la propia app (Discord, Steam, GTK: xdg_toplevel.set_minimized o WM_CHANGE_STATE de X11; Hyprland 0.57 por sí
+# solo lo descarta). Se manda al escritorio oculto del dock (Wm.qml).
 MINIMIZE_LUA = [
     'pcall(hl.on, "window.minimize", function(w, minimizar)',
     '    if not w or minimizar == false or minimizar == 0 then return end',
     "    hl.dispatch(hl.dsp.window.move({ workspace = 'special:minimizadas', follow = false, window = w }))",
     'end)',
+]
+
+
+# Foco y orden de las ventanas.
+# · focus_on_activate: la app que pide pasar al frente (un enlace de Discord abre LibreWolf) pasa al frente.
+# · Al enfocar una ventana maximizada o a pantalla completa, las flotantes de su escritorio pasan detrás. Hyprland 0.57
+#   las seguía dibujando encima de la maximizada, pero el clic ya le llegaba a la de atrás: la Tienda o Personalizar
+#   quedaban al frente sin responder. Al volver a elegirlas (clic o dock) suben de nuevo.
+FOCUS_LUA = [
+    "hl.config({ misc = { focus_on_activate = true } })",
+    'pcall(hl.on, "window.active", function(w)',
+    "    if not w or not w.fullscreen or w.fullscreen == 0 or not w.workspace then return end",
+    "    for _, o in ipairs(hl.get_workspace_windows(w.workspace) or {}) do",
+    "        if o.address ~= w.address and o.floating and not o.pinned and o.allowed_over_fullscreen then",
+    '            hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = o }))',
+    "        end",
+    "    end",
+    "end)",
 ]
 
 
