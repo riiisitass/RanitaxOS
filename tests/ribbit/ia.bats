@@ -109,6 +109,36 @@ modelo() { grep -P '^modelo\t' <<<"$output" | cut -f2; }
     ! called "pacman -S" || false
 }
 
+@test "ia instalar: en el live, sin memoria para cuda no instala nada (llenar el overlay deja sin red)" {
+    ram 16
+    gpu 0000:01:00.0 0x10de
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    export RIBBIT_IA_LIBRE_MB=6000
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 1 ]
+    [[ $output == *"Sesión en vivo"* ]]
+    ! called "pacman -S" || false
+    ! called "curl" || false
+}
+
+@test "ia instalar: sin espacio en disco avisa antes de tocar pacman" {
+    ram 8
+    export RIBBIT_IA_LIBRE_MB=100
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 1 ]
+    [[ $output == *"No hay espacio"* ]]
+    ! called "pacman -S" || false
+}
+
+@test "ia instalar: con espacio suficiente sigue igual" {
+    ram 8
+    export RIBBIT_IA_LIBRE_MB=50000
+    mkdir -p "$RIBBIT_ROOT/run/archiso"
+    run "$RIBBIT" ia instalar
+    [ "$status" -eq 0 ]
+    called "pacman -S --needed --noconfirm ollama"
+}
+
 @test "ia quitar: desinstala la variante instalada" {
     ram 8
     export STUB_INSTALLED="ollama-rocm"

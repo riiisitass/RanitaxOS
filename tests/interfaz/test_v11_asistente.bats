@@ -116,6 +116,15 @@ PY
     [ "$(tail -1 <<<"$output" | cut -f1,2)" = "$(printf 'fin\tok')" ]
 }
 
+@test "ranitax-ia descargar: un modelo que no cabe se corta con un aviso (no llena el disco ni la memoria del live)" {
+    motor
+    run python3 "$IA" descargar qwen2.5:enorme
+    [ "$status" -eq 1 ]
+    [ "$(tail -1 <<<"$output" | cut -f1,2)" = "$(printf 'fin\terr')" ]
+    [[ $output == *"No hay espacio"* ]]
+    ! grep -qP '^progreso\t' <<<"$output" || false
+}
+
 @test "ranitax-ia: rechaza nombres de modelo raros (sin llegar al motor)" {
     motor
     run python3 "$IA" descargar '../../etc/passwd'

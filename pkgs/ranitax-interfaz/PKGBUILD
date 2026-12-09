@@ -4,7 +4,7 @@
 
 pkgname=ranitax-interfaz
 pkgver=2026.12.03
-pkgrel=34
+pkgrel=35
 pkgdesc="Interfaz de RanitaxOS (Quickshell)"
 arch=('any')
 url="https://ranitaxos.invalid"

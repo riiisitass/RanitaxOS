@@ -71,6 +71,23 @@ _ia_recomendar() {
     fi
 }
 
+# Espacio que ocupa instalar cada variante (MB), con la descarga en la caché de pacman: ollama-cuda arrastra
+# cuda (~6 GB instalado).
+_ia_necesita_mb() {
+    case $1 in
+        ollama-cuda) echo 9000 ;;
+        ollama-vulkan) echo 400 ;;
+        *) echo 300 ;;
+    esac
+}
+
+# MB libres en la raíz. En el live es el overlay en memoria (cow_spacesize): llenarlo deja al sistema sin
+# memoria ni espacio y NetworkManager ya no puede guardar ni activar conexiones.
+_ia_libre_mb() {
+    [[ -n ${RIBBIT_IA_LIBRE_MB:-} ]] && { echo "$RIBBIT_IA_LIBRE_MB"; return; }
+    df -Pm "$RIBBIT_ROOT/" 2>/dev/null | awk 'NR == 2 { print $4 }'
+}
+
 # Variante de Ollama instalada (vacío si ninguna).
 _ia_instalado() {
     local p
@@ -128,6 +145,17 @@ cmd_ia() {
             if [[ $inst == "$paquete" ]]; then
                 ((progreso)) && ribbit_tsv fin ok "El motor ya está instalado ($paquete)." || ribbit_say ok "El motor ya está instalado ($paquete)."
                 return 0
+            fi
+            local libre necesita
+            libre=$(_ia_libre_mb)
+            necesita=$(_ia_necesita_mb "$paquete")
+            # en el live todo se escribe en la memoria: se deja 1 GB más para que el sistema siga en pie
+            ribbit_is_live && necesita=$((necesita + 1024))
+            if [[ $libre =~ ^[0-9]+$ ]] && ((libre < necesita)); then
+                if ribbit_is_live; then
+                    ribbit_paso_die "Sesión en vivo: el motor ($paquete) necesita unos $((necesita / 1024 + 1)) GB y en la memoria quedan $((libre / 1024)) GB. Instala RanitaxOS para usar el asistente."
+                fi
+                ribbit_paso_die "No hay espacio: el motor ($paquete) necesita unos $((necesita / 1024 + 1)) GB y quedan $((libre / 1024)) GB libres. Libera espacio con: ribbit clean"
             fi
             ribbit_paso red "Comprobando la conexión…"
             ribbit_has_network || ribbit_paso_die "Sin conexión a internet: hace falta para bajar el motor (una sola vez)."

@@ -50,6 +50,13 @@ class Motor(BaseHTTPRequestHandler):
                 {"message": {"role": "assistant", "content": "usa\tribbit update.\nListo."}, "done": False},
                 {"message": {"role": "assistant", "content": ""}, "done": True},
             ])
+        elif self.path == "/api/pull" and "enorme" in str((cuerpo or {}).get("name", "")):
+            # una capa de 1 PB: no cabe en ningún disco
+            self.responder([
+                {"status": "pulling", "digest": "sha256:aa", "total": 10 ** 15, "completed": 0},
+                {"status": "pulling", "digest": "sha256:aa", "total": 10 ** 15, "completed": 10 ** 6},
+                {"status": "success"},
+            ])
         elif self.path == "/api/pull":
             self.responder([
                 {"status": "descargando", "total": 100, "completed": 50},

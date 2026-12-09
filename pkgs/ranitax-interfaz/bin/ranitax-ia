@@ -104,14 +104,46 @@ def modelos():
     return 0
 
 
+# lo que queda libre tras bajar un modelo; en el live la carpeta está en la memoria (overlay del USB) y
+# llenarla deja al sistema sin memoria: NetworkManager ya no puede guardar ni activar conexiones
+MARGEN = 1 << 30
+
+
+def carpeta_modelos():
+    ruta = os.environ.get("OLLAMA_MODELS") or os.path.join(os.path.expanduser("~"), ".ollama", "models")
+    while ruta and not os.path.isdir(ruta):
+        ruta = os.path.dirname(ruta)
+    return ruta or "/"
+
+
+def libre():
+    try:
+        return shutil.disk_usage(carpeta_modelos()).free
+    except OSError:
+        return None
+
+
+def sin_espacio(falta):
+    queda = libre()
+    if queda is None or falta + MARGEN <= queda:
+        return ""
+    lugar = "en la memoria de la sesión en vivo" if os.path.isdir("/run/archiso") else "en el disco"
+    return "No hay espacio %s: el modelo necesita %.1f GB y quedan %.1f GB libres" % (lugar, falta / 1e9, queda / 1e9)
+
+
 def descargar(modelo):
     if not MODELO_VALIDO.match(modelo):
         return 2
+    error = sin_espacio(0)
+    if error:
+        print("fin\terr\t%s" % error, flush=True)
+        return 1
     try:
         r = pedir("/api/pull", {"name": modelo, "stream": True}, timeout=600)
     except (urllib.error.URLError, OSError) as e:
         print("fin\terr\tNo se pudo empezar la descarga: %s" % e, flush=True)
         return 1
+    revisadas = set()
     with r:
         for linea in r:
             try:
@@ -122,6 +154,14 @@ def descargar(modelo):
                 print("fin\terr\t%s" % d["error"], flush=True)
                 return 1
             total, hecho = d.get("total") or 0, d.get("completed") or 0
+            # cada capa avisa su tamaño al empezar: si no cabe, se corta (cerrar la conexión cancela la descarga)
+            capa = d.get("digest")
+            if total and capa and capa not in revisadas:
+                revisadas.add(capa)
+                error = sin_espacio(total - hecho)
+                if error:
+                    print("fin\terr\t%s" % error, flush=True)
+                    return 1
             frac = hecho / total if total else 0
             print("progreso\t%.3f\t%s" % (frac, d.get("status", "")), flush=True)
     print("fin\tok\t%s listo" % modelo, flush=True)
