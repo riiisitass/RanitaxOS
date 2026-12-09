@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtMultimedia
 import Quickshell
 import Quickshell.Services.UPower
@@ -7,8 +6,8 @@ import Quickshell.Wayland
 import qs.services
 import qs.components
 
-// Fondo de pantalla en cada monitor. Al cambiarlo, el nuevo se revela con un
-// círculo que crece desde el centro, con un anillo de luz en el borde.
+// Fondo de pantalla en cada monitor. Al cambiarlo, el nuevo aparece con un fundido de opacidad (antes un
+// círculo enmascarado: redibujaba dos texturas de pantalla completa por cuadro y daba tirones).
 Variants {
     model: Quickshell.screens
 
@@ -18,7 +17,7 @@ Variants {
         required property ShellScreen modelData
         // «ranitax:live» = fondo vivo (Charca viva, components/LiveWallpaper.qml); si no, una imagen
         readonly property bool live: Settings.appearance.wallpaper === "ranitax:live"
-        // la imagen que revela el círculo (en los fondos animados, un cuadro fijo del video)
+        // la imagen que aparece con el fundido (en los fondos animados, un cuadro fijo del video)
         readonly property string source: !live && Settings.appearance.wallpaper ? Settings.stillUrl(Settings.appearance.wallpaper) : ""
         // Fondos animados (video o GIF): se pausan con juegos o videos a pantalla completa,
         // el Modo juego, la batería baja o la pantalla bloqueada
@@ -29,9 +28,6 @@ Variants {
                                            && UPower.onBattery
         readonly property bool secondary: !Shell.isPrimaryScreen(modelData)
         readonly property bool paused: Shell.gameMode || (Wm.active?.fullscreen ?? false) || lowBattery || Shell.locked || secondary
-        // radio del círculo que revela el fondo nuevo
-        property real radius: 0
-        readonly property real maxRadius: Math.hypot(width, height) / 2 + 40
         property bool revealing: false
 
         screen: modelData
@@ -97,26 +93,26 @@ Variants {
             }
         }
 
-        // el fondo nuevo: se carga escondido y se muestra a través del círculo
+        // el fondo nuevo: se carga escondido y aparece encima; al terminar pasa a ser el de abajo
         Wall {
             id: over
-            visible: false
+            visible: opacity > 0 && !win.live
+            opacity: 0
             onStatusChanged: {
                 if (status === Image.Ready && source.toString() === win.source) {
-                    win.radius = 0;
                     win.revealing = true;
-                    reveal.restart();
+                    fade.restart();
                 }
             }
         }
         NumberAnimation {
-            id: reveal
-            target: win
-            property: "radius"
-            to: win.maxRadius
-            duration: Math.round(1100 * Math.max(0.5, Theme.animMult))
-            easing.type: Easing.InOutCubic
-            // al terminar, el nuevo pasa a ser el de abajo
+            id: fade
+            target: over
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Math.round(700 * Math.max(0.5, Theme.animMult))
+            easing.type: Easing.InOutQuad
             onFinished: under.source = over.source
         }
         Connections {
@@ -124,45 +120,10 @@ Variants {
             function onStatusChanged() {
                 if (under.status === Image.Ready && under.source === over.source) {
                     win.revealing = false;
+                    over.opacity = 0;
                     over.source = "";
                 }
             }
-        }
-
-        Item {
-            id: mask
-            anchors.fill: parent
-            visible: false
-            layer.enabled: win.revealing && !win.live
-            Rectangle {
-                x: parent.width / 2 - win.radius
-                y: parent.height / 2 - win.radius
-                width: win.radius * 2
-                height: width
-                radius: win.radius
-                color: "white"
-            }
-        }
-        MultiEffect {
-            anchors.fill: parent
-            visible: win.revealing && !win.live
-            source: over
-            maskEnabled: true
-            maskSource: mask
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 0.2
-        }
-        // anillo de luz con el acento de RanitaxOS en el borde del círculo
-        Rectangle {
-            visible: win.revealing && !win.live && win.radius < win.maxRadius - 1
-            x: win.width / 2 - win.radius
-            y: win.height / 2 - win.radius
-            width: win.radius * 2
-            height: width
-            radius: win.radius
-            color: "transparent"
-            border.width: 3
-            border.color: Theme.alpha(Theme.brandCyan, 0.7 * (1 - win.radius / win.maxRadius))
         }
 
         // Fondo vivo: se pausa con juegos, ventanas a pantalla completa o maximizadas,

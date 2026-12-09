@@ -212,12 +212,12 @@ def palette(s):
             return mode, {k: v["default"]["color"] for k, v in colors.items()}, True
         except (subprocess.SubprocessError, ValueError, KeyError) as e:
             print(f"ranitax-tema: matugen falló ({e}); uso la paleta fija", file=sys.stderr)
-    # Estilo Ranitax en modo oscuro: la paleta fija de la rana (hecha a mano, no calculada).
+    # Estilo Ranitax: la paleta fija de la rana (hecha a mano, no calculada), en oscuro y en claro.
     # También con el verde de la casa elegido como acento en otro estilo: calculada sale fosforescente.
     accent = str(s["appearance"].get("accent") or BRAND_ACCENT)
     accent = LEGACY_ACCENTS.get(accent.lower(), accent)
-    if (s.get("ui", {}).get("style") == "ranitax" or accent.lower() == RANITAX_ACCENT) and mode == "dark":
-        fixed = read_json(SHARE / "paleta-ranitax.json").get("dark")
+    if s.get("ui", {}).get("style") == "ranitax" or accent.lower() == RANITAX_ACCENT:
+        fixed = read_json(SHARE / "paleta-ranitax.json").get(mode)
         if fixed:
             return mode, fixed, False
     if accent.lower() != BRAND_ACCENT.lower() and len(accent) == 7 and accent.startswith("#"):

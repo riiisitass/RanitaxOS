@@ -118,7 +118,19 @@ Singleton {
         else Quickshell.execDetached(["xdg-open", path]);
     }
     function showInFiles(path: string): void { Quickshell.execDetached(["thunar", path.substring(0, path.lastIndexOf("/"))]); }
-    function toTrash(path: string): void { Quickshell.execDetached(["gio", "trash", path]); }
+    // gio trash; si falla (en el live, el overlay da a archivos y carpetas dispositivos distintos y gio no
+    // encuentra papelera), se mueve a la papelera del usuario a mano, con su .trashinfo (especificación freedesktop)
+    function toTrash(path: string): void {
+        Quickshell.execDetached(["sh", "-c",
+            "p=\"$1\"; [ -e \"$p\" ] || [ -L \"$p\" ] || exit 0; gio trash -- \"$p\" 2>/dev/null && exit 0; " +
+            "t=\"${XDG_DATA_HOME:-$HOME/.local/share}/Trash\"; mkdir -p \"$t/files\" \"$t/info\" || exit 1; " +
+            "b=$(basename -- \"$p\"); n=\"$b\"; i=2; " +
+            "while [ -e \"$t/files/$n\" ] || [ -e \"$t/info/$n.trashinfo\" ]; do n=\"$b.$i\"; i=$((i+1)); done; " +
+            "u=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' \"$p\" 2>/dev/null) || u=\"$p\"; " +
+            "printf '[Trash Info]\\nPath=%s\\nDeletionDate=%s\\n' \"$u\" \"$(date +%Y-%m-%dT%H:%M:%S)\" > \"$t/info/$n.trashinfo\" && " +
+            "mv -- \"$p\" \"$t/files/$n\" || rm -f \"$t/info/$n.trashinfo\"",
+            "sh", path]);
+    }
     function emptyTrash(): void { Quickshell.execDetached(["gio", "trash", "--empty"]); }
     function newFolder(): void {
         Quickshell.execDetached(["sh", "-c", "d=\"$1/Nueva carpeta\"; n=2; while [ -e \"$d\" ]; do d=\"$1/Nueva carpeta ($n)\"; n=$((n+1)); done; mkdir \"$d\"", "sh", root.dir]);

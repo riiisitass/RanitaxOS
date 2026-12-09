@@ -47,8 +47,10 @@ Rectangle {
          : type === "media" ? 340 : type === "calendar" ? 300 : type === "mascota" ? 184 : type === "apps" ? appsGrid.implicitWidth + 32 : 292))
     height: clock ? clockBox.implicitHeight + 24 : Math.round(sizeMult * (type === "calendar" ? calCol.implicitHeight + 32
           : type === "media" ? 128 : type === "apps" ? appsCol.implicitHeight + 32 : type === "notes" ? 220 : type === "sysmon" ? 152 : type === "battery" ? batteryCol.implicitHeight + 32 : type === "mascota" ? 204 : 128))
-    x: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
-    y: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
+    x: homeX
+    y: homeY
+    readonly property real homeX: Math.round(Math.max(0, Math.min(1, data_.x ?? 0.7)) * Math.max(1, area.width - width))
+    readonly property real homeY: Math.round(Math.max(0, Math.min(1, data_.y ?? 0.1)) * Math.max(1, area.height - height))
     radius: Theme.radius + 4
     // el reloj va sin fondo (solo la hora grande sobre el fondo de pantalla); los demás según cardStyle/opacidad
     color: clock || cardStyle === "none" ? "transparent"
@@ -58,8 +60,7 @@ Rectangle {
     border.color: Theme.alpha(Theme.fg, 0.08)
 
     // al aparecer se asienta como una gota (escala + opacidad); al pasar el mouse se levanta un poco
-    // Solo el widget recién agregado (su id lleva la hora en que se creó): al mover uno se guarda la lista y se
-    // vuelven a crear todos, y no deben rebotar todos de nuevo.
+    // Solo el widget recién agregado (su id lleva la hora en que se creó).
     readonly property bool fresh: { const t = Number(String(data_.id ?? "").replace(/^[A-Za-z]+/, "")); return t > 0 && Date.now() - t < 2000; }
     property real pop: fresh ? 0 : 1
     NumberAnimation on pop { from: 0; to: 1; duration: Theme.animSlow; easing.type: Theme.easeOpen; running: w.fresh }
@@ -78,8 +79,9 @@ Rectangle {
     function savePosition(): void {
         const fx = Math.max(0, Math.min(1, w.x / Math.max(1, w.area.width - w.width)));
         const fy = Math.max(0, Math.min(1, w.y / Math.max(1, w.area.height - w.height)));
-        if (Math.abs(fx - (w.data_.x ?? -1)) < 0.0005 && Math.abs(fy - (w.data_.y ?? -1)) < 0.0005) return;
-        w.save({ x: fx, y: fy });
+        if (Math.abs(fx - (w.data_.x ?? -1)) >= 0.0005 || Math.abs(fy - (w.data_.y ?? -1)) >= 0.0005) w.save({ x: fx, y: fy });
+        // el arrastre rompe el enlace de x/y: se recupera para seguir a la posición guardada (y a la resolución)
+        w.x = Qt.binding(() => w.homeX); w.y = Qt.binding(() => w.homeY);
     }
     DragHandler {
         id: drag

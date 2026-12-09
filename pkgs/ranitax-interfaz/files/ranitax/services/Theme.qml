@@ -29,21 +29,34 @@ Singleton {
         return c[name] ?? fallback;
     }
 
-    // Superficies
-    readonly property color surface: col("surface", "#1a1b26")
-    readonly property color surfaceLow: Atomic.on ? Qt.rgba(1, 1, 1, 0.05) : col("surface_container_low", "#1f2230")
-    readonly property color surfaceContainer: Atomic.on ? Qt.rgba(1, 1, 1, 0.07) : col("surface_container", "#24283b")
-    readonly property color surfaceHigh: Atomic.on ? Qt.rgba(1, 1, 1, 0.10) : col("surface_container_high", "#2a2f45")
-    readonly property color surfaceHighest: Atomic.on ? Qt.rgba(1, 1, 1, 0.17) : col("surface_container_highest", "#343b56")
-    readonly property color fg: col("on_surface", "#c0caf5")
-    readonly property color fgMuted: col("on_surface_variant", "#a9b1d6")
-    readonly property color outline: col("outline", "#565f89")
-    readonly property color outlineVariant: col("outline_variant", "#2f344d")
+    // Superficies. Sobre el cristal (Atomic) son velos: claros en oscuro y oscuros en claro (un velo blanco
+    // sobre un cristal claro no se ve). Al cambiar de modo, fondos, texto y acento se funden en vez de saltar.
+    readonly property color veil: dark ? "white" : col("on_surface", "#1f2335")
+    property color surface: col("surface", "#1a1b26")
+    property color surfaceLow: Atomic.on ? alpha(veil, dark ? 0.05 : 0.04) : col("surface_container_low", "#1f2230")
+    property color surfaceContainer: Atomic.on ? alpha(veil, dark ? 0.07 : 0.06) : col("surface_container", "#24283b")
+    property color surfaceHigh: Atomic.on ? alpha(veil, dark ? 0.10 : 0.09) : col("surface_container_high", "#2a2f45")
+    property color surfaceHighest: Atomic.on ? alpha(veil, dark ? 0.17 : 0.14) : col("surface_container_highest", "#343b56")
+    property color fg: col("on_surface", "#c0caf5")
+    property color fgMuted: col("on_surface_variant", "#a9b1d6")
+    property color outline: col("outline", "#565f89")
+    property color outlineVariant: col("outline_variant", "#2f344d")
+    Behavior on surface { ColorAnimation { duration: root.animPanel } }
+    Behavior on surfaceLow { ColorAnimation { duration: root.animPanel } }
+    Behavior on surfaceContainer { ColorAnimation { duration: root.animPanel } }
+    Behavior on surfaceHigh { ColorAnimation { duration: root.animPanel } }
+    Behavior on surfaceHighest { ColorAnimation { duration: root.animPanel } }
+    Behavior on fg { ColorAnimation { duration: root.animPanel } }
+    Behavior on fgMuted { ColorAnimation { duration: root.animPanel } }
+    Behavior on outline { ColorAnimation { duration: root.animPanel } }
+    Behavior on outlineVariant { ColorAnimation { duration: root.animPanel } }
     readonly property color scrim: col("scrim", "#000000")
 
     // Acentos
-    readonly property color primary: col("primary", "#84b98e")
-    readonly property color primaryFg: col("on_primary", "#1a1b26")
+    property color primary: col("primary", "#84b98e")
+    property color primaryFg: col("on_primary", "#1a1b26")
+    Behavior on primary { ColorAnimation { duration: root.animPanel } }
+    Behavior on primaryFg { ColorAnimation { duration: root.animPanel } }
     readonly property color primaryContainer: Atomic.on ? alpha(col("primary_container", "#5f8a39"), 0.62) : col("primary_container", "#3d5e3a")
     readonly property color primaryContainerFg: col("on_primary_container", "#eef2ff")
     readonly property color secondaryContainer: col("secondary_container", "#2f344d")

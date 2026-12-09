@@ -244,6 +244,14 @@ Scope {
                         // a la casilla más cercana
                         const c = Math.max(0, Math.min(win.cols - 1, Math.round((ic.x - win.pad) / win.cellW)));
                         const r = Math.max(0, Math.min(win.rows - 1, Math.round((ic.y - win.pad) / win.cellH)));
+                        // soltado sobre la Papelera: a la papelera (con toda la selección si era parte de ella)
+                        const t = win.slots["\u0001papelera"];
+                        if (t && t[0] === c && t[1] === r && !ic.key.startsWith("\u0001")) {
+                            if (win.selectedKeys.indexOf(ic.key) >= 0 && win.selectedFiles().length > 1) win.trashSelected();
+                            else Desktop.toTrash(ic.path);
+                            ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
+                            return;
+                        }
                         Desktop.move(ic.key, c, r, win.slots);
                         win.relayout();
                         ic.x = Qt.binding(() => ic.homeX); ic.y = Qt.binding(() => ic.homeY);
@@ -338,12 +346,26 @@ Scope {
                 Settings.set("appearance", "desktopWidgets", next);
                 if (!next.some(o => o.type === "clock")) win.clockPillPrompt = false;
             }
+            // Un elemento por id: agregar, mover o quitar un widget solo toca ese (con el arreglo como modelo,
+            // el Repeater recreaba todos y volvían a animarse). Solo en la pantalla principal: en las demás ni se
+            // crean (sus relojes y consultas correrían dos veces).
+            ListModel { id: widgetIds }
+            function syncWidgets(): void {
+                const ids = win.isPrimary ? win.widgets.map(o => o.id) : [];
+                for (let i = widgetIds.count - 1; i >= 0; i--)
+                    if (ids.indexOf(widgetIds.get(i).wid) < 0) widgetIds.remove(i);
+                const have = [];
+                for (let i = 0; i < widgetIds.count; i++) have.push(widgetIds.get(i).wid);
+                for (const id of ids) if (have.indexOf(id) < 0) widgetIds.append({ wid: id });
+            }
+            onWidgetsChanged: syncWidgets()
+            onIsPrimaryChanged: syncWidgets()
+            Component.onCompleted: syncWidgets()
             Repeater {
-                // solo en la pantalla principal: en las demás ni se crean (sus relojes y consultas correrían dos veces)
-                model: win.isPrimary ? win.widgets : []
+                model: widgetIds
                 DesktopWidget {
-                    required property var modelData
-                    data_: modelData
+                    required property string wid
+                    data_: win.widgets.find(o => o.id === wid) ?? ({ id: wid, type: "" })
                     area: win.contentItem
                     onMenu: (d, x, y) => win.openMenu("\u0004", d, x, y)
                     onRemoveRequested: id => win.removeWidget(id)
@@ -502,7 +524,8 @@ Scope {
                                 id: rowArea
                                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 // «Widgets» y «Volver» cambian el contenido del menú sin cerrarlo
-                                onClicked: { const f = row.modelData.f; if (!row.modelData.keep) win.closeMenu(); f(); }
+                                // la acción corre antes de cerrar: cerrar pone menuItem en null y las acciones lo leen
+                                onClicked: { const d = row.modelData; d.f(); if (!d.keep) win.closeMenu(); }
                             }
                         }
                     }
