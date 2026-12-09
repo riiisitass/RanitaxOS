@@ -26,6 +26,7 @@ LIVE_FILES=(
     usr/local/bin/ranitax-live-welcome
     usr/local/bin/ranitax-live-cerrar-sesion
     usr/local/share/livecd-sound
+    usr/local/share/ranitax-live
     usr/share/applications/ranitax-install.desktop
     usr/share/wayland-sessions/ranitax-safe.desktop
 )
@@ -48,6 +49,12 @@ RANITAX_REPO_URL=${RANITAX_REPO_URL:-https://github.com/riiisitass/RanitaxOS/rel
 
 msg "1. Bloqueando root"
 passwd -l root
+
+# Con «passwd» (o Personalizar → Pantalla de bloqueo → Cambiar contraseña) el llavero de GNOME cambia junto con la
+# contraseña: si no, quedaba con la vieja y al entrar pedía «desbloquear el depósito de claves».
+if [[ -f $T/etc/pam.d/passwd ]] && ! grep -q 'pam_gnome_keyring' "$T/etc/pam.d/passwd"; then
+    echo '-password optional pam_gnome_keyring.so' >> "$T/etc/pam.d/passwd"
+fi
 
 msg "2. Quitando el usuario del live"
 userdel -rf liveuser || true

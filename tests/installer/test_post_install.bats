@@ -107,6 +107,18 @@ line_x() { local n; n=$(grep -nxF -- "$1" "$CALLS" | head -1 | cut -d: -f1); [[ 
     called "passwd -l root"
 }
 
+@test "passwd cambia también la contraseña del llavero de GNOME (una sola vez) y el llavero del live no queda" {
+    mkdir -p "$TARGET/etc/pam.d"
+    printf '#%%PAM-1.0\nauth\t\tinclude\t\tsystem-auth\npassword\tinclude\t\tsystem-auth\n' > "$TARGET/etc/pam.d/passwd"
+    run bash "$POST"
+    [ "$status" -eq 0 ]
+    [ "$(grep -c 'pam_gnome_keyring' "$TARGET/etc/pam.d/passwd")" -eq 1 ]
+    grep -qx -- '-password optional pam_gnome_keyring.so' "$TARGET/etc/pam.d/passwd"
+    run bash "$POST"
+    [ "$(grep -c 'pam_gnome_keyring' "$TARGET/etc/pam.d/passwd")" -eq 1 ]
+    [ ! -e "$TARGET/usr/local/share/ranitax-live" ]
+}
+
 @test "borra la configuración del live (sudoers, polkit, autologin, instalador)" {
     run bash "$POST"
     [ "$status" -eq 0 ]
