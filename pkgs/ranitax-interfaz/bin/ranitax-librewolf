@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# RanitaxOS: abre LibreWolf. Si quedó un LibreWolf sin ninguna ventana (cerrándose o colgado), la orden nueva se le
+# entrega a ese proceso y no se abre nada: se espera hasta 5 s a que termine y, si sigue, se cierra.
+# Con hyprctl sin respuesta no se toca nada (no se puede saber si tiene ventanas).
+yo=$(id -u)
+vivo() { pgrep -u "$yo" -x librewolf >/dev/null; }
+if vivo; then
+    clientes=$(hyprctl clients -j 2>/dev/null)
+    if [[ $clientes == \[* && $clientes != *'"class": "librewolf"'* ]]; then
+        for _ in 1 2 3 4 5 6 7 8 9 10; do vivo || break; sleep 0.5; done
+        if vivo; then
+            pkill -u "$yo" -x librewolf
+            sleep 1
+            pkill -KILL -u "$yo" -x librewolf
+        fi
+    fi
+fi
+exec librewolf "$@"

@@ -57,7 +57,7 @@ case "$*" in
     "monitors -j") echo '[{"id":0,"x":0,"y":0,"width":1920,"height":1080,"scale":1.0,"reserved":[0,50,0,0]}]' ;;
     "clients -j") echo '[
       {"address":"0xa","mapped":true,"floating":true,"at":[300,-20],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"thunar"},
-      {"address":"0xb","mapped":true,"floating":true,"at":[100,10],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"librewolf"},
+      {"address":"0xb","mapped":true,"floating":true,"at":[100,10],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"firefox"},
       {"address":"0xc","mapped":true,"floating":true,"at":[1850,200],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"kitty"},
       {"address":"0xd","mapped":true,"floating":true,"at":[400,300],"size":[800,600],"workspace":{"name":"1"},"monitor":0,"class":"kitty"},
       {"address":"0xe","mapped":true,"floating":true,"at":[0,0],"size":[800,600],"workspace":{"name":"special:minimizadas"},"monitor":0,"class":"kitty"},

@@ -122,7 +122,7 @@ def others(vid):
 
 
 # Apps que dibujan su propia barra de título (sin hyprbars): su encabezado empieza en el borde de la ventana.
-CSD = re.compile(r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|librewolf|firefox|floorp|zen|vivaldi-stable|chromium|"
+CSD = re.compile(r"^([A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+|firefox|floorp|zen|vivaldi-stable|chromium|"
                  r"[Gg]oogle-chrome|brave-browser|[Ss]team|steamwebhelper|[Cc]ode|discord|vesktop|[Ss]potify|"
                  r"obsidian|[Ee]lectron|gnome-disks)$")
 CSD_NO = re.compile(r"^(org\.pulseaudio\.pavucontrol|org\.kde\..*|org\.xfce\..*|org\.vinegarhq\.Sober|"

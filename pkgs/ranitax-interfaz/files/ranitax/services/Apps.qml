@@ -254,6 +254,11 @@ Singleton {
         if (key && root.lastLaunch[key] && (now - root.lastLaunch[key]) < root.launchCooldown)
             return;
         root.lastLaunch[key] = now;
+        // LibreWolf: ranitax-librewolf cierra antes un LibreWolf sin ventanas que se quedaría con la orden
+        if (/^librewolf$/i.test(app.id || "")) {
+            Quickshell.execDetached(["ranitax-librewolf"]);
+            return;
+        }
         // Steam tarda en mostrar su ventana: se avisa para que no se abra dos veces
         if (/^(steam|com\.valvesoftware\.Steam)$/i.test(app.id || ""))
             Quickshell.execDetached(["notify-send", "-a", "Steam", "-i", "steam", "-h", "string:x-canonical-private-synchronous:steam",
@@ -290,7 +295,8 @@ Singleton {
     function _quote(a: string): string { return "'" + String(a).replace(/'/g, "'\\''") + "'"; }
     function launchFresh(app: var): void {
         if (!app) return;
-        const argv = app.command && app.command.length > 0 ? app.command
+        const argv = /^librewolf$/i.test(app.id || "") ? ["ranitax-librewolf"]
+            : app.command && app.command.length > 0 ? app.command
             : (app._custom && app.path) ? ["gio", "launch", app.path]
             : (app.exec ? _cleanExec(app.exec).split(/\s+/) : []);
         if (!argv.length || app.runInTerminal) { launch(app); return; }

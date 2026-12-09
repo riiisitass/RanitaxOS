@@ -103,6 +103,13 @@ stub_gl() {
     [ ! -e $R/etc/librewolf ]
 }
 
+@test "LibreWolf usa la barra del sistema (hyprbars minimiza; Hyprland 0.57 ignora su botón propio)" {
+    grep -qx 'pref("browser.tabs.inTitlebar", 0);' $R/usr/lib/librewolf/defaults/pref/ranitax.js
+    ! grep -q '|librewolf|' pkgs/ranitax-interfaz/tema/ranitax-tema || false
+    ! grep -q '|librewolf|' pkgs/ranitax-interfaz/bin/ranitax-wm || false
+    grep -q 'exec_cmd("ranitax-librewolf")' $SK/hypr/hyprland.lua
+}
+
 @test "Lutris y Heroic usan la gráfica dedicada con las claves verificadas" {
     run python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["defaultSettings"]; assert d["nvidiaPrime"] is True and d["winePrefix"]; w=d["wineVersion"]; assert w["type"] == "proton" and w["bin"].endswith("/proton-cachyos-slr/proton")' $SK/heroic/config.json
     [ "$status" -eq 0 ]
