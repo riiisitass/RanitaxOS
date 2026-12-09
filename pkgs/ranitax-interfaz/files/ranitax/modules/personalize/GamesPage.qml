@@ -28,7 +28,7 @@ ColumnLayout {
         OptionRow {
             enabled: Settings.gaming.consoleMode
             title: "Contador de FPS y temperaturas"; icon: "speed"
-            help: "Usa MangoHud en los juegos que abras desde la consola. Hay que tenerlo instalado (está en la Tienda)."
+            help: "Muestra MangoHud (FPS, temperaturas y uso de CPU y GPU) en los juegos que abras desde la consola."
             Toggle { checked: Settings.gaming.mangohud; onToggled: c => Settings.set("gaming", "mangohud", c) }
         }
         OptionRow {

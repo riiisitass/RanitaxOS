@@ -259,6 +259,10 @@ def exec_desktop(ruta):
     return [p for p in partes if not re.fullmatch(r"%[a-zA-Z]", p)]
 
 
+def estado_ranitax():
+    return os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "ranitax")
+
+
 def lanzar(fuente, ref, mangohud=False, gamescope=False):
     env = dict(os.environ)
     if mangohud:
@@ -283,6 +287,9 @@ def lanzar(fuente, ref, mangohud=False, gamescope=False):
             if not prog:
                 return 2
             cmd = ["gamescope", "-f", "--"] + prog
+            # con el Modo Juego, el juego pide además GameMode (prioridad de CPU para él)
+            if os.path.exists(os.path.join(estado_ranitax(), "gamemode")) and shutil.which("gamemoderun"):
+                cmd = ["gamemoderun"] + cmd
         else:
             cmd = ["gio", "launch", ref]
     else:

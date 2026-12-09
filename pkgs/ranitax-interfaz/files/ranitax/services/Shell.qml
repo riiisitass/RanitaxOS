@@ -225,6 +225,13 @@ Singleton {
     }
 
     // Modo juego: quita animaciones y desenfoque de Hyprland y activa el perfil de energía de rendimiento.
+    // GameMode de Feral mientras dure el Modo Juego: gobernador de CPU en rendimiento, GPU en modo alto y sin
+    // protector de pantalla, también para los juegos de Steam. «gamemoded -r» pide el modo y espera; al
+    // terminar el proceso (salir del Modo Juego) el demonio lo nota y deja todo como estaba.
+    Process {
+        running: root.gameMode
+        command: ["gamemoded", "-r"]
+    }
     function setGameMode(on: bool): void {
         const was = gameMode;
         gameMode = on;
