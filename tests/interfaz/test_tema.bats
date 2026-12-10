@@ -325,6 +325,9 @@ hyprland 0.57.2-3' run $TEMA apply
     grep -qF 'pcall(hl.on, "window.active", function(w)' "$f"
     grep -qF 'if not w or not w.fullscreen or w.fullscreen == 0 or not w.workspace then return end' "$f"
     grep -qF 'o.floating and not o.pinned and o.allowed_over_fullscreen' "$f"
+    # los diálogos de la propia app (mismo pid) quedan encima: un modal detrás congelaba LibreWolf
+    grep -qF 'and o.pid ~= w.pid then' "$f"
+    grep -qF 'match = { modal = true }, float = true, center = true' "$f"
     grep -qF 'hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom", window = o }))' "$f"
     # el minimizar que pide la app (reenviado por ranitax-hyprbars) sigue yendo al escritorio oculto del dock
     grep -qF 'pcall(hl.on, "window.minimize", function(w, minimizar)' "$f"
