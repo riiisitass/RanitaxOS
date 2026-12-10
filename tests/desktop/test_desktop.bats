@@ -110,6 +110,10 @@ stub_gl() {
     grep -q 'exec_cmd("ranitax-librewolf")' $SK/hypr/hyprland.lua
 }
 
+@test "LibreWolf no muestra al primer inicio el aviso modal de páginas en inglés" {
+    grep -qx 'pref("privacy.spoof_english", 1);' $R/usr/lib/librewolf/defaults/pref/ranitax.js
+}
+
 @test "Lutris y Heroic usan la gráfica dedicada con las claves verificadas" {
     run python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["defaultSettings"]; assert d["nvidiaPrime"] is True and d["winePrefix"]; w=d["wineVersion"]; assert w["type"] == "proton" and w["bin"].endswith("/proton-cachyos-slr/proton")' $SK/heroic/config.json
     [ "$status" -eq 0 ]
