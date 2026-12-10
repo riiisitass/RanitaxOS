@@ -40,16 +40,26 @@ Variants {
         readonly property bool tucked: covered && !peeking && !panelOpen
         onTuckedChanged: Shell.setTopHidden(modelData?.name ?? "", tucked)
         Component.onDestruction: Shell.setTopHidden(modelData?.name ?? "", false)
-        // escondida solo recibe el mouse la franja de arriba; lo demás es de la ventana
+        // Escondida solo recibe el mouse la franja de arriba; lo demás es de la ventana. La franja deja libre la
+        // esquina de los botones de la ventana maximizada (cerrar, maximizar, minimizar) y pide una pausa breve:
+        // ir hacia la «×» y pasarse al borde ya no baja la barra encima de los botones.
+        readonly property int buttonsCorner: Settings.windows.titlebars ? 240 : 0
         mask: tucked ? peekRegion : null
         Region { id: peekRegion; item: peekStrip }
         Item {
             id: peekStrip
-            width: parent.width; height: 3
-            HoverHandler { onHoveredChanged: if (hovered) { bar.peeking = true; unpeek.stop(); } }
+            x: Settings.windows.buttonsLeft ? bar.buttonsCorner : 0
+            width: parent.width - bar.buttonsCorner; height: 3
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) { unpeek.stop(); peekDelay.restart(); }
+                    else peekDelay.stop();
+                }
+            }
         }
+        Timer { id: peekDelay; interval: 280; onTriggered: bar.peeking = true }
         Timer { id: unpeek; interval: 700; onTriggered: bar.peeking = false }
-        onCoveredChanged: if (!covered) peeking = false
+        onCoveredChanged: if (!covered) { peeking = false; peekDelay.stop(); }
 
         // El centro es el lugar del reloj: con la isla encendida la isla es el reloj; sin ella,
         // la barra pone el suyo. Con el reloj grande del escritorio a la vista no hace falta ninguno.

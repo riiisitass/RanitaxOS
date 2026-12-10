@@ -104,6 +104,7 @@ Variants {
         mask: Region {
             item: dock.menuGroup !== null ? catcher : dock.revealed ? cardArea : peek
             Region { item: dock.popup && dock.menuGroup === null ? bubble : null }
+            Region { item: dock.popup && dock.menuGroup === null ? bridge : null }
         }
 
         // Zona de clics de la barra: la misma caja que la tarjeta pero SIN su animación.
@@ -338,8 +339,6 @@ Variants {
                             id: winArea
                             anchors.fill: parent
                             hoverEnabled: true
-                            onEntered: hideTimer.stop()
-                            onExited: hideTimer.restart()
                             onClicked: { Wm.show(winRow.modelData); dock.hoverGroup = null; }
                         }
                         IconButton {
@@ -354,14 +353,37 @@ Variants {
                     }
                 }
             }
+            // Sobre el globo la barra no se esconde (con una ventana maximizada se iba antes de llegar a la «×»).
+            // El HoverHandler cubre también la «×» de cada fila: el MouseArea de la fila no avisa nada al salir.
             HoverHandler {
-                onHoveredChanged: hovered ? hideTimer.stop() : hideTimer.restart()
+                id: bubbleHover
+                onHoveredChanged: dock.holdForBubble(hovered)
             }
+        }
+        // Puente invisible entre la barra y el globo: el mouse cruza los 8 px sin salir de la zona del dock
+        Item {
+            id: bridge
+            visible: bubble.visible
+            x: bubble.x
+            width: bubble.width
+            y: dock.top ? card.y + card.height : bubble.y + bubble.height
+            height: dock.top ? bubble.y - y : card.y - y
+            HoverHandler {
+                id: bridgeHover
+                onHoveredChanged: dock.holdForBubble(hovered)
+            }
+        }
+        function holdForBubble(on: bool): void {
+            if (on) { hideTimer.stop(); revealTimer.stop(); hovering = true; }
+            else { hideTimer.restart(); revealTimer.interval = 700; revealTimer.restart(); }
         }
         Timer {
             id: hideTimer
-            interval: 220
-            onTriggered: { dock.hoverGroup = null; dock.hoverItem = null; }
+            interval: 300
+            onTriggered: {
+                if (bubbleHover.hovered || bridgeHover.hovered) return;
+                dock.hoverGroup = null; dock.hoverItem = null;
+            }
         }
 
         // ------------------------------------------------------ menú (clic derecho)
