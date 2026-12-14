@@ -11,7 +11,7 @@ check_v2_palette() {
 import re, sys
 
 PALETA_V2 = {
-    "0d0f1c", "141729", "181c30", "212640",
+    "080a14", "0d0f1c", "0f1221", "141729", "181c30", "212640",
     "8b5cf6", "a78bfa", "7c3aed",
     "38bdf8", "3b82f6", "22d3ee",
     "ffffff", "eef2ff", "9ca3af",

@@ -1,4 +1,4 @@
-// RanitaxOS v2 — Interacciones Liquid Glass, visor 1080p y validación HTTPS (CSP estricto).
+// RanitaxOS v2 — Interacciones editoriales Liquid Glass, visor 1080p y verificación HTTPS.
 (function () {
   "use strict";
 
@@ -8,10 +8,10 @@
     return reducedMotionQuery.matches;
   }
 
-  // Barra de progreso de lectura (CSSOM --scroll-ratio) y elevación de isla superior
+  // Barra de progreso de lectura y elevación de navegación
   const progressBar = document.getElementById("scroll-progress");
-  const topbar = document.querySelector(".topbar");
-  if (progressBar || topbar) {
+  const navWrap = document.querySelector(".nav-wrap");
+  if (progressBar || navWrap) {
     let ticking = false;
     const updateScroll = () => {
       ticking = false;
@@ -20,8 +20,8 @@
         const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
         progressBar.style.setProperty("--scroll-ratio", ratio.toFixed(4));
       }
-      if (topbar) {
-        topbar.classList.toggle("is-scrolled", window.scrollY > 24);
+      if (navWrap) {
+        navWrap.classList.toggle("is-scrolled", window.scrollY > 18);
       }
     };
     window.addEventListener("scroll", () => {
@@ -33,7 +33,7 @@
     updateScroll();
   }
 
-  // Menú móvil y cierre con Escape
+  // Menú móvil y Escape
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.getElementById("nav-links");
   const closeNav = (restoreFocus) => {
@@ -57,8 +57,8 @@
     });
   }
 
-  // Scroll-spy de navegación
-  const spyIds = ["simulador", "caracteristicas", "instalar", "descarga"];
+  // Scroll-spy
+  const spyIds = ["simulador", "novedades", "instalar", "descarga"];
   const navLinks = nav ? Array.from(nav.querySelectorAll("a[href^='#']")) : [];
   if (navLinks.length && "IntersectionObserver" in window) {
     const spyTargets = spyIds.map((id) => document.getElementById(id)).filter(Boolean);
@@ -76,7 +76,7 @@
     }
   }
 
-  // Aparición progresiva con blur-in al hacer scroll
+  // Revelado progresivo al scrollear
   const reveals = Array.from(document.querySelectorAll(".reveal"));
   if (!prefersReducedMotion() && "IntersectionObserver" in window && reveals.length) {
     document.documentElement.classList.add("js-anim");
@@ -87,22 +87,22 @@
           revealObs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.08 });
     reveals.forEach((el) => revealObs.observe(el));
   }
 
-  // Foco radial Liquid Glass en tarjetas de características (solo puntero fino)
+  // Foco radial sutil en tarjetas Bento (solo puntero fino)
   if (finePointerQuery.matches && !prefersReducedMotion()) {
-    document.querySelectorAll(".card").forEach((card) => {
-      card.addEventListener("pointermove", (ev) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", (ev.clientX - rect.left).toFixed(1) + "px");
-        card.style.setProperty("--my", (ev.clientY - rect.top).toFixed(1) + "px");
+    document.querySelectorAll(".bento-item").forEach((item) => {
+      item.addEventListener("pointermove", (ev) => {
+        const rect = item.getBoundingClientRect();
+        item.style.setProperty("--mx", (ev.clientX - rect.left).toFixed(1) + "px");
+        item.style.setProperty("--my", (ev.clientY - rect.top).toFixed(1) + "px");
       }, { passive: true });
     });
   }
 
-  // Ondas, brillitos y salto de la rana al hacer clic
+  // Brillitos y salto de la rana al hacer clic
   function triggerBurst(host) {
     if (prefersReducedMotion() || !host) return;
     host.classList.remove("is-bursting");
@@ -110,41 +110,40 @@
       host.classList.add("is-bursting");
     });
     window.clearTimeout(host._burstTimer);
-    host._burstTimer = window.setTimeout(() => host.classList.remove("is-bursting"), 940);
+    host._burstTimer = window.setTimeout(() => host.classList.remove("is-bursting"), 900);
   }
 
-  function triggerWink(container) {
+  function triggerHop(container) {
     if (prefersReducedMotion() || !container) return;
     container.classList.add("is-winking");
     window.clearTimeout(container._winkTimer);
-    container._winkTimer = window.setTimeout(() => container.classList.remove("is-winking"), 520);
+    container._winkTimer = window.setTimeout(() => container.classList.remove("is-winking"), 480);
   }
 
   document.querySelectorAll("[data-spark-trigger]").forEach((trigger) => {
     const host = trigger.closest("[data-spark-host]");
-    const winkSelector = trigger.getAttribute("data-wink-target");
-    const winkTarget = winkSelector ? document.querySelector(winkSelector) : host;
-
+    const targetSel = trigger.getAttribute("data-wink-target");
+    const hopTarget = targetSel ? document.querySelector(targetSel) : host;
     trigger.addEventListener("click", () => {
       triggerBurst(host);
-      if (winkTarget && winkTarget !== host) {
-        const med = winkTarget.querySelector(".frog-medallion");
+      if (hopTarget && hopTarget !== host) {
+        const med = hopTarget.querySelector(".medallion");
         if (med) triggerBurst(med);
       }
-      triggerWink(winkTarget);
+      triggerHop(hopTarget);
     });
   });
 
-  // Lightbox unificado de vistas 1080p reales de RanitaxOS v2
+  // Lightbox 1080p
   const GALLERY = [
-    { src: "assets/escritorio.jpg", alt: "Escritorio Liquid Glass de RanitaxOS v2 en modo oscuro", cap: "Escritorio Liquid Glass: barra en 3 islas, reloj apilado y dock de vidrio" },
-    { src: "assets/centro.jpg", alt: "RanitaxOS v2 en modo claro con Centro de control y widgets", cap: "Modo claro en vivo: Dunas día, Centro de control, Pomodoro y Tareas" },
-    { src: "assets/menu.jpg", alt: "Lanzador de RanitaxOS v2 buscando funciones del sistema", cap: "Lanzador con búsqueda directa de más de 30 funciones del sistema" },
-    { src: "assets/estilos.jpg", alt: "Widget de música Letras en RanitaxOS v2", cap: "Widget de música Letras con letra sincronizada (LRCLIB)" },
-    { src: "assets/decoracion.jpg", alt: "Personalizar Atajos de teclado en RanitaxOS v2", cap: "Personalizar › Atajos: edita, desactiva o crea combinaciones sin reiniciar" },
-    { src: "assets/tienda.jpg", alt: "Ranitax Store con chips Nativa y Flatpak", cap: "Ranitax Store sin duplicados: elige Nativa o Flatpak desde la misma tarjeta" },
-    { src: "assets/sesion.jpg", alt: "Panel de emojis Super + punto en español", cap: "Panel de emojis (Super + .): 1 923 emojis en 9 grupos con buscador en español" },
-    { src: "assets/instalador.jpg", alt: "Menú Salir desde el dock y Ribbit AI local", cap: "Cierre real de apps desde el dock y Ribbit AI local que libera RAM al cerrar" }
+    { src: "assets/escritorio.jpg", alt: "Escritorio Liquid Glass de RanitaxOS v2 en modo oscuro", cap: "Escritorio Liquid Glass en modo oscuro" },
+    { src: "assets/centro.jpg", alt: "RanitaxOS v2 en modo claro con Centro de control y widgets", cap: "Modo claro en vivo con Dunas día, Centro de control, Pomodoro y Tareas" },
+    { src: "assets/menu.jpg", alt: "Buscador de funciones en el lanzador de RanitaxOS v2", cap: "Lanzador con búsqueda directa de más de 30 funciones del sistema" },
+    { src: "assets/estilos.jpg", alt: "Widget de música con letras sincronizadas", cap: "Widget de música Letras sincronizadas (LRCLIB)" },
+    { src: "assets/decoracion.jpg", alt: "Atajos editables en Personalizar", cap: "Personalizar › Atajos: edita o crea combinaciones al instante" },
+    { src: "assets/tienda.jpg", alt: "Ranitax Store sin duplicados", cap: "Ranitax Store: elige Nativa o Flatpak desde la misma tarjeta" },
+    { src: "assets/sesion.jpg", alt: "Panel de emojis Super + punto", cap: "Panel de emojis (Super + .): 1 923 emojis en español" },
+    { src: "assets/instalador.jpg", alt: "Salir real en el dock y Ribbit AI local", cap: "Salir desde el dock y Ribbit AI local que libera RAM al cerrar" }
   ];
 
   const lb = document.getElementById("lightbox");
@@ -177,9 +176,7 @@
     lb.hidden = true;
     document.body.classList.remove("lb-open");
     current = -1;
-    if (lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
-    }
+    if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
     lastTrigger = null;
   }
 
@@ -197,17 +194,17 @@
     lb.addEventListener("click", (ev) => {
       if (ev.target === lb) closeLightbox();
     });
-    let touchStartX = 0;
-    let touchStartY = 0;
+    let sx = 0;
+    let sy = 0;
     lb.addEventListener("touchstart", (ev) => {
       if (ev.changedTouches.length !== 1) return;
-      touchStartX = ev.changedTouches[0].clientX;
-      touchStartY = ev.changedTouches[0].clientY;
+      sx = ev.changedTouches[0].clientX;
+      sy = ev.changedTouches[0].clientY;
     }, { passive: true });
     lb.addEventListener("touchend", (ev) => {
       if (lb.hidden || ev.changedTouches.length !== 1) return;
-      const dx = ev.changedTouches[0].clientX - touchStartX;
-      const dy = ev.changedTouches[0].clientY - touchStartY;
+      const dx = ev.changedTouches[0].clientX - sx;
+      const dy = ev.changedTouches[0].clientY - sy;
       if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         showShot(dx < 0 ? current + 1 : current - 1);
       }
@@ -220,17 +217,14 @@
     else if (ev.key === "ArrowRight") showShot(current + 1);
   });
 
-  // Visor interactivo v2 (#simulador)
-  const simSection = document.getElementById("simulador");
-  const simWrapper = document.querySelector(".sim-wrapper");
+  // Escenario interactivo del Hero (#simulador)
+  const simWrap = document.getElementById("simulador");
   const simStage = document.getElementById("sim-stage");
-  const simTabs = document.querySelector(".sim-tabs");
+  const simTabs = document.querySelector(".dock-tabs");
   const simBtns = Array.from(document.querySelectorAll("[data-sim-scene]"));
-  const simLayers = Array.from(document.querySelectorAll(".sim-layer[data-layer]"));
+  const simLayers = Array.from(document.querySelectorAll(".stage-shot[data-layer]"));
   const simPauseBtn = document.querySelector("[data-sim-pausa]");
   const simCaption = document.getElementById("sim-caption");
-  const simPrevBtn = document.getElementById("sim-prev-btn");
-  const simNextBtn = document.getElementById("sim-next-btn");
   const simZoomBtn = document.getElementById("sim-zoom-btn");
 
   if (simStage && simBtns.length) {
@@ -242,7 +236,7 @@
     let inView = false;
     let simTimer = 0;
 
-    function restartActiveTick() {
+    function restartTick() {
       simBtns.forEach((b) => b.classList.remove("is-ticking"));
       if (userPaused || prefersReducedMotion()) return;
       const activeBtn = simBtns[sceneIdx];
@@ -271,13 +265,13 @@
         const cap = simBtns[sceneIdx].getAttribute("data-sim-cap") || "";
         if (cap) simCaption.textContent = cap;
       }
-      restartActiveTick();
+      restartTick();
     }
 
     function updatePauseLabel() {
       if (!simPauseBtn) return;
       simPauseBtn.setAttribute("aria-pressed", String(userPaused));
-      simPauseBtn.textContent = userPaused ? "Reanudar ciclo" : "Pausar ciclo";
+      simPauseBtn.textContent = userPaused ? "Reanudar" : "Pausar";
     }
 
     function stopCycle() {
@@ -291,13 +285,13 @@
       stopCycle();
       const paused = userPaused || hoverPaused || focusPaused || !inView || document.hidden || prefersReducedMotion();
       simStage.setAttribute("data-paused", String(paused));
-      if (simWrapper) simWrapper.setAttribute("data-paused", String(paused));
+      if (simWrap) simWrap.setAttribute("data-paused", String(paused));
       if (userPaused || prefersReducedMotion()) {
         simBtns.forEach((b) => b.classList.remove("is-ticking"));
       }
       if (paused) return;
       if (simBtns[sceneIdx] && !simBtns[sceneIdx].classList.contains("is-ticking")) {
-        restartActiveTick();
+        restartTick();
       }
       simTimer = window.setInterval(() => {
         setScene(scenes[(sceneIdx + 1) % scenes.length]);
@@ -312,21 +306,21 @@
       syncCycle();
     }
 
-    if (simWrapper) {
-      simWrapper.addEventListener("mouseenter", () => {
+    if (simWrap) {
+      simWrap.addEventListener("mouseenter", () => {
         hoverPaused = true;
         syncCycle();
       });
-      simWrapper.addEventListener("mouseleave", () => {
+      simWrap.addEventListener("mouseleave", () => {
         hoverPaused = false;
         syncCycle();
       });
-      simWrapper.addEventListener("focusin", () => {
+      simWrap.addEventListener("focusin", () => {
         focusPaused = true;
         syncCycle();
       });
-      simWrapper.addEventListener("focusout", (ev) => {
-        if (!simWrapper.contains(ev.relatedTarget)) {
+      simWrap.addEventListener("focusout", (ev) => {
+        if (!simWrap.contains(ev.relatedTarget)) {
           focusPaused = false;
           syncCycle();
         }
@@ -354,20 +348,6 @@
       });
     }
 
-    if (simPrevBtn) {
-      simPrevBtn.addEventListener("click", () => {
-        setScene(scenes[(sceneIdx - 1 + scenes.length) % scenes.length]);
-        pauseByUser();
-      });
-    }
-
-    if (simNextBtn) {
-      simNextBtn.addEventListener("click", () => {
-        setScene(scenes[(sceneIdx + 1) % scenes.length]);
-        pauseByUser();
-      });
-    }
-
     if (simPauseBtn) {
       updatePauseLabel();
       simPauseBtn.addEventListener("click", () => {
@@ -384,12 +364,12 @@
       });
     }
 
-    if (simSection && "IntersectionObserver" in window) {
+    if (simWrap && "IntersectionObserver" in window) {
       const simObs = new IntersectionObserver((entries) => {
         inView = entries.some((e) => e.isIntersecting);
         syncCycle();
-      }, { threshold: 0.25 });
-      simObs.observe(simSection);
+      }, { threshold: 0.2 });
+      simObs.observe(simWrap);
     } else {
       inView = true;
       syncCycle();
@@ -399,7 +379,24 @@
     setScene(scenes[0]);
   }
 
-  // Validación estricta del enlace único de descarga (solo protocolo https:)
+  // Pestañas Windows / Linux en Verificación
+  const osTabs = Array.from(document.querySelectorAll("[data-os-tab]"));
+  const osPanes = Array.from(document.querySelectorAll("[data-os-pane]"));
+  osTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.getAttribute("data-os-tab");
+      osTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      osPanes.forEach((p) => {
+        p.hidden = p.getAttribute("data-os-pane") !== key;
+      });
+    });
+  });
+
+  // Validación estricta del enlace único de descarga (solo https:)
   const box = document.getElementById("download-box");
   const dlBtn = document.getElementById("download-btn");
   const dlStatus = document.getElementById("download-status");
@@ -428,7 +425,7 @@
       dlBtn.setAttribute("aria-disabled", "true");
       dlBtn.textContent = "ISO en preparación";
       if (dlStatus) {
-        dlStatus.textContent = "La imagen oficial se está publicando. Mientras tanto puedes revisar el código en GitHub o unirte al Discord.";
+        dlStatus.textContent = "La imagen oficial se está publicando. Revisa el código en GitHub o únete al Discord.";
       }
       dlBtn.addEventListener("click", (ev) => ev.preventDefault());
     }
