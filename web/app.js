@@ -417,17 +417,22 @@
       dlBtn.setAttribute("href", validHref);
       dlBtn.setAttribute("rel", "noopener noreferrer");
       dlBtn.removeAttribute("aria-disabled");
+      dlBtn.removeAttribute("tabindex");
       dlBtn.classList.remove("btn-disabled");
       dlBtn.textContent = "Descargar RanitaxOS (.iso)";
     } else {
       dlBtn.setAttribute("href", "#descarga");
       dlBtn.classList.add("btn-disabled");
       dlBtn.setAttribute("aria-disabled", "true");
-      dlBtn.textContent = "ISO en preparación";
+      dlBtn.setAttribute("tabindex", "-1");
+      dlBtn.textContent = "En mantenimiento";
       if (dlStatus) {
-        dlStatus.textContent = "La imagen oficial se está publicando. Revisa el código en GitHub o únete al Discord.";
+        dlStatus.textContent = "Descarga en mantenimiento temporalmente. Únete al Discord para enterarte al instante cuando vuelva a estar disponible.";
       }
-      dlBtn.addEventListener("click", (ev) => ev.preventDefault());
+      dlBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      });
     }
   }
 

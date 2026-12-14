@@ -316,15 +316,29 @@ kbd {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
+.btn-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
 .btn-disabled {
   background-color: var(--surface-hi);
   color: var(--fg-muted);
   border-color: var(--line);
   box-shadow: none;
   cursor: not-allowed;
+  pointer-events: none;
+  user-select: none;
 }
 
-.btn-disabled:hover {
+.btn-disabled::after,
+.btn-disabled:hover::after {
+  display: none;
+  animation: none;
+}
+
+.btn-disabled:hover,
+.btn-disabled:active {
   transform: none;
   box-shadow: none;
 }
