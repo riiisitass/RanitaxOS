@@ -1,4 +1,4 @@
-// RanitaxOS — Interacciones seguras, simulador y visor 1080p (CSP estricto).
+// RanitaxOS v2 — Interacciones Liquid Glass, visor 1080p y validación HTTPS (CSP estricto).
 (function () {
   "use strict";
 
@@ -8,7 +8,7 @@
     return reducedMotionQuery.matches;
   }
 
-  // Barra de progreso de lectura (CSSOM --scroll-ratio) y elevación de navbar
+  // Barra de progreso de lectura (CSSOM --scroll-ratio) y elevación de isla superior
   const progressBar = document.getElementById("scroll-progress");
   const topbar = document.querySelector(".topbar");
   if (progressBar || topbar) {
@@ -61,9 +61,7 @@
   const spyIds = ["simulador", "caracteristicas", "instalar", "descarga"];
   const navLinks = nav ? Array.from(nav.querySelectorAll("a[href^='#']")) : [];
   if (navLinks.length && "IntersectionObserver" in window) {
-    const spyTargets = spyIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
+    const spyTargets = spyIds.map((id) => document.getElementById(id)).filter(Boolean);
     if (spyTargets.length) {
       const spyObs = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -78,7 +76,7 @@
     }
   }
 
-  // Aparición progresiva al hacer scroll
+  // Aparición progresiva con blur-in al hacer scroll
   const reveals = Array.from(document.querySelectorAll(".reveal"));
   if (!prefersReducedMotion() && "IntersectionObserver" in window && reveals.length) {
     document.documentElement.classList.add("js-anim");
@@ -93,40 +91,7 @@
     reveals.forEach((el) => revealObs.observe(el));
   }
 
-  // Ojos de la ranita siguiendo suavemente al cursor (solo puntero fino, 1 rAF por cuadro)
-  const trackedFrogs = Array.from(document.querySelectorAll(".frog-svg")).filter(
-    (svg) => svg.querySelector(".frog-pupils")
-  );
-  if (trackedFrogs.length && finePointerQuery.matches && !prefersReducedMotion()) {
-    let ptrX = 0;
-    let ptrY = 0;
-    let eyePending = false;
-    const updateEyes = () => {
-      eyePending = false;
-      trackedFrogs.forEach((svg) => {
-        const rect = svg.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const angle = Math.atan2(ptrY - cy, ptrX - cx);
-        const dist = Math.min(1, Math.hypot(ptrX - cx, ptrY - cy) / 260);
-        const ex = (Math.cos(angle) * 4.5 * dist).toFixed(2);
-        const ey = (Math.sin(angle) * 4.0 * dist).toFixed(2);
-        svg.style.setProperty("--eye-x", ex + "px");
-        svg.style.setProperty("--eye-y", ey + "px");
-      });
-    };
-    window.addEventListener("pointermove", (ev) => {
-      ptrX = ev.clientX;
-      ptrY = ev.clientY;
-      if (!eyePending) {
-        eyePending = true;
-        window.requestAnimationFrame(updateEyes);
-      }
-    }, { passive: true });
-  }
-
-  // Foco radial sutil en tarjetas de características (solo puntero fino)
+  // Foco radial Liquid Glass en tarjetas de características (solo puntero fino)
   if (finePointerQuery.matches && !prefersReducedMotion()) {
     document.querySelectorAll(".card").forEach((card) => {
       card.addEventListener("pointermove", (ev) => {
@@ -137,7 +102,7 @@
     });
   }
 
-  // Ondas y guiño de la ranita solo al hacer clic
+  // Ondas, brillitos y salto de la rana al hacer clic
   function triggerBurst(host) {
     if (prefersReducedMotion() || !host) return;
     host.classList.remove("is-bursting");
@@ -170,16 +135,16 @@
     });
   });
 
-  // Lightbox unificado de capturas 1080p reales
+  // Lightbox unificado de vistas 1080p reales de RanitaxOS v2
   const GALLERY = [
-    { src: "assets/escritorio.jpg", alt: "Escritorio real de RanitaxOS con barra superior, isla y dock", cap: "Escritorio real de RanitaxOS con barra superior, isla y dock" },
-    { src: "assets/menu.jpg", alt: "Menú superior izquierdo Ranitax", cap: "Menú Ranitax superior izquierdo con Modo Juego, Salud y utilidades" },
-    { src: "assets/centro.jpg", alt: "Centro de control de RanitaxOS", cap: "Centro de control 3×3 con Modos, Fondos, energía y panel Hardware" },
-    { src: "assets/estilos.jpg", alt: "Estilos y formas de escritorio en Personalizar", cap: "Personalizar con 14 secciones, formas de escritorio y estilos propios" },
-    { src: "assets/decoracion.jpg", alt: "Opciones de decoración de ventanas en RanitaxOS", cap: "Ventanas en Personalizar: 4 presets, vista previa y Ctrl + Z para deshacer" },
-    { src: "assets/tienda.jpg", alt: "Ventana de Ranitax Store en español", cap: "Ranitax Store nativa en español con ~3 480 aplicaciones" },
-    { src: "assets/sesion.jpg", alt: "Menú de sesión de RanitaxOS", cap: "Menú de sesión flotante con reloj, accesos rápidos y la ranita" },
-    { src: "assets/instalador.jpg", alt: "Instalador Calamares de RanitaxOS", cap: "Instalador Calamares de 10 pasos con barra lateral QML propia" }
+    { src: "assets/escritorio.jpg", alt: "Escritorio Liquid Glass de RanitaxOS v2 en modo oscuro", cap: "Escritorio Liquid Glass: barra en 3 islas, reloj apilado y dock de vidrio" },
+    { src: "assets/centro.jpg", alt: "RanitaxOS v2 en modo claro con Centro de control y widgets", cap: "Modo claro en vivo: Dunas día, Centro de control, Pomodoro y Tareas" },
+    { src: "assets/menu.jpg", alt: "Lanzador de RanitaxOS v2 buscando funciones del sistema", cap: "Lanzador con búsqueda directa de más de 30 funciones del sistema" },
+    { src: "assets/estilos.jpg", alt: "Widget de música Letras en RanitaxOS v2", cap: "Widget de música Letras con letra sincronizada (LRCLIB)" },
+    { src: "assets/decoracion.jpg", alt: "Personalizar Atajos de teclado en RanitaxOS v2", cap: "Personalizar › Atajos: edita, desactiva o crea combinaciones sin reiniciar" },
+    { src: "assets/tienda.jpg", alt: "Ranitax Store con chips Nativa y Flatpak", cap: "Ranitax Store sin duplicados: elige Nativa o Flatpak desde la misma tarjeta" },
+    { src: "assets/sesion.jpg", alt: "Panel de emojis Super + punto en español", cap: "Panel de emojis (Super + .): 1 923 emojis en 9 grupos con buscador en español" },
+    { src: "assets/instalador.jpg", alt: "Menú Salir desde el dock y Ribbit AI local", cap: "Cierre real de apps desde el dock y Ribbit AI local que libera RAM al cerrar" }
   ];
 
   const lb = document.getElementById("lightbox");
@@ -255,28 +220,18 @@
     else if (ev.key === "ArrowRight") showShot(current + 1);
   });
 
-  // Simulador interactivo (#simulador)
+  // Visor interactivo v2 (#simulador)
   const simSection = document.getElementById("simulador");
   const simWrapper = document.querySelector(".sim-wrapper");
   const simStage = document.getElementById("sim-stage");
   const simTabs = document.querySelector(".sim-tabs");
   const simBtns = Array.from(document.querySelectorAll("[data-sim-scene]"));
+  const simLayers = Array.from(document.querySelectorAll(".sim-layer[data-layer]"));
   const simPauseBtn = document.querySelector("[data-sim-pausa]");
   const simCaption = document.getElementById("sim-caption");
-  const simGameBtns = Array.from(document.querySelectorAll("[data-sim-gamemode]"));
-  const simGameLbl = document.getElementById("sim-gamemode-label");
-  const simPersSwitch = document.getElementById("sim-pers-switch");
-  const simPersBtns = Array.from(document.querySelectorAll("[data-pers-btn]"));
+  const simPrevBtn = document.getElementById("sim-prev-btn");
+  const simNextBtn = document.getElementById("sim-next-btn");
   const simZoomBtn = document.getElementById("sim-zoom-btn");
-  const simSplashFrogBtn = document.querySelector(".sim-splash-frog-btn");
-
-  const SCENE_TO_GALLERY = {
-    menu: 1,
-    centro: 2,
-    tienda: 5,
-    sesion: 6,
-    instalador: 7
-  };
 
   if (simStage && simBtns.length) {
     const scenes = simBtns.map((b) => b.getAttribute("data-sim-scene"));
@@ -309,15 +264,12 @@
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-pressed", String(active));
       });
+      simLayers.forEach((img) => {
+        img.classList.toggle("is-shown", img.getAttribute("data-layer") === currentName);
+      });
       if (simCaption) {
         const cap = simBtns[sceneIdx].getAttribute("data-sim-cap") || "";
         if (cap) simCaption.textContent = cap;
-      }
-      if (simPersSwitch) {
-        simPersSwitch.hidden = currentName !== "personalizar";
-      }
-      if (simZoomBtn) {
-        simZoomBtn.hidden = currentName === "splash";
       }
       restartActiveTick();
     }
@@ -391,8 +343,7 @@
     if (simTabs) {
       simTabs.addEventListener("keydown", (ev) => {
         if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
-        const activeEl = document.activeElement;
-        const pos = simBtns.indexOf(activeEl);
+        const pos = simBtns.indexOf(document.activeElement);
         if (pos < 0) return;
         ev.preventDefault();
         const delta = ev.key === "ArrowRight" ? 1 : -1;
@@ -403,15 +354,16 @@
       });
     }
 
-    document.querySelectorAll("[data-sim-jump]").forEach((el) => {
-      el.addEventListener("click", () => {
-        setScene(el.getAttribute("data-sim-jump"));
+    if (simPrevBtn) {
+      simPrevBtn.addEventListener("click", () => {
+        setScene(scenes[(sceneIdx - 1 + scenes.length) % scenes.length]);
         pauseByUser();
       });
-    });
+    }
 
-    if (simSplashFrogBtn) {
-      simSplashFrogBtn.addEventListener("click", () => {
+    if (simNextBtn) {
+      simNextBtn.addEventListener("click", () => {
+        setScene(scenes[(sceneIdx + 1) % scenes.length]);
         pauseByUser();
       });
     }
@@ -425,44 +377,10 @@
       });
     }
 
-    simGameBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextOn = simStage.getAttribute("data-gamemode") !== "on";
-        simStage.setAttribute("data-gamemode", nextOn ? "on" : "off");
-        simGameBtns.forEach((b) => b.setAttribute("aria-pressed", String(nextOn)));
-        if (simGameLbl) simGameLbl.textContent = nextOn ? "Activo" : "Apagado";
-        if (simStage.getAttribute("data-escena") === "splash") {
-          setScene("menu");
-        }
-        pauseByUser();
-      });
-    });
-
-    simPersBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const vista = btn.getAttribute("data-pers-btn") || "estilos";
-        simStage.setAttribute("data-pers-vista", vista);
-        simPersBtns.forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle("is-on", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        pauseByUser();
-      });
-    });
-
     if (simZoomBtn) {
       simZoomBtn.addEventListener("click", () => {
         pauseByUser();
-        const escena = simStage.getAttribute("data-escena") || "";
-        if (escena === "personalizar") {
-          const vista = simStage.getAttribute("data-pers-vista") || "estilos";
-          showShot(vista === "decoracion" ? 4 : 3, simZoomBtn);
-          return;
-        }
-        if (Object.prototype.hasOwnProperty.call(SCENE_TO_GALLERY, escena)) {
-          showShot(SCENE_TO_GALLERY[escena], simZoomBtn);
-        }
+        showShot(sceneIdx, simZoomBtn);
       });
     }
 
@@ -478,7 +396,7 @@
     }
 
     document.addEventListener("visibilitychange", syncCycle);
-    setScene(prefersReducedMotion() ? "menu" : "splash");
+    setScene(scenes[0]);
   }
 
   // Validación estricta del enlace único de descarga (solo protocolo https:)
@@ -504,16 +422,13 @@
       dlBtn.removeAttribute("aria-disabled");
       dlBtn.classList.remove("btn-disabled");
       dlBtn.textContent = "Descargar RanitaxOS (.iso)";
-      if (dlStatus) {
-        dlStatus.textContent = "RanitaxOS 1.1, actualizada el 9 de diciembre de 2026. Comprueba la descarga con SHA-256 y la firma GPG.";
-      }
     } else {
       dlBtn.setAttribute("href", "#descarga");
       dlBtn.classList.add("btn-disabled");
       dlBtn.setAttribute("aria-disabled", "true");
       dlBtn.textContent = "ISO en preparación";
       if (dlStatus) {
-        dlStatus.textContent = "La ISO se está preparando. Mientras tanto puedes revisar el código en GitHub o unirte al Discord.";
+        dlStatus.textContent = "La imagen oficial se está publicando. Mientras tanto puedes revisar el código en GitHub o unirte al Discord.";
       }
       dlBtn.addEventListener("click", (ev) => ev.preventDefault());
     }

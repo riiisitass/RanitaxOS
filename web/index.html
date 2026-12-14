@@ -5,32 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="RanitaxOS: distribución Linux basada en Arch con Hyprland y Quickshell, bajo consumo, lista para jugar y con restauración automática.">
-  <meta property="og:title" content="RanitaxOS — Escritorio Linux liviano y listo para jugar">
-  <meta property="og:description" content="Distribución Linux basada en Arch con Hyprland y Quickshell, 0,2 % de CPU en reposo, Vulkan listo, Ranitax Store y restauración automática.">
+  <meta name="description" content="RanitaxOS v2: escritorio Liquid Glass en español con Hyprland 0.57 y Quickshell sobre Arch Linux y CachyOS. Isla dinámica, Ribbit AI local, Ranitax Store y listo para jugar.">
+  <meta property="og:title" content="RanitaxOS v2 — Escritorio Liquid Glass sobre Arch Linux">
+  <meta property="og:description" content="Escritorio Liquid Glass en español con Hyprland 0.57, Quickshell, Ribbit AI local, Ranitax Store sin duplicados y restauración automática Btrfs.">
   <meta property="og:image" content="assets/escritorio.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <title>RanitaxOS — Escritorio Linux liviano y listo para jugar</title>
+  <title>RanitaxOS v2 — Escritorio Liquid Glass sobre Arch Linux</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <a class="skip-link" href="#inicio">Saltar al contenido</a>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <div class="ambient-bg" aria-hidden="true">
+    <img src="assets/dunas-noche.jpg" alt="" width="1920" height="1080" decoding="async">
+  </div>
 
   <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#inicio" aria-label="RanitaxOS inicio">
-        <img src="assets/logo.svg" alt="Logo de RanitaxOS" width="32" height="32">
+    <div class="container topbar-shell">
+      <a class="brand" href="#inicio" aria-label="RanitaxOS v2 inicio">
+        <span class="brand-badge" aria-hidden="true">
+          <img src="assets/rana.png" alt="" width="24" height="21">
+        </span>
         <span>Ranitax<strong>OS</strong></span>
+        <span class="brand-ver">v2</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
         <span></span><span></span><span></span>
       </button>
       <nav id="nav-links" class="nav-links" aria-label="Navegación principal">
         <a href="#simulador">Explorar</a>
-        <a href="#caracteristicas">Características</a>
+        <a href="#caracteristicas">Novedades</a>
         <a href="#instalar">Instalar</a>
         <a href="https://github.com/riiisitass/RanitaxOS" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="btn btn-sm btn-primary" href="#descarga">Descargar</a>
@@ -46,12 +52,12 @@
         <div class="hero-copy">
           <div class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            RanitaxOS · Arch Linux · Hyprland + Quickshell
+            RanitaxOS v2 · Liquid Glass · Hyprland 0.57 + Quickshell
           </div>
-          <h1>Tu escritorio Linux rápido, sobrio y listo para jugar.</h1>
+          <h1>Tu escritorio Linux <span class="grad-text">Liquid Glass</span>, rápido y listo para jugar.</h1>
           <p class="lead">
-            Arranca en segundos, respeta tu hardware y deja Steam, Proton y tus drivers gráficos listos
-            desde el primer minuto — sin telemetría ni configuración manual.
+            Basado en Arch Linux y CachyOS, todo en español. Isla dinámica, dock de vidrio, Ribbit AI local
+            y tus juegos de Steam listos desde el primer minuto — sin telemetría.
           </p>
 
           <div class="hero-actions">
@@ -74,28 +80,7 @@
               </div>
               <a class="btn btn-primary btn-frog" href="#descarga" data-spark-trigger>
                 <span class="mini-frog" aria-hidden="true">
-                  <svg class="frog-svg" viewBox="0 0 256 256" width="28" height="28" focusable="false">
-                    <path fill="#84b98e" d="M 82 54 C 58 54, 44 72, 48 96 C 30 116, 30 156, 54 182 C 76 204, 102 212, 128 212 C 154 212, 180 204, 202 182 C 226 156, 226 116, 208 96 C 212 72, 198 54, 174 54 C 156 54, 145 64, 139 74 C 132 71, 124 71, 117 74 C 111 64, 100 54, 82 54 Z"/>
-                    <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
-                    <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                    <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                    <g class="frog-eye frog-eye-left">
-                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
-                      <g class="frog-pupils">
-                        <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
-                        <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
-                      </g>
-                    </g>
-                    <g class="frog-eye frog-eye-right">
-                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
-                      <g class="frog-pupils">
-                        <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
-                        <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
-                      </g>
-                    </g>
-                    <path class="frog-wink-right" d="M 156 96 Q 174 76 192 96" fill="none" stroke="#1a1b26" stroke-width="9" stroke-linecap="round"/>
-                    <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+                  <img class="frog-mark" src="assets/rana.png" alt="" width="22" height="20">
                 </span>
                 <span>Descargar RanitaxOS</span>
               </a>
@@ -109,159 +94,74 @@
           </div>
 
           <dl class="metrics">
-            <div>
-              <dt>0,2 % CPU</dt>
-              <dd>En reposo real</dd>
+            <div class="glass-card">
+              <dt>Liquid Glass</dt>
+              <dd>Modo oscuro y claro en vivo</dd>
             </div>
-            <div>
-              <dt>Vulkan listo</dt>
-              <dd>AMD · NVIDIA · Intel</dd>
+            <div class="glass-card">
+              <dt>Ribbit AI local</dt>
+              <dd>Ollama · libera RAM al cerrar</dd>
             </div>
-            <div>
-              <dt>Restauración</dt>
-              <dd>Copia antes de actualizar</dd>
+            <div class="glass-card">
+              <dt>Vulkan + Btrfs</dt>
+              <dd>Gaming y restauración en 2 clics</dd>
             </div>
           </dl>
         </div>
 
         <div class="hero-media">
-          <button type="button" class="hero-shot" data-lb-open="0" aria-label="Ampliar captura del escritorio real de RanitaxOS">
-            <img src="assets/escritorio.jpg" alt="Escritorio real de RanitaxOS con barra superior, isla y dock" width="1920" height="1080" fetchpriority="high" decoding="async">
+          <button type="button" class="hero-shot" data-lb-open="0" aria-label="Ampliar captura del escritorio Liquid Glass de RanitaxOS v2">
+            <img src="assets/escritorio.jpg" alt="Escritorio real Liquid Glass de RanitaxOS v2 con barra en tres islas, reloj y dock" width="1920" height="1080" fetchpriority="high" decoding="async">
             <span class="hero-shot-hint">Ampliar 1080p</span>
           </button>
         </div>
       </div>
     </section>
 
-    <section id="simulador" class="section section-alt">
+    <section id="simulador" class="section">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">ESCRITORIO REAL</span>
-          <h2>Explora el escritorio sin salir del navegador</h2>
+          <span class="eyebrow">LIQUID GLASS · ESCRITORIO V2</span>
+          <h2>Explora RanitaxOS v2 en detalle</h2>
           <p class="sim-disclaimer">
-            Recreación interactiva con capturas 1080p reales del sistema. Cambia de escena o haz clic en las zonas resaltadas de la pantalla; el ciclo se pausa automáticamente al interactuar.
+            Recreación interactiva con vistas 1080p reales del entorno Liquid Glass. Cambia de escena o amplía cualquier vista; el ciclo se pausa automáticamente al interactuar.
           </p>
         </div>
 
-        <div class="sim-wrapper reveal">
-          <div class="sim-controls" role="toolbar" aria-label="Escenas de la recreación interactiva">
+        <div class="sim-wrapper glass-panel reveal">
+          <div class="sim-controls" role="toolbar" aria-label="Vistas de RanitaxOS v2">
             <div class="sim-tabs">
-              <button type="button" class="sim-scene-btn is-active" data-sim-scene="splash" data-sim-cap="Arranque continuo con anillo verde y la ranita de RanitaxOS. Haz clic en la ranita para saludarla." aria-pressed="true">1. Arranque</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="menu" data-sim-cap="Menú Ranitax superior izquierdo (Ctrl + Escape). Activa Modo Juego para silenciar avisos y cambiar el perfil de energía." aria-pressed="false">2. Menú Ranitax</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="centro" data-sim-cap="Centro de control 3×3: Wi-Fi, Bluetooth, Modos, Fondos, energía y panel Hardware (GPU, ventilador y batería)." aria-pressed="false">3. Centro de control</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="personalizar" data-sim-cap="Personalizar con 14 secciones, Perfiles, Desde Windows y Ctrl + Z para deshacer. Alterna Estilos y Decoración abajo." aria-pressed="false">4. Personalizar</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="tienda" data-sim-cap="Ranitax Store nativa en español con más de 3 400 aplicaciones accesibles desde el dock inferior." aria-pressed="false">5. Ranitax Store</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="sesion" data-sim-cap="Menú de sesión en tarjeta flotante con reloj, accesos rápidos y la ranita de RanitaxOS." aria-pressed="false">6. Sesión</button>
-              <button type="button" class="sim-scene-btn" data-sim-scene="instalador" data-sim-cap="Instalador guiado de 10 pasos con selección de aplicaciones populares desde el primer arranque." aria-pressed="false">7. Instalador</button>
+              <button type="button" class="sim-scene-btn is-active" data-sim-scene="escritorio" data-sim-cap="Escritorio Liquid Glass: barra en 3 islas con aros de CPU y temperatura, reloj apilado y dock de vidrio con íconos renovados." aria-pressed="true">1. Escritorio</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="centro" data-sim-cap="Modo claro en vivo con Dunas día, Centro de control, Pomodoro, Tareas y reloj sobre vidrio claro." aria-pressed="false">2. Modo claro</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="menu" data-sim-cap="Lanzador con búsqueda de funciones: escribe «mosaico» o cualquier ajuste y te dice en qué sección de Personalizar está." aria-pressed="false">3. Buscador</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="estilos" data-sim-cap="Widget de música «Letras» con letras sincronizadas desde LRCLIB, carátula y línea actual resaltada." aria-pressed="false">4. Letras</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="decoracion" data-sim-cap="Atajos editables en Personalizar › Atajos: cambia, desactiva o crea combinaciones nuevas al momento sin reiniciar." aria-pressed="false">5. Atajos</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="tienda" data-sim-cap="Ranitax Store sin duplicados: detecta apps instaladas y te deja elegir entre Nativa o Flatpak desde una sola tarjeta." aria-pressed="false">6. Store</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="sesion" data-sim-cap="Panel de emojis con Super + .: 1 923 emojis en 9 grupos y buscador en español; Enter pega y Mayús+Enter copia." aria-pressed="false">7. Emojis</button>
+              <button type="button" class="sim-scene-btn" data-sim-scene="instalador" data-sim-cap="Control total: «Salir» real desde el dock y Ribbit AI local que libera toda la RAM al cerrar o tras 2 minutos sin uso." aria-pressed="false">8. Ribbit y Dock</button>
             </div>
             <button type="button" class="sim-pause-btn" data-sim-pausa aria-pressed="false">Pausar ciclo</button>
           </div>
 
-          <div class="sim-stage" id="sim-stage" data-escena="splash" data-pers-vista="estilos" data-gamemode="off" data-paused="false">
-            <img class="sim-bg-img" src="assets/escritorio.jpg" alt="Escritorio real de RanitaxOS" width="1920" height="1080" loading="lazy" decoding="async">
-
-            <span class="sim-gamemode-pill" aria-live="polite">Modo Juego</span>
-
-            <div class="sim-hotspots">
-              <button type="button" class="sim-hotspot sim-hs-ranitax" data-sim-jump="menu" title="Abrir Menú Ranitax" aria-label="Abrir Menú Ranitax"></button>
-              <button type="button" class="sim-hotspot sim-hs-centro" data-sim-jump="centro" title="Abrir Centro de control" aria-label="Abrir Centro de control"></button>
-              <button type="button" class="sim-hotspot sim-hs-sesion" data-sim-jump="sesion" title="Abrir Menú de sesión" aria-label="Abrir Menú de sesión"></button>
-              <button type="button" class="sim-hotspot sim-hs-tienda" data-sim-jump="tienda" title="Abrir Ranitax Store" aria-label="Abrir Ranitax Store"></button>
-            </div>
-
-            <div class="sim-layer sim-layer-splash">
-              <div class="sim-splash-core spark-wrap" data-spark-host>
-                <span class="spark-layer" aria-hidden="true">
-                  <span class="ripple rp-1"></span>
-                  <span class="ripple rp-2"></span>
-                  <span class="spark sp-1"></span>
-                  <span class="spark sp-2"></span>
-                  <span class="spark sp-3"></span>
-                  <span class="spark sp-4"></span>
-                  <span class="spark sp-5"></span>
-                  <span class="spark sp-6"></span>
-                  <span class="spark sp-7"></span>
-                  <span class="spark sp-8"></span>
-                  <span class="spark sp-9"></span>
-                  <span class="spark sp-10"></span>
-                  <span class="spark sp-11"></span>
-                  <span class="spark sp-12"></span>
-                </span>
-                <div class="sim-splash-ring" aria-hidden="true"></div>
-                <button type="button" class="sim-splash-frog-btn" data-spark-trigger title="Saludar a la ranita" aria-label="Saludar a la ranita de arranque">
-                  <svg class="frog-svg sim-splash-frog" viewBox="0 0 256 256" width="84" height="84" aria-hidden="true" focusable="false">
-                    <path fill="#84b98e" d="M 82 54 C 58 54, 44 72, 48 96 C 30 116, 30 156, 54 182 C 76 204, 102 212, 128 212 C 154 212, 180 204, 202 182 C 226 156, 226 116, 208 96 C 212 72, 198 54, 174 54 C 156 54, 145 64, 139 74 C 132 71, 124 71, 117 74 C 111 64, 100 54, 82 54 Z"/>
-                    <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
-                    <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                    <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                    <g class="frog-eye frog-eye-left">
-                      <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
-                      <g class="frog-pupils">
-                        <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
-                        <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
-                      </g>
-                    </g>
-                    <g class="frog-eye frog-eye-right">
-                      <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
-                      <g class="frog-pupils">
-                        <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
-                        <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
-                      </g>
-                    </g>
-                    <path class="frog-wink-right" d="M 157 93 Q 174 80 191 93" fill="none" stroke="#1a1b26" stroke-width="6.5" stroke-linecap="round"/>
-                    <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-              </div>
-              <p class="sim-splash-txt">Preparando tu escritorio…</p>
-            </div>
-
-            <div class="sim-layer sim-layer-menu">
-              <img class="sim-shot sim-clip-ranitax-pill" src="assets/menu.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-              <img class="sim-shot sim-clip-menu" src="assets/menu.jpg" alt="Menú Ranitax real abierto en el escritorio" width="1920" height="1080" loading="lazy" decoding="async">
-              <button type="button" class="sim-menu-gm-hotspot" data-sim-gamemode title="Alternar Modo Juego" aria-pressed="false" aria-label="Alternar Modo Juego en el menú">
-                <span class="sim-menu-gm-tag">Activo</span>
-              </button>
-            </div>
-
-            <div class="sim-layer sim-layer-centro">
-              <img class="sim-shot sim-clip-centro" src="assets/centro.jpg" alt="Centro de control real abierto desde la barra superior" width="1920" height="1080" loading="lazy" decoding="async">
-            </div>
-
-            <div class="sim-layer sim-layer-personalizar">
-              <img class="sim-shot sim-clip-pers-pill" src="assets/estilos.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-              <img class="sim-shot sim-clip-pers sim-pers-estilos" src="assets/estilos.jpg" alt="Ventana real de Estilos en Personalizar" width="1920" height="1080" loading="lazy" decoding="async">
-              <img class="sim-shot sim-clip-pers sim-pers-decoracion" src="assets/decoracion.jpg" alt="Ventana real de Decoración en Personalizar" width="1920" height="1080" loading="lazy" decoding="async">
-            </div>
-
-            <div class="sim-layer sim-layer-tienda">
-              <img class="sim-shot sim-clip-tienda-pill" src="assets/tienda.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-              <img class="sim-shot sim-clip-tienda" src="assets/tienda.jpg" alt="Ventana de Ranitax Store en español" width="1920" height="1080" loading="lazy" decoding="async">
-            </div>
-
-            <div class="sim-layer sim-layer-sesion">
-              <img class="sim-shot sim-clip-sesion" src="assets/sesion.jpg" alt="Menú de sesión real con botones y la ranita" width="1920" height="1080" loading="lazy" decoding="async">
-            </div>
-
-            <div class="sim-layer sim-layer-instalador">
-              <img class="sim-shot sim-clip-cal-pill" src="assets/instalador.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-              <img class="sim-shot sim-clip-cal" src="assets/instalador.jpg" alt="Ventana real del instalador Calamares de 10 pasos" width="1920" height="1080" loading="lazy" decoding="async">
-            </div>
+          <div class="sim-stage" id="sim-stage" data-escena="escritorio" data-paused="false">
+            <img class="sim-layer is-shown" data-layer="escritorio" src="assets/escritorio.jpg" alt="Escritorio Liquid Glass de RanitaxOS v2 en modo oscuro" width="1920" height="1080" decoding="async">
+            <img class="sim-layer" data-layer="centro" src="assets/centro.jpg" alt="RanitaxOS v2 en modo claro con Centro de control, Pomodoro y Tareas" width="1920" height="1080" loading="lazy" decoding="async">
+            <img class="sim-layer" data-layer="menu" src="assets/menu.jpg" alt="Lanzador de RanitaxOS v2 con búsqueda directa de funciones" width="1920" height="1080" loading="lazy" decoding="async">
+            <img class="sim-layer" data-layer="estilos" src="assets/estilos.jpg" alt="Widget de música con letras sincronizadas en RanitaxOS v2" width="1920" height="1080" loading="lazy" decoding="async">
+            <img class="sim-layer" data-layer="decoracion" src="assets/decoracion.jpg" alt="Editor de atajos de teclado en Personalizar de RanitaxOS v2" width="1920" height="1080" loading="lazy" decoding="async">
+            <img class="sim-layer" data-layer="tienda" src="assets/tienda.jpg" alt="Ranitax Store con selección Nativa y Flatpak sin duplicados" width="1920" height="1080" loading="lazy" decoding="async">
+            <img class="sim-layer" data-layer="sesion" src="assets/sesion.jpg" alt="Panel de emojis Super + punto con buscador en español" width="1920" height="1080" loading="lazy" decoding="async">
+            <img class="sim-layer" data-layer="instalador" src="assets/instalador.jpg" alt="Menú Salir desde el dock y panel Ribbit AI en RanitaxOS v2" width="1920" height="1080" loading="lazy" decoding="async">
           </div>
 
           <div class="sim-statusbar">
             <p class="sim-caption" id="sim-caption">
-              Arranque continuo con anillo verde y la ranita de RanitaxOS. Haz clic en la ranita para saludarla.
+              Escritorio Liquid Glass: barra en 3 islas con aros de CPU y temperatura, reloj apilado y dock de vidrio con íconos renovados.
             </p>
             <div class="sim-actions">
-              <button type="button" class="sim-action-btn" id="sim-gamemode-btn" data-sim-gamemode aria-pressed="false">
-                Modo Juego: <strong id="sim-gamemode-label">Apagado</strong>
-              </button>
-              <div class="sim-pers-switch" id="sim-pers-switch" hidden>
-                <button type="button" class="sim-mini-btn is-on" data-pers-btn="estilos" aria-pressed="true">Estilos</button>
-                <button type="button" class="sim-mini-btn" data-pers-btn="decoracion" aria-pressed="false">Decoración</button>
-              </div>
-              <button type="button" class="sim-action-btn" id="sim-zoom-btn" hidden>Ampliar captura</button>
+              <button type="button" class="sim-action-btn" id="sim-prev-btn" aria-label="Vista anterior">‹ Anterior</button>
+              <button type="button" class="sim-action-btn" id="sim-next-btn" aria-label="Vista siguiente">Siguiente ›</button>
+              <button type="button" class="sim-action-btn sim-action-accent" id="sim-zoom-btn">Ampliar 1080p</button>
             </div>
           </div>
         </div>
@@ -271,73 +171,73 @@
     <section id="caracteristicas" class="section">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">HECHO PARA EL DÍA A DÍA</span>
-          <h2>Pensado para usar, jugar y no romperse</h2>
-          <p>Todo lo esencial viene integrado en español y bajo demanda, sin servicios sobrantes.</p>
+          <span class="eyebrow">LO NUEVO EN RANITAXOS V2</span>
+          <h2>Todo integrado en español, más fluido y sin duplicados</h2>
+          <p>Diseñado desde cero en Quickshell y Hyprland 0.57 con superficies Liquid Glass y animaciones elásticas.</p>
         </div>
 
         <div class="cards-grid reveal">
-          <article class="card">
-            <span class="card-badge">Gaming</span>
-            <h3>Juega desde el primer arranque</h3>
+          <article class="card glass-card">
+            <span class="card-badge">Liquid Glass</span>
+            <h3>Isla dinámica, dock y animaciones</h3>
             <p>
-              Steam, Heroic, Lutris y Proton ya vienen preconfigurados. Incluye Modo Juego real para
-              silenciar notificaciones y priorizar rendimiento, y uso automático de la gráfica dedicada en portátiles.
+              Barra superior en tres islas con aros de CPU y temperatura, dock de vidrio con cierre real de apps
+              en segundo plano, cortina de bloqueo y apertura elástica desde cada ícono.
             </p>
           </article>
-          <article class="card">
-            <span class="card-badge">Personalización</span>
-            <h3>Tu estilo en un clic, con Deshacer</h3>
+          <article class="card glass-card">
+            <span class="card-badge">Ribbit AI</span>
+            <h3>Asistente local que cuida tu RAM</h3>
             <p>
-              7 estilos propios, 3 formas de escritorio y 4 ajustes de ventanas con vista previa en vivo.
-              Pulsa <kbd>Ctrl + Z</kbd> para deshacer cualquier cambio al instante, sin reiniciar sesión.
+              Funciona en tu equipo con Ollama. Minimízalo para conservar la charla o ciérralo con <kbd>×</kbd>
+              (o tras 2 minutos sin uso) para descargar el modelo y liberar toda la memoria.
             </p>
           </article>
-          <article class="card">
-            <span class="card-badge">Desde Windows</span>
-            <h3>Trae tus archivos sin riesgo</h3>
+          <article class="card glass-card">
+            <span class="card-badge">Ranitax Store</span>
+            <h3>Una sola app, Nativa o Flatpak</h3>
             <p>
-              <strong>Personalizar → Desde Windows</strong> abre tu disco de Windows en solo lectura para copiar
-              carpetas y favoritos sin sobrescribir nada. Atajos familiares con la tecla Windows y 9 escritorios.
+              Detecta lo que ya está instalado por cualquier vía, elimina duplicados y te deja elegir entre paquete
+              <strong>Nativo</strong> o <strong>Flatpak</strong> antes de instalar.
             </p>
           </article>
-          <article class="card">
-            <span class="card-badge">Tienda nativa</span>
-            <h3>Ranitax Store en español</h3>
+          <article class="card glass-card">
+            <span class="card-badge">Productividad</span>
+            <h3>Emojis, atajos e impresoras</h3>
             <p>
-              Explora e instala más de 3 400 aplicaciones con un clic, busca por categoría y actualiza tu software
-              desde la misma ventana sin tocar la terminal.
+              Panel de 1 923 emojis con <kbd>Super + .</kbd>, buscador de más de 30 ajustes desde el lanzador,
+              atajos editables en vivo e impresoras en red detectadas automáticamente.
             </p>
           </article>
-          <article class="card">
-            <span class="card-badge">Recuperación</span>
-            <h3>Red de seguridad automática</h3>
+          <article class="card glass-card">
+            <span class="card-badge">Widgets y música</span>
+            <h3>Letras sincronizadas y diseño</h3>
             <p>
-              Antes de cada actualización se guarda un punto de restauración automático. Si algo falla, vuelves al
-              estado anterior desde el arranque o <strong>Salud del sistema</strong> en dos clics.
+              Reloj, Pomodoro, Tareas y widget de música <strong>Letras</strong> con letras sincronizadas (LRCLIB)
+              y estilo Portada, configurables en vidrio oscuro o claro.
             </p>
           </article>
-          <article class="card">
-            <span class="card-badge">Eficiencia</span>
-            <h3>Liviano y sin rastreadores</h3>
+          <article class="card glass-card">
+            <span class="card-badge">Gaming y seguridad</span>
+            <h3>Juega al instante, sin romperse</h3>
             <p>
-              Los paneles se cargan solo al abrirlos y liberan su memoria al cerrarse. Sin aplicaciones basura,
-              sin procesos ocultos y con cero telemetría.
+              Steam, Heroic, Lutris y Proton-CachyOS listos con Vulkan y Modo Juego real que libera RAM.
+              Cada actualización guarda un punto de restauración automático Btrfs.
             </p>
           </article>
         </div>
 
-        <details class="tech-details reveal">
+        <details class="tech-details glass-panel reveal">
           <summary>Especificaciones técnicas y comandos de terminal (usuarios avanzados)</summary>
           <div class="tech-grid">
             <div>
-              <h4>Arquitectura y pila técnica</h4>
+              <h4>Arquitectura y pila técnica v2</h4>
               <ul class="tech-list">
-                <li><strong>Base y kernel:</strong> Arch Linux <code>x86_64</code> + kernel LTS optimizado de CachyOS.</li>
-                <li><strong>Escritorio:</strong> Hyprland (Wayland) + Quickshell (QML) con paneles bajo demanda.</li>
+                <li><strong>Base y kernel:</strong> Arch Linux <code>x86_64</code> + kernel y repositorios optimizados de CachyOS.</li>
+                <li><strong>Escritorio Liquid Glass:</strong> Hyprland 0.57 configurado en Lua + Quickshell (Qt 6 / QML), modo oscuro y claro en caliente.</li>
                 <li><strong>Sistema de archivos:</strong> Btrfs con subvolúmenes, instantáneas automáticas con Snapper y arranque desde GRUB (<code>grub-btrfs</code>).</li>
-                <li><strong>Gaming y GPU:</strong> Vulkan 32/64 bits (Mesa y NVIDIA), Proton-CachyOS, <code>ntsync</code>, <code>gamescope</code>, <code>mangohud</code> y gestión híbrida <code>prime-run</code> + RTD3.</li>
-                <li><strong>Memoria y seguridad:</strong> <code>zram</code>, Secure Boot con llaves propias (<code>sbctl</code>) y repositorio de paquetes firmado con GPG.</li>
+                <li><strong>Gaming y GPU:</strong> Vulkan 32/64 bits (Mesa y NVIDIA), Proton-CachyOS, <code>ntsync</code>, <code>gamescope</code>, <code>mangohud</code>, <code>gamemode</code> y gestión híbrida <code>prime-run</code> + RTD3.</li>
+                <li><strong>IA, impresión y seguridad:</strong> Ollama local gestionado por Ribbit, CUPS + Gutenprint/Foomatic + Avahi (AirPrint / IPP Everywhere), <code>zram</code>, Secure Boot (<code>sbctl</code>) y repo firmado con GPG.</li>
               </ul>
             </div>
             <div>
@@ -359,7 +259,7 @@
       </div>
     </section>
 
-    <section id="instalar" class="section section-alt">
+    <section id="instalar" class="section">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">INSTALACIÓN SEGURA</span>
@@ -369,7 +269,7 @@
           </p>
         </div>
 
-        <div class="install-primary reveal">
+        <div class="install-primary glass-panel reveal">
           <div class="install-primary-head">
             <div>
               <span class="card-badge">Método recomendado · Windows 10/11</span>
@@ -407,7 +307,7 @@
           </ol>
         </div>
 
-        <details class="manual-details reveal">
+        <details class="manual-details glass-panel reveal">
           <summary>¿Prefieres preparar Windows manualmente? Ver los 6 pasos</summary>
           <ol class="steps-list">
             <li>
@@ -458,9 +358,9 @@
         </div>
 
         <div class="download-grid reveal">
-          <div class="download-card" id="download-box" data-iso-url="https://sourceforge.net/projects/ranitaxos/files/ranitaxos-2026.12.09.5-v1.1-x86_64.iso/download">
+          <div class="download-card glass-panel" id="download-box" data-iso-url="https://sourceforge.net/projects/ranitaxos/files/ranitaxos-2026.12.09.5-v1.1-x86_64.iso/download">
             <div class="download-hero">
-              <button type="button" class="frog-medallion spark-wrap" data-spark-host data-spark-trigger aria-label="Saludar a la ranita de RanitaxOS">
+              <button type="button" class="frog-medallion spark-wrap" data-spark-host data-spark-trigger aria-label="Saludar a la rana de RanitaxOS">
                 <span class="spark-layer" aria-hidden="true">
                   <span class="ripple rp-1"></span>
                   <span class="ripple rp-2"></span>
@@ -477,30 +377,7 @@
                   <span class="spark sp-11"></span>
                   <span class="spark sp-12"></span>
                 </span>
-                <svg class="frog-svg frog-svg-lg" viewBox="0 0 256 256" width="84" height="84" aria-hidden="true" focusable="false">
-                  <path fill="#84b98e" d="M 82 54 C 58 54, 44 72, 48 96 C 30 116, 30 156, 54 182 C 76 204, 102 212, 128 212 C 154 212, 180 204, 202 182 C 226 156, 226 116, 208 96 C 212 72, 198 54, 174 54 C 156 54, 145 64, 139 74 C 132 71, 124 71, 117 74 C 111 64, 100 54, 82 54 Z"/>
-                  <ellipse cx="82" cy="68" rx="18" ry="8" fill="#b6dcbc"/>
-                  <ellipse cx="174" cy="68" rx="18" ry="8" fill="#b6dcbc"/>
-                  <path fill="#b6dcbc" d="M 74 176 C 90 152, 166 152, 182 176 C 166 198, 148 205, 128 205 C 108 205, 90 198, 74 176 Z"/>
-                  <ellipse cx="64" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                  <ellipse cx="192" cy="127" rx="13" ry="7.5" fill="#f7768e"/>
-                  <g class="frog-eye frog-eye-left">
-                    <circle cx="82" cy="92" r="18" fill="#1a1b26"/>
-                    <g class="frog-pupils">
-                      <path fill="#eef2ff" d="M 88 79 L 90.2 84.8 L 96 87 L 90.2 89.2 L 88 95 L 85.8 89.2 L 80 87 L 85.8 84.8 Z"/>
-                      <circle cx="74" cy="99" r="3.4" fill="#eef2ff"/>
-                    </g>
-                  </g>
-                  <g class="frog-eye frog-eye-right">
-                    <circle cx="174" cy="92" r="18" fill="#1a1b26"/>
-                    <g class="frog-pupils">
-                      <path fill="#eef2ff" d="M 180 79 L 182.2 84.8 L 188 87 L 182.2 89.2 L 180 95 L 177.8 89.2 L 172 87 L 177.8 84.8 Z"/>
-                      <circle cx="166" cy="99" r="3.4" fill="#eef2ff"/>
-                    </g>
-                  </g>
-                  <path class="frog-wink-right" d="M 156 96 Q 174 76 192 96" fill="none" stroke="#1a1b26" stroke-width="8" stroke-linecap="round"/>
-                  <path d="M 108 117 Q 118 131 128 118 Q 138 131 148 117" fill="none" stroke="#3f6a4b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+                <img class="frog-medallion-img" src="assets/rana.png" alt="" width="64" height="57">
               </button>
               <div>
                 <div class="download-meta">
@@ -512,7 +389,7 @@
             </div>
 
             <p id="download-status">
-              RanitaxOS 1.1, actualizada el 9 de diciembre de 2026. Comprueba la descarga con SHA-256 y la firma GPG.
+              Imagen estable publicada en SourceForge, verificable con SHA-256 y firma GPG.
             </p>
 
             <div class="spark-wrap" data-spark-host>
@@ -555,7 +432,7 @@
             </p>
           </div>
 
-          <div class="verify-card">
+          <div class="verify-card glass-panel">
             <h3>Verificación de integridad</h3>
             <p>Comprueba que tu descarga no esté alterada antes de instalar:</p>
 
@@ -597,6 +474,10 @@
                   <p>Sí. El escritorio usa la integrada para ahorrar batería y los juegos usan la dedicada (o <code>ribbit steam dgpu</code> en Steam).</p>
                 </details>
                 <details>
+                  <summary>¿Ribbit AI consume mucha RAM?</summary>
+                  <p>Al minimizar guarda la charla y al cerrar con <code>×</code> (o tras 2 minutos sin uso) descarga el modelo y libera toda la memoria.</p>
+                </details>
+                <details>
                   <summary>¿Qué pasa si una actualización falla?</summary>
                   <p>Eliges el punto de restauración anterior al arrancar o desde <strong>Personalizar → Salud del sistema</strong>.</p>
                 </details>
@@ -615,10 +496,13 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div class="brand">
-        <img src="assets/logo.svg" alt="" width="24" height="24" aria-hidden="true">
+        <span class="brand-badge brand-badge-sm" aria-hidden="true">
+          <img src="assets/logo.svg" alt="" width="22" height="22">
+        </span>
         <span>Ranitax<strong>OS</strong></span>
+        <span class="brand-ver">v2</span>
       </div>
-      <p>Basado en Arch Linux con Hyprland y Quickshell. Sin telemetría · Software libre.</p>
+      <p>Escritorio Liquid Glass sobre Arch Linux y CachyOS · Hyprland 0.57 y Quickshell · Sin telemetría.</p>
       <nav class="footer-links" aria-label="Enlaces del sitio">
         <a href="#simulador">Explorar</a>
         <a href="#instalar">Instalar</a>

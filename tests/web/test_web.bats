@@ -1,13 +1,48 @@
 #!/usr/bin/env bats
-# Página web (web/): estática, sin dependencias externas y con los recursos acordados.
+# Página web (web/): estática, Liquid Glass v2, sin dependencias externas y con los recursos acordados.
 
 setup() {
     W=web
-    ASSETS="logo.svg escritorio.jpg menu.jpg centro.jpg estilos.jpg decoracion.jpg sesion.jpg instalador.jpg tienda.jpg"
+    ASSETS="logo.svg rana.png dunas-noche.jpg escritorio.jpg menu.jpg centro.jpg estilos.jpg decoracion.jpg sesion.jpg instalador.jpg tienda.jpg"
 }
 
-@test "web: los colores de estilos.css son de la paleta" {
-    run python3 tests/config/palette-check.py --css "$W/estilos.css"
+check_v2_palette() {
+    python3 - "$@" <<'PY'
+import re, sys
+
+PALETA_V2 = {
+    "0d0f1c", "141729", "181c30", "212640",
+    "8b5cf6", "a78bfa", "7c3aed",
+    "38bdf8", "3b82f6", "22d3ee",
+    "ffffff", "eef2ff", "9ca3af",
+    "b2f2d9", "10b981", "4ade80", "f59e0b", "ef4444",
+}
+COLOR = re.compile(
+    r"#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b"
+    r"|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)"
+)
+ok = True
+for ruta in sys.argv[1:]:
+    malos = set()
+    with open(ruta, encoding="utf-8") as f:
+        for m in COLOR.finditer(f.read()):
+            if m.group(1):
+                h = m.group(1).lower()
+            else:
+                h = "%02x%02x%02x" % tuple(int(m.group(i)) for i in (2, 3, 4))
+            if h not in PALETA_V2:
+                malos.add("#" + h)
+    if malos:
+        ok = False
+        print(ruta)
+        for h in sorted(malos):
+            print("  FUERA", h)
+sys.exit(0 if ok else 1)
+PY
+}
+
+@test "web: los colores de estilos.css son de la paleta Liquid Glass v2" {
+    run check_v2_palette "$W/estilos.css"
     echo "$output"
     [ "$status" -eq 0 ]
 }
@@ -54,8 +89,8 @@ setup() {
     done
 }
 
-@test "web: index.html y app.js también usan solo colores de la paleta (SVG inline incluido)" {
-    run python3 tests/config/palette-check.py --css "$W/index.html" "$W/app.js"
+@test "web: index.html y app.js también usan solo colores de la paleta Liquid Glass v2" {
+    run check_v2_palette "$W/index.html" "$W/app.js"
     echo "$output"
     [ "$status" -eq 0 ]
 }
